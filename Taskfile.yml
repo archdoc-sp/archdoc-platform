@@ -35,13 +35,21 @@ tasks:
 
   run:
     desc: Ask the running API to document a repository — task run -- https://github.com/owner/name
+    silent: true
     cmds:
-      - 'curl -fsS -X POST localhost:8080/runs -H "Content-Type: application/json" -d "{\"url\": \"{{.CLI_ARGS}}\"}" && echo'
+      - |
+        reply=$(curl -fsS -X POST localhost:8080/runs -H "Content-Type: application/json" -d "{\"url\": \"{{.CLI_ARGS}}\"}") || exit 1
+        echo "$reply"
+        echo "follow it: task status -- $(echo "$reply" | jq .id)   (or just: task status, for the latest)"
 
   status:
-    desc: A run, as the API reports it — task status -- 1
+    desc: A run, as the API reports it — task status -- 15; with no number, the latest
+    silent: true
     cmds:
-      - curl -fsS localhost:8080/runs/{{.CLI_ARGS}} | jq .
+      - |
+        id="{{.CLI_ARGS}}"
+        [ -n "$id" ] || id=$(psql "$DATABASE_URL" -Atc "SELECT max(id) FROM runs")
+        curl -fsS "localhost:8080/runs/$id" | jq .
 
   migrate:
     desc: Apply every migration not yet applied (goose, db/migrations).

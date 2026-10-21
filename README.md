@@ -71,7 +71,8 @@ task migrate   apply new migrations — task migrate-down undoes the latest
 task gen       regenerate internal/queries after changing db/queries
 
 task run -- https://github.com/owner/name    document a repository (the API must be running)
-task status -- 1                              a run: status, commit, error, and its site once done
+task status -- 15                             a run: status, commit, error, and its site once done
+task status                                   the latest run
 task seed      queue the gallery's repositories again, skipping any documented or on the way
 task engine-app  rebuild the engine's web app, after changing ../archdoc/web
 ```
@@ -111,6 +112,7 @@ hold, the worker does not start — and then one line per run and per phase.
 | The worker's log says `waiting for task setup (go.work)` | `task setup` has not finished, or failed | Run `task setup` in the container |
 | A run fails with "this archdoc was built without its web app" | The engine's app is not built | `task engine-app`, then restart the worker |
 | A run fails with "the worker was stopped partway through" | The worker restarted mid-run — a save, with hot reload | Ask again |
+| `task: Task "15" does not exist` | Task reads words after a task's name as more tasks | Put arguments after `--`: `task status -- 15` |
 | `localhost:8333` does not open | The container predates the port forward | "Dev Containers: Rebuild Container" |
 | The build fails partway, or Docker stops answering | Usually a full disk | Free space; restart Docker Desktop from its menu |
 
