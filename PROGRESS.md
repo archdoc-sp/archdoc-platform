@@ -17,7 +17,7 @@ the design is done enough to build from (`../archdoc/docs/platform-surface.md` �
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** step 3, the engine licensed and tagged — in `../archdoc`. Steps 1 and 2 are done.
+**Next:** step 4, the platform repository and its Dev Container — here. Steps 1 and 2 are done; step 3 is deferred by choice.
 
 ---
 
@@ -27,7 +27,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 |---|---|---|---|---|
 | 1 | The engine's public API | `archdoc` | `✓` | 21 Oct. Strict: every command through it, CI-checked; output identical to before on Immich and Supabase at their pins, but for the build stamp |
 | 2 | The shared app — every page, one adapter per place | `archdoc` | `✓` | 21 Oct. `@archdoc/app` + host; Source with local and published adapters; capabilities replace the published flag. Structure only — the §4 redesign is feature work after the freeze |
-| 3 | The engine, licensed and tagged | `archdoc` | `·` | Already public; FSL, README, `v0.1.0` remain |
+| 3 | The engine, licensed and tagged | `archdoc` | `·` | **Deferred by choice (21 Oct)** — taken up later; nothing after it depends on it. Already public; FSL, README, `v0.1.0` remain |
 | 4 | The platform repository and the development environment | `archdoc-platform` | `~` | Repository, records and `scripts/workspace.sh` exist; the Dev Container does not |
 | 5 | The data foundation | `archdoc-platform` | `·` | |
 | 6 | One request, end to end | `archdoc-platform` | `·` | |
