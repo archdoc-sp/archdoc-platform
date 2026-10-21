@@ -1,0 +1,46 @@
+# The few commands anyone needs (platform-plan step 4). Run inside the Dev Container's workspace.
+version: '3'
+
+tasks:
+  setup:
+    desc: First start — Go workspace with the engine, modules, the storage bucket. Run by the Dev Container.
+    cmds:
+      - task: wait
+      - test -f go.work || go work init . ../archdoc
+      - go mod download
+      - cd ../archdoc && go mod download
+      - task: bucket
+      - echo "ready — 'task api' starts the API; the worker is already running"
+
+  wait:
+    desc: Wait until Postgres answers.
+    cmds:
+      - until pg_isready -q -d "$DATABASE_URL"; do sleep 1; done
+
+  bucket:
+    desc: Create the bucket generated sites go into (SeaweedFS, S3-compatible).
+    cmds:
+      - curl -fsS -X PUT "$S3_ENDPOINT/sites" -o /dev/null || curl -fsS "$S3_ENDPOINT/sites" -o /dev/null
+
+  api:
+    desc: Run the API on :8080, in this terminal — breakpoints work.
+    cmds:
+      - go run ./cmd/api
+
+  health:
+    desc: Ask the running API whether it is up and reaches its database.
+    cmds:
+      - curl -fsS localhost:8080/healthz && echo
+
+  test:
+    desc: gofmt, vet and the tests.
+    cmds:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
+      - go test -race -count=1 ./...
+
+  psql:
+    desc: A Postgres prompt.
+    interactive: true
+    cmds:
+      - psql "$DATABASE_URL"

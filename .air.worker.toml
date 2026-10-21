@@ -1,0 +1,14 @@
+# air, for the development worker: rebuild and restart on a change to the Go source. Everything it
+# writes goes to /tmp — the worker's filesystem is otherwise read-only.
+root = "."
+tmp_dir = "/tmp/air"
+
+[build]
+cmd = "go build -o /tmp/air/worker ./cmd/worker"
+entrypoint = ["/tmp/air/worker"]
+include_ext = ["go"]
+exclude_dir = ["web", "node_modules", "tmp"]
+delay = 500
+
+[log]
+time = false

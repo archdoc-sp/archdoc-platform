@@ -1,0 +1,16 @@
+{
+  "name": "archdoc",
+  "dockerComposeFile": ["../compose.yaml", "compose.devcontainer.yaml"],
+  "service": "workspace",
+  "runServices": ["postgres", "seaweedfs", "proxy", "worker", "workspace"],
+  "workspaceFolder": "/workspaces/archdoc-platform",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "dev",
+  "forwardPorts": [8080, 5173],
+  "postCreateCommand": "task setup",
+  "customizations": {
+    "vscode": {
+      "extensions": ["golang.go", "task.vscode-task"]
+    }
+  }
+}

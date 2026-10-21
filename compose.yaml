@@ -1,0 +1,84 @@
+# The platform's local stack (platform-plan step 4). The Dev Container adds the workspace
+# (.devcontainer/compose.devcontainer.yaml); `docker compose up` alone runs everything else.
+#
+# Two networks, and the lockdown is in how they are drawn: `services` is internal — nothing on it can
+# reach the internet — and only the proxy (and the workspace) is also on `egress`, which can. The
+# worker is on `services` alone, so its only way out is the proxy, which allows GitHub and nothing
+# else. In Docker any container on an ordinary network reaches the internet; that is why no service
+# here is on one except those two.
+#
+# Development values only. Nothing here is a secret, and nothing here is used anywhere else.
+
+name: archdoc
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: archdoc
+      POSTGRES_PASSWORD: archdoc
+      POSTGRES_DB: archdoc
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks: [services]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "archdoc"]
+      interval: 2s
+      retries: 30
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.47
+    command: server -s3 -dir=/data -volume.max=0 -master.volumeSizeLimitMB=256
+    volumes:
+      - seaweedfs:/data
+    networks: [services]
+
+  proxy:
+    build: deploy/proxy
+    networks: [services, egress]
+
+  worker:
+    build:
+      context: .
+      target: worker-dev
+    working_dir: /workspaces/archdoc-platform
+    volumes:
+      # The three repositories, read-only: the worker builds from them and changes nothing.
+      - ..:/workspaces:ro
+      - gomod:/go/pkg/mod
+      - gocache:/cache
+      - clones:/clones
+    environment:
+      DATABASE_URL: postgres://archdoc:archdoc@postgres:5432/archdoc?sslmode=disable
+      S3_ENDPOINT: http://seaweedfs:8333
+      HTTPS_PROXY: http://proxy:8888
+      HTTP_PROXY: http://proxy:8888
+      NO_PROXY: postgres,seaweedfs
+      CLONES_DIR: /clones
+    # The lockdown (platform-plan step 6), here from the first day.
+    read_only: true
+    # air builds the worker into /tmp and runs it there; Docker mounts tmpfs noexec unless told.
+    # Development only: the production worker runs the binary baked into its image.
+    tmpfs: ["/tmp:exec,mode=1777,size=1g"]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2
+    mem_limit: 2g
+    pids_limit: 512
+    networks: [services]
+    depends_on:
+      postgres: { condition: service_healthy }
+      proxy: { condition: service_started }
+
+networks:
+  services:
+    internal: true
+  egress: {}
+
+volumes:
+  postgres:
+  seaweedfs:
+  gomod:
+  gocache:
+  clones:

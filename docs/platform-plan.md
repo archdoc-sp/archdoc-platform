@@ -234,10 +234,9 @@ network. Opening the repository in VS Code ("Reopen in Container") starts them a
   as extra repositories — a browser and nothing installed.
 - **The task runner is the only interface** — `task setup`, `migrate`, `gen` (sqlc), `test`, `logs`,
   `reset` — so nobody needs Compose's flags.
-- **Git inside the workspace** — open, to settle when this step is built. VS Code forwards the host's
-  SSH agent into the container but not `~/.ssh/config`, so a remote written with a host alias
-  (`git@github-edu:…`, as on the machine these were set up on) fails inside it. Either the
-  workspace mounts the SSH config read-only, or remotes inside it use HTTPS through `gh`.
+- **Git inside the workspace** — settled 2026-10-21: the SSH agent, which VS Code forwards, and
+  `~/.ssh/config` and `known_hosts` mounted read-only for host aliases; private keys never enter the
+  container. Each machine loads its key into the agent once (README, "Setup").
 - **The engine has no Dev Container.** It is developed from this workspace, or natively with plain Go
   and Node as today; its CI keeps building on a bare runner, which is what protects "runs with no
   container runtime" (hard rule 7). The website keeps a small one of its own — Node and the archdoc
@@ -251,8 +250,14 @@ network. Opening the repository in VS Code ("Reopen in Container") starts them a
   a run ID through every log line later is not.
 
 **Done when:** on a machine with only Docker and VS Code, cloning the three repositories and opening
-the platform in its Dev Container gives a running API, worker and seeded database with no other
-step; the worker cannot reach any host but GitHub; nothing in the repository is a secret.
+the platform in its Dev Container gives a running API, worker and database with no other step; the
+worker cannot reach any host but GitHub; nothing in the repository is a secret. *Seeding moves to
+step 5, with the tables it fills.*
+
+**As built (21 Oct):** the egress proxy is Tinyproxy, deny by default. The worker checks its lockdown
+before it starts — GitHub through the proxy; any other host refused; no route around the proxy by
+name or by address — and does not start if any check fails. Its `/tmp` allows execution in
+development only, where air runs the binary it builds.
 
 ### Step 5 — The data foundation
 

@@ -2,3 +2,9 @@
 .env
 *.local
 .DS_Store
+
+# The Go workspace points at a sibling checkout of the engine — local only; CI builds against a tag.
+go.work
+go.work.sum
+# air's build output
+tmp/

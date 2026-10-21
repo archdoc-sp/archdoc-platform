@@ -1,0 +1,22 @@
+# The workspace, added to compose.yaml by the Dev Container. Paths are relative to the repository
+# root — Compose resolves every file's paths from the first file's directory.
+services:
+  workspace:
+    build: .devcontainer
+    command: sleep infinity
+    volumes:
+      # The folder holding all three repositories (WORKSPACE.md §1): each sees the others at ../
+      - ..:/workspaces:cached
+      - gomod:/go/pkg/mod
+      - gocache:/cache
+      # Your SSH configuration, read-only, for its host aliases. Keys never enter the container:
+      # git authenticates through your agent, which VS Code forwards (README, "Git inside").
+      - ${HOME}/.ssh/config:/home/dev/.ssh/config:ro
+      - ${HOME}/.ssh/known_hosts:/home/dev/.ssh/known_hosts:ro
+    environment:
+      DATABASE_URL: postgres://archdoc:archdoc@postgres:5432/archdoc?sslmode=disable
+      S3_ENDPOINT: http://seaweedfs:8333
+      API_ADDR: :8080
+    networks: [services, egress]
+    depends_on:
+      postgres: { condition: service_healthy }

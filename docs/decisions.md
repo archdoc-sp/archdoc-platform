@@ -51,3 +51,12 @@ a route-composition layer to keep two forms closed. The app owns every page and 
 place's capabilities decide what appears; this repository's `web/` only starts it with the hosted
 adapter.
 → `docs/platform-plan.md` step 2; `../archdoc/docs/platform-surface.md` §15
+
+**2026-10-21 — The development environment as built: internal networks, a worker that fails closed**
+In Docker any container on an ordinary network reaches the internet, so the lockdown is drawn in
+the networks: Postgres, SeaweedFS and the worker sit on an internal one; only the proxy and the
+workspace also reach out. The proxy is Tinyproxy — a filter file and a default deny — rather than
+Smokescreen, which is more than one allowed domain needs. The worker checks the lockdown at start,
+by name and by address, and refuses to run if it does not hold: proven by running it on the open
+network, where it exited. Git inside uses the forwarded SSH agent; keys never enter the container.
+→ `compose.yaml`; `internal/egress`; `docs/platform-plan.md` step 4

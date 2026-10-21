@@ -26,6 +26,11 @@ sit here indefinitely.
 
 ## Open
 
+- [ ] Sentry is not wired yet — the plan's step 4 asks for it from the start, off with no DSN. Add it
+  with step 6, when there are jobs whose errors matter — 2026-10-21
+- [ ] The workspace's `psql` is Debian's 15 against Postgres 18: it connects, but a matching client
+  needs the PGDG package repository — 2026-10-21
+
 ---
 
 ## Recently resolved
