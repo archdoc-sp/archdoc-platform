@@ -38,13 +38,27 @@ Install Docker and VS Code (with the Dev Containers extension). Nothing else.
    ```
 
    `IgnoreUnknown` matters: the container's ssh is Linux's, which does not know `UseKeychain` and
-   would otherwise refuse the whole file. Check from inside the container with `ssh -T git@github.com`
-   (or your alias).
+   would otherwise refuse the whole file. Check from inside the container with `ssh-add -l` (your
+   key is listed) and `ssh -T git@github.com` (or your alias).
+
+   **After every restart of the Mac**, the agent starts empty, and the container cannot fill it: the
+   key file is not inside. Before opening the container, run once in a Mac terminal:
+
+   ```
+   ssh -T git@github.com        # or your alias; loads the key from the keychain
+   ```
 
 3. **Open this repository in VS Code → "Reopen in Container".** That builds the workspace, starts
    Postgres, SeaweedFS, the egress proxy and the worker, and runs `task setup`.
 
 ## Working
+
+**Where.** The container does not hold a copy: it mounts the folder of all three repositories
+(`/workspaces/` inside). A file saved in the container window or in a window on the Mac is the same
+file, and git sees one repository either way. What differs is where commands run: the pinned tools
+and the services — Postgres, storage, the worker — are only inside. So edit anywhere, but run, test
+and use `task` in the container's terminal. Closing the container window stops the stack; its data
+stays for next time.
 
 Inside the container's terminal:
 
@@ -55,9 +69,23 @@ task test      gofmt, vet, the tests
 task psql      a Postgres prompt
 ```
 
+`task setup` writes `go.work`, linking this module to the engine beside it; it is not committed. The
+API and the tests use it; the worker ignores it and builds this module alone, as production does.
+
 The worker is already running, rebuilt on every change. From your Mac, `docker compose logs worker`
-shows its lockdown check: GitHub through the proxy, everything else refused, no route around the
-proxy. If any of the three does not hold, the worker does not start.
+shows its lockdown check: GitHub through the proxy, everything else refused, and no route around the
+proxy, neither by name nor by address. If any of the four does not hold, the worker does not start.
+
+### When something goes wrong
+
+| You see | Means | Fix |
+|---|---|---|
+| `Bad configuration option: usekeychain`, inside | `IgnoreUnknown UseKeychain` is missing or below it | Move it to the top of `~/.ssh/config` |
+| `Permission denied (publickey)`, inside | The key is not in the Mac's agent — usually after a restart | On the Mac: `ssh -T git@github.com` (or your alias), then reopen the container |
+| `ssh-add -l` inside: "Could not open a connection to your authentication agent" | VS Code did not forward the agent | "Dev Containers: Rebuild Container" |
+| `no such identity: /home/dev/.ssh/…` | Your SSH config names a key file, which never enters the container | Harmless: ssh goes on to the agent's keys |
+| The worker's log ends in `Process Exit with Code` | Its build failed; the lines above say why | Fix, and save — it rebuilds |
+| The build fails partway, or Docker stops answering | Usually a full disk | Free space; restart Docker Desktop from its menu |
 
 ## What runs
 

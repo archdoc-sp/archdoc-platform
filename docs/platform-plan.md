@@ -257,7 +257,9 @@ step 5, with the tables it fills.*
 **As built (21 Oct):** the egress proxy is Tinyproxy, deny by default. The worker checks its lockdown
 before it starts — GitHub through the proxy; any other host refused; no route around the proxy by
 name or by address — and does not start if any check fails. Its `/tmp` allows execution in
-development only, where air runs the binary it builds.
+development only, where air runs the binary it builds; it builds this module alone (`GOWORK=off`),
+ignoring the `go.work` that links the engine for the API and the tests. Git inside is the forwarded
+agent's; after a restart of the host the agent is empty until a git command on the host fills it.
 
 ### Step 5 — The data foundation
 
