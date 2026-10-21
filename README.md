@@ -69,14 +69,35 @@ task test      gofmt, vet, the tests
 task psql      a Postgres prompt
 task migrate   apply new migrations — task migrate-down undoes the latest
 task gen       regenerate internal/queries after changing db/queries
+
+task run -- https://github.com/owner/name    document a repository (the API must be running)
+task status -- 1                              a run: status, commit, error, and its site once done
+task seed      queue the gallery's repositories again, skipping any documented or on the way
+task engine-app  rebuild the engine's web app, after changing ../archdoc/web
 ```
 
-`task setup` writes `go.work`, linking this module to the engine beside it; it is not committed. The
-API and the tests use it; the worker ignores it and builds this module alone, as production does.
+**A run, end to end.** `task run` asks the API; the worker resolves the default branch's commit,
+clones exactly that commit, runs the engine, uploads the site and stores the model — and deletes the
+clone either way. `task status` gives the site's address when it is done: open it in your browser.
+Sites are served by the storage, on `localhost:8333` — another origin than the app's, so a
+stranger's repository never runs on it. A run that finds nothing changed points at the version
+before it and keeps nothing of its own. A failed run says why, in plain words; asking again is a new
+run.
 
-The worker is already running, rebuilt on every change. From your Mac, `docker compose logs worker`
-shows its lockdown check: GitHub through the proxy, everything else refused, and no route around the
-proxy, neither by name nor by address. If any of the four does not hold, the worker does not start.
+**Limits on a run** (`compose.yaml`, the worker's environment): 4096 MB as GitHub reports the
+repository — its whole history — checked before cloning; 2048 MB on disk, enforced while cloning;
+10 minutes for the whole run. The engine runs as a child process, killed at the limit.
+
+`task setup` writes `go.work`, linking this module to the engine beside it; it is not committed. The
+API, the tests and the worker build through it: the worker embeds the engine's web app in every
+site, and the engine fetched as a module has none. `task setup` builds that app in the container,
+with Linux's `node_modules` in a volume over your Mac's, which it never touches.
+
+The worker is already running, rebuilt on every change to this repository — not to the engine's:
+after changing `../archdoc`, save any file here, or restart the worker. From your Mac,
+`docker compose logs worker` shows its lockdown check — GitHub through the proxy, everything else
+refused, and no route around the proxy, neither by name nor by address; if any of the four does not
+hold, the worker does not start — and then one line per run and per phase.
 
 ### When something goes wrong
 
@@ -87,6 +108,10 @@ proxy, neither by name nor by address. If any of the four does not hold, the wor
 | `ssh-add -l` inside: "Could not open a connection to your authentication agent" | VS Code did not forward the agent | "Dev Containers: Rebuild Container" |
 | `no such identity: /home/dev/.ssh/…` | Your SSH config names a key file, which never enters the container | Harmless: ssh goes on to the agent's keys |
 | The worker's log ends in `Process Exit with Code` | Its build failed; the lines above say why | Fix, and save — it rebuilds |
+| The worker's log says `waiting for task setup (go.work)` | `task setup` has not finished, or failed | Run `task setup` in the container |
+| A run fails with "this archdoc was built without its web app" | The engine's app is not built | `task engine-app`, then restart the worker |
+| A run fails with "the worker was stopped partway through" | The worker restarted mid-run — a save, with hot reload | Ask again |
+| `localhost:8333` does not open | The container predates the port forward | "Dev Containers: Rebuild Container" |
 | The build fails partway, or Docker stops answering | Usually a full disk | Free space; restart Docker Desktop from its menu |
 
 ## What runs
@@ -97,9 +122,9 @@ proxy, neither by name nor by address. If any of the four does not hold, the wor
 | postgres | Postgres 18 | services only |
 | seaweedfs | S3-compatible storage for generated sites | services only |
 | proxy | The worker's only way out: GitHub, nothing else | services + internet |
-| worker | Jobs — locked down: non-root, read-only, CPU and memory limits | services only |
+| worker | Runs — locked down: non-root, read-only, CPU and memory limits, the engine as a child it can kill | services only |
 
 `services` is an internal network: nothing on it reaches the internet. The plan behind all of this is
-`docs/platform-plan.md` step 4.
+`docs/platform-plan.md` steps 4–6.
 
 Work happens on `develop`; `main` advances only by pull request.

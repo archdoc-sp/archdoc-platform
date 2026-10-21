@@ -7,18 +7,18 @@ ARG GO_IMAGE=golang:1.27-bookworm
 # ——— development ———
 # The worker during development: the source mounted read-only, rebuilt by air on change. It never
 # downloads a module — GOPROXY=off; the workspace fills the shared module cache — because its only
-# way out is GitHub.
+# way out is GitHub. It builds through go.work, against the engine beside it, whose web app `task
+# setup` builds: a site needs the app, and the engine fetched as a module has none.
 FROM ${GO_IMAGE} AS worker-dev
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
  && GOBIN=/usr/local/bin go install github.com/air-verse/air@v1.67.4 \
  && useradd --uid 1000 --create-home worker \
- && mkdir -p /go/pkg/mod /cache && chown -R worker:worker /go/pkg/mod /cache
-# GOWORK=off: the worker builds this module alone, as in production — never the go.work that
-# `task setup` writes into the shared source to link the engine.
-ENV GOPROXY=off GOFLAGS=-mod=mod GOWORK=off GOCACHE=/cache/go-build HOME=/tmp
+ && mkdir -p /go/pkg/mod /cache /clones && chown -R worker:worker /go/pkg/mod /cache /clones
+ENV GOPROXY=off GOCACHE=/cache/go-build HOME=/tmp
 USER worker
-CMD ["air", "-c", ".air.worker.toml"]
+# go.work is written last by `task setup`, once modules, the engine's app and the schema are ready.
+CMD ["sh", "-c", "until [ -f go.work ]; do echo 'waiting for task setup (go.work)'; sleep 3; done; exec air -c .air.worker.toml"]
 
 # ——— production ———
 FROM ${GO_IMAGE} AS build

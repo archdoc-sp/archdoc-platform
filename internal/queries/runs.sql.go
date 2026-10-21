@@ -160,6 +160,55 @@ func (q *Queries) RecordVersion(ctx context.Context, arg RecordVersionParams) (i
 	return result.RowsAffected(), nil
 }
 
+const repositoryCovered = `-- name: RepositoryCovered :one
+SELECT EXISTS (
+    SELECT 1 FROM runs r JOIN repositories repo ON repo.id = r.repository_id
+    WHERE repo.host = 'github.com' AND lower(repo.owner) = lower($1) AND lower(repo.name) = lower($2)
+      AND r.status <> 'failed'
+)
+`
+
+type RepositoryCoveredParams struct {
+	Owner string
+	Name  string
+}
+
+// Whether a public repository has a result, or a run on the way to one. Failed runs do not count.
+func (q *Queries) RepositoryCovered(ctx context.Context, arg RepositoryCoveredParams) (bool, error) {
+	row := q.db.QueryRow(ctx, repositoryCovered, arg.Owner, arg.Name)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const runForJob = `-- name: RunForJob :one
+SELECT r.id, r.status, r.repository_id, repo.owner, repo.name
+FROM runs r JOIN repositories repo ON repo.id = r.repository_id
+WHERE r.id = $1
+`
+
+type RunForJobRow struct {
+	ID           int64
+	Status       RunStatus
+	RepositoryID int64
+	Owner        string
+	Name         string
+}
+
+// What the worker needs to start a run: its repository, and whether it is still queued.
+func (q *Queries) RunForJob(ctx context.Context, id int64) (RunForJobRow, error) {
+	row := q.db.QueryRow(ctx, runForJob, id)
+	var i RunForJobRow
+	err := row.Scan(
+		&i.ID,
+		&i.Status,
+		&i.RepositoryID,
+		&i.Owner,
+		&i.Name,
+	)
+	return i, err
+}
+
 const startRun = `-- name: StartRun :one
 UPDATE runs SET status = 'running', started_at = now()
 WHERE id = $1 AND status = 'queued'
@@ -171,6 +220,35 @@ func (q *Queries) StartRun(ctx context.Context, id int64) (int64, error) {
 	var repository_id int64
 	err := row.Scan(&repository_id)
 	return repository_id, err
+}
+
+const storedAt = `-- name: StoredAt :one
+SELECT COALESCE(same_as, id)::bigint AS version, model_sha256, fingerprint FROM runs
+WHERE repository_id = $1 AND commit_sha = $2 AND engine = $3
+  AND status IN ('done', 'unchanged')
+ORDER BY id DESC
+LIMIT 1
+`
+
+type StoredAtParams struct {
+	RepositoryID int64
+	CommitSha    *string
+	Engine       *string
+}
+
+type StoredAtRow struct {
+	Version     int64
+	ModelSha256 []byte
+	Fingerprint *string
+}
+
+// A result already stored for the repository at this commit, by this engine — AC-7 makes it the
+// result a new run would produce. Version is the run that holds it.
+func (q *Queries) StoredAt(ctx context.Context, arg StoredAtParams) (StoredAtRow, error) {
+	row := q.db.QueryRow(ctx, storedAt, arg.RepositoryID, arg.CommitSha, arg.Engine)
+	var i StoredAtRow
+	err := row.Scan(&i.Version, &i.ModelSha256, &i.Fingerprint)
+	return i, err
 }
 
 const versions = `-- name: Versions :many
@@ -212,4 +290,45 @@ func (q *Queries) Versions(ctx context.Context, repositoryID int64) ([]VersionsR
 		return nil, err
 	}
 	return items, nil
+}
+
+const viewRun = `-- name: ViewRun :one
+SELECT r.id, r.status, r.commit_sha, r.error, r.queued_at, r.started_at, r.finished_at,
+    repo.url AS repository, v.id AS version, v.site_key
+FROM runs r
+JOIN repositories repo ON repo.id = r.repository_id
+LEFT JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
+WHERE r.id = $1
+`
+
+type ViewRunRow struct {
+	ID         int64
+	Status     RunStatus
+	CommitSha  *string
+	Error      *string
+	QueuedAt   time.Time
+	StartedAt  *time.Time
+	FinishedAt *time.Time
+	Repository *string
+	Version    *int64
+	SiteKey    *string
+}
+
+// A run as the API shows it, with the site of the version it is, once it is one.
+func (q *Queries) ViewRun(ctx context.Context, id int64) (ViewRunRow, error) {
+	row := q.db.QueryRow(ctx, viewRun, id)
+	var i ViewRunRow
+	err := row.Scan(
+		&i.ID,
+		&i.Status,
+		&i.CommitSha,
+		&i.Error,
+		&i.QueuedAt,
+		&i.StartedAt,
+		&i.FinishedAt,
+		&i.Repository,
+		&i.Version,
+		&i.SiteKey,
+	)
+	return i, err
 }

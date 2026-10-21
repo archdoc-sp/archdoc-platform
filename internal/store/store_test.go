@@ -225,3 +225,64 @@ func TestARunFinishesOnce(t *testing.T) {
 		t.Error("a done run was started again")
 	}
 }
+
+// A result stored at a commit is reused only for that commit and the engine that made it — and a
+// reuse of a run that was itself unchanged points at the version, not at that run.
+func TestAStoredResultIsReusedAtItsCommitByItsEngine(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+
+	first := requested(t, s)
+	if _, err := s.Complete(ctx, first, store.Result{Commit: "c1", Engine: "v1", Model: encoded(t, shop("api", 3)), SiteKey: "k"}); err != nil {
+		t.Fatal(err)
+	}
+	unchanged := requested(t, s)
+	if _, err := s.Complete(ctx, unchanged, store.Result{Commit: "c2", Engine: "v1", Model: encoded(t, shop("api", 4)), SiteKey: "k"}); err != nil {
+		t.Fatal(err)
+	}
+	run, _ := s.Run(ctx, first)
+
+	for _, c := range []struct {
+		commit, engine string
+		reused         bool
+	}{
+		{"c1", "v1", true},  // the same commit, the same engine
+		{"c2", "v1", true},  // the unchanged run's commit: its version is the first
+		{"c1", "v2", false}, // another engine
+		{"c3", "v1", false}, // another commit
+	} {
+		id := requested(t, s)
+		out, ok, err := s.Reuse(ctx, id, run.RepositoryID, c.commit, c.engine)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ok != c.reused {
+			t.Errorf("%s by %s: reused %v, want %v", c.commit, c.engine, ok, c.reused)
+			continue
+		}
+		if ok && (out.Version != first || out.Changed) {
+			t.Errorf("%s by %s: %+v, want version %d, unchanged", c.commit, c.engine, out, first)
+		}
+		if !ok {
+			s.Fail(ctx, id, errors.New("not reused"))
+		}
+	}
+}
+
+// The seed asks again for a repository whose runs all failed, and for no other.
+func TestCoveredIgnoresFailedRuns(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+
+	id, err := s.Request(ctx, "acme", "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if covered, _ := s.Covered(ctx, "ACME", "Shop"); !covered {
+		t.Error("a queued run did not cover its repository")
+	}
+	s.Fail(ctx, id, errors.New("broken"))
+	if covered, _ := s.Covered(ctx, "acme", "shop"); covered {
+		t.Error("a failed run covered its repository")
+	}
+}

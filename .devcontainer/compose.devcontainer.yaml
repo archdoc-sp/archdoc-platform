@@ -9,6 +9,10 @@ services:
       - ..:/workspaces:cached
       - gomod:/go/pkg/mod
       - gocache:/cache
+      # The engine's node_modules, Linux's, over the host's: building the engine's app in here must
+      # not replace the packages the host builds it with (platform-plan step 4, "caches").
+      - engine-web-modules:/workspaces/archdoc/web/node_modules
+      - engine-host-modules:/workspaces/archdoc/web/host/node_modules
       # Your SSH configuration, read-only, for its host aliases. Keys never enter the container:
       # git authenticates through your agent, which VS Code forwards (README, "Git inside").
       - ${HOME}/.ssh/config:/home/dev/.ssh/config:ro
@@ -17,6 +21,13 @@ services:
       DATABASE_URL: postgres://archdoc:archdoc@postgres:5432/archdoc?sslmode=disable
       S3_ENDPOINT: http://seaweedfs:8333
       API_ADDR: :8080
+      # Where browsers fetch generated sites: SeaweedFS, forwarded to the host — another origin than
+      # the app's (platform-plan step 7).
+      SITES_URL: http://localhost:8333/sites
     networks: [services, egress]
     depends_on:
       postgres: { condition: service_healthy }
+
+volumes:
+  engine-web-modules:
+  engine-host-modules:

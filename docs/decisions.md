@@ -75,3 +75,18 @@ its CLI (`river migrate-get`) into a goose migration, never edited. A newer Rive
 migration after it.
 → `db/migrations/00002_river.sql`
 
+**2026-10-21 — A run's engine in a child process; two size limits**
+The engine does not stop when cancelled, so a time limit enforced through Go's cancellation would let
+a runaway run go on: the worker runs it as a child in its own process group and kills the group at
+the limit — verified killed mid-engine, nothing left. GitHub reports a repository's whole history,
+far above what a shallow clone fetches (Supabase 2442 MB reported, 1466 MB cloned), so one size
+limit refused it twice: the reported size and the clone on disk are limited apart, 4096 and 2048 MB.
+→ `internal/generate`; `internal/github`; `docs/platform-plan.md` step 6
+
+**2026-10-21 — Development builds the worker against the engine beside it**
+`BuildSite` needs the engine's web app, and the engine fetched as a module has none; the worker
+builds through `go.work`, with the app built by `task setup`. Such an engine has no version, so the
+worker never reuses a stored result while developing: the checkout may have changed. Production's
+answer is open (`platform-plan.md` §6, question 7).
+→ `Dockerfile`; `Taskfile.yml`; `internal/generate`
+

@@ -160,3 +160,49 @@ func (s *Store) Fail(ctx context.Context, id int64, cause error) error {
 func (s *Store) Versions(ctx context.Context, repository int64) ([]queries.VersionsRow, error) {
 	return s.q.Versions(ctx, repository)
 }
+
+// Job is what the worker reads to start a run.
+type Job struct {
+	Run, Repository int64
+	Owner, Name     string
+	Status          queries.RunStatus
+}
+
+// ForJob is the run a job names.
+func (s *Store) ForJob(ctx context.Context, id int64) (Job, error) {
+	r, err := s.q.RunForJob(ctx, id)
+	if err != nil {
+		return Job{}, err
+	}
+	return Job{Run: r.ID, Repository: r.RepositoryID, Owner: r.Owner, Name: r.Name, Status: r.Status}, nil
+}
+
+// Reuse records a running run as the result already stored at its commit by its engine, when there
+// is one — AC-7 makes that the result it would produce. It reports whether there was.
+func (s *Store) Reuse(ctx context.Context, id, repository int64, commit, engine string) (Outcome, bool, error) {
+	stored, err := s.q.StoredAt(ctx, queries.StoredAtParams{RepositoryID: repository, CommitSha: &commit, Engine: &engine})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Outcome{}, false, nil
+	}
+	if err != nil {
+		return Outcome{}, false, err
+	}
+	n, err := s.q.RecordUnchanged(ctx, queries.RecordUnchangedParams{
+		ID: id, CommitSha: &commit, Engine: &engine,
+		ModelSha256: stored.ModelSha256, Fingerprint: stored.Fingerprint, SameAs: &stored.Version,
+	})
+	if err == nil && n == 0 {
+		err = fmt.Errorf("run %d is not running", id)
+	}
+	return Outcome{Changed: false, Version: stored.Version}, err == nil, err
+}
+
+// View is a run as the API shows it.
+func (s *Store) View(ctx context.Context, id int64) (queries.ViewRunRow, error) {
+	return s.q.ViewRun(ctx, id)
+}
+
+// Covered reports whether a public GitHub repository has a result, or a run on the way to one.
+func (s *Store) Covered(ctx context.Context, owner, name string) (bool, error) {
+	return s.q.RepositoryCovered(ctx, queries.RepositoryCoveredParams{Owner: owner, Name: name})
+}

@@ -1,6 +1,8 @@
-// Command api is the platform's HTTP API (platform-plan step 4). For now it answers one question —
-// is it up, and can it reach its database — so every layer of the stack is known to connect before
-// a feature lands on it.
+// Command api is the platform's HTTP API (platform-plan steps 4 and 6): whether it is up, and the
+// runs — ask for a public GitHub repository to be documented, then follow the run to its site.
+//
+// The API never serves a site. A site carries text from a stranger's repository, so it is served
+// from another origin, SITES_URL (step 7); the API only says where.
 package main
 
 import (
@@ -11,12 +13,17 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
+	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/store"
 )
 
 func main() {
@@ -40,6 +47,14 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	defer db.Close()
+	st, err := store.New(db)
+	if err != nil {
+		return err
+	}
+	sitesURL, err := config.Must("SITES_URL")
+	if err != nil {
+		return err
+	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -52,6 +67,58 @@ func run(log *slog.Logger) error {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(code)
 		json.NewEncoder(w).Encode(status)
+	})
+
+	// POST /runs {"url": "https://github.com/owner/name"} → 202 {"id": …}
+	mux.HandleFunc("POST /runs", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			URL string `json:"url"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&body); err != nil {
+			reply(w, http.StatusBadRequest, map[string]string{"error": `send {"url": "https://github.com/owner/name"}`})
+			return
+		}
+		repo, err := github.Parse(body.URL)
+		if err != nil {
+			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		id, err := st.Request(r.Context(), repo.Owner, repo.Name)
+		if err != nil {
+			log.Error("request", "error", err.Error())
+			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be recorded"})
+			return
+		}
+		w.Header().Set("Location", "/runs/"+strconv.FormatInt(id, 10))
+		reply(w, http.StatusAccepted, map[string]any{"id": id, "status": "queued"})
+	})
+
+	// GET /runs/{id} → the run; "site" once it is a version.
+	mux.HandleFunc("GET /runs/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+		if err != nil {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such run"})
+			return
+		}
+		v, err := st.View(r.Context(), id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such run"})
+			return
+		}
+		if err != nil {
+			log.Error("view", "run", id, "error", err.Error())
+			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be read"})
+			return
+		}
+		out := map[string]any{
+			"id": v.ID, "repository": v.Repository, "status": v.Status, "commit": v.CommitSha,
+			"error": v.Error, "queued_at": v.QueuedAt, "started_at": v.StartedAt, "finished_at": v.FinishedAt,
+			"version": v.Version,
+		}
+		if v.SiteKey != nil {
+			out["site"] = strings.TrimSuffix(sitesURL, "/") + "/" + *v.SiteKey + "index.html"
+		}
+		reply(w, http.StatusOK, out)
 	})
 
 	addr := config.Get("API_ADDR", ":8080")
@@ -67,4 +134,10 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	return nil
+}
+
+func reply(w http.ResponseWriter, code int, body any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(body)
 }

@@ -3,20 +3,45 @@ version: '3'
 
 tasks:
   setup:
-    desc: First start — Go workspace with the engine, modules, the schema, the storage bucket. Run by the Dev Container.
+    desc: First start — modules, the engine's app, the schema, the storage bucket, the seed runs, then the Go workspace. Run by the Dev Container.
     cmds:
       - task: wait
-      - test -f go.work || go work init . ../archdoc
       - go mod download
       - cd ../archdoc && go mod download
+      - task: engine-app
       - task: migrate
       - task: bucket
-      - echo "ready — 'task api' starts the API; the worker is already running"
+      # Last: the worker waits for go.work, so it builds only once everything above is in place.
+      - test -f go.work || go work init . ../archdoc
+      - task: seed
+      - echo "ready — 'task api' starts the API; the worker documents the seed repositories in the background"
 
   wait:
     desc: Wait until Postgres answers.
     cmds:
       - until pg_isready -q -d "$DATABASE_URL"; do sleep 1; done
+
+  engine-app:
+    desc: Build the engine's web app, which the worker embeds in every site. Again after changing ../archdoc/web.
+    dir: ../archdoc/web
+    cmds:
+      - npm ci --no-audit --no-fund
+      - npm run build
+
+  seed:
+    desc: Queue the gallery's repositories, skipping any documented or on the way.
+    cmds:
+      - go run ./cmd/seed
+
+  run:
+    desc: Ask the running API to document a repository — task run -- https://github.com/owner/name
+    cmds:
+      - 'curl -fsS -X POST localhost:8080/runs -H "Content-Type: application/json" -d "{\"url\": \"{{.CLI_ARGS}}\"}" && echo'
+
+  status:
+    desc: A run, as the API reports it — task status -- 1
+    cmds:
+      - curl -fsS localhost:8080/runs/{{.CLI_ARGS}} | jq .
 
   migrate:
     desc: Apply every migration not yet applied (goose, db/migrations).
@@ -43,7 +68,8 @@ tasks:
   bucket:
     desc: Create the bucket generated sites go into (SeaweedFS, S3-compatible).
     cmds:
-      - curl -fsS -X PUT "$S3_ENDPOINT/sites" -o /dev/null || curl -fsS "$S3_ENDPOINT/sites" -o /dev/null
+      # 409: it exists already, which is as good.
+      - 'code=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT "$S3_ENDPOINT/${S3_BUCKET:-sites}"); case $code in 200|409) ;; *) echo "creating the bucket: HTTP $code"; exit 1 ;; esac'
 
   api:
     desc: Run the API on :8080, in this terminal — breakpoints work.

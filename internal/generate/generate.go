@@ -1,0 +1,256 @@
+// Package generate is the job that documents a repository (platform-plan step 6): resolve the
+// default branch's commit, reuse what is stored at it if anything is, else clone it, run the
+// engine, upload the site, store the model — and leave nothing behind, on success or failure.
+//
+// The engine runs in a child process. It does not stop when asked to, so a time limit enforced by
+// cancellation alone would let a runaway run go on; a child can be killed outright.
+package generate
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime/debug"
+	"syscall"
+	"time"
+
+	"github.com/riverqueue/river"
+
+	"github.com/cruzambrociogl/archdoc"
+
+	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
+	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
+	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
+	"github.com/cruzambrociogl/archdoc-platform/internal/store"
+)
+
+// Where the engine leaves its results in a repository: its own directory, named in the engine's
+// closed write set.
+const (
+	modelFile    = ".archdoc/model.json"
+	coverageFile = ".archdoc/coverage.json"
+	siteDir      = ".archdoc/site"
+)
+
+// Limits bound a run. GitHub reports the size of the whole history, well above what a shallow
+// clone fetches — Supabase: 2442 MB reported, 1466 MB cloned (21 Oct) — so each is limited apart.
+type Limits struct {
+	Reported int64         // bytes, as GitHub reports the repository, checked before cloning
+	Clone    int64         // bytes on disk, enforced while cloning
+	Time     time.Duration // the whole run, from resolving the commit to storing the result
+}
+
+// Worker runs generate jobs.
+type Worker struct {
+	river.WorkerDefaults[jobs.Generate]
+	Store  *store.Store
+	Sites  *sites.Store
+	Clones string // the scratch directory clones are made in
+	Limits Limits
+	Log    *slog.Logger
+}
+
+// Work runs one job. A run that fails is recorded as failed and the job cancelled, not retried:
+// asking again is a new run, with a clear answer in between.
+func (w *Worker) Work(ctx context.Context, job *river.Job[jobs.Generate]) error {
+	id := job.Args.RunID
+	log := w.Log.With("run", id)
+	j, err := w.Store.ForJob(ctx, id)
+	if err != nil {
+		return err
+	}
+	switch {
+	case j.Status == queries.RunStatusRunning && job.Attempt > 1:
+		// A worker stopped partway — killed, or out of memory — and River gave the job back.
+		err := errors.New("the worker stopped partway through; ask again")
+		w.cleanUp(id, log)
+		w.Store.Fail(ctx, id, err)
+		return river.JobCancel(err)
+	case j.Status != queries.RunStatusQueued:
+		return river.JobCancel(fmt.Errorf("run %d is %s, not queued", id, j.Status))
+	}
+	if err := w.Store.Start(ctx, id); err != nil {
+		return err
+	}
+
+	started := time.Now()
+	limited, cancel := context.WithTimeout(ctx, w.Limits.Time)
+	defer cancel()
+	out, err := w.run(limited, j, log)
+	if err != nil {
+		switch {
+		case ctx.Err() != nil:
+			err = errors.New("the worker was stopped partway through; ask again")
+		case errors.Is(limited.Err(), context.DeadlineExceeded):
+			err = fmt.Errorf("the run took longer than its %s limit", w.Limits.Time)
+		}
+		w.cleanUp(id, log)
+		if ferr := w.Store.Fail(context.WithoutCancel(ctx), id, err); ferr != nil {
+			log.Error("could not record the failure", "error", ferr.Error())
+		}
+		log.Info("run failed", "error", err.Error(), "took", since(started))
+		return river.JobCancel(err)
+	}
+	log.Info("run done", "changed", out.Changed, "version", out.Version, "took", since(started))
+	return nil
+}
+
+// Timeout leaves the time limit to Work, which reports it clearly; River's own would only cancel.
+func (w *Worker) Timeout(*river.Job[jobs.Generate]) time.Duration { return w.Limits.Time + time.Minute }
+
+func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.Outcome, error) {
+	repo := github.Repo{Owner: j.Owner, Name: j.Name}
+	if size, ok, err := github.Size(ctx, repo); err != nil {
+		return store.Outcome{}, err
+	} else if ok && size > w.Limits.Reported {
+		return store.Outcome{}, github.ErrTooLarge{Limit: w.Limits.Reported, When: "GitHub reports " + github.Megabytes(size)}
+	}
+	_, commit, err := github.Head(ctx, repo)
+	if err != nil {
+		return store.Outcome{}, err
+	}
+
+	engine, reusable := Engine()
+	if reusable {
+		if out, ok, err := w.Store.Reuse(ctx, j.Run, j.Repository, commit, engine); err != nil || ok {
+			if ok {
+				log.Info("served from what is stored", "commit", commit, "version", out.Version)
+			}
+			return out, err
+		}
+	}
+
+	scratch, err := os.MkdirTemp(w.Clones, fmt.Sprintf("run-%d-", j.Run))
+	if err != nil {
+		return store.Outcome{}, err
+	}
+	defer os.RemoveAll(scratch)
+	dir := filepath.Join(scratch, "repo")
+	phase := time.Now()
+	if err := github.Clone(ctx, repo, commit, dir, w.Limits.Clone); err != nil {
+		return store.Outcome{}, err
+	}
+	log.Info("cloned", "commit", commit, "took", since(phase))
+	phase = time.Now()
+	if err := runEngine(ctx, dir); err != nil {
+		return store.Outcome{}, err
+	}
+	log.Info("generated", "took", since(phase))
+
+	model, err := os.ReadFile(filepath.Join(dir, modelFile))
+	if err != nil {
+		return store.Outcome{}, fmt.Errorf("the engine wrote no model: %w", err)
+	}
+	coverage, err := os.ReadFile(filepath.Join(dir, coverageFile))
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return store.Outcome{}, err
+	}
+	prefix := runPrefix(j.Run)
+	if _, _, err := w.Sites.Upload(ctx, filepath.Join(dir, siteDir), prefix+"site"); err != nil {
+		return store.Outcome{}, fmt.Errorf("uploading the site: %w", err)
+	}
+	// The exact file, which the JSONB is not.
+	if _, err := w.Sites.Put(ctx, filepath.Join(dir, modelFile), prefix+"model.json"); err != nil {
+		return store.Outcome{}, fmt.Errorf("uploading the model: %w", err)
+	}
+
+	out, err := w.Store.Complete(ctx, j.Run, store.Result{
+		Commit: commit, Engine: engine, Model: model, Coverage: coverage, SiteKey: prefix + "site/",
+	})
+	if err == nil && !out.Changed {
+		// The version's own site stands; this run's copy of it is not kept.
+		err = w.Sites.Remove(ctx, prefix)
+	}
+	return out, err
+}
+
+// cleanUp removes whatever a run had uploaded. The clone goes with its scratch directory.
+func (w *Worker) cleanUp(id int64, log *slog.Logger) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := w.Sites.Remove(ctx, runPrefix(id)); err != nil {
+		log.Error("could not remove the run's uploads", "error", err.Error())
+	}
+}
+
+func since(t time.Time) string { return time.Since(t).Round(time.Millisecond).String() }
+
+func runPrefix(id int64) string { return fmt.Sprintf("runs/%d/", id) }
+
+// Engine is the engine this worker was built with, as the version of its module. A build against
+// a local checkout has no version — "(devel)" — so it is never reusable: the checkout may have
+// changed since anything was stored.
+func Engine() (version string, reusable bool) {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return "unknown", false
+	}
+	for _, m := range info.Deps {
+		if m.Path != "github.com/cruzambrociogl/archdoc" {
+			continue
+		}
+		if m.Replace != nil || m.Version == "" || m.Version == "(devel)" {
+			return "devel", false
+		}
+		return m.Version, true
+	}
+	return "devel", false
+}
+
+// runEngine runs this program's generate command on dir as a child in its own process group, and
+// kills the group when ctx ends.
+func runEngine(ctx context.Context, dir string) error {
+	self, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	cmd := exec.CommandContext(ctx, self, "generate", dir)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	cmd.WaitDelay = 5 * time.Second
+	var tail tailBuffer
+	cmd.Stdout, cmd.Stderr = io.Discard, &tail
+	if err := cmd.Run(); err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if msg := bytes.TrimSpace(tail.b); len(msg) > 0 {
+			return fmt.Errorf("the engine failed: %s", msg)
+		}
+		return fmt.Errorf("the engine failed: %w", err)
+	}
+	return nil
+}
+
+// Child is the generate command: document dir and build its site, in .archdoc. Errors go to
+// stderr, where the parent reads them.
+func Child(dir string) error {
+	ctx := context.Background()
+	if _, err := archdoc.Generate(ctx, dir, archdoc.GenerateOptions{}); err != nil {
+		return err
+	}
+	site, err := archdoc.BuildSite(ctx, dir, 0)
+	if err != nil {
+		return err
+	}
+	_, _, err = site.Write(dir)
+	return err
+}
+
+// tailBuffer keeps the last 2 KB written to it: the end of a child's error output.
+type tailBuffer struct{ b []byte }
+
+func (t *tailBuffer) Write(p []byte) (int, error) {
+	t.b = append(t.b, p...)
+	if over := len(t.b) - 2048; over > 0 {
+		t.b = t.b[over:]
+	}
+	return len(p), nil
+}

@@ -7,8 +7,12 @@ tmp_dir = "/tmp/air"
 cmd = "go build -o /tmp/air/worker ./cmd/worker"
 entrypoint = ["/tmp/air/worker"]
 include_ext = ["go"]
+include_file = ["go.mod", "go.sum", "go.work"]
 exclude_dir = ["web", "node_modules", "tmp"]
 delay = 500
+# Interrupt, and give the worker time to cancel its jobs and record them as stopped, before a kill.
+send_interrupt = true
+kill_delay = "10s"
 
 [log]
 time = false

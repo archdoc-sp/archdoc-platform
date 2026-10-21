@@ -257,8 +257,8 @@ step 6: it needs the pipeline that fills the tables.*
 **As built (21 Oct):** the egress proxy is Tinyproxy, deny by default. The worker checks its lockdown
 before it starts — GitHub through the proxy; any other host refused; no route around the proxy by
 name or by address — and does not start if any check fails. Its `/tmp` allows execution in
-development only, where air runs the binary it builds; it builds this module alone (`GOWORK=off`),
-ignoring the `go.work` that links the engine for the API and the tests. Git inside is the forwarded
+development only, where air runs the binary it builds; it builds through `go.work`, against the
+engine beside it (step 6 says why).
 agent's; after a restart of the host the agent is empty until a git command on the host fills it.
 
 ### Step 5 — The data foundation
@@ -331,6 +331,31 @@ is an attack surface:
 **Done when:** pasting Immich's URL in a local environment shows its documentation, and the clone is
 gone afterwards; a repository over the size limit, and one that exceeds the time limit, each fail
 with a clear message and leave nothing behind.
+
+**As built (21 Oct):** `POST /runs` and `GET /runs/{id}` in the API; the job in `internal/generate`,
+GitHub in `internal/github`, sites in `internal/sites`. Measured on the three seed repositories
+— Immich 9 s, Mastodon 6 s, Supabase 39 s; at most 518 MB of memory — and verified: the clone is
+gone after every run, failed or not; a run killed at its time limit, during the clone or during the
+engine, leaves no clone, no upload and no engine process; a repository over the size limit fails
+before cloning, and during it where GitHub reports less; a second request at the same commit records
+nothing new. Choices the plan left open (`decisions.md`, 21 Oct):
+
+- **The engine runs as a child process.** It does not stop when cancelled, so the time limit kills
+  the child's process group.
+- **Two size limits.** GitHub reports the whole history — Supabase 2442 MB, against 1466 MB cloned
+  — so the reported size (4096 MB) and the clone on disk (2048 MB) are limited apart.
+- **"Served from what is stored" needs a versioned engine.** A worker built against a local checkout
+  of the engine reports "devel" and always generates: the checkout may have changed. A second run at
+  the same commit is then recorded as unchanged, pointing at the version, so nothing is stored twice.
+- **The worker builds through `go.work`.** `BuildSite` needs the engine's web app, which the engine
+  fetched as a module does not carry; `task setup` builds it in the container, with Linux's
+  `node_modules` in a volume over the host's. How production gets it is §6, question 7.
+- **Sites are served by the storage itself** (SeaweedFS on `localhost:8333` locally): another origin
+  than the app's, as step 7 requires, with no server of ours in between.
+- **A failed run is not retried.** It says why; asking again is a new run. A run whose worker died
+  is given back by River after the time limit and two minutes, and recorded as stopped.
+- **Seeding** (step 4's "first start") queues Immich, Supabase and Mastodon — the plan's test data
+  until the gallery's list is settled — skipping any with a result or a run on the way.
 
 ### Step 7 — The platform web app
 
@@ -408,6 +433,10 @@ environment first; none of it is needed to have it.
    outside this phase; worth knowing early because it shapes object storage and Postgres choices.
 6. **Authentication** — recommended: sign-in through the GitHub App, WorkOS when companies ask for
    SSO (§7). Outside this phase; confirmed when piece D starts.
+7. **The engine's web app, in production** (added 21 Oct) — the worker embeds it in every site, and
+   the engine fetched as a module has only a placeholder. A release that carries the built app, or
+   the platform's image building it from the tagged engine's source. Locally `go.work` and `task
+   setup` answer it (step 6); the production image needs an answer by step 8, which builds it.
 
 ---
 

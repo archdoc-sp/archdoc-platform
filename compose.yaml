@@ -55,6 +55,10 @@ services:
       HTTP_PROXY: http://proxy:8888
       NO_PROXY: postgres,seaweedfs
       CLONES_DIR: /clones
+      MAX_REPO_MB: "4096"
+      MAX_CLONE_MB: "2048"
+      JOB_TIMEOUT: 10m
+      WORKER_CONCURRENCY: "1"
     # The lockdown (platform-plan step 6), here from the first day.
     read_only: true
     # air builds the worker into /tmp and runs it there; Docker mounts tmpfs noexec unless told.

@@ -4,8 +4,8 @@ The hosted side of archdoc — API, worker, hosted app, the development environm
 source for the three repositories**: the product's direction, the plan across all three, decisions
 that span them, and everything confidential. Private and closed.
 
-**Phase:** the development environment and the data foundation are built (steps 4–5). The engine
-is frozen for new features until the plan's exit criteria are met (`docs/platform-plan.md` §5);
+**Phase:** steps 4–6 are built — the development environment, the data, one run end to end. The
+engine is frozen for new features until the plan's exit criteria are met (`docs/platform-plan.md` §5);
 this repository's part is steps 4–9.
 
 ---

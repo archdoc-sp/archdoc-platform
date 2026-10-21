@@ -25,8 +25,9 @@ CREATE UNIQUE INDEX repositories_public ON repositories (host, lower(owner), low
 
 -- queued → running → done, unchanged or failed.
 --   done:      a new version — the model, its hashes, its site.
---   unchanged: the architecture is the latest version's; nothing is recorded but which version it
---              is (same_as) and the hashes that showed it — the engine's rule, carried over.
+--   unchanged: the result is an existing version — the latest, when the architecture did not
+--              change; the one stored at the same commit, when that was reused. Nothing is recorded
+--              but which version it is (same_as) and its hashes — the engine's rule, carried over.
 CREATE TYPE run_status AS ENUM ('queued', 'running', 'done', 'unchanged', 'failed');
 
 CREATE TABLE runs (

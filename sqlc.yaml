@@ -6,6 +6,7 @@ sql:
     # Our migrations only, in order — River's tables are River's, queried through River.
     schema:
       - db/migrations/00001_repositories_runs.sql
+      - db/migrations/00003_runs_at_commit.sql
     queries: db/queries
     gen:
       go:

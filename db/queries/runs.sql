@@ -40,3 +40,35 @@ WHERE id = @id AND status IN ('queued', 'running');
 SELECT id, commit_sha, engine, fingerprint, finished_at FROM runs
 WHERE repository_id = @repository_id AND status = 'done'
 ORDER BY finished_at DESC, id DESC;
+
+-- name: RunForJob :one
+-- What the worker needs to start a run: its repository, and whether it is still queued.
+SELECT r.id, r.status, r.repository_id, repo.owner, repo.name
+FROM runs r JOIN repositories repo ON repo.id = r.repository_id
+WHERE r.id = @id;
+
+-- name: StoredAt :one
+-- A result already stored for the repository at this commit, by this engine — AC-7 makes it the
+-- result a new run would produce. Version is the run that holds it.
+SELECT COALESCE(same_as, id)::bigint AS version, model_sha256, fingerprint FROM runs
+WHERE repository_id = @repository_id AND commit_sha = @commit_sha AND engine = @engine
+  AND status IN ('done', 'unchanged')
+ORDER BY id DESC
+LIMIT 1;
+
+-- name: ViewRun :one
+-- A run as the API shows it, with the site of the version it is, once it is one.
+SELECT r.id, r.status, r.commit_sha, r.error, r.queued_at, r.started_at, r.finished_at,
+    repo.url AS repository, v.id AS version, v.site_key
+FROM runs r
+JOIN repositories repo ON repo.id = r.repository_id
+LEFT JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
+WHERE r.id = @id;
+
+-- name: RepositoryCovered :one
+-- Whether a public repository has a result, or a run on the way to one. Failed runs do not count.
+SELECT EXISTS (
+    SELECT 1 FROM runs r JOIN repositories repo ON repo.id = r.repository_id
+    WHERE repo.host = 'github.com' AND lower(repo.owner) = lower(@owner) AND lower(repo.name) = lower(@name)
+      AND r.status <> 'failed'
+);

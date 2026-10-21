@@ -6,7 +6,12 @@
   "workspaceFolder": "/workspaces/archdoc-platform",
   "shutdownAction": "stopCompose",
   "remoteUser": "dev",
-  "forwardPorts": [8080, 5173],
+  "forwardPorts": [8080, 5173, "seaweedfs:8333"],
+  "portsAttributes": {
+    "8080": { "label": "API" },
+    "5173": { "label": "App (Vite)" },
+    "seaweedfs:8333": { "label": "Generated sites" }
+  },
   "postCreateCommand": "task setup",
   "customizations": {
     "vscode": {

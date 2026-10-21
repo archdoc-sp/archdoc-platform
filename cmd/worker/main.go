@@ -2,19 +2,42 @@
 // the result (platform-plan step 6). It runs locked down — an unprivileged user, a read-only
 // filesystem, limits on CPU and memory, and no network but GitHub through the egress proxy — and
 // checks that lockdown before anything else: if any check fails, it does not start.
+//
+// "worker generate <dir>" is the engine's side of a run, which the worker starts as a child so it
+// can kill it at the time limit.
 package main
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"strconv"
 	"syscall"
+	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
+
+	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/egress"
+	"github.com/cruzambrociogl/archdoc-platform/internal/generate"
+	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
+	"github.com/cruzambrociogl/archdoc-platform/internal/store"
 )
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "generate" {
+		if err := generate.Child(os.Args[2]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("component", "worker")
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -27,9 +50,113 @@ func main() {
 		log.Error("lockdown does not hold — not starting", "error", err.Error())
 		os.Exit(1)
 	}
-	log.Info("lockdown holds; waiting for jobs")
+	log.Info("lockdown holds")
 
-	// Jobs arrive with River in step 6. Until then the worker proves its lockdown and waits.
-	<-ctx.Done()
+	if err := run(ctx, log); err != nil {
+		log.Error("stopped", "error", err.Error())
+		os.Exit(1)
+	}
 	log.Info("stopped")
+}
+
+func run(ctx context.Context, log *slog.Logger) error {
+	dsn, err := config.Must("DATABASE_URL")
+	if err != nil {
+		return err
+	}
+	clones, err := config.Must("CLONES_DIR")
+	if err != nil {
+		return err
+	}
+	limits, err := readLimits()
+	if err != nil {
+		return err
+	}
+	concurrency, err := strconv.Atoi(config.Get("WORKER_CONCURRENCY", "1"))
+	if err != nil || concurrency < 1 {
+		return fmt.Errorf("WORKER_CONCURRENCY: want a whole number from 1, got %q", os.Getenv("WORKER_CONCURRENCY"))
+	}
+
+	// A worker that stopped partway left its clones behind; nothing else writes here.
+	if err := sweep(clones); err != nil {
+		return err
+	}
+
+	db, err := pgxpool.New(ctx, dsn)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	st, err := store.New(db)
+	if err != nil {
+		return err
+	}
+	bucket, err := sites.Open()
+	if err != nil {
+		return err
+	}
+
+	workers := river.NewWorkers()
+	river.AddWorker(workers, &generate.Worker{Store: st, Sites: bucket, Clones: clones, Limits: limits, Log: log})
+	client, err := river.NewClient(riverpgxv5.New(db), &river.Config{
+		Queues:  map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: concurrency}},
+		Workers: workers,
+		Logger:  log.With("from", "river"),
+		// A job still running past its limit belongs to a worker that died — killed, or out of
+		// memory. River gives it back, and Work records its run as failed.
+		RescueStuckJobsAfter: limits.Time + 2*time.Minute,
+	})
+	if err != nil {
+		return err
+	}
+	if err := client.Start(ctx); err != nil {
+		return err
+	}
+	engine, _ := generate.Engine()
+	log.Info("waiting for jobs", "engine", engine, "reported_limit_mb", limits.Reported>>20, "clone_limit_mb", limits.Clone>>20,
+		"time_limit", limits.Time.String(), "concurrency", concurrency)
+	<-ctx.Done()
+
+	// Running jobs are cancelled, and each records its run as stopped, rather than left running.
+	stopping, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	return client.StopAndCancel(stopping)
+}
+
+func readLimits() (generate.Limits, error) {
+	reported, err := megabytes("MAX_REPO_MB", "4096")
+	if err != nil {
+		return generate.Limits{}, err
+	}
+	clone, err := megabytes("MAX_CLONE_MB", "2048")
+	if err != nil {
+		return generate.Limits{}, err
+	}
+	d, err := time.ParseDuration(config.Get("JOB_TIMEOUT", "10m"))
+	if err != nil || d <= 0 {
+		return generate.Limits{}, fmt.Errorf("JOB_TIMEOUT: want a duration such as 10m, got %q", os.Getenv("JOB_TIMEOUT"))
+	}
+	return generate.Limits{Reported: reported, Clone: clone, Time: d}, nil
+}
+
+func megabytes(name, def string) (int64, error) {
+	mb, err := strconv.ParseInt(config.Get(name, def), 10, 64)
+	if err != nil || mb < 1 {
+		return 0, fmt.Errorf("%s: want a whole number of megabytes, got %q", name, os.Getenv(name))
+	}
+	return mb << 20, nil
+}
+
+// sweep empties dir.
+func sweep(dir string) error {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		if err := os.RemoveAll(filepath.Join(dir, e.Name())); err != nil {
+			return err
+		}
+	}
+	return nil
 }
