@@ -373,7 +373,7 @@ environment first; none of it is needed to have it.
 
 ## 6. Open questions
 
-1. **Public types** — aliases of `internal/archdoc`, or moved out (step 1)?
+1. ~~Public types~~ — aliases of the core types, with `internal/archdoc` renamed `internal/core` (step 1, done 21 Oct).
 2. **The app package** — published to npm, to GitHub Packages, or consumed from git (step 2)?
 3. ~~What stays out of the public repository~~ — moot: it is already public (step 3). What to remove
    going forward is decided in step 3.

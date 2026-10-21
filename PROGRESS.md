@@ -17,7 +17,7 @@ the design is done enough to build from (`../archdoc/docs/platform-surface.md` �
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** step 1, the engine's public API — in `../archdoc`.
+**Next:** step 2, the shared app — in `../archdoc`. Step 1 is done.
 
 ---
 
@@ -25,7 +25,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 
 | # | Step | Repository | Status | Note |
 |---|---|---|---|---|
-| 1 | The engine's public API | `archdoc` | `·` | Includes the `internal/archdoc` → `internal/core` rename (proposed) |
+| 1 | The engine's public API | `archdoc` | `✓` | 21 Oct. Strict: every command through it, CI-checked; output identical to before on Immich and Supabase at their pins, but for the build stamp |
 | 2 | The shared app — every page, one adapter per place | `archdoc` | `·` | Every page in the app (decided 21 Oct) |
 | 3 | The engine, licensed and tagged | `archdoc` | `·` | Already public; FSL, README, `v0.1.0` remain |
 | 4 | The platform repository and the development environment | `archdoc-platform` | `~` | Repository, records and `scripts/workspace.sh` exist; the Dev Container does not |
@@ -39,7 +39,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 
 | # | Criterion | Status |
 |---|---|---|
-| 1 | The CLI runs on the engine's public API, output byte-identical | `·` |
+| 1 | The CLI runs on the engine's public API, output byte-identical | `✓` 21 Oct |
 | 2 | Local, published and platform are one shared app, each through its adapter | `·` |
 | 3 | The engine repository is public, FSL-licensed and tagged | `~` public; not licensed or tagged |
 | 4 | The platform's Dev Container runs the whole stack with no other step | `·` |
