@@ -1,0 +1,162 @@
+// Package store keeps repositories and their runs, and holds the rules platform-plan step 5 sets
+// before anything is built on them:
+//
+//   - a run and its job are created in one transaction — never one without the other;
+//   - a stored model keeps the hash of the bytes the engine wrote, since its JSONB does not;
+//   - a run that changes nothing records nothing — versions are decided by the engine's
+//     fingerprint, as the engine's own history decides them.
+package store
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
+
+	"github.com/cruzambrociogl/archdoc"
+
+	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
+	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
+)
+
+// Store is the platform's data, over one pool.
+type Store struct {
+	db    *pgxpool.Pool
+	q     *queries.Queries
+	river *river.Client[pgx.Tx]
+}
+
+// New is a Store on db. Its River client only inserts jobs; the worker runs them.
+func New(db *pgxpool.Pool) (*Store, error) {
+	client, err := river.NewClient(riverpgxv5.New(db), &river.Config{})
+	if err != nil {
+		return nil, err
+	}
+	return &Store{db: db, q: queries.New(db), river: client}, nil
+}
+
+// Request records a run of a public GitHub repository and enqueues the job that does it, in one
+// transaction. The repository's row is created on its first request.
+func (s *Store) Request(ctx context.Context, owner, name string) (int64, error) {
+	var id int64
+	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		repo, err := q.EnsurePublicRepository(ctx, queries.EnsurePublicRepositoryParams{Host: "github.com", Owner: owner, Name: name})
+		if err != nil {
+			return err
+		}
+		if id, err = q.InsertRun(ctx, queries.InsertRunParams{RepositoryID: repo.ID}); err != nil {
+			return err
+		}
+		_, err = s.river.InsertTx(ctx, tx, jobs.Generate{RunID: id}, nil)
+		return err
+	})
+	return id, err
+}
+
+// Run is a run as stored.
+func (s *Store) Run(ctx context.Context, id int64) (queries.Run, error) {
+	return s.q.GetRun(ctx, id)
+}
+
+// Start marks a queued run as running.
+func (s *Store) Start(ctx context.Context, id int64) error {
+	_, err := s.q.StartRun(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return fmt.Errorf("run %d is not queued", id)
+	}
+	return err
+}
+
+// Result is what a run produced.
+type Result struct {
+	Commit string // the commit documented
+	Engine string // the engine's build, archdoc.Build().Version
+	// Model is model.json exactly as the engine wrote it. Its hash is kept beside the JSONB, which
+	// does not keep bytes.
+	Model    []byte
+	Coverage []byte // optional
+	// SiteKey is where the site was uploaded. When the run turns out unchanged it is not kept, and
+	// the caller removes what it uploaded.
+	SiteKey string
+}
+
+// Outcome says what completing a run recorded.
+type Outcome struct {
+	// Changed is whether the run is a new version; when false, it recorded no model or site.
+	Changed bool
+	// Version is the run that holds the version: this run when Changed, else the latest one.
+	Version int64
+}
+
+// Complete records a running run's result. The repository is locked while the latest version is
+// compared, so two runs finishing together cannot both become the latest.
+func (s *Store) Complete(ctx context.Context, id int64, r Result) (Outcome, error) {
+	sum := sha256.Sum256(r.Model)
+	var m archdoc.Model
+	if err := json.Unmarshal(r.Model, &m); err != nil {
+		return Outcome{}, fmt.Errorf("run %d: the model does not decode: %w", id, err)
+	}
+	fingerprint, err := archdoc.Fingerprint(m)
+	if err != nil {
+		return Outcome{}, err
+	}
+
+	var out Outcome
+	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		run, err := q.GetRun(ctx, id)
+		if err != nil {
+			return err
+		}
+		if err := q.LockRepository(ctx, run.RepositoryID); err != nil {
+			return err
+		}
+		latest, err := q.LatestVersion(ctx, run.RepositoryID)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+
+		var n int64
+		if err == nil && latest.Fingerprint != nil && *latest.Fingerprint == fingerprint {
+			out = Outcome{Changed: false, Version: latest.ID}
+			n, err = q.RecordUnchanged(ctx, queries.RecordUnchangedParams{
+				ID: id, CommitSha: &r.Commit, Engine: &r.Engine,
+				ModelSha256: sum[:], Fingerprint: &fingerprint, SameAs: &latest.ID,
+			})
+		} else {
+			out = Outcome{Changed: true, Version: id}
+			n, err = q.RecordVersion(ctx, queries.RecordVersionParams{
+				ID: id, CommitSha: &r.Commit, Engine: &r.Engine,
+				Model: r.Model, Coverage: r.Coverage, ModelSha256: sum[:],
+				Fingerprint: &fingerprint, SiteKey: &r.SiteKey,
+			})
+		}
+		if err == nil && n == 0 {
+			err = fmt.Errorf("run %d is not running", id)
+		}
+		return err
+	})
+	return out, err
+}
+
+// Fail records why a queued or running run did not finish.
+func (s *Store) Fail(ctx context.Context, id int64, cause error) error {
+	msg := cause.Error()
+	n, err := s.q.FailRun(ctx, queries.FailRunParams{ID: id, Error: &msg})
+	if err == nil && n == 0 {
+		err = fmt.Errorf("run %d has already finished", id)
+	}
+	return err
+}
+
+// Versions are a repository's versions, newest first.
+func (s *Store) Versions(ctx context.Context, repository int64) ([]queries.VersionsRow, error) {
+	return s.q.Versions(ctx, repository)
+}

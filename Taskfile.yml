@@ -3,12 +3,13 @@ version: '3'
 
 tasks:
   setup:
-    desc: First start — Go workspace with the engine, modules, the storage bucket. Run by the Dev Container.
+    desc: First start — Go workspace with the engine, modules, the schema, the storage bucket. Run by the Dev Container.
     cmds:
       - task: wait
       - test -f go.work || go work init . ../archdoc
       - go mod download
       - cd ../archdoc && go mod download
+      - task: migrate
       - task: bucket
       - echo "ready — 'task api' starts the API; the worker is already running"
 
@@ -16,6 +17,28 @@ tasks:
     desc: Wait until Postgres answers.
     cmds:
       - until pg_isready -q -d "$DATABASE_URL"; do sleep 1; done
+
+  migrate:
+    desc: Apply every migration not yet applied (goose, db/migrations).
+    cmds:
+      - goose -dir db/migrations postgres "$DATABASE_URL" up
+
+  migrate-down:
+    desc: Undo the latest migration.
+    cmds:
+      - goose -dir db/migrations postgres "$DATABASE_URL" down
+
+  gen:
+    desc: Generate internal/queries from db/queries (sqlc).
+    cmds:
+      - sqlc generate
+
+  gen-check:
+    desc: Fail if internal/queries differs from what the SQL generates — CI runs it (step 8).
+    cmds:
+      - sqlc generate
+      - git diff --exit-code -- internal/queries
+      - test -z "$(git status --porcelain -- internal/queries)"
 
   bucket:
     desc: Create the bucket generated sites go into (SeaweedFS, S3-compatible).

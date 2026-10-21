@@ -26,6 +26,11 @@ sit here indefinitely.
 
 ## Open
 
+- [ ] Step 6: a fetched engine embeds only `web/host/dist/.gitkeep`, so `ExportSite` from the module
+  would have no app. The worker needs the engine's built app — a release that ships it, or a build
+  against the sibling checkout with the frontend built — 2026-10-21
+- [ ] The platform pins the engine at a commit (`v0.0.0-20261021100957-788ed5b137b1`); move to
+  `v0.1.0` when step 3 tags it — 2026-10-21
 - [ ] Sentry is not wired yet — the plan's step 4 asks for it from the start, off with no DSN. Add it
   with step 6, when there are jobs whose errors matter — 2026-10-21
 - [ ] The workspace's `psql` is Debian's 15 against Postgres 18: it connects, but a matching client

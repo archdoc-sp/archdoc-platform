@@ -67,6 +67,8 @@ task api       the API on :8080, in the terminal — breakpoints work
 task health    is the API up, and does it reach Postgres
 task test      gofmt, vet, the tests
 task psql      a Postgres prompt
+task migrate   apply new migrations — task migrate-down undoes the latest
+task gen       regenerate internal/queries after changing db/queries
 ```
 
 `task setup` writes `go.work`, linking this module to the engine beside it; it is not committed. The

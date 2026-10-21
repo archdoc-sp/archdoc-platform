@@ -1,0 +1,24 @@
+# Type-safe Go from plain SQL (platform-plan §1): `task gen` writes internal/queries; `task gen-check`
+# fails when what is committed differs from what the SQL generates.
+version: "2"
+sql:
+  - engine: postgresql
+    # Our migrations only, in order — River's tables are River's, queried through River.
+    schema:
+      - db/migrations/00001_repositories_runs.sql
+    queries: db/queries
+    gen:
+      go:
+        package: queries
+        out: internal/queries
+        sql_package: pgx/v5
+        emit_pointers_for_null_types: true
+        overrides:
+          - db_type: timestamptz
+            go_type: time.Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: time
+              type: Time
+              pointer: true

@@ -1,0 +1,227 @@
+package store_test
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"errors"
+	"slices"
+	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/cruzambrociogl/archdoc"
+
+	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
+	"github.com/cruzambrociogl/archdoc-platform/internal/store"
+	"github.com/cruzambrociogl/archdoc-platform/internal/testdb"
+)
+
+// shop is a small model built through the engine's own types; line places its citations.
+func shop(api string, line int) archdoc.Model {
+	cite := archdoc.Provenance{File: "docker-compose.yml", Line: line}
+	return archdoc.Model{
+		Name:   "shop",
+		Source: "docker-compose.yml",
+		Nodes: []archdoc.Node{
+			{ID: "api", Name: api, Kind: archdoc.Component, Prov: cite},
+			{ID: "db", Name: "db", Kind: archdoc.Component, Prov: cite},
+		},
+		Edges: []archdoc.Edge{{From: "api", To: "db", Label: "reads and writes", Prov: []archdoc.Provenance{cite}}},
+	}
+}
+
+// encoded is the model as the engine writes model.json.
+func encoded(t *testing.T, m archdoc.Model) []byte {
+	t.Helper()
+	b, err := m.JSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// requested is a running run of the shop's repository.
+func requested(t *testing.T, s *store.Store) int64 {
+	t.Helper()
+	ctx := context.Background()
+	id, err := s.Request(ctx, "acme", "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Start(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func complete(t *testing.T, s *store.Store, id int64, model []byte) store.Outcome {
+	t.Helper()
+	out, err := s.Complete(context.Background(), id, store.Result{
+		Commit: "0123abc", Engine: "test", Model: model, SiteKey: "sites/test",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func newStore(t *testing.T) (*store.Store, *pgxpool.Pool) {
+	t.Helper()
+	pool := testdb.New(t)
+	s, err := store.New(pool)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s, pool
+}
+
+// A run is never without its job: the request enqueues it in the same transaction, and when the
+// job cannot be enqueued, no run is left behind.
+func TestARunAndItsJobAreOneTransaction(t *testing.T) {
+	ctx := context.Background()
+	s, db := newStore(t)
+
+	id, err := s.Request(ctx, "acme", "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// xmin is the transaction that wrote a row: the run and its job must share one.
+	var runTx, jobTx []string
+	if err := db.QueryRow(ctx, `SELECT array_agg(xmin::text) FROM runs WHERE id = $1`, id).Scan(&runTx); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow(ctx, `SELECT array_agg(xmin::text) FROM river_job WHERE kind = 'generate' AND (args->>'run_id')::bigint = $1`, id).Scan(&jobTx); err != nil {
+		t.Fatal(err)
+	}
+	if len(jobTx) != 1 {
+		t.Fatalf("run %d has %d generate jobs, want 1", id, len(jobTx))
+	}
+	if !slices.Equal(runTx, jobTx) {
+		t.Errorf("the run was written in transaction %v, its job in %v", runTx, jobTx)
+	}
+
+	if _, err := db.Exec(ctx, `DROP TABLE river_job CASCADE`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Request(ctx, "acme", "other"); err == nil {
+		t.Fatal("the request succeeded with no job table")
+	}
+	var runs int
+	if err := db.QueryRow(ctx, `SELECT count(*) FROM runs`).Scan(&runs); err != nil {
+		t.Fatal(err)
+	}
+	if runs != 1 {
+		t.Errorf("%d runs after the failed request, want the 1 from before", runs)
+	}
+}
+
+// A public repository is one row, whatever case it was pasted in: its result is a cache shared by
+// everyone who asks.
+func TestAPublicRepositoryIsOneRowWhateverItsCase(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+
+	a, err := s.Request(ctx, "Immich-App", "Immich")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := s.Request(ctx, "immich-app", "immich")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ra, _ := s.Run(ctx, a)
+	rb, _ := s.Run(ctx, b)
+	if ra.RepositoryID != rb.RepositoryID {
+		t.Errorf("one repository, two rows: %d and %d", ra.RepositoryID, rb.RepositoryID)
+	}
+}
+
+// The JSONB is not the bytes the engine wrote, so the stored hash is of those bytes — and the
+// stored fingerprint is the engine's own.
+func TestAStoredModelKeepsTheHashOfTheEnginesBytes(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+	m := shop("api", 3)
+	written := encoded(t, m)
+
+	id := requested(t, s)
+	complete(t, s, id, written)
+	run, err := s.Run(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if bytes.Equal(run.Model, written) {
+		t.Fatal("the JSONB came back as the bytes written; the hash beside it would be unneeded")
+	}
+	if sum := sha256.Sum256(written); !bytes.Equal(run.ModelSha256, sum[:]) {
+		t.Errorf("model_sha256 is %x, want the hash of the bytes written, %x", run.ModelSha256, sum)
+	}
+	want, _ := archdoc.Fingerprint(m)
+	if run.Fingerprint == nil || *run.Fingerprint != want {
+		t.Errorf("fingerprint is %v, want the engine's %s", run.Fingerprint, want)
+	}
+}
+
+// A run that changes nothing records nothing: a moved citation is the same version, and points at
+// it; a renamed service is a new one. An architecture that comes back after a change is a new
+// version again, as in the engine's history.
+func TestARunThatChangesNothingRecordsNothing(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+
+	first := requested(t, s)
+	if out := complete(t, s, first, encoded(t, shop("api", 3))); !out.Changed {
+		t.Fatal("the first run recorded no version")
+	}
+
+	moved := requested(t, s)
+	out := complete(t, s, moved, encoded(t, shop("api", 4)))
+	if out.Changed || out.Version != first {
+		t.Fatalf("a moved citation: %+v, want unchanged, version %d", out, first)
+	}
+	run, _ := s.Run(ctx, moved)
+	if run.Status != queries.RunStatusUnchanged || run.Model != nil || run.SiteKey != nil {
+		t.Errorf("the unchanged run recorded something: status %s, model %d bytes, site %v", run.Status, len(run.Model), run.SiteKey)
+	}
+
+	renamed := requested(t, s)
+	if out := complete(t, s, renamed, encoded(t, shop("gateway", 3))); !out.Changed {
+		t.Error("a renamed service was not a new version")
+	}
+	back := requested(t, s)
+	if out := complete(t, s, back, encoded(t, shop("api", 3))); !out.Changed {
+		t.Error("the architecture coming back was not a new version")
+	}
+
+	versions, err := s.Versions(ctx, run.RepositoryID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []int64
+	for _, v := range versions {
+		got = append(got, v.ID)
+	}
+	if want := []int64{back, renamed, first}; !slices.Equal(got, want) {
+		t.Errorf("versions %v, want %v", got, want)
+	}
+}
+
+// A run finishes once: completing or failing it again is an error, not a second result.
+func TestARunFinishesOnce(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+
+	id := requested(t, s)
+	complete(t, s, id, encoded(t, shop("api", 3)))
+	if _, err := s.Complete(ctx, id, store.Result{Commit: "c", Engine: "e", Model: encoded(t, shop("other", 3)), SiteKey: "k"}); err == nil {
+		t.Error("a done run was completed again")
+	}
+	if err := s.Fail(ctx, id, errors.New("late")); err == nil {
+		t.Error("a done run was failed afterwards")
+	}
+	if err := s.Start(ctx, id); err == nil {
+		t.Error("a done run was started again")
+	}
+}

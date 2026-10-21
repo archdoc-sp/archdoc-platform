@@ -12,12 +12,12 @@ Last updated: 2026-10-21
 
 ## Where this stands — 21 Oct 2026
 
-The platform's development environment is built (step 4), as are the engine's public API (step 1) and the shared app (step 2); the platform's features are not. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
+The platform's development environment and data foundation are built (steps 4–5), as are the engine's public API (step 1) and the shared app (step 2); the platform's features are not. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
 the design is done enough to build from (`../archdoc/docs/platform-surface.md` §13, after round 5).
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** step 5, the data foundation — here. Steps 1, 2 and 4 are done; step 3 is deferred by choice.
+**Next:** step 6, one request end to end — here. Steps 1, 2, 4 and 5 are done; step 3 is deferred by choice.
 
 ---
 
@@ -29,7 +29,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | 2 | The shared app — every page, one adapter per place | `archdoc` | `✓` | 21 Oct. `@archdoc/app` + host; Source with local and published adapters; capabilities replace the published flag. Structure only — the §4 redesign is feature work after the freeze |
 | 3 | The engine, licensed and tagged | `archdoc` | `·` | **Deferred by choice (21 Oct)** — taken up later; nothing after it depends on it. Already public; FSL, README, `v0.1.0` remain |
 | 4 | The platform repository and the development environment | `archdoc-platform` | `✓` | 21 Oct. Opened in VS Code: the stack, the fail-closed worker lockdown, `task setup`, the API's health, git through the forwarded SSH agent |
-| 5 | The data foundation | `archdoc-platform` | `·` | |
+| 5 | The data foundation | `archdoc-platform` | `✓` | 21 Oct. `repositories`, `runs`, River's tables; run and job in one transaction; two hashes per model (`decisions.md`); tests on cloned databases. `sqlc` without diff runs in CI from step 8 |
 | 6 | One request, end to end | `archdoc-platform` | `·` | |
 | 7 | The platform web app | `archdoc-platform` | `·` | |
 | 8 | Continuous integration — all three | all | `·` | The engine has CI today; the platform and the website do not |

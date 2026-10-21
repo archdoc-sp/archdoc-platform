@@ -252,7 +252,7 @@ network. Opening the repository in VS Code ("Reopen in Container") starts them a
 **Done when:** on a machine with only Docker and VS Code, cloning the three repositories and opening
 the platform in its Dev Container gives a running API, worker and database with no other step; the
 worker cannot reach any host but GitHub; nothing in the repository is a secret. *Seeding moves to
-step 5, with the tables it fills.*
+step 6: it needs the pipeline that fills the tables.*
 
 **As built (21 Oct):** the egress proxy is Tinyproxy, deny by default. The worker checks its lockdown
 before it starts — GitHub through the proxy; any other host refused; no route around the proxy by
@@ -273,11 +273,15 @@ Only the tables the first slice needs. Accounts, organisations and billing wait 
 Five rules, set now because each is costly to retrofit:
 
 - **`JSONB` does not keep bytes.** Postgres reorders keys and drops whitespace, so what comes back
-  is not the file the engine wrote and AC-7 cannot be checked against it. The **fingerprint** is a
-  hash of the engine's original bytes, stored beside the `JSONB` — it is what identifies a model and
-  what tells two runs apart. The raw `model.json` also goes to object storage, for the exact file.
+  is not the file the engine wrote and AC-7 cannot be checked against it. Two hashes are stored
+  beside the `JSONB`, each with one job (amended 21 Oct, `decisions.md`): **`model_sha256`**, of the
+  engine's original bytes, proves a stored file is the one written; the **fingerprint** is the
+  engine's own (`archdoc.Fingerprint`, F-50) — a hash of the architecture, not the encoding — and
+  decides versions. The raw `model.json` also goes to object storage, for the exact file.
 - **A run that changes nothing records nothing** — the engine's rule (`decisions.md`, 2026-09-10),
-  carried over: the platform's versions of a repository are its runs with distinct fingerprints.
+  carried over: a run whose fingerprint is the latest version's records no model or site, only
+  which version it is. Versions are compared as the engine's history compares them, so local and
+  hosted agree on what a version is.
 - **A run and its job are created in one transaction.** Insert the `runs` row and enqueue the River
   job together — never a run with no job, never a job with no run. This is why the queue lives in
   Postgres; it is the pattern for every job from the first one.
@@ -291,7 +295,18 @@ Five rules, set now because each is costly to retrofit:
   elements, edges, citations — rebuilt from the `JSONB`, never edited directly.
 
 **Done when:** migrations apply up and down cleanly; sqlc generates without diff in CI; a stored
-model's fingerprint matches the hash of the bytes the engine wrote.
+model's `model_sha256` matches the hash of the bytes the engine wrote, and its fingerprint the
+engine's.
+
+**As built (21 Oct):** `repositories` and `runs` (`db/migrations/00001`), River's tables generated
+by its own CLI into a goose migration (`00002`, River's migration table left out), queries through
+sqlc into `internal/queries`. `internal/store` holds the five rules' code: a request writes the run
+and its job in one transaction; completing a run hashes the bytes, takes the engine's fingerprint,
+and — with the repository locked — records a new version or an unchanged run pointing at the
+latest. The runs' states are constraints in the table, not only in code. Tests run each on a fresh
+database cloned from a migrated template (`internal/testdb`); each rule was broken on purpose to see
+its test fail. `sqlc` without diff is `task gen-check`; CI runs it from step 8. The platform pins
+the engine at a commit until `v0.1.0` (step 3).
 
 ### Step 6 — One request, end to end
 
