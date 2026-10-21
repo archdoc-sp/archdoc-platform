@@ -14,7 +14,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
  && GOBIN=/usr/local/bin go install github.com/air-verse/air@v1.67.4 \
  && useradd --uid 1000 --create-home worker \
  && mkdir -p /go/pkg/mod /cache && chown -R worker:worker /go/pkg/mod /cache
-ENV GOPROXY=off GOFLAGS=-mod=mod GOCACHE=/cache/go-build HOME=/tmp
+# GOWORK=off: the worker builds this module alone, as in production — never the go.work that
+# `task setup` writes into the shared source to link the engine.
+ENV GOPROXY=off GOFLAGS=-mod=mod GOWORK=off GOCACHE=/cache/go-build HOME=/tmp
 USER worker
 CMD ["air", "-c", ".air.worker.toml"]
 
