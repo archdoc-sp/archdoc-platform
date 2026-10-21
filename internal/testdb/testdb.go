@@ -1,7 +1,7 @@
 // Package testdb gives each test a database of its own (docs/testing.md): cloned from a template
 // that has every migration applied, so tests are isolated and quick — a clone copies files rather
 // than replaying migrations. The template is named after the migrations' contents, so a changed
-// migration builds a new one instead of testing against a stale schema.
+// migration builds a new one instead of testing against a stale schema, and removes the old.
 package testdb
 
 import (
@@ -103,7 +103,7 @@ func ensureTemplate(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	name := "archdoc_test_" + hex.EncodeToString(h.Sum(nil))[:12]
+	name := "archdoc_template_" + hex.EncodeToString(h.Sum(nil))[:12]
 
 	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock(hashtext('archdoc_test_template'))"); err != nil {
 		return "", err
@@ -129,8 +129,25 @@ func ensureTemplate(ctx context.Context) (string, error) {
 	if err := Migrate(ctx, target, false); err != nil {
 		return "", fmt.Errorf("migrating the test template: %w", err)
 	}
-	_, err = conn.Exec(ctx, "ALTER DATABASE "+pgx.Identifier{building}.Sanitize()+" RENAME TO "+pgx.Identifier{name}.Sanitize())
-	return name, err
+	if _, err := conn.Exec(ctx, "ALTER DATABASE "+pgx.Identifier{building}.Sanitize()+" RENAME TO "+pgx.Identifier{name}.Sanitize()); err != nil {
+		return "", err
+	}
+
+	// Templates of earlier migrations are stale now; clones of them, being tests', go with them.
+	rows, err := conn.Query(ctx, "SELECT datname FROM pg_database WHERE datname LIKE 'archdoc\\_template\\_%' AND datname <> $1", name)
+	if err != nil {
+		return "", err
+	}
+	stale, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return "", err
+	}
+	for _, old := range stale {
+		if _, err := conn.Exec(ctx, "DROP DATABASE "+pgx.Identifier{old}.Sanitize()+" WITH (FORCE)"); err != nil {
+			return "", err
+		}
+	}
+	return name, nil
 }
 
 // create makes a database with a random name, and drops it when the test ends.
