@@ -26,6 +26,9 @@ sit here indefinitely.
 
 ## Open
 
+- [ ] The engine is public, and its `main` — the branch GitHub shows visitors — is still the
+  "Initial commit", 230 commits behind `develop`. A pull request `develop` → `main` publishes it;
+  with step 3 (licence, tag) or before — the user's call — 2026-10-21
 - [ ] CI: the Compose checks done by hand — the worker's limits, the browser walk-through — become
   jobs running the stack (`docs/testing.md`), when CI time allows — 2026-10-21
 - [ ] Rulesets on `main` in all three repositories (README, "CI"): the engine's is free, being
