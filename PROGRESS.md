@@ -1,0 +1,57 @@
+# Progress — the platform, and the plan across the three repositories
+
+Tracked against `docs/platform-plan.md`: its steps (§3) and its exit criteria (§5), which lift the
+engine's feature freeze. Steps 1–3 are done in the engine repository; this file tracks all nine,
+because the plan spans all three.
+
+**Status key:** `·` not started · `~` in progress · `✓` done
+
+Last updated: 2026-10-21
+
+---
+
+## Where this stands — 21 Oct 2026
+
+Nothing is built. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
+the design is done enough to build from (`../archdoc/docs/platform-surface.md` §13, after round 5).
+The three repositories exist, are siblings in one folder, and keep the same records
+(`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
+
+**Next:** step 1, the engine's public API — in `../archdoc`.
+
+---
+
+## Steps
+
+| # | Step | Repository | Status | Note |
+|---|---|---|---|---|
+| 1 | The engine's public API | `archdoc` | `·` | Includes the `internal/archdoc` → `internal/core` rename (proposed) |
+| 2 | The shared app — every page, one adapter per place | `archdoc` | `·` | Every page in the app (decided 21 Oct) |
+| 3 | The engine, licensed and tagged | `archdoc` | `·` | Already public; FSL, README, `v0.1.0` remain |
+| 4 | The platform repository and the development environment | `archdoc-platform` | `~` | Repository, records and `scripts/workspace.sh` exist; the Dev Container does not |
+| 5 | The data foundation | `archdoc-platform` | `·` | |
+| 6 | One request, end to end | `archdoc-platform` | `·` | |
+| 7 | The platform web app | `archdoc-platform` | `·` | |
+| 8 | Continuous integration — all three | all | `·` | The engine has CI today; the platform and the website do not |
+| 9 | Project context | all | `~` | The record system of `WORKSPACE.md` §3 is in place; the definition and vision are not yet amended |
+
+## Exit criteria — when the freeze lifts (`docs/platform-plan.md` §5)
+
+| # | Criterion | Status |
+|---|---|---|
+| 1 | The CLI runs on the engine's public API, output byte-identical | `·` |
+| 2 | Local, published and platform are one shared app, each through its adapter | `·` |
+| 3 | The engine repository is public, FSL-licensed and tagged | `~` public; not licensed or tagged |
+| 4 | The platform's Dev Container runs the whole stack with no other step | `·` |
+| 5 | Pasting a public repository's URL shows its documentation, end to end | `·` |
+| 6 | CI green and enforcing in all three repositories | `·` |
+| 7 | Each repository has its own context; the definition and vision amended | `~` |
+
+## Open questions
+
+The plan's own list is `docs/platform-plan.md` §6. Raised since, not yet there:
+
+| Question | Where it is decided |
+|---|---|
+| Git inside the Dev Container: the host's SSH config mounted read-only, or HTTPS through `gh` | Step 4 |
+| The `gh` CLI on this machine is signed in as an account that cannot see the private repositories | Before step 8 needs pull requests |
