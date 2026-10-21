@@ -27,6 +27,7 @@ RUN useradd --uid 1000 --create-home --shell /bin/bash dev \
  && echo "dev ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/dev \
  && mkdir -p /go/pkg/mod /home/dev/.cache /home/dev/.ssh /cache \
       /workspaces/archdoc/web/node_modules /workspaces/archdoc/web/host/node_modules \
+      /workspaces/archdoc-platform/web/node_modules \
  && chown -R dev:dev /go /home/dev /cache /workspaces
 ENV GOCACHE=/cache/go-build
 # A login shell — which VS Code's terminal is — rebuilds PATH from /etc/profile and would drop Go's.

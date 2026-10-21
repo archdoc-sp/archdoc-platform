@@ -32,8 +32,11 @@ UPDATE runs SET status = 'unchanged', finished_at = now(),
 WHERE id = @id AND status = 'running';
 
 -- name: FailRun :execrows
-UPDATE runs SET status = 'failed', finished_at = now(), error = @error
+UPDATE runs SET status = 'failed', finished_at = now(), error = @error, failure = @failure
 WHERE id = @id AND status IN ('queued', 'running');
+
+-- name: SetPhase :exec
+UPDATE runs SET phase = @phase WHERE id = @id AND status = 'running';
 
 -- name: Versions :many
 -- A repository's versions, newest first: its runs that recorded a model.
@@ -58,8 +61,9 @@ LIMIT 1;
 
 -- name: ViewRun :one
 -- A run as the API shows it, with the site of the version it is, once it is one.
-SELECT r.id, r.status, r.commit_sha, r.error, r.queued_at, r.started_at, r.finished_at,
-    repo.url AS repository, v.id AS version, v.site_key
+SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at,
+    r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
+    v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'

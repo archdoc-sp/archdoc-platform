@@ -70,12 +70,18 @@ task psql      a Postgres prompt
 task migrate   apply new migrations — task migrate-down undoes the latest
 task gen       regenerate internal/queries after changing db/queries
 
-task run -- https://github.com/owner/name    document a repository (the API must be running)
+task web       the web app on :5173 — open http://localhost:5173 (with task api beside it)
+task run -- https://github.com/owner/name    document a repository from the terminal (the API must be running)
 task status -- 15                             a run: status, commit, error, and its site once done
 task status                                   the latest run
 task seed      queue the gallery's repositories again, skipping any documented or on the way
 task engine-app  rebuild the engine's web app, after changing ../archdoc/web
 ```
+
+**The web app** (`web/`): paste a link at `localhost:5173`, follow the run, and read the result —
+the generated site, embedded from its own origin. The website's link box will open
+`/new?repo=<link>`. It looks like the shared app because it uses its styles; it is not it yet
+(`docs/decisions.md`, 21 Oct). `task web-check` typechecks and builds it.
 
 **A run, end to end.** `task run` asks the API; the worker resolves the default branch's commit,
 clones exactly that commit, runs the engine, uploads the site and stores the model — and deletes the

@@ -10,6 +10,95 @@ import (
 	"time"
 )
 
+type RunFailure string
+
+const (
+	RunFailureNotFound RunFailure = "not_found"
+	RunFailureTooBig   RunFailure = "too_big"
+	RunFailureTimedOut RunFailure = "timed_out"
+	RunFailureStopped  RunFailure = "stopped"
+	RunFailureFailed   RunFailure = "failed"
+)
+
+func (e *RunFailure) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = RunFailure(s)
+	case string:
+		*e = RunFailure(s)
+	default:
+		return fmt.Errorf("unsupported scan type for RunFailure: %T", src)
+	}
+	return nil
+}
+
+type NullRunFailure struct {
+	RunFailure RunFailure
+	Valid      bool // Valid is true if RunFailure is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullRunFailure) Scan(value interface{}) error {
+	if value == nil {
+		ns.RunFailure, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.RunFailure.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullRunFailure) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.RunFailure), nil
+}
+
+type RunPhase string
+
+const (
+	RunPhaseResolving  RunPhase = "resolving"
+	RunPhaseCloning    RunPhase = "cloning"
+	RunPhaseGenerating RunPhase = "generating"
+	RunPhaseStoring    RunPhase = "storing"
+)
+
+func (e *RunPhase) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = RunPhase(s)
+	case string:
+		*e = RunPhase(s)
+	default:
+		return fmt.Errorf("unsupported scan type for RunPhase: %T", src)
+	}
+	return nil
+}
+
+type NullRunPhase struct {
+	RunPhase RunPhase
+	Valid    bool // Valid is true if RunPhase is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullRunPhase) Scan(value interface{}) error {
+	if value == nil {
+		ns.RunPhase, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.RunPhase.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullRunPhase) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.RunPhase), nil
+}
+
 type RunStatus string
 
 const (
@@ -123,4 +212,6 @@ type Run struct {
 	Fingerprint  *string
 	SiteKey      *string
 	SameAs       *int64
+	Phase        *RunPhase
+	Failure      *RunFailure
 }

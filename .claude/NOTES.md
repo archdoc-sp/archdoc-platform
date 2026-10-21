@@ -26,6 +26,12 @@ sit here indefinitely.
 
 ## Open
 
+- [ ] After the freeze: Start and the run screen move into `@archdoc/app` with the §4 redesign
+  (`decisions.md`, 21 Oct) — and with them, Start's "already generated at this commit" shortcut and
+  the live narrative of what the engine finds, which needs progress from the engine (6.17) —
+  2026-10-21
+- [ ] The run screen shows "Fetching the code" without the commit: the commit is recorded only when
+  the run completes. Recording it when resolved would let the screen name it — 2026-10-21
 - [→ docs/platform-plan.md §6 q7] The engine's web app in production — a fetched engine has only a
   placeholder; locally answered by `go.work` and `task setup` — 2026-10-21
 - [ ] The platform pins the engine at a commit (`v0.0.0-20261021100957-788ed5b137b1`); move to
@@ -34,9 +40,8 @@ sit here indefinitely.
   in step 6: the worker cannot reach Sentry — its only way out is GitHub. Either the proxy allows the
   Sentry ingest host (a second allowed destination), or the worker's errors reach Sentry through the
   API (the run's error is already in Postgres). Decide before wiring it — 2026-10-21
-- [ ] A link to a repository that does not exist still creates its `repositories` row (the run then
-  fails, "not found"). Harmless now; check existence before inserting when the app has a Start
-  screen (step 7) — 2026-10-21
+- [x] A link to a repository that does not exist no longer creates its row: the API asks GitHub first
+  (step 7) — 2026-10-21
 - [ ] The production worker image has no `/clones` owned by its user, and no engine app (§6 q7) —
   fix with the image in step 8 — 2026-10-21
 - [ ] The workspace's `psql` is Debian's 15 against Postgres 18: it connects, but a matching client

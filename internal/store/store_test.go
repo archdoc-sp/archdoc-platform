@@ -218,7 +218,7 @@ func TestARunFinishesOnce(t *testing.T) {
 	if _, err := s.Complete(ctx, id, store.Result{Commit: "c", Engine: "e", Model: encoded(t, shop("other", 3)), SiteKey: "k"}); err == nil {
 		t.Error("a done run was completed again")
 	}
-	if err := s.Fail(ctx, id, errors.New("late")); err == nil {
+	if err := s.Fail(ctx, id, store.Failed, errors.New("late")); err == nil {
 		t.Error("a done run was failed afterwards")
 	}
 	if err := s.Start(ctx, id); err == nil {
@@ -264,7 +264,7 @@ func TestAStoredResultIsReusedAtItsCommitByItsEngine(t *testing.T) {
 			t.Errorf("%s by %s: %+v, want version %d, unchanged", c.commit, c.engine, out, first)
 		}
 		if !ok {
-			s.Fail(ctx, id, errors.New("not reused"))
+			s.Fail(ctx, id, store.Failed, errors.New("not reused"))
 		}
 	}
 }
@@ -281,7 +281,7 @@ func TestCoveredIgnoresFailedRuns(t *testing.T) {
 	if covered, _ := s.Covered(ctx, "ACME", "Shop"); !covered {
 		t.Error("a queued run did not cover its repository")
 	}
-	s.Fail(ctx, id, errors.New("broken"))
+	s.Fail(ctx, id, store.Failed, errors.New("broken"))
 	if covered, _ := s.Covered(ctx, "acme", "shop"); covered {
 		t.Error("a failed run covered its repository")
 	}

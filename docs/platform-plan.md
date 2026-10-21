@@ -372,6 +372,27 @@ nothing new. Choices the plan left open (`decisions.md`, 21 Oct):
 
 **Done when:** the step 6 flow works through the browser, not only through the API.
 
+**As built (21 Oct):** `web/` — Vite, React, TypeScript, TanStack Router and Query — on the shared
+app's tokens, fonts and base styles (`@archdoc/app/styles/*`, linked from the engine beside it).
+Where the screens live was decided against step 2's "the platform adds no pages" (`decisions.md`,
+21 Oct): here for now, into the shared app with its redesign after the freeze.
+
+- **Start** (`/`, `/new?repo=…`) answers at once: not a GitHub link; not found or private — the API
+  asks GitHub before recording anything; otherwise → the run.
+- **The run** (`/runs/{id}`) says what it is doing — waiting, finding the commit, fetching the code,
+  reading it, publishing — and, when finished, the result or which designed failure: not found, too
+  big, timed out (and what it was doing), interrupted, failed. Runs carry a phase and a failure
+  *kind*, so no screen parses a message.
+- **The result** embeds the site from its own origin, sandboxed without top navigation, with a link
+  to open it in its own tab. An unchanged run says whose commit the documentation is from.
+- Verified in headless Chromium: every state above, and Mastodon end to end, its site rendering in
+  the frame; no page errors. Radix is not used yet: nothing here needs it.
+
+Not yet, from `platform-surface.md` §5.1–5.2: "already generated at this commit → straight to the
+result" (a reused run is near-instant, but still a run); the live narrative of what the engine has
+found (the engine reports no progress, 6.17); "stack not read yet"; sign-in for private
+repositories. How production serves the app is step 9's.
+
 ### Step 8 — Continuous integration
 
 - **Engine:** as today — gofmt, vet, build, race tests, the network boundary — plus the API example

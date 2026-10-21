@@ -9,7 +9,7 @@
   "forwardPorts": [8080, 5173, "seaweedfs:8333"],
   "portsAttributes": {
     "8080": { "label": "API" },
-    "5173": { "label": "App (Vite)" },
+    "5173": { "label": "Web app — task web" },
     "seaweedfs:8333": { "label": "Generated sites" }
   },
   "postCreateCommand": "task setup",

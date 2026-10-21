@@ -71,7 +71,7 @@ func (w *Worker) Work(ctx context.Context, job *river.Job[jobs.Generate]) error 
 		// A worker stopped partway — killed, or out of memory — and River gave the job back.
 		err := errors.New("the worker stopped partway through; ask again")
 		w.cleanUp(id, log)
-		w.Store.Fail(ctx, id, err)
+		w.Store.Fail(ctx, id, store.Stopped, err)
 		return river.JobCancel(err)
 	case j.Status != queries.RunStatusQueued:
 		return river.JobCancel(fmt.Errorf("run %d is %s, not queued", id, j.Status))
@@ -85,14 +85,20 @@ func (w *Worker) Work(ctx context.Context, job *river.Job[jobs.Generate]) error 
 	defer cancel()
 	out, err := w.run(limited, j, log)
 	if err != nil {
+		kind := store.Failed
+		var tooBig github.ErrTooLarge
 		switch {
 		case ctx.Err() != nil:
-			err = errors.New("the worker was stopped partway through; ask again")
+			kind, err = store.Stopped, errors.New("the worker was stopped partway through; ask again")
 		case errors.Is(limited.Err(), context.DeadlineExceeded):
-			err = fmt.Errorf("the run took longer than its %s limit", w.Limits.Time)
+			kind, err = store.TimedOut, fmt.Errorf("the run took longer than its %s limit", w.Limits.Time)
+		case errors.Is(err, github.ErrNotFound):
+			kind = store.NotFound
+		case errors.As(err, &tooBig):
+			kind = store.TooBig
 		}
 		w.cleanUp(id, log)
-		if ferr := w.Store.Fail(context.WithoutCancel(ctx), id, err); ferr != nil {
+		if ferr := w.Store.Fail(context.WithoutCancel(ctx), id, kind, err); ferr != nil {
 			log.Error("could not record the failure", "error", ferr.Error())
 		}
 		log.Info("run failed", "error", err.Error(), "took", since(started))
@@ -107,6 +113,7 @@ func (w *Worker) Timeout(*river.Job[jobs.Generate]) time.Duration { return w.Lim
 
 func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.Outcome, error) {
 	repo := github.Repo{Owner: j.Owner, Name: j.Name}
+	w.phase(ctx, j.Run, store.Resolving, log)
 	if size, ok, err := github.Size(ctx, repo); err != nil {
 		return store.Outcome{}, err
 	} else if ok && size > w.Limits.Reported {
@@ -132,17 +139,22 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 		return store.Outcome{}, err
 	}
 	defer os.RemoveAll(scratch)
-	dir := filepath.Join(scratch, "repo")
+	// The engine names the system after its directory, so the clone takes the repository's name —
+	// safe as a path: github.Parse admits only letters, digits, '.', '-' and '_', and never "." or "..".
+	dir := filepath.Join(scratch, j.Name)
+	w.phase(ctx, j.Run, store.Cloning, log)
 	phase := time.Now()
 	if err := github.Clone(ctx, repo, commit, dir, w.Limits.Clone); err != nil {
 		return store.Outcome{}, err
 	}
 	log.Info("cloned", "commit", commit, "took", since(phase))
+	w.phase(ctx, j.Run, store.Generating, log)
 	phase = time.Now()
 	if err := runEngine(ctx, dir); err != nil {
 		return store.Outcome{}, err
 	}
 	log.Info("generated", "took", since(phase))
+	w.phase(ctx, j.Run, store.Storing, log)
 
 	model, err := os.ReadFile(filepath.Join(dir, modelFile))
 	if err != nil {
@@ -169,6 +181,14 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 		err = w.Sites.Remove(ctx, prefix)
 	}
 	return out, err
+}
+
+// phase records where the run is, for the Generating screen. A failure to record it is logged, not
+// fatal: the run itself is unaffected.
+func (w *Worker) phase(ctx context.Context, id int64, p store.Phase, log *slog.Logger) {
+	if err := w.Store.SetPhase(ctx, id, p); err != nil {
+		log.Error("could not record the phase", "phase", string(p), "error", err.Error())
+	}
 }
 
 // cleanUp removes whatever a run had uploaded. The clone goes with its scratch directory.

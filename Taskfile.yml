@@ -9,6 +9,7 @@ tasks:
       - go mod download
       - cd ../archdoc && go mod download
       - task: engine-app
+      - task: web-install
       - task: migrate
       - task: bucket
       # Last: the worker waits for go.work, so it builds only once everything above is in place.
@@ -26,6 +27,24 @@ tasks:
     dir: ../archdoc/web
     cmds:
       - npm ci --no-audit --no-fund
+      - npm run build
+
+  web-install:
+    desc: Install the web app's packages (web/), into the container's own node_modules.
+    dir: web
+    cmds:
+      - npm ci --no-audit --no-fund
+
+  web:
+    desc: The web app on :5173, with the API behind /api — run task api beside it.
+    dir: web
+    cmds:
+      - npm run dev
+
+  web-check:
+    desc: Typecheck and build the web app — CI runs it (step 8).
+    dir: web
+    cmds:
       - npm run build
 
   seed:

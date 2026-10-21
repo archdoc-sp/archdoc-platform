@@ -8,3 +8,7 @@ go.work
 go.work.sum
 # air's build output
 tmp/
+
+# The web app (step 7): its packages live in a container volume; its build is made, never kept.
+web/node_modules/
+web/dist/

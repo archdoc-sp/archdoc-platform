@@ -11,17 +11,18 @@ import (
 )
 
 const failRun = `-- name: FailRun :execrows
-UPDATE runs SET status = 'failed', finished_at = now(), error = $1
-WHERE id = $2 AND status IN ('queued', 'running')
+UPDATE runs SET status = 'failed', finished_at = now(), error = $1, failure = $2
+WHERE id = $3 AND status IN ('queued', 'running')
 `
 
 type FailRunParams struct {
-	Error *string
-	ID    int64
+	Error   *string
+	Failure *RunFailure
+	ID      int64
 }
 
 func (q *Queries) FailRun(ctx context.Context, arg FailRunParams) (int64, error) {
-	result, err := q.db.Exec(ctx, failRun, arg.Error, arg.ID)
+	result, err := q.db.Exec(ctx, failRun, arg.Error, arg.Failure, arg.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -29,7 +30,7 @@ func (q *Queries) FailRun(ctx context.Context, arg FailRunParams) (int64, error)
 }
 
 const getRun = `-- name: GetRun :one
-SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as FROM runs WHERE id = $1
+SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure FROM runs WHERE id = $1
 `
 
 func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
@@ -51,6 +52,8 @@ func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
 		&i.Fingerprint,
 		&i.SiteKey,
 		&i.SameAs,
+		&i.Phase,
+		&i.Failure,
 	)
 	return i, err
 }
@@ -209,6 +212,20 @@ func (q *Queries) RunForJob(ctx context.Context, id int64) (RunForJobRow, error)
 	return i, err
 }
 
+const setPhase = `-- name: SetPhase :exec
+UPDATE runs SET phase = $1 WHERE id = $2 AND status = 'running'
+`
+
+type SetPhaseParams struct {
+	Phase *RunPhase
+	ID    int64
+}
+
+func (q *Queries) SetPhase(ctx context.Context, arg SetPhaseParams) error {
+	_, err := q.db.Exec(ctx, setPhase, arg.Phase, arg.ID)
+	return err
+}
+
 const startRun = `-- name: StartRun :one
 UPDATE runs SET status = 'running', started_at = now()
 WHERE id = $1 AND status = 'queued'
@@ -293,8 +310,9 @@ func (q *Queries) Versions(ctx context.Context, repositoryID int64) ([]VersionsR
 }
 
 const viewRun = `-- name: ViewRun :one
-SELECT r.id, r.status, r.commit_sha, r.error, r.queued_at, r.started_at, r.finished_at,
-    repo.url AS repository, v.id AS version, v.site_key
+SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at,
+    r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
+    v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
@@ -302,16 +320,22 @@ WHERE r.id = $1
 `
 
 type ViewRunRow struct {
-	ID         int64
-	Status     RunStatus
-	CommitSha  *string
-	Error      *string
-	QueuedAt   time.Time
-	StartedAt  *time.Time
-	FinishedAt *time.Time
-	Repository *string
-	Version    *int64
-	SiteKey    *string
+	ID                int64
+	Status            RunStatus
+	Phase             *RunPhase
+	Failure           *RunFailure
+	CommitSha         *string
+	Error             *string
+	QueuedAt          time.Time
+	StartedAt         *time.Time
+	FinishedAt        *time.Time
+	Owner             string
+	Name              string
+	Repository        *string
+	Version           *int64
+	SiteKey           *string
+	VersionCommit     *string
+	VersionFinishedAt *time.Time
 }
 
 // A run as the API shows it, with the site of the version it is, once it is one.
@@ -321,14 +345,20 @@ func (q *Queries) ViewRun(ctx context.Context, id int64) (ViewRunRow, error) {
 	err := row.Scan(
 		&i.ID,
 		&i.Status,
+		&i.Phase,
+		&i.Failure,
 		&i.CommitSha,
 		&i.Error,
 		&i.QueuedAt,
 		&i.StartedAt,
 		&i.FinishedAt,
+		&i.Owner,
+		&i.Name,
 		&i.Repository,
 		&i.Version,
 		&i.SiteKey,
+		&i.VersionCommit,
+		&i.VersionFinishedAt,
 	)
 	return i, err
 }

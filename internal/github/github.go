@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/http"
 	"net/url"
@@ -20,6 +21,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -83,38 +85,72 @@ func Megabytes(n int64) string {
 	return fmt.Sprintf("%d MB", n>>20)
 }
 
-// Head is the default branch and the commit it is at, as `git ls-remote --symref` reports them.
+// Head is the default branch and the commit it is at. It reads GitHub's ref advertisement over
+// HTTP — what `git ls-remote` reads — so it needs no git, and the API, which has none, can ask too.
+// Only the first ref is read: HEAD comes first, and a large repository advertises thousands more.
 func Head(ctx context.Context, r Repo) (branch, commit string, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	out, err := git(ctx, "", "ls-remote", "--symref", r.URL(), "HEAD")
+	req, err := http.NewRequestWithContext(ctx, "GET", r.URL()+".git/info/refs?service=git-upload-pack", nil)
 	if err != nil {
-		if strings.Contains(err.Error(), "could not read Username") || strings.Contains(err.Error(), "not found") {
-			return "", "", ErrNotFound
-		}
 		return "", "", err
 	}
-	return parseHead(out)
+	req.Header.Set("User-Agent", "git/2 archdoc-platform")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "", "", fmt.Errorf("asking GitHub: %w", err)
+	}
+	defer resp.Body.Close()
+	switch resp.StatusCode {
+	case http.StatusOK:
+	case http.StatusNotFound, http.StatusUnauthorized:
+		return "", "", ErrNotFound
+	default:
+		return "", "", fmt.Errorf("asking GitHub: %s", resp.Status)
+	}
+	return parseHead(resp.Body)
 }
 
-// parseHead reads ls-remote's answer: "ref: refs/heads/main\tHEAD" then "<sha>\tHEAD".
-func parseHead(out []byte) (branch, commit string, err error) {
-	sc := bufio.NewScanner(bytes.NewReader(out))
-	for sc.Scan() {
-		ref, target, ok := strings.Cut(sc.Text(), "\t")
-		if !ok || target != "HEAD" {
+// parseHead reads the advertisement's pkt-lines — four hex digits of length, then the line — up to
+// the first ref: "<sha> HEAD\x00<capabilities>", where symref=HEAD:refs/heads/<branch> names the
+// default branch. An empty repository advertises no HEAD.
+func parseHead(body io.Reader) (branch, commit string, err error) {
+	rd := bufio.NewReader(body)
+	for range 3 { // the service line, a flush, the first ref
+		var size [4]byte
+		if _, err := io.ReadFull(rd, size[:]); err != nil {
+			return "", "", fmt.Errorf("reading GitHub's answer: %w", err)
+		}
+		n, err := strconv.ParseUint(string(size[:]), 16, 16)
+		if err != nil {
+			return "", "", fmt.Errorf("reading GitHub's answer: a line of length %q", size)
+		}
+		if n == 0 {
+			continue // flush
+		}
+		if n < 4 {
+			return "", "", fmt.Errorf("reading GitHub's answer: a line of length %d", n)
+		}
+		line := make([]byte, n-4)
+		if _, err := io.ReadFull(rd, line); err != nil {
+			return "", "", fmt.Errorf("reading GitHub's answer: %w", err)
+		}
+		if bytes.HasPrefix(line, []byte("# service=")) {
 			continue
 		}
-		if b, ok := strings.CutPrefix(ref, "ref: refs/heads/"); ok {
-			branch = b
-		} else if len(ref) == 40 || len(ref) == 64 {
-			commit = ref
+		ref, caps, _ := bytes.Cut(bytes.TrimSuffix(line, []byte("\n")), []byte{0})
+		sha, name, _ := bytes.Cut(ref, []byte(" "))
+		if string(name) != "HEAD" {
+			return "", "", errors.New("the repository is empty: its default branch has no commit")
 		}
+		for _, c := range bytes.Fields(caps) {
+			if b, ok := bytes.CutPrefix(c, []byte("symref=HEAD:refs/heads/")); ok {
+				branch = string(b)
+			}
+		}
+		return branch, string(sha), nil
 	}
-	if commit == "" {
-		return "", "", errors.New("the repository is empty: its default branch has no commit")
-	}
-	return branch, commit, nil
+	return "", "", errors.New("reading GitHub's answer: no refs")
 }
 
 // Size is the repository's size as GitHub reports it, in bytes — of the whole history, so above

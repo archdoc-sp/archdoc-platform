@@ -80,7 +80,17 @@ func run(log *slog.Logger) error {
 		}
 		repo, err := github.Parse(body.URL)
 		if err != nil {
-			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error(), "failure": "not_github"})
+			return
+		}
+		// Asked before anything is recorded: Start answers "not found, or private" at once, and a
+		// mistyped link leaves no repository behind.
+		if _, _, err := github.Head(r.Context(), repo); errors.Is(err, github.ErrNotFound) {
+			reply(w, http.StatusNotFound, map[string]string{"error": err.Error(), "failure": "not_found"})
+			return
+		} else if err != nil {
+			log.Error("asking GitHub", "repository", repo.Owner+"/"+repo.Name, "error", err.Error())
+			reply(w, http.StatusBadGateway, map[string]string{"error": "GitHub did not answer; try again in a moment"})
 			return
 		}
 		id, err := st.Request(r.Context(), repo.Owner, repo.Name)
@@ -111,9 +121,10 @@ func run(log *slog.Logger) error {
 			return
 		}
 		out := map[string]any{
-			"id": v.ID, "repository": v.Repository, "status": v.Status, "commit": v.CommitSha,
-			"error": v.Error, "queued_at": v.QueuedAt, "started_at": v.StartedAt, "finished_at": v.FinishedAt,
-			"version": v.Version,
+			"id": v.ID, "owner": v.Owner, "name": v.Name, "repository": v.Repository,
+			"status": v.Status, "phase": v.Phase, "failure": v.Failure, "error": v.Error, "commit": v.CommitSha,
+			"queued_at": v.QueuedAt, "started_at": v.StartedAt, "finished_at": v.FinishedAt, "version": v.Version,
+			"version_commit": v.VersionCommit, "version_finished_at": v.VersionFinishedAt,
 		}
 		if v.SiteKey != nil {
 			out["site"] = strings.TrimSuffix(sitesURL, "/") + "/" + *v.SiteKey + "index.html"

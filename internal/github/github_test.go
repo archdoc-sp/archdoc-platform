@@ -3,8 +3,10 @@ package github
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -44,13 +46,40 @@ func TestParseRefusesWhatIsNotAGitHubRepository(t *testing.T) {
 }
 
 func TestParseHeadReadsTheDefaultBranchAndItsCommit(t *testing.T) {
-	out := "ref: refs/heads/main\tHEAD\n2f1f8b1e6b1c2c6ff9d26bc1a4c8d1f3b0c9e7aa\tHEAD\n"
-	branch, commit, err := parseHead([]byte(out))
-	if err != nil || branch != "main" || commit != "2f1f8b1e6b1c2c6ff9d26bc1a4c8d1f3b0c9e7aa" {
+	sha := "2f1f8b1e6b1c2c6ff9d26bc1a4c8d1f3b0c9e7aa"
+	body := pkt("# service=git-upload-pack\n") + "0000" +
+		pkt(sha+" HEAD\x00multi_ack thin-pack symref=HEAD:refs/heads/main agent=git/github\n") +
+		pkt(sha+" refs/heads/main\n") + "0000"
+	branch, commit, err := parseHead(strings.NewReader(body))
+	if err != nil || branch != "main" || commit != sha {
 		t.Errorf("parseHead = %q, %q, %v", branch, commit, err)
 	}
-	if _, _, err := parseHead([]byte("ref: refs/heads/main\tHEAD\n")); err == nil {
+
+	empty := pkt("# service=git-upload-pack\n") + "0000" +
+		pkt(strings.Repeat("0", 40)+" capabilities^{}\x00multi_ack agent=git/github\n") + "0000"
+	if _, _, err := parseHead(strings.NewReader(empty)); err == nil {
 		t.Error("an empty repository parsed as having a commit")
+	}
+	if _, _, err := parseHead(strings.NewReader("zz")); err == nil {
+		t.Error("garbage parsed")
+	}
+}
+
+// pkt is one pkt-line: its length in four hex digits, the length included, then the line.
+func pkt(s string) string { return fmt.Sprintf("%04x%s", len(s)+4, s) }
+
+// Head finds Immich's default branch, and a missing repository is ErrNotFound. Reaches GitHub.
+func TestHeadAsksGitHub(t *testing.T) {
+	if os.Getenv("ARCHDOC_NETWORK_TESTS") == "" {
+		t.Skip("reaches GitHub; set ARCHDOC_NETWORK_TESTS=1")
+	}
+	ctx := context.Background()
+	branch, commit, err := Head(ctx, Repo{Owner: "immich-app", Name: "immich"})
+	if err != nil || branch != "main" || len(commit) != 40 {
+		t.Errorf("Head(immich) = %q, %q, %v", branch, commit, err)
+	}
+	if _, _, err := Head(ctx, Repo{Owner: "immich-app", Name: "no-such-repository-here"}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("Head(missing) = %v, want ErrNotFound", err)
 	}
 }
 

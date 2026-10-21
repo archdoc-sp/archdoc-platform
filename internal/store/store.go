@@ -146,10 +146,37 @@ func (s *Store) Complete(ctx context.Context, id int64, r Result) (Outcome, erro
 	return out, err
 }
 
-// Fail records why a queued or running run did not finish.
-func (s *Store) Fail(ctx context.Context, id int64, cause error) error {
+// Failure is which of the designed failed states a run is in (platform-surface.md §5.2).
+type Failure = queries.RunFailure
+
+const (
+	NotFound = queries.RunFailureNotFound // missing, or private
+	TooBig   = queries.RunFailureTooBig
+	TimedOut = queries.RunFailureTimedOut
+	Stopped  = queries.RunFailureStopped // the worker stopped partway
+	Failed   = queries.RunFailureFailed  // anything else
+)
+
+// Phase is where a running run is.
+type Phase = queries.RunPhase
+
+const (
+	Resolving  = queries.RunPhaseResolving
+	Cloning    = queries.RunPhaseCloning
+	Generating = queries.RunPhaseGenerating
+	Storing    = queries.RunPhaseStoring
+)
+
+// SetPhase records where a running run is.
+func (s *Store) SetPhase(ctx context.Context, id int64, p Phase) error {
+	return s.q.SetPhase(ctx, queries.SetPhaseParams{ID: id, Phase: &p})
+}
+
+// Fail records why a queued or running run did not finish: the kind, for the screen, and the cause
+// in plain words.
+func (s *Store) Fail(ctx context.Context, id int64, kind Failure, cause error) error {
 	msg := cause.Error()
-	n, err := s.q.FailRun(ctx, queries.FailRunParams{ID: id, Error: &msg})
+	n, err := s.q.FailRun(ctx, queries.FailRunParams{ID: id, Error: &msg, Failure: &kind})
 	if err == nil && n == 0 {
 		err = fmt.Errorf("run %d has already finished", id)
 	}

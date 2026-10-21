@@ -90,3 +90,11 @@ worker never reuses a stored result while developing: the checkout may have chan
 answer is open (`platform-plan.md` §6, question 7).
 → `Dockerfile`; `Taskfile.yml`; `internal/generate`
 
+**2026-10-21 — Start and the run screen live in the platform until the freeze lifts**
+Step 2 settled that the shared app ships every page and the platform adds none. Building Start and
+Generating there now is new screens in the public engine during the freeze, and rendering a
+stranger's data on the app's origin, which step 7 forbids. So the two screens are a small app in
+this repository on the shared app's styles, and the result embeds the site from its own origin. They
+move into `@archdoc/app` with the §4 redesign, the first work after the freeze — revisiting this.
+→ `web/`; `docs/platform-plan.md` step 7
+

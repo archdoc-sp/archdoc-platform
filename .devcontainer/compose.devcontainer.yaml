@@ -13,6 +13,8 @@ services:
       # not replace the packages the host builds it with (platform-plan step 4, "caches").
       - engine-web-modules:/workspaces/archdoc/web/node_modules
       - engine-host-modules:/workspaces/archdoc/web/host/node_modules
+      # And this repository's web app's, for the same reason.
+      - platform-web-modules:/workspaces/archdoc-platform/web/node_modules
       # Your SSH configuration, read-only, for its host aliases. Keys never enter the container:
       # git authenticates through your agent, which VS Code forwards (README, "Git inside").
       - ${HOME}/.ssh/config:/home/dev/.ssh/config:ro
@@ -31,3 +33,4 @@ services:
 volumes:
   engine-web-modules:
   engine-host-modules:
+  platform-web-modules:

@@ -1,6 +1,6 @@
 # Testing — the platform
 
-How the platform is tested, and what must pass before a change lands — built through step 6; the
+How the platform is tested, and what must pass before a change lands — built through step 7; the
 lines of later steps are the intended shape from `docs/platform-plan.md`. `task test` runs gofmt,
 vet and every test, inside the Dev Container.
 
@@ -17,8 +17,10 @@ vet and every test, inside the Dev Container.
 | A clone stops at its size limit, whatever GitHub reported | `ARCHDOC_NETWORK_TESTS=1 go test ./internal/github` — reaches GitHub, so only when asked | 6 |
 | The worker's lockdown: no host but GitHub is reachable | The worker itself, at every start | 4 |
 | Over the size limit and over the time limit — during the clone and during the engine — each fail clearly and leave no clone, upload or process | By hand, against a worker started with lower limits (`docker compose run -e JOB_TIMEOUT=7500ms worker`); done 21 Oct, `platform-plan.md` step 6. An automated version comes with CI's Compose stack | 6 |
-| The end-to-end path: paste a public repository's URL, see its documentation | Locally, through the browser | 7 |
-| Web typecheck and build; the workspace and production images build | CI | 7, 8 |
+| The end-to-end path: paste a public repository's URL, see its documentation — and Start's refusals, a run's phases, each failed state | Headless Chromium against the web app, the API and the worker; done by hand 21 Oct (`platform-plan.md` step 7). Automated with CI's Compose stack | 7 |
+| The web app typechecks and builds (`task web-check`) | Locally; CI from step 8 | 7 |
+| A migration that changes existing rows or adds a constraint, against the development database too (`task migrate`) — the tests' databases start empty, so they miss what existing rows break | Locally, before committing | 5 |
+| The workspace and production images build | CI | 8 |
 | One engine version: `go.mod` and the app package name the same engine tag | CI | 8 |
 
 ## Test data
