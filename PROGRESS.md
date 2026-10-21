@@ -12,7 +12,7 @@ Last updated: 2026-10-21
 
 ## Where this stands — 21 Oct 2026
 
-Nothing is built. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
+The platform itself is not built; the engine's public API is (step 1). The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
 the design is done enough to build from (`../archdoc/docs/platform-surface.md` §13, after round 5).
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
