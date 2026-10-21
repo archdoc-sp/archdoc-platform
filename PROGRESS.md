@@ -12,12 +12,12 @@ Last updated: 2026-10-21
 
 ## Where this stands — 21 Oct 2026
 
-The platform itself is not built; the engine's public API (step 1) and the shared app (step 2) are. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
+The platform's development environment is built (step 4), as are the engine's public API (step 1) and the shared app (step 2); the platform's features are not. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
 the design is done enough to build from (`../archdoc/docs/platform-surface.md` §13, after round 5).
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** open the Dev Container in VS Code once to close step 4; then step 5, the data foundation — here. Steps 1 and 2 are done; step 3 is deferred by choice.
+**Next:** step 5, the data foundation — here. Steps 1, 2 and 4 are done; step 3 is deferred by choice.
 
 ---
 
@@ -28,7 +28,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | 1 | The engine's public API | `archdoc` | `✓` | 21 Oct. Strict: every command through it, CI-checked; output identical to before on Immich and Supabase at their pins, but for the build stamp |
 | 2 | The shared app — every page, one adapter per place | `archdoc` | `✓` | 21 Oct. `@archdoc/app` + host; Source with local and published adapters; capabilities replace the published flag. Structure only — the §4 redesign is feature work after the freeze |
 | 3 | The engine, licensed and tagged | `archdoc` | `·` | **Deferred by choice (21 Oct)** — taken up later; nothing after it depends on it. Already public; FSL, README, `v0.1.0` remain |
-| 4 | The platform repository and the development environment | `archdoc-platform` | `~` | Built and verified through Compose 21 Oct: the stack, the fail-closed worker lockdown, `task setup`, the API's health. **Left:** the first open in VS Code — the attach and the forwarded SSH agent |
+| 4 | The platform repository and the development environment | `archdoc-platform` | `✓` | 21 Oct. Opened in VS Code: the stack, the fail-closed worker lockdown, `task setup`, the API's health, git through the forwarded SSH agent |
 | 5 | The data foundation | `archdoc-platform` | `·` | |
 | 6 | One request, end to end | `archdoc-platform` | `·` | |
 | 7 | The platform web app | `archdoc-platform` | `·` | |
@@ -42,7 +42,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | 1 | The CLI runs on the engine's public API, output byte-identical | `✓` 21 Oct |
 | 2 | Local, published and platform are one shared app, each through its adapter | `~` local and published; the hosted adapter comes with step 7 |
 | 3 | The engine repository is public, FSL-licensed and tagged | `~` public; not licensed or tagged |
-| 4 | The platform's Dev Container runs the whole stack with no other step | `~` verified through Compose; first open in VS Code to confirm |
+| 4 | The platform's Dev Container runs the whole stack with no other step | `✓` 21 Oct |
 | 5 | Pasting a public repository's URL shows its documentation, end to end | `·` |
 | 6 | CI green and enforcing in all three repositories | `·` |
 | 7 | Each repository has its own context; the definition and vision amended | `~` |
