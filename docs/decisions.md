@@ -98,3 +98,11 @@ this repository on the shared app's styles, and the result embeds the site from 
 move into `@archdoc/app` with the §4 redesign, the first work after the freeze — revisiting this.
 → `web/`; `docs/platform-plan.md` step 7
 
+**2026-10-21 — The production image builds the engine's app from its pinned source**
+Until engine releases carry the built app (after step 3's tag), the worker's image clones the engine
+at the commit `go.mod` pins, builds its web app, and builds against that source with a replace — and
+stamps the worker with that version (`-ldflags -X`), which a replace would otherwise hide, so stored
+results are reused across deployments. CI builds the web app the same way: one engine commit for Go
+and for the web, by construction. Verified: the production worker reused a stored run in 480 ms.
+→ `Dockerfile`; `.github/workflows/ci.yml`; `platform-plan.md` §6 question 7
+

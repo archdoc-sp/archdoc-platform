@@ -10,8 +10,8 @@ github.com/compose-spec/compose-go/v2 v2.14.0 h1:uaJeo5B3+OVlu+Rx2qLBcAdXPEUUzm5
 github.com/compose-spec/compose-go/v2 v2.14.0/go.mod h1:ZU6zlcweCZKyiB7BVfCizQT9XmkEIMFE+PRZydVcsZg=
 github.com/corona10/goimagehash v1.1.0 h1:teNMX/1e+Wn/AYSbLHX8mj+mF9r60R1kBeqE9MkoYwI=
 github.com/corona10/goimagehash v1.1.0/go.mod h1:VkvE0mLn84L4aF8vCb6mafVajEb6QYMHl2ZJLn0mOGI=
-github.com/cruzambrociogl/archdoc v0.0.0-20261021100957-788ed5b137b1 h1:VthQ09/B/n/BQnPdtjpFFlQ22upMczw82xqTNOtj/9w=
-github.com/cruzambrociogl/archdoc v0.0.0-20261021100957-788ed5b137b1/go.mod h1:yaIpSZ0k9+O91dn2hoKQoLUknjkfnlxDygTcPQ0Ay+8=
+github.com/cruzambrociogl/archdoc v0.0.0-20261021162933-568ada34176b h1:QT2iuowXW5fuevoR7qjpLfILN61JEHvWoTHko1PHSU0=
+github.com/cruzambrociogl/archdoc v0.0.0-20261021162933-568ada34176b/go.mod h1:yaIpSZ0k9+O91dn2hoKQoLUknjkfnlxDygTcPQ0Ay+8=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/disintegration/imaging v1.6.2 h1:w1LecBlG2Lnp8B3jk5zSuNqd7b4DXhcjwek1ei82L+c=

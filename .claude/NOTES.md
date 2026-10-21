@@ -26,14 +26,17 @@ sit here indefinitely.
 
 ## Open
 
+- [ ] CI: the Compose checks done by hand — the worker's limits, the browser walk-through — become
+  jobs running the stack (`docs/testing.md`), when CI time allows — 2026-10-21
+- [ ] Rulesets on `main` in all three repositories (README, "CI"): the engine's is free, being
+  public; the platform's and the website's need a paid plan or an organisation — the user's call —
+  2026-10-21
 - [ ] After the freeze: Start and the run screen move into `@archdoc/app` with the §4 redesign
   (`decisions.md`, 21 Oct) — and with them, Start's "already generated at this commit" shortcut and
   the live narrative of what the engine finds, which needs progress from the engine (6.17) —
   2026-10-21
 - [ ] The run screen shows "Fetching the code" without the commit: the commit is recorded only when
   the run completes. Recording it when resolved would let the screen name it — 2026-10-21
-- [→ docs/platform-plan.md §6 q7] The engine's web app in production — a fetched engine has only a
-  placeholder; locally answered by `go.work` and `task setup` — 2026-10-21
 - [ ] The platform pins the engine at a commit (`v0.0.0-20261021100957-788ed5b137b1`); move to
   `v0.1.0` when step 3 tags it — 2026-10-21
 - [ ] Sentry is not wired yet — the plan's step 4 asks for it from the start, off with no DSN. Found
@@ -42,8 +45,7 @@ sit here indefinitely.
   API (the run's error is already in Postgres). Decide before wiring it — 2026-10-21
 - [x] A link to a repository that does not exist no longer creates its row: the API asks GitHub first
   (step 7) — 2026-10-21
-- [ ] The production worker image has no `/clones` owned by its user, and no engine app (§6 q7) —
-  fix with the image in step 8 — 2026-10-21
+- [x] The production worker image has its `/clones` and the engine's app (step 8) — 2026-10-21
 - [ ] The workspace's `psql` is Debian's 15 against Postgres 18: it connects, but a matching client
   needs the PGDG package repository — 2026-10-21
 

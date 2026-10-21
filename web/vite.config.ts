@@ -12,7 +12,10 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: { '/api': { target: 'http://127.0.0.1:8080', rewrite: (p) => p.replace(/^\/api/, '') } },
-    // @archdoc/app links to the engine beside this repository; its styles import its fonts from there.
+    // @archdoc/app links to the engine beside this repository.
     fs: { allow: ['.', '../../archdoc/web'] },
   },
+  // The link is kept as this package's own path, so the app's stylesheets find their fonts in this
+  // node_modules — not the engine's, which CI and the production build do not install.
+  resolve: { preserveSymlinks: true },
 })

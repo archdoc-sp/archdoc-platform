@@ -30,9 +30,9 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | 3 | The engine, licensed and tagged | `archdoc` | `·` | **Deferred by choice (21 Oct)** — taken up later; nothing after it depends on it. Already public; FSL, README, `v0.1.0` remain |
 | 4 | The platform repository and the development environment | `archdoc-platform` | `✓` | 21 Oct. Opened in VS Code: the stack, the fail-closed worker lockdown, `task setup`, the API's health, git through the forwarded SSH agent |
 | 5 | The data foundation | `archdoc-platform` | `✓` | 21 Oct. `repositories`, `runs`, River's tables; run and job in one transaction; two hashes per model (`decisions.md`); tests on cloned databases. `sqlc` without diff runs in CI from step 8 |
-| 6 | One request, end to end | `archdoc-platform` | `✓` | 21 Oct. `POST /runs` → clone, engine, site, model → `GET /runs/{id}`; the three seed repositories documented; limits fail clearly and leave nothing. Choices in `decisions.md`; production's engine app is open (plan §6 q7) |
+| 6 | One request, end to end | `archdoc-platform` | `✓` | 21 Oct. `POST /runs` → clone, engine, site, model → `GET /runs/{id}`; the three seed repositories documented; limits fail clearly and leave nothing. Choices in `decisions.md`; production's engine app answered in step 8 |
 | 7 | The platform web app | `archdoc-platform` | `✓` | 21 Oct. Start, the run, the result embedded from its own origin; the designed states; verified in a headless browser. Here until the freeze lifts, then into the shared app (`decisions.md`) |
-| 8 | Continuous integration — all three | all | `·` | The engine has CI today; the platform and the website do not |
+| 8 | Continuous integration — all three | all | `~` | 21 Oct. Workflows in all three; the engine's green with its web app's build. **Left:** the platform's and the website's first runs seen green; rulesets on `main` — the private two need a paid plan (README, "CI") |
 | 9 | Project context | all | `~` | The record system of `WORKSPACE.md` §3 is in place; the definition and vision are not yet amended |
 
 ## Exit criteria — when the freeze lifts (`docs/platform-plan.md` §5)
@@ -44,7 +44,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | 3 | The engine repository is public, FSL-licensed and tagged | `~` public; not licensed or tagged |
 | 4 | The platform's Dev Container runs the whole stack with no other step | `✓` 21 Oct |
 | 5 | Pasting a public repository's URL shows its documentation, end to end | `✓` 21 Oct — in the browser, by a locked-down worker, from a separate origin |
-| 6 | CI green and enforcing in all three repositories | `·` |
+| 6 | CI green and enforcing in all three repositories | `~` workflows in all three; enforcing needs rulesets |
 | 7 | Each repository has its own context; the definition and vision amended | `~` |
 
 ## Open questions

@@ -405,6 +405,17 @@ repositories. How production serves the app is step 9's.
 
 **Done when:** all three are green on `develop` and block a broken pull request.
 
+**As built (21 Oct):** a workflow per repository, on every push and pull request to `develop` and
+`main`. The engine's gains its web app's build. The platform's: Go against a Postgres service and the
+engine fetched as a module; the generated queries; the web app, built against the engine checked out
+at the commit `go.mod` pins, with its link to the app checked — one engine version; and the three
+images. The website's checks its records' links and the engine files they name: it has no site to
+build yet. §6 question 7 is answered for now (`decisions.md`): the production image builds the
+engine's app from its source at the pinned commit, and the worker reports that version, so stored
+results are reused — verified locally with both production images. **Blocking** a broken pull
+request needs a ruleset on `main` in each repository; on private repositories GitHub offers that only
+on a paid plan or in an organisation (README, "CI").
+
 ### Step 9 — Project context
 
 - Every repository keeps the same records — `CLAUDE.md`, `PROGRESS.md`, `CHANGELOG.md`,
@@ -454,8 +465,8 @@ environment first; none of it is needed to have it.
    outside this phase; worth knowing early because it shapes object storage and Postgres choices.
 6. **Authentication** — recommended: sign-in through the GitHub App, WorkOS when companies ask for
    SSO (§7). Outside this phase; confirmed when piece D starts.
-7. **The engine's web app, in production** (added 21 Oct) — the worker embeds it in every site, and
-   the engine fetched as a module has only a placeholder. A release that carries the built app, or
+7. **The engine's web app, in production** (added 21 Oct; answered for now in step 8) — the worker
+   embeds it in every site, and the engine fetched as a module has only a placeholder. A release that carries the built app, or
    the platform's image building it from the tagged engine's source. Locally `go.work` and `task
    setup` answer it (step 6); the production image needs an answer by step 8, which builds it.
 

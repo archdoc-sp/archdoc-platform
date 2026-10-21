@@ -204,10 +204,17 @@ func since(t time.Time) string { return time.Since(t).Round(time.Millisecond).St
 
 func runPrefix(id int64) string { return fmt.Sprintf("runs/%d/", id) }
 
+// engineVersion is set by the production image (-ldflags -X), which builds against the engine's
+// source at the commit go.mod pins — a replace, which Engine would otherwise take for a checkout.
+var engineVersion string
+
 // Engine is the engine this worker was built with, as the version of its module. A build against
 // a local checkout has no version — "(devel)" — so it is never reusable: the checkout may have
 // changed since anything was stored.
 func Engine() (version string, reusable bool) {
+	if engineVersion != "" {
+		return engineVersion, true
+	}
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
 		return "unknown", false

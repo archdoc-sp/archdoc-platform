@@ -135,4 +135,16 @@ hold, the worker does not start — and then one line per run and per phase.
 `services` is an internal network: nothing on it reaches the internet. The plan behind all of this is
 `docs/platform-plan.md` steps 4–6.
 
+## CI
+
+`.github/workflows/ci.yml`, on every push and pull request: Go and its tests against a Postgres
+service, the generated queries, the web app against the engine `go.mod` pins, and the workspace, API
+and worker images. Green on `develop` is the bar for a pull request to `main`.
+
+**Making it block.** A ruleset on `main` — *Settings → Rules → Rulesets → New branch ruleset*: target
+`main`, require a pull request, require status checks `Go`, `Web app` and the three `Images`, and
+block force pushes. On a private repository GitHub offers rulesets only on a paid plan (Pro, Team) or
+in an organisation; without one, the checks still run and show on every pull request, but nothing
+stops a merge.
+
 Work happens on `develop`; `main` advances only by pull request.
