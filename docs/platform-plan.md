@@ -139,8 +139,10 @@ and the published site are the same application — one shell, one navigation, o
 each place adds or lacks a few features. Two copies would drift; so would a shared set of screens
 inside two different shells.
 
-- Move `web/` into an **app** package: the shell and every page, with the information architecture
-  of `platform-surface.md` §4.
+- Move `web/` into an **app** package: the shell and every page, as they are. **The structure only**
+  (decided 2026-10-21): the information architecture of `platform-surface.md` §4 — six entries, new
+  screens, plain names — is new capability, and is the first feature work once the freeze lifts. The
+  router stays the app's own until then; TanStack Router comes with that work.
 - The app reads its data and its **capabilities** through an interface: what this place can do —
   generate, write corrections, share, sign in — decides which features appear (§4.5 there). It never
   calls `archdoc serve`'s endpoints directly.
@@ -157,7 +159,7 @@ inside two different shells.
 
 **Done when:** the local app runs from the package through the local adapter and works as before;
 `export --site` output is unchanged; the app renders a stored model through the published adapter
-with no server.
+with no server. **Done 21 Oct** — see `PROGRESS.md`.
 
 ### Step 3 — The engine, licensed and tagged
 
@@ -374,7 +376,8 @@ environment first; none of it is needed to have it.
 ## 6. Open questions
 
 1. ~~Public types~~ — aliases of the core types, with `internal/archdoc` renamed `internal/core` (step 1, done 21 Oct).
-2. **The app package** — published to npm, to GitHub Packages, or consumed from git (step 2)?
+2. **The app package** — published to npm, to GitHub Packages, or consumed from git? Until it is
+   decided the platform links it from the sibling checkout, as `go.work` does for Go (step 7).
 3. ~~What stays out of the public repository~~ — moot: it is already public (step 3). What to remove
    going forward is decided in step 3.
 4. **The product's name and domain** — does the platform stay "archdoc"? Three origins need it: the

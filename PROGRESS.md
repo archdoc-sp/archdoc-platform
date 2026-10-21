@@ -12,12 +12,12 @@ Last updated: 2026-10-21
 
 ## Where this stands — 21 Oct 2026
 
-The platform itself is not built; the engine's public API is (step 1). The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
+The platform itself is not built; the engine's public API (step 1) and the shared app (step 2) are. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
 the design is done enough to build from (`../archdoc/docs/platform-surface.md` §13, after round 5).
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** step 2, the shared app — in `../archdoc`. Step 1 is done.
+**Next:** step 3, the engine licensed and tagged — in `../archdoc`. Steps 1 and 2 are done.
 
 ---
 
@@ -26,7 +26,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | # | Step | Repository | Status | Note |
 |---|---|---|---|---|
 | 1 | The engine's public API | `archdoc` | `✓` | 21 Oct. Strict: every command through it, CI-checked; output identical to before on Immich and Supabase at their pins, but for the build stamp |
-| 2 | The shared app — every page, one adapter per place | `archdoc` | `·` | Every page in the app (decided 21 Oct) |
+| 2 | The shared app — every page, one adapter per place | `archdoc` | `✓` | 21 Oct. `@archdoc/app` + host; Source with local and published adapters; capabilities replace the published flag. Structure only — the §4 redesign is feature work after the freeze |
 | 3 | The engine, licensed and tagged | `archdoc` | `·` | Already public; FSL, README, `v0.1.0` remain |
 | 4 | The platform repository and the development environment | `archdoc-platform` | `~` | Repository, records and `scripts/workspace.sh` exist; the Dev Container does not |
 | 5 | The data foundation | `archdoc-platform` | `·` | |
@@ -40,7 +40,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | # | Criterion | Status |
 |---|---|---|
 | 1 | The CLI runs on the engine's public API, output byte-identical | `✓` 21 Oct |
-| 2 | Local, published and platform are one shared app, each through its adapter | `·` |
+| 2 | Local, published and platform are one shared app, each through its adapter | `~` local and published; the hosted adapter comes with step 7 |
 | 3 | The engine repository is public, FSL-licensed and tagged | `~` public; not licensed or tagged |
 | 4 | The platform's Dev Container runs the whole stack with no other step | `·` |
 | 5 | Pasting a public repository's URL shows its documentation, end to end | `·` |
