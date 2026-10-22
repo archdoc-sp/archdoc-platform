@@ -26,6 +26,11 @@ sit here indefinitely.
 
 ## Open
 
+- [ ] Step 3, paused: the engine's `develop` has `794d1f6`, whose `LICENSE` and commit message name a
+  licensor; it was pushed before the pause. The user's call: a commit back to a placeholder, a
+  history rewrite (force-push — only on their explicit say-so), or leave it. The engine's working
+  copy holds the placeholder `LICENSE`, uncommitted. The changelog there already says `v0.1.0` —
+  untrue until the tag — 2026-10-21
 - [ ] The engine is public, and its `main` — the branch GitHub shows visitors — is still the
   "Initial commit", 230 commits behind `develop`. A pull request `develop` → `main` publishes it;
   with step 3 (licence, tag) or before — the user's call — 2026-10-21

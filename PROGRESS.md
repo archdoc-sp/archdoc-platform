@@ -17,7 +17,7 @@ the design is done enough to build from (`../archdoc/docs/platform-surface.md` �
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** what lifts the freeze — step 3 (the engine's licence and tag, deferred by choice) and CI enforcing (rulesets on `main`). Steps 1, 2 and 4–7 and 9 are done; step 8's checks are green.
+**Next:** what lifts the freeze — step 3 (paused: the licensor's name) and CI enforcing (rulesets on `main`). Steps 1, 2 and 4–7 and 9 are done; step 8's checks are green.
 
 ---
 
@@ -27,7 +27,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 |---|---|---|---|---|
 | 1 | The engine's public API | `archdoc` | `✓` | 21 Oct. Strict: every command through it, CI-checked; output identical to before on Immich and Supabase at their pins, but for the build stamp |
 | 2 | The shared app — every page, one adapter per place | `archdoc` | `✓` | 21 Oct. `@archdoc/app` + host; Source with local and published adapters; capabilities replace the published flag. Structure only — the §4 redesign is feature work after the freeze |
-| 3 | The engine, licensed and tagged | `archdoc` | `·` | **Deferred by choice (21 Oct)** — taken up later; nothing after it depends on it. Already public; FSL, README, `v0.1.0` remain |
+| 3 | The engine, licensed and tagged | `archdoc` | `~` | **Paused 21 Oct, the licensor undecided.** Done: what names people or courses left the engine (the academic workstream → `docs/academic/`); the README's licence section. Waiting: the licensor's name, then `develop` → `main` by pull request and the `v0.1.0` tag — never tagged with a placeholder, as Go's proxy keeps a version for good |
 | 4 | The platform repository and the development environment | `archdoc-platform` | `✓` | 21 Oct. Opened in VS Code: the stack, the fail-closed worker lockdown, `task setup`, the API's health, git through the forwarded SSH agent |
 | 5 | The data foundation | `archdoc-platform` | `✓` | 21 Oct. `repositories`, `runs`, River's tables; run and job in one transaction; two hashes per model (`decisions.md`); tests on cloned databases. `sqlc` without diff runs in CI from step 8 |
 | 6 | One request, end to end | `archdoc-platform` | `✓` | 21 Oct. `POST /runs` → clone, engine, site, model → `GET /runs/{id}`; the three seed repositories documented; limits fail clearly and leave nothing. Choices in `decisions.md`; production's engine app answered in step 8 |
@@ -41,7 +41,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 |---|---|---|
 | 1 | The CLI runs on the engine's public API, output byte-identical | `✓` 21 Oct |
 | 2 | Local, published and platform are one shared app, each through its adapter | `✓` 21 Oct — the platform through the published adapter, embedded (`decisions.md`); its own adapter after the freeze |
-| 3 | The engine repository is public, FSL-licensed and tagged | `~` public; not licensed or tagged |
+| 3 | The engine repository is public, FSL-licensed and tagged | `~` public; the licence waits for its licensor; not tagged |
 | 4 | The platform's Dev Container runs the whole stack with no other step | `✓` 21 Oct |
 | 5 | Pasting a public repository's URL shows its documentation, end to end | `✓` 21 Oct — in the browser, by a locked-down worker, from a separate origin |
 | 6 | CI green and enforcing in all three repositories | `~` green in all three, 21 Oct; enforcing needs rulesets |
