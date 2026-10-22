@@ -26,6 +26,11 @@ sit here indefinitely.
 
 ## Open
 
+- [ ] The system level, after its first cut (engine `7943bda`): Home (locally a process that knows
+  more than one folder — recent folders and systems); the system's What changed; links by images,
+  calls, contracts and distribution (§4.6); suggestions ("the platform imports the engine; add it?");
+  on the platform, systems from connected repositories, which needs accounts. Go's dependencies page
+  waits for Go's code to be read — 2026-10-22
 - [ ] A run's site follows the model's fingerprint only: when an engine change alters the site but
   not the model (as the diagrams the export gained, 22 Oct), a run is recorded as unchanged and the
   older engine's site keeps being shown. Rebuild the version's site when the engine differs? The
