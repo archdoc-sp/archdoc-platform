@@ -32,4 +32,7 @@ export default defineConfig({
   // The link is kept as this package's own path, so the app's stylesheets find their fonts in this
   // node_modules — not the engine's, which CI and the production build do not install.
   resolve: { preserveSymlinks: true },
+  // Nor is it pre-bundled, as a dependency would be: the engine beside this repository changes, and
+  // the development server would keep serving the copy it bundled first. Its own dependencies are.
+  optimizeDeps: { exclude: ['@archdoc/app'], include: ['@tanstack/react-router', '@xyflow/react', 'dompurify', 'marked'] },
 })
