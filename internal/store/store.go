@@ -299,3 +299,8 @@ func (s *Store) VersionModel(ctx context.Context, repository, version int64) (ar
 	}
 	return m, nil
 }
+
+// Waiting is how many runs wait for a worker.
+func (s *Store) Waiting(ctx context.Context) (int64, error) {
+	return s.q.Waiting(ctx)
+}

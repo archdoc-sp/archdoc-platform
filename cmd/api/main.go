@@ -10,6 +10,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -27,6 +28,7 @@ import (
 
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/limit"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
@@ -79,8 +81,31 @@ func run(log *slog.Logger) error {
 		json.NewEncoder(w).Encode(status)
 	})
 
+	// Paste a link is open to anyone: so many a minute from one address, and so many waiting at
+	// once from everyone (platform-plan §7). Behind the development server every request comes from
+	// one address, so there the first is a limit for all.
+	perMinute, err := positive("RUNS_PER_MINUTE", 10)
+	if err != nil {
+		return err
+	}
+	mostWaiting, err := positive("RUNS_WAITING", 50)
+	if err != nil {
+		return err
+	}
+	perAddress := &limit.PerAddress{N: perMinute, Window: time.Minute}
+
 	// POST /runs {"url": "https://github.com/owner/name"} → 202 {"id": …}
 	mux.HandleFunc("POST /runs", func(w http.ResponseWriter, r *http.Request) {
+		if !perAddress.Allow(r) {
+			w.Header().Set("Retry-After", "60")
+			reply(w, http.StatusTooManyRequests, map[string]string{"error": "too many repositories asked for from here in the last minute; try again in a moment"})
+			return
+		}
+		if n, err := st.Waiting(r.Context()); err == nil && n >= int64(mostWaiting) {
+			w.Header().Set("Retry-After", "60")
+			reply(w, http.StatusServiceUnavailable, map[string]string{"error": "archdoc has more repositories to read than it can take just now; try again in a few minutes"})
+			return
+		}
 		var body struct {
 			URL string `json:"url"`
 		}
@@ -291,4 +316,15 @@ func repository(w http.ResponseWriter, r *http.Request, st *store.Store, log *sl
 		return store.Repository{}, false
 	}
 	return repo, true
+}
+
+// positive is a whole number from the environment, def when unset; anything else stops the API, as
+// the worker's limits do.
+func positive(name string, def int) (int, error) {
+	raw := config.Get(name, strconv.Itoa(def))
+	n, err := strconv.Atoi(raw)
+	if err != nil || n <= 0 {
+		return 0, fmt.Errorf("%s: want a whole number above 0, got %q", name, raw)
+	}
+	return n, nil
 }

@@ -97,6 +97,10 @@ run.
 repository — its whole history — checked before cloning; 2048 MB on disk, enforced while cloning;
 10 minutes for the whole run. The engine runs as a child process, killed at the limit.
 
+**Limits on asking** (`.env.example`): at most `RUNS_PER_MINUTE` (10) links pasted a minute from one
+address, and none while `RUNS_WAITING` (50) runs already wait for a worker. Behind the development
+server every request comes from one address, so there the first is a limit for everyone.
+
 `task setup` writes `go.work`, linking this module to the engine beside it; it is not committed. The
 API, the tests and the worker build through it: the worker embeds the engine's web app in every
 site, and the engine fetched as a module has none. `task setup` builds that app in the container,

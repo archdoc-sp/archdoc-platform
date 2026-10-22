@@ -105,3 +105,7 @@ SELECT id FROM runs WHERE repository_id = @repository_id ORDER BY id DESC LIMIT 
 -- name: VersionModel :one
 -- One version's model, as the engine wrote it, if the run is a version of this repository.
 SELECT model FROM runs WHERE id = @id AND repository_id = @repository_id AND status = 'done';
+
+-- name: Waiting :one
+-- How many runs wait for a worker: what "paste a link" is capped by, from everyone at once.
+SELECT count(*) FROM runs WHERE status = 'queued';

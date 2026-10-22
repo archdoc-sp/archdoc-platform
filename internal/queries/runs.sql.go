@@ -495,3 +495,15 @@ func (q *Queries) ViewRun(ctx context.Context, id int64) (ViewRunRow, error) {
 	)
 	return i, err
 }
+
+const waiting = `-- name: Waiting :one
+SELECT count(*) FROM runs WHERE status = 'queued'
+`
+
+// How many runs wait for a worker: what "paste a link" is capped by, from everyone at once.
+func (q *Queries) Waiting(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, waiting)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
