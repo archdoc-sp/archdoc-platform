@@ -30,10 +30,12 @@ sit here indefinitely.
   not the model (as the diagrams the export gained, 22 Oct), a run is recorded as unchanged and the
   older engine's site keeps being shown. Rebuild the version's site when the engine differs? The
   user's call; it touches the two-hashes decision (step 5) — 2026-10-22
-- [ ] The hosted result has no header any more: an unchanged run ("documentation from commit X,
-  checked again at Y"), the repository's link, how long it took — they belong in the app's notice
-  strip (`platform-surface.md` §4.8). Also: hosted What changed says "the first version archdoc
+- [ ] The hosted result's old header: the unchanged run is a notice since 22 Oct (engine `3203f69`);
+  left are how long the run took, and hosted What changed saying "the first version archdoc
   recorded", knowing only its own clone, while the platform holds the repository's versions — 2026-10-22
+- [ ] §4.8, not built yet: a Map link whose selected part is gone selects nothing, silently (only a
+  component page says where a part went); "an update running in the terminal" needs `archdoc serve`
+  to know of a generate in progress. The AI, GitHub, account and email states wait for those features — 2026-10-22
 - [x] Step 3, paused: the commit that named the licensor (`794d1f6`) was removed from the engine's
   `develop` by a force-push on the user's explicit request, with its CI run (22 Oct). The licence
   work — the placeholder `LICENSE`, the README's section, the changelog's `v0.1.0` — waits
