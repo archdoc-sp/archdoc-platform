@@ -9,9 +9,9 @@ package generate
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -153,7 +153,17 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 	log.Info("cloned", "commit", commit, "took", since(phase))
 	w.phase(ctx, j.Run, store.Generating, log)
 	phase = time.Now()
-	if err := runEngine(ctx, dir); err != nil {
+	// What the engine says as it reads, recorded for the Generating screen; a failure to record it
+	// is logged, not fatal: the run itself is unaffected.
+	said := func(line []byte) {
+		if !json.Valid(line) {
+			return
+		}
+		if err := w.Store.SetProgress(ctx, j.Run, line); err != nil {
+			log.Error("could not record the progress", "error", err.Error())
+		}
+	}
+	if err := runEngine(ctx, dir, said); err != nil {
 		return store.Outcome{}, err
 	}
 	log.Info("generated", "took", since(phase))
@@ -235,8 +245,8 @@ func Engine() (version string, reusable bool) {
 }
 
 // runEngine runs this program's generate command on dir as a child in its own process group, and
-// kills the group when ctx ends.
-func runEngine(ctx context.Context, dir string) error {
+// kills the group when ctx ends. Each line the child writes — what it is doing — goes to said.
+func runEngine(ctx context.Context, dir string, said func([]byte)) error {
 	self, err := os.Executable()
 	if err != nil {
 		return err
@@ -246,7 +256,7 @@ func runEngine(ctx context.Context, dir string) error {
 	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	cmd.WaitDelay = 5 * time.Second
 	var tail tailBuffer
-	cmd.Stdout, cmd.Stderr = io.Discard, &tail
+	cmd.Stdout, cmd.Stderr = &lines{each: said}, &tail
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -259,11 +269,12 @@ func runEngine(ctx context.Context, dir string) error {
 	return nil
 }
 
-// Child is the generate command: document dir and build its site, in .archdoc. Errors go to
-// stderr, where the parent reads them.
+// Child is the generate command: document dir and build its site, in .archdoc. What it is doing
+// goes to stdout, a JSON line each step; errors to stderr. The parent reads both.
 func Child(dir string) error {
 	ctx := context.Background()
-	if _, err := archdoc.Generate(ctx, dir, archdoc.GenerateOptions{}); err != nil {
+	say := json.NewEncoder(os.Stdout)
+	if _, err := archdoc.Generate(ctx, dir, archdoc.GenerateOptions{Progress: func(p archdoc.Progress) { say.Encode(p) }}); err != nil {
 		return err
 	}
 	site, err := archdoc.BuildSite(ctx, dir, 0)
@@ -281,6 +292,25 @@ func (t *tailBuffer) Write(p []byte) (int, error) {
 	t.b = append(t.b, p...)
 	if over := len(t.b) - 2048; over > 0 {
 		t.b = t.b[over:]
+	}
+	return len(p), nil
+}
+
+// lines hands each complete line written to it to each, without its newline.
+type lines struct {
+	each    func([]byte)
+	pending []byte
+}
+
+func (l *lines) Write(p []byte) (int, error) {
+	l.pending = append(l.pending, p...)
+	for {
+		i := bytes.IndexByte(l.pending, '\n')
+		if i < 0 {
+			break
+		}
+		l.each(append([]byte(nil), l.pending[:i]...))
+		l.pending = l.pending[i+1:]
 	}
 	return len(p), nil
 }

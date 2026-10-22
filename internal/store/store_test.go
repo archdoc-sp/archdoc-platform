@@ -348,3 +348,21 @@ func TestARepositoryHasItsVersions(t *testing.T) {
 		t.Error("a run that is not a version was read as one")
 	}
 }
+
+// What the engine says is kept while a run runs, and not after.
+func TestProgressIsKeptWhileARunRuns(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+	id := requested(t, s)
+	if err := s.SetProgress(ctx, id, []byte(`{"doing":"reading NestJS in server"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if v, _ := s.View(ctx, id); !bytes.Contains(v.Progress, []byte("reading NestJS")) {
+		t.Errorf("running: %s", v.Progress)
+	}
+	complete(t, s, id, encoded(t, shop("api", 3)))
+	s.SetProgress(ctx, id, []byte(`{"doing":"late"}`))
+	if v, _ := s.View(ctx, id); bytes.Contains(v.Progress, []byte("late")) {
+		t.Errorf("a finished run's progress changed: %s", v.Progress)
+	}
+}

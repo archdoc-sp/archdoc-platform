@@ -172,6 +172,11 @@ func (s *Store) SetPhase(ctx context.Context, id int64, p Phase) error {
 	return s.q.SetPhase(ctx, queries.SetPhaseParams{ID: id, Phase: &p})
 }
 
+// SetProgress records what the engine says it is doing, while a run reads the code.
+func (s *Store) SetProgress(ctx context.Context, id int64, progress []byte) error {
+	return s.q.SetProgress(ctx, queries.SetProgressParams{ID: id, Progress: progress})
+}
+
 // SetCommit records the commit a running run reads, before it has read it.
 func (s *Store) SetCommit(ctx context.Context, id int64, commit string) error {
 	return s.q.SetCommit(ctx, queries.SetCommitParams{ID: id, CommitSha: &commit})

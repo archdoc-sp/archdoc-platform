@@ -30,7 +30,7 @@ func (q *Queries) FailRun(ctx context.Context, arg FailRunParams) (int64, error)
 }
 
 const getRun = `-- name: GetRun :one
-SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure FROM runs WHERE id = $1
+SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure, progress FROM runs WHERE id = $1
 `
 
 func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
@@ -54,6 +54,7 @@ func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
 		&i.SameAs,
 		&i.Phase,
 		&i.Failure,
+		&i.Progress,
 	)
 	return i, err
 }
@@ -324,6 +325,21 @@ func (q *Queries) SetPhase(ctx context.Context, arg SetPhaseParams) error {
 	return err
 }
 
+const setProgress = `-- name: SetProgress :exec
+UPDATE runs SET progress = $1 WHERE id = $2 AND status = 'running'
+`
+
+type SetProgressParams struct {
+	Progress []byte
+	ID       int64
+}
+
+// What the engine says it is doing, while it reads the code: the latest only.
+func (q *Queries) SetProgress(ctx context.Context, arg SetProgressParams) error {
+	_, err := q.db.Exec(ctx, setProgress, arg.Progress, arg.ID)
+	return err
+}
+
 const startRun = `-- name: StartRun :one
 UPDATE runs SET status = 'running', started_at = now()
 WHERE id = $1 AND status = 'queued'
@@ -425,7 +441,7 @@ func (q *Queries) Versions(ctx context.Context, repositoryID int64) ([]VersionsR
 }
 
 const viewRun = `-- name: ViewRun :one
-SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at,
+SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
     r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
     v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r
@@ -443,6 +459,7 @@ type ViewRunRow struct {
 	Error             *string
 	QueuedAt          time.Time
 	StartedAt         *time.Time
+	Progress          []byte
 	FinishedAt        *time.Time
 	Owner             string
 	Name              string
@@ -466,6 +483,7 @@ func (q *Queries) ViewRun(ctx context.Context, id int64) (ViewRunRow, error) {
 		&i.Error,
 		&i.QueuedAt,
 		&i.StartedAt,
+		&i.Progress,
 		&i.FinishedAt,
 		&i.Owner,
 		&i.Name,

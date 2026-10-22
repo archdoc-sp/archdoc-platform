@@ -263,6 +263,9 @@ func runJSON(v queries.ViewRunRow, sitesURL string) map[string]any {
 		"queued_at": v.QueuedAt, "started_at": v.StartedAt, "finished_at": v.FinishedAt, "version": v.Version,
 		"version_commit": v.VersionCommit, "version_finished_at": v.VersionFinishedAt,
 	}
+	if v.Progress != nil && v.Status == queries.RunStatusRunning {
+		out["progress"] = json.RawMessage(v.Progress)
+	}
 	if v.SiteKey != nil {
 		out["site"] = strings.TrimSuffix(sitesURL, "/") + "/" + *v.SiteKey + "index.html"
 	}

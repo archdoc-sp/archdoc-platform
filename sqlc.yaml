@@ -8,6 +8,7 @@ sql:
       - db/migrations/00001_repositories_runs.sql
       - db/migrations/00003_runs_at_commit.sql
       - db/migrations/00004_run_phase_failure.sql
+      - db/migrations/00005_run_progress.sql
     queries: db/queries
     gen:
       go:

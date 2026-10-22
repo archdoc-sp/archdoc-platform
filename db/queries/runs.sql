@@ -38,6 +38,10 @@ WHERE id = @id AND status IN ('queued', 'running');
 -- name: SetPhase :exec
 UPDATE runs SET phase = @phase WHERE id = @id AND status = 'running';
 
+-- name: SetProgress :exec
+-- What the engine says it is doing, while it reads the code: the latest only.
+UPDATE runs SET progress = @progress WHERE id = @id AND status = 'running';
+
 -- name: SetCommit :exec
 -- The commit a running run reads, once resolved: the run screen names it while the run works.
 UPDATE runs SET commit_sha = @commit_sha WHERE id = @id AND status = 'running';
@@ -65,7 +69,7 @@ LIMIT 1;
 
 -- name: ViewRun :one
 -- A run as the API shows it, with the site of the version it is, once it is one.
-SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at,
+SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
     r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
     v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r

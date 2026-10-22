@@ -214,4 +214,5 @@ type Run struct {
 	SameAs       *int64
 	Phase        *RunPhase
 	Failure      *RunFailure
+	Progress     []byte
 }
