@@ -76,6 +76,19 @@ func (q *Queries) InsertRun(ctx context.Context, arg InsertRunParams) (int64, er
 	return id, err
 }
 
+const latestRun = `-- name: LatestRun :one
+SELECT id FROM runs WHERE repository_id = $1 ORDER BY id DESC LIMIT 1
+`
+
+// A repository's most recent run, whatever became of it: a read on its way, or one that found
+// nothing changed.
+func (q *Queries) LatestRun(ctx context.Context, repositoryID int64) (int64, error) {
+	row := q.db.QueryRow(ctx, latestRun, repositoryID)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const latestVersion = `-- name: LatestVersion :one
 SELECT id, fingerprint FROM runs
 WHERE repository_id = $1 AND status = 'done'
@@ -93,6 +106,36 @@ func (q *Queries) LatestVersion(ctx context.Context, repositoryID int64) (Latest
 	row := q.db.QueryRow(ctx, latestVersion, repositoryID)
 	var i LatestVersionRow
 	err := row.Scan(&i.ID, &i.Fingerprint)
+	return i, err
+}
+
+const publicRepository = `-- name: PublicRepository :one
+SELECT id, owner, name, url FROM repositories
+WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower($1) AND lower(name) = lower($2)
+`
+
+type PublicRepositoryParams struct {
+	Owner string
+	Name  string
+}
+
+type PublicRepositoryRow struct {
+	ID    int64
+	Owner string
+	Name  string
+	Url   *string
+}
+
+// A public GitHub repository by its owner and name, whatever their case: GitHub's names ignore it.
+func (q *Queries) PublicRepository(ctx context.Context, arg PublicRepositoryParams) (PublicRepositoryRow, error) {
+	row := q.db.QueryRow(ctx, publicRepository, arg.Owner, arg.Name)
+	var i PublicRepositoryRow
+	err := row.Scan(
+		&i.ID,
+		&i.Owner,
+		&i.Name,
+		&i.Url,
+	)
 	return i, err
 }
 
@@ -182,6 +225,46 @@ func (q *Queries) RepositoryCovered(ctx context.Context, arg RepositoryCoveredPa
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const repositoryVersions = `-- name: RepositoryVersions :many
+SELECT id, commit_sha, finished_at, COALESCE(model->>'source', '')::text AS source FROM runs
+WHERE repository_id = $1 AND status = 'done'
+ORDER BY finished_at DESC, id DESC
+`
+
+type RepositoryVersionsRow struct {
+	ID         int64
+	CommitSha  *string
+	FinishedAt *time.Time
+	Source     string
+}
+
+// A repository's versions as the app lists them, newest first: when each was recorded, at which
+// commit, read from which file.
+func (q *Queries) RepositoryVersions(ctx context.Context, repositoryID int64) ([]RepositoryVersionsRow, error) {
+	rows, err := q.db.Query(ctx, repositoryVersions, repositoryID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RepositoryVersionsRow
+	for rows.Next() {
+		var i RepositoryVersionsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.CommitSha,
+			&i.FinishedAt,
+			&i.Source,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const runForJob = `-- name: RunForJob :one
@@ -281,6 +364,23 @@ func (q *Queries) StoredAt(ctx context.Context, arg StoredAtParams) (StoredAtRow
 	var i StoredAtRow
 	err := row.Scan(&i.Version, &i.ModelSha256, &i.Fingerprint)
 	return i, err
+}
+
+const versionModel = `-- name: VersionModel :one
+SELECT model FROM runs WHERE id = $1 AND repository_id = $2 AND status = 'done'
+`
+
+type VersionModelParams struct {
+	ID           int64
+	RepositoryID int64
+}
+
+// One version's model, as the engine wrote it, if the run is a version of this repository.
+func (q *Queries) VersionModel(ctx context.Context, arg VersionModelParams) ([]byte, error) {
+	row := q.db.QueryRow(ctx, versionModel, arg.ID, arg.RepositoryID)
+	var model []byte
+	err := row.Scan(&model)
+	return model, err
 }
 
 const versions = `-- name: Versions :many

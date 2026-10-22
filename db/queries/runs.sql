@@ -80,3 +80,24 @@ SELECT EXISTS (
     WHERE repo.host = 'github.com' AND lower(repo.owner) = lower(@owner) AND lower(repo.name) = lower(@name)
       AND r.status <> 'failed'
 );
+
+-- name: PublicRepository :one
+-- A public GitHub repository by its owner and name, whatever their case: GitHub's names ignore it.
+SELECT id, owner, name, url FROM repositories
+WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower(@owner) AND lower(name) = lower(@name);
+
+-- name: RepositoryVersions :many
+-- A repository's versions as the app lists them, newest first: when each was recorded, at which
+-- commit, read from which file.
+SELECT id, commit_sha, finished_at, COALESCE(model->>'source', '')::text AS source FROM runs
+WHERE repository_id = @repository_id AND status = 'done'
+ORDER BY finished_at DESC, id DESC;
+
+-- name: LatestRun :one
+-- A repository's most recent run, whatever became of it: a read on its way, or one that found
+-- nothing changed.
+SELECT id FROM runs WHERE repository_id = @repository_id ORDER BY id DESC LIMIT 1;
+
+-- name: VersionModel :one
+-- One version's model, as the engine wrote it, if the run is a version of this repository.
+SELECT model FROM runs WHERE id = @id AND repository_id = @repository_id AND status = 'done';

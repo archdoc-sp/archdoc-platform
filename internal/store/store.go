@@ -238,3 +238,59 @@ func (s *Store) View(ctx context.Context, id int64) (queries.ViewRunRow, error) 
 func (s *Store) Covered(ctx context.Context, owner, name string) (bool, error) {
 	return s.q.RepositoryCovered(ctx, queries.RepositoryCoveredParams{Owner: owner, Name: name})
 }
+
+// Repository is a public repository as the website addresses it: /{owner}/{name}.
+type Repository struct {
+	ID          int64
+	Owner, Name string
+	URL         string
+}
+
+// ErrNoRepository is a repository the platform has never been asked for.
+var ErrNoRepository = errors.New("no such repository")
+
+// PublicRepository finds a public GitHub repository by its owner and name, in any case.
+func (s *Store) PublicRepository(ctx context.Context, owner, name string) (Repository, error) {
+	r, err := s.q.PublicRepository(ctx, queries.PublicRepositoryParams{Owner: owner, Name: name})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Repository{}, ErrNoRepository
+	}
+	if err != nil {
+		return Repository{}, err
+	}
+	out := Repository{ID: r.ID, Owner: r.Owner, Name: r.Name}
+	if r.Url != nil {
+		out.URL = *r.Url
+	}
+	return out, nil
+}
+
+// RepositoryVersions are a repository's versions as the app lists them, newest first.
+func (s *Store) RepositoryVersions(ctx context.Context, repository int64) ([]queries.RepositoryVersionsRow, error) {
+	return s.q.RepositoryVersions(ctx, repository)
+}
+
+// LatestRun is a repository's most recent run; ok is false when it has none.
+func (s *Store) LatestRun(ctx context.Context, repository int64) (id int64, ok bool, err error) {
+	id, err = s.q.LatestRun(ctx, repository)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, false, nil
+	}
+	return id, err == nil, err
+}
+
+// VersionModel is one version's model, if the run is a version of the repository.
+func (s *Store) VersionModel(ctx context.Context, repository, version int64) (archdoc.Model, error) {
+	b, err := s.q.VersionModel(ctx, queries.VersionModelParams{ID: version, RepositoryID: repository})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return archdoc.Model{}, fmt.Errorf("no version %d of this repository", version)
+	}
+	if err != nil {
+		return archdoc.Model{}, err
+	}
+	var m archdoc.Model
+	if err := json.Unmarshal(b, &m); err != nil {
+		return archdoc.Model{}, fmt.Errorf("version %d: the model does not decode: %w", version, err)
+	}
+	return m, nil
+}

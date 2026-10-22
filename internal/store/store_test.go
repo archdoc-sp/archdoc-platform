@@ -308,3 +308,43 @@ func TestCoveredIgnoresFailedRuns(t *testing.T) {
 		t.Error("a failed run covered its repository")
 	}
 }
+
+// A repository is found by its name in any case; its versions are its runs that recorded one,
+// newest first, with the file each was read from; its latest run is the latest whatever became of
+// it; a version's model is found only through its own repository.
+func TestARepositoryHasItsVersions(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+
+	if _, err := s.PublicRepository(ctx, "acme", "shop"); !errors.Is(err, store.ErrNoRepository) {
+		t.Fatalf("a repository never asked for: %v", err)
+	}
+	first := requested(t, s)
+	complete(t, s, first, encoded(t, shop("api", 3)))
+	second := requested(t, s)
+	if _, err := s.Complete(ctx, second, store.Result{Commit: "c2", Engine: "test", Model: encoded(t, shop("gateway", 3)), SiteKey: "k2"}); err != nil {
+		t.Fatal(err)
+	}
+	pending := requested(t, s)
+
+	repo, err := s.PublicRepository(ctx, "ACME", "Shop")
+	if err != nil || repo.Owner != "acme" || repo.URL != "https://github.com/acme/shop" {
+		t.Fatalf("by name: %+v %v", repo, err)
+	}
+	versions, err := s.RepositoryVersions(ctx, repo.ID)
+	if err != nil || len(versions) != 2 || versions[0].ID != second || versions[0].Source != "docker-compose.yml" {
+		t.Errorf("versions: %+v %v", versions, err)
+	}
+	if id, ok, err := s.LatestRun(ctx, repo.ID); err != nil || !ok || id != pending {
+		t.Errorf("latest run: %d %v %v, want %d", id, ok, err, pending)
+	}
+	if m, err := s.VersionModel(ctx, repo.ID, first); err != nil || m.Nodes[0].Name != "api" {
+		t.Errorf("version %d: %+v %v", first, m.Nodes, err)
+	}
+	if _, err := s.VersionModel(ctx, repo.ID+1, first); err == nil {
+		t.Error("a version was found through another repository")
+	}
+	if _, err := s.VersionModel(ctx, repo.ID, pending); err == nil {
+		t.Error("a run that is not a version was read as one")
+	}
+}

@@ -23,8 +23,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/cruzambrociogl/archdoc"
+
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
 )
@@ -91,8 +94,14 @@ func run(log *slog.Logger) error {
 			return
 		}
 		// Asked before anything is recorded: Start answers "not found, or private" at once, and a
-		// mistyped link leaves no repository behind.
-		if _, _, err := github.Head(r.Context(), repo); errors.Is(err, github.ErrNotFound) {
+		// mistyped link leaves no repository behind. GitHub's API first, which answers in a moment;
+		// when it will not say — a rate limit — the git ref advertisement, which every repository
+		// answers, but a large one slowly: linux's can take half a minute.
+		_, known, err := github.Size(r.Context(), repo)
+		if !known && err == nil {
+			_, _, err = github.Head(r.Context(), repo)
+		}
+		if errors.Is(err, github.ErrNotFound) {
 			reply(w, http.StatusNotFound, map[string]string{"error": err.Error(), "failure": "not_found"})
 			return
 		} else if err != nil {
@@ -127,16 +136,60 @@ func run(log *slog.Logger) error {
 			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be read"})
 			return
 		}
-		out := map[string]any{
-			"id": v.ID, "owner": v.Owner, "name": v.Name, "repository": v.Repository,
-			"status": v.Status, "phase": v.Phase, "failure": v.Failure, "error": v.Error, "commit": v.CommitSha,
-			"queued_at": v.QueuedAt, "started_at": v.StartedAt, "finished_at": v.FinishedAt, "version": v.Version,
-			"version_commit": v.VersionCommit, "version_finished_at": v.VersionFinishedAt,
+		reply(w, http.StatusOK, runJSON(v, sitesURL))
+	})
+
+	// GET /repos/{owner}/{name} → a public repository as the website addresses it: its versions,
+	// newest first — the runs that recorded one — and its latest run, whatever became of it.
+	mux.HandleFunc("GET /repos/{owner}/{name}", func(w http.ResponseWriter, r *http.Request) {
+		repo, ok := repository(w, r, st, log)
+		if !ok {
+			return
 		}
-		if v.SiteKey != nil {
-			out["site"] = strings.TrimSuffix(sitesURL, "/") + "/" + *v.SiteKey + "index.html"
+		rows, err := st.RepositoryVersions(r.Context(), repo.ID)
+		if err != nil {
+			log.Error("versions", "repository", repo.ID, "error", err.Error())
+			reply(w, http.StatusInternalServerError, map[string]string{"error": "the repository could not be read"})
+			return
+		}
+		versions := make([]map[string]any, 0, len(rows))
+		for _, v := range rows {
+			versions = append(versions, map[string]any{"id": v.ID, "created_at": v.FinishedAt, "commit": v.CommitSha, "source": v.Source})
+		}
+		out := map[string]any{"owner": repo.Owner, "name": repo.Name, "url": repo.URL, "versions": versions}
+		if id, ok, err := st.LatestRun(r.Context(), repo.ID); err == nil && ok {
+			if v, err := st.View(r.Context(), id); err == nil {
+				out["latest_run"] = runJSON(v, sitesURL)
+			}
 		}
 		reply(w, http.StatusOK, out)
+	})
+
+	// GET /repos/{owner}/{name}/diff?from=…&to=… → what changed between two of its versions, as
+	// archdoc serve answers it: the engine compares the two stored models.
+	mux.HandleFunc("GET /repos/{owner}/{name}/diff", func(w http.ResponseWriter, r *http.Request) {
+		repo, ok := repository(w, r, st, log)
+		if !ok {
+			return
+		}
+		from, ferr := strconv.ParseInt(r.URL.Query().Get("from"), 10, 64)
+		to, terr := strconv.ParseInt(r.URL.Query().Get("to"), 10, 64)
+		if ferr != nil || terr != nil {
+			reply(w, http.StatusBadRequest, map[string]string{"error": "name two versions: ?from=…&to=…"})
+			return
+		}
+		before, err := st.VersionModel(r.Context(), repo.ID, from)
+		if err != nil {
+			reply(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+			return
+		}
+		after, err := st.VersionModel(r.Context(), repo.ID, to)
+		if err != nil {
+			reply(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+			return
+		}
+		c := archdoc.Compare(before, after)
+		reply(w, http.StatusOK, map[string]any{"from": from, "to": to, "structural": c.Delta.Structural(), "empty": c.Delta.Empty(), "diff": c.Delta})
 	})
 
 	// GET /runs/{id}/data/{file...} → the exported data of the version the run is: what the shared
@@ -200,4 +253,39 @@ func reply(w http.ResponseWriter, code int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	json.NewEncoder(w).Encode(body)
+}
+
+// runJSON is a run as the API shows it; "site" once it is a version.
+func runJSON(v queries.ViewRunRow, sitesURL string) map[string]any {
+	out := map[string]any{
+		"id": v.ID, "owner": v.Owner, "name": v.Name, "repository": v.Repository,
+		"status": v.Status, "phase": v.Phase, "failure": v.Failure, "error": v.Error, "commit": v.CommitSha,
+		"queued_at": v.QueuedAt, "started_at": v.StartedAt, "finished_at": v.FinishedAt, "version": v.Version,
+		"version_commit": v.VersionCommit, "version_finished_at": v.VersionFinishedAt,
+	}
+	if v.SiteKey != nil {
+		out["site"] = strings.TrimSuffix(sitesURL, "/") + "/" + *v.SiteKey + "index.html"
+	}
+	return out
+}
+
+// repository is the public repository a request's path names, or the answer already sent: not a
+// GitHub name, or one never asked for.
+func repository(w http.ResponseWriter, r *http.Request, st *store.Store, log *slog.Logger) (store.Repository, bool) {
+	gh, err := github.Parse("https://github.com/" + r.PathValue("owner") + "/" + r.PathValue("name"))
+	if err != nil {
+		reply(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+		return store.Repository{}, false
+	}
+	repo, err := st.PublicRepository(r.Context(), gh.Owner, gh.Name)
+	if errors.Is(err, store.ErrNoRepository) {
+		reply(w, http.StatusNotFound, map[string]string{"error": "archdoc has not read " + gh.Owner + "/" + gh.Name + " yet"})
+		return store.Repository{}, false
+	}
+	if err != nil {
+		log.Error("repository", "error", err.Error())
+		reply(w, http.StatusInternalServerError, map[string]string{"error": "the repository could not be read"})
+		return store.Repository{}, false
+	}
+	return repo, true
 }

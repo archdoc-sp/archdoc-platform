@@ -78,7 +78,8 @@ task seed      queue the gallery's repositories again, skipping any documented o
 task engine-app  rebuild the engine's web app, after changing ../archdoc/web
 ```
 
-**The web app** (`web/`): paste a link at `localhost:5173`, follow the run, and read the result —
+**The web app** (`web/`): paste a link at `localhost:5173`, follow the run, and read the result at
+the repository's address, `localhost:5173/{owner}/{name}`, with every version it has —
 all of it the shared app (`@archdoc/app`, from the engine beside this repository): `web/` is only
 the website's Source, `web/src/hosted.ts`, which asks for runs and reads their documentation through
 the API (`docs/decisions.md`, 22 Oct). The website's link box will open `/new?repo=<link>`. A change
