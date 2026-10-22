@@ -6,18 +6,18 @@ because the plan spans all three.
 
 **Status key:** `·` not started · `~` in progress · `✓` done
 
-Last updated: 2026-10-21
+Last updated: 2026-10-22
 
 ---
 
-## Where this stands — 21 Oct 2026
+## Where this stands — 22 Oct 2026
 
 The platform's development environment, data foundation and first end-to-end run, its web app, CI and context are built (steps 4–9), as are the engine's public API (step 1) and the shared app (step 2); the platform's features are not. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
 the design is done enough to build from (`../archdoc/docs/platform-surface.md` §13, after round 5).
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** the freeze lifted 22 Oct (`decisions.md`): the shared app's redesign, `../archdoc/docs/platform-surface.md` §4, in the engine — stage 1, the shell, built 22 Oct; stage 2, the screens rebuilt around questions, next. The design is copied in `design/`. In parallel, the user's: step 3 (the licensor's name) and CI enforcing (rulesets on `main`). Steps 1, 2 and 4–7 and 9 are done; step 8's checks are green.
+**Next:** the freeze lifted 22 Oct (`decisions.md`): the shared app's redesign, `../archdoc/docs/platform-surface.md` §4, in the engine — stage 1, the shell, and stage 2, the screens rebuilt around questions, built 22 Oct (but for Ask and "Did it build what I asked?", which wait on AI decisions); stage 3, the platform's result as the shared app through its hosted adapter, built 22 Oct — Start and the run screen moving into the app are left. The design is copied in `design/`. In parallel, the user's: step 3 (the licensor's name) and CI enforcing (rulesets on `main`). Steps 1, 2 and 4–7 and 9 are done; step 8's checks are green.
 
 ---
 
@@ -31,7 +31,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | 4 | The platform repository and the development environment | `archdoc-platform` | `✓` | 21 Oct. Opened in VS Code: the stack, the fail-closed worker lockdown, `task setup`, the API's health, git through the forwarded SSH agent |
 | 5 | The data foundation | `archdoc-platform` | `✓` | 21 Oct. `repositories`, `runs`, River's tables; run and job in one transaction; two hashes per model (`decisions.md`); tests on cloned databases. `sqlc` without diff runs in CI from step 8 |
 | 6 | One request, end to end | `archdoc-platform` | `✓` | 21 Oct. `POST /runs` → clone, engine, site, model → `GET /runs/{id}`; the three seed repositories documented; limits fail clearly and leave nothing. Choices in `decisions.md`; production's engine app answered in step 8 |
-| 7 | The platform web app | `archdoc-platform` | `✓` | 21 Oct. Start, the run, the result embedded from its own origin; the designed states; verified in a headless browser. Here until the freeze lifts, then into the shared app (`decisions.md`) |
+| 7 | The platform web app | `archdoc-platform` | `✓` | 21 Oct. Start, the run, the result embedded from its own origin; the designed states; verified in a headless browser. Here until the freeze lifts, then into the shared app (`decisions.md`). 22 Oct: the result is the shared app, through the hosted adapter; Start and the run still here |
 | 8 | Continuous integration — all three | all | `~` | 21 Oct. Green in all three on `develop`. **Left:** rulesets on `main`, so a broken pull request is blocked — the private two need a paid plan (README, "CI") |
 | 9 | Project context | all | `✓` | 21 Oct. The engine's context opens on its part in the product; the definition (§7) and vision (§2.2) amended; the platform's says where work runs. The report's wording is left to the team |
 
@@ -40,10 +40,10 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | # | Criterion | Status |
 |---|---|---|
 | 1 | The CLI runs on the engine's public API, output byte-identical | `✓` 21 Oct |
-| 2 | Local, published and platform are one shared app, each through its adapter | `✓` 21 Oct — the platform through the published adapter, embedded (`decisions.md`); its own adapter after the freeze |
+| 2 | Local, published and platform are one shared app, each through its adapter | `✓` 21 Oct — the platform through the published adapter, embedded (`decisions.md`); since 22 Oct through its own hosted adapter |
 | 3 | The engine repository is public, FSL-licensed and tagged | `~` public; the licence waits for its licensor; not tagged |
 | 4 | The platform's Dev Container runs the whole stack with no other step | `✓` 21 Oct |
-| 5 | Pasting a public repository's URL shows its documentation, end to end | `✓` 21 Oct — in the browser, by a locked-down worker, from a separate origin |
+| 5 | Pasting a public repository's URL shows its documentation, end to end | `✓` 21 Oct — in the browser, by a locked-down worker, from a separate origin; since 22 Oct rendered by the app itself, made safe (`decisions.md`) |
 | 6 | CI green and enforcing in all three repositories | `~` green in all three, 21 Oct; enforcing needs rulesets |
 | 7 | Each repository has its own context; the definition and vision amended | `✓` 21 Oct |
 

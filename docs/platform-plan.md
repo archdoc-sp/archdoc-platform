@@ -367,6 +367,9 @@ nothing new. Choices the plan left open (`decisions.md`, 21 Oct):
   production (as GitHub serves raw files from `githubusercontent.com`), a different host and port
   locally. A site carries text from a stranger's repository; on the app's own origin a malicious
   repository could reach users' sessions. The app embeds or links the site; it never serves it.
+  **Amended 22 Oct** (`decisions.md`): the app renders a run's documentation itself, through a
+  hosted adapter, and makes it safe instead — sanitised Markdown, a Content-Security-Policy, the
+  data served sandboxed. The sites origin keeps the whole site; the app no longer embeds it.
 - **Readable before complete** (`hosted-proposal.md` §8): every screen answers one question in plain
   words first, with the evidence one step behind. This is set from the first screen, not retrofitted.
 
@@ -385,6 +388,10 @@ Where the screens live was decided against step 2's "the platform adds no pages"
   *kind*, so no screen parses a message.
 - **The result** embeds the site from its own origin, sandboxed without top navigation, with a link
   to open it in its own tab. An unchanged run says whose commit the documentation is from.
+  *Since 22 Oct the result is the shared app itself (`web/src/hosted.ts`), every page, reading
+  `/runs/{id}/data/`; verified on Immich, dev and built, with nothing blocked by the policy. What
+  the frame's header said — an unchanged run, the commit, the repository — waits for the app's
+  notice strip (`platform-surface.md` §4.8).*
 - Verified in headless Chromium: every state above, and Mastodon end to end, its site rendering in
   the frame; no page errors. Radix is not used yet: nothing here needs it.
 

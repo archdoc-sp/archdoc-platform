@@ -26,6 +26,14 @@ sit here indefinitely.
 
 ## Open
 
+- [ ] A run's site follows the model's fingerprint only: when an engine change alters the site but
+  not the model (as the diagrams the export gained, 22 Oct), a run is recorded as unchanged and the
+  older engine's site keeps being shown. Rebuild the version's site when the engine differs? The
+  user's call; it touches the two-hashes decision (step 5) — 2026-10-22
+- [ ] The hosted result has no header any more: an unchanged run ("documentation from commit X,
+  checked again at Y"), the repository's link, how long it took — they belong in the app's notice
+  strip (`platform-surface.md` §4.8). Also: hosted What changed says "the first version archdoc
+  recorded", knowing only its own clone, while the platform holds the repository's versions — 2026-10-22
 - [x] Step 3, paused: the commit that named the licensor (`794d1f6`) was removed from the engine's
   `develop` by a force-push on the user's explicit request, with its CI run (22 Oct). The licence
   work — the placeholder `LICENSE`, the README's section, the changelog's `v0.1.0` — waits

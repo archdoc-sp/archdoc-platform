@@ -79,15 +79,16 @@ task engine-app  rebuild the engine's web app, after changing ../archdoc/web
 ```
 
 **The web app** (`web/`): paste a link at `localhost:5173`, follow the run, and read the result —
-the generated site, embedded from its own origin. The website's link box will open
-`/new?repo=<link>`. It looks like the shared app because it uses its styles; it is not it yet
-(`docs/decisions.md`, 21 Oct). `task web-check` typechecks and builds it.
+the shared app itself (`@archdoc/app`, from the engine beside this repository), reading the run's
+documentation through the API (`web/src/hosted.ts`; `docs/decisions.md`, 22 Oct). The website's
+link box will open `/new?repo=<link>`. Start and the run screen are still this repository's own, on
+the shared app's styles. `task web-check` typechecks and builds it.
 
 **A run, end to end.** `task run` asks the API; the worker resolves the default branch's commit,
 clones exactly that commit, runs the engine, uploads the site and stores the model — and deletes the
 clone either way. `task status` gives the site's address when it is done: open it in your browser.
-Sites are served by the storage, on `localhost:8333` — another origin than the app's, so a
-stranger's repository never runs on it. A run that finds nothing changed points at the version
+Sites are served by the storage, on `localhost:8333` — another origin than the app's. The web app
+reads the same files through the API (`/runs/{id}/data/`), served sandboxed, never as a page. A run that finds nothing changed points at the version
 before it and keeps nothing of its own. A failed run says why, in plain words; asking again is a new
 run.
 

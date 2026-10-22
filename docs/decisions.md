@@ -96,6 +96,7 @@ Generating there now is new screens in the public engine during the freeze, and 
 stranger's data on the app's origin, which step 7 forbids. So the two screens are a small app in
 this repository on the shared app's styles, and the result embeds the site from its own origin. They
 move into `@archdoc/app` with the §4 redesign, the first work after the freeze — revisiting this.
+*The result's half reversed 22 Oct: the app renders it itself, made safe (below).*
 → `web/`; `docs/platform-plan.md` step 7
 
 **2026-10-21 — The production image builds the engine's app from its pinned source**
@@ -113,6 +114,7 @@ published and platform one app, each through its adapter — is met with the pla
 shared app through the published adapter, embedded from its own origin (step 7); its own hosted
 adapter comes when Start and the run screen move into the app after the freeze. Read literally, the
 criterion could not be met before the freeze lifts, and the freeze could never lift.
+*Met literally since 22 Oct: the platform reads through its own hosted adapter (below).*
 → `../archdoc/docs/product-definition.md` §7; `../archdoc/docs/vision.md` §2.2; `PROGRESS.md` §5
 
 **2026-10-22 — The freeze lifts, with two exit criteria still open**
@@ -123,3 +125,11 @@ work is the plan's: the shared app's redesign, `platform-surface.md` §4, with S
 screen moving into it. The delivery schedule no longer drives what comes next.
 → `PROGRESS.md`; `platform-plan.md` §5
 
+**2026-10-22 — The platform renders a result in the shared app itself, made safe**
+Reverses step 7's rule that a stranger's repository never renders on the app's origin. The result
+is now `@archdoc/app` through a hosted adapter, reading the run's exported data from
+`/runs/{id}/data/`, with no iframe. The app now does the job the separate origin did: repository
+Markdown is escaped then sanitised (DOMPurify), the page runs under a Content-Security-Policy
+allowing only its own scripts and no frames, and the data is served sandboxed and `nosniff`, never
+as a page. Chosen over keeping the frame: one app in every place, sharing the platform's shell.
+→ `web/src/hosted.ts`; `cmd/api`; `../archdoc/web/app/src/ui/safeMarkdown.ts`; `platform-plan.md` step 7
