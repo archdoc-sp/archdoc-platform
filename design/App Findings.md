@@ -1,0 +1,245 @@
+# Round 3 — one app: findings
+
+Drawn 19 Oct 2026 against `docs/platform-surface.md` revision 3. The whole app is one file, `App.dc.html`. `App Shell`, `App Repository`, `App Home and Systems` and `App Platform` show frames of that same file with only its place, screen and state changed, so two frames can differ only where the app itself differs. `App Notifications` is separate. No Surface or Platform file was edited.
+
+## 1. Where the density budget broke
+
+- **Overview.** §6.1 lists five blocks. The screen keeps four: the question, the paragraph, the containers diagram and the trust sentence, plus one action (Open the map). *What it does* moved to its own menu entry. *Since you last looked* moved into What changed, where it is the push picker, and into the menu's badge. That contradicts §6.2, which calls "since you last looked" the Overview's question. The trust sentence is a second sentence. I kept it because it states the guarantee, and it is the one place I let the budget bend.
+- **What changed.** The story and its five groups make one sentence and one list. The delta diagram moved to the Map as a saved view, *Compared with v11*, reached through "See it on the map". The timeline and compare view moved behind a link.
+- **Did it build what I asked?** The verdict comes first, then three groups with seven rows in all. Each group stays under five, but the screen as a whole doesn't. Round 1's bar is gone (rule 14).
+- **Impact** has seven groups. It is already a panel the user opens, so I let it run long, but each group stops at five.
+- **Status menu, local.** It holds two actions: Generate, and copying the commit command. I made Generate the primary one.
+- **Home.** The feed moved one step away, to "Every recent change, across your repositories →". That page is not drawn.
+- **Documentation (arc42).** Stopping a 12-chapter document at five rows hides how it is built. A chapter page with "On this page" in the rail would work better. It is not drawn.
+- **Flows.** A sequence is not a list. *Upload a photo* fits in five steps; *delete a user* (9) won't. The picture of a flow needs its own rule.
+
+## 2. Features placed somewhere other than §4.4, or not placed
+
+- **Routes, pages, commands and jobs** (304, 55, 18, 66) have no row in §4.4. I placed them on each component's page and said so on *Every component*. Search finds them too. They might earn a fifth Reference door, "Every route and job".
+- **Settings on the published site** is absent, because nothing there can be changed. Its read-only "Your corrections" (§4.5) has no other home, so I moved it into About these docs as *Corrections in force*.
+- **Ask** is docked on every repository screen locally and hosted. Following §4.5, it is absent on the published site and on public hosted pages, though the brief says "every repository screen".
+- **Plans** are in local Settings as well. §5.5 does not list them for local, but Did it build what I asked? works locally (§4.5) and needs one.
+- **The delta diagram** is now a Map saved view. No table says this.
+- **Generating on a first run** has no left menu, because none of the pages exist yet.
+- **Connect your agent** is in Settings and in the ⋯ menu at Home and at the system level.
+- Not drawn: "publish to archdoc" (slot only), the Home feed page, component and table detail pages (unchanged from Surface Screens), and the workspace file.
+
+## 3. Do the six entries hold up?
+
+They hold. Two notes:
+- **How data moves vs What it does.** *Upload a photo* can be reached from both the Map level and the feature. I would keep both and make each the other's picture: a flow's "See it on the map" opens the level with that flow, as drawn.
+- **Did it build what I asked?** wraps in the menu and is the longest entry. Alternatives: *Check against my plan* or *Did it do what I asked?*. I kept the question form because it is the point of the entry.
+- **Reference** is the least plain of the six. Alternatives: *The full detail*, *Everything, in full*. I kept Reference, since the first user knows the word.
+
+## 4. The plain names
+
+- **Read well:** Apps and services · The outside world · Inside an app · What it relies on · What left this machine · About these docs · Your corrections.
+- **Read less well:**
+  - *Data* is no plainer than *entities*, and it sits next to *How data moves*. → *What it stores*.
+  - *How it runs* and *How data moves* both start "How". → *Where it runs*, which also matches arc42 chapter 7.
+  - *Inside an app* reads oddly when the app is a server. → *Inside one part*.
+  - *Code changed*, the local status, can be misread as "the architecture changed". → *Code changed since you generated*.
+- The arc42 chapter names (*Why it exists*, *What it must work within*…) are my first wording and need the same test as §10 question 9.
+
+## 5. Do the three places differ only in their features?
+
+Mostly. Six other things had to differ:
+1. **The breadcrumb root.** The published site has no Home; public hosted pages use `owner/name`.
+2. **"Since you last looked" means four things:** since the last generate, since you last opened it, since the publisher's baseline, since the previous commit. The picker's sentence changes with each, and locally the menu shows no count.
+3. **The status pill's Δ.** Locally it means "code changed"; elsewhere a Δ means "the architecture changed". One glyph should not carry both meanings, so the local state needs its own glyph.
+4. **Overview content on public hosted pages** is written from templates only, so the paragraph itself differs, not only the features around it.
+5. **The status menu's sentence** is written differently in each place.
+6. **A place note** sits at the foot of the menu ("On this machine · ~/code/immich", "Published site · v14"). I added it so the place can be read at a glance. It may not be needed.
+
+## 6. The System map
+
+- **One box per repository** is enough at two or three repositories, because the arrows carry the content. Two links between the same pair (the Go module and the app package) draw as two parallel arrows. At five or more they will need bundling into one arrow with a count.
+- **Labels.** "engine" and "platform" are labels the user gives when grouping. The repository names are `archdoc` and `archdoc-platform`. I guessed where the labels come from.
+- **The suggestion** sits below a dashed rule, as a dashed box with a dashed arrow. It carries the same two citations as a real link, and one sentence: "Add homebrew-archdoc to this system?" with *Add it* / *Not now*.
+- **A fifth kind of link.** The formula installs the engine's releases. That is distribution, which is none of §4.6's four kinds (code, images, calls, shared contracts). It needs adding or excluding.
+- A box says nothing about what its repository *is*: its status line is about change, not purpose.
+- On the system's What changed, "neither reaches it yet" needs the dependent-marking engine work §4.6 defers.
+
+## 7. Components changed from Platform Components and Surface Foundations
+
+- **6.15 Three-layer block:** the AI mark and the Evidence toggle share one line. The picture is either one diagram or one list, never both.
+- **6.16 Status line:** split in two. The shell pill uses the four states plus "Generated from …". The card line counts pushes.
+- **6.19 Card:** a system card, with one line per repository, and a never-generated card with Generate.
+- **6.20 Change story:** the diagram is no longer part of the story. Wording only uses `~`, because `±` already means data changes.
+- **Plan check:** no glyphs; round 1 used ✓ and a bar.
+- **Impact:** flows first, then jobs, each alphabetical; the first five, then a count.
+- **New:** the level control, the saved-views menu, the right-rail shell, the breadcrumb switcher, the status, Share and ⋯ menus, and the place note.
+
+## 8. What I had to guess
+
+- `engine`/`platform` labels, `@archdoc/app` as the package name, the `go.mod` and `package.json` lines, the `.goreleaser.yaml` and formula lines. Engine releases: v0.4.0 on 15 Oct (the progress callback) and v0.5.0 on 17 Oct (`archdoc mcp`).
+- **Immich's version history changed from round 1** so that "3 pushes" counts only architecture changes: v12 is now a sync route (14 Oct, `e4d19f3`), and the wording-only push moved to 17 Oct (`3b6e2aa`, not counted).
+- Immich's manifest description; 4,812 of 4,951 files read; 139 Kotlin/Swift files not read; the language split; 98 server components in nine areas; 96 packages and their versions; 14 features.
+- The plain arc42 chapter names, and which three chapters "need you".
+- linux at about 89,000 files; Mastodon's 2,306 Ruby files; Supabase's counts.
+- `trailnotes`, `side-quest`, pull requests #412 and #418, the CI workflow, `archdoc publish`, `brew install archdoc`, and the cap-reached wording.
+
+
+---
+
+# Round 4 — corrections, and six problems
+
+Drawn 20 Oct 2026 against `docs/platform-surface.md` revision 4 (commit 7de830e on develop). Everything is in `App.dc.html`, updated in place; the notifications are in `App Notifications.dc.html`. The review bar has new controls: Place (Local · Website, signed in · Website, signed out · Published site), Visitor (owner or viewer, when signed in), Width (Desktop · Phone 390), and a button to bring back the first-visit hint.
+
+## 1. Part 1 changes that made a screen worse once drawn
+
+- **What changed with six groups.** A push like 18 Oct fills four groups, so "Changed" and "Removed" each read "Nothing." I kept every group in its place, so the order never shifts. On the 16 Oct push (Valkey 8 → 9) only one group has anything, and five lines say "Nothing." That reads as noise. Suggestion: collapse the empty groups into one closing line, "Nothing new, removed or reworded", while keeping the order for the ones that have content.
+- **Dates instead of version numbers.** "The 18 Oct push" works until two pushes land on the same day. The Share pin and ⋯ › Showing also carry the short commit ("the 18 Oct push · 9c3e7d1") to break the tie.
+- **One invitation.** With the invitation only in the top bar's far-right slot, the signed-out Overview no longer explains *why* to sign in. I put that reason in the button's tooltip ("Keep a repository current on every push, and read private ones"). On a phone there is no tooltip, so the phone button just says "Sign in".
+- **Out of date and the Home card.** Locally, immich's card now has two status lines: *Out of date — your working copy is 14 files ahead* (↻) and *3 commits changed the architecture since you last opened it* (Δ). The two words and two glyphs are clear, but the card is taller than the others.
+- **Update with AI explanations** is behind a link under Update, and opens a confirmation listing what is sent, where it goes and roughly what it costs. It takes two steps, which is the point, but it is easy to miss.
+
+## 2. The six problems
+
+**1 · The Map mixes two kinds of move.** The toolbar is now two groups with different shapes. *Zoom* is a path with › between steps: The outside world › Apps and services › Inside immich-server ▾. *Lens* is a row of round toggles: What it stores · How data moves · Where it runs. The inside step always names a part, and its ▾ picks which one. Double-clicking a part in Apps and services goes inside it; so does double-clicking immich on The outside world, and a part on the Overview's diagram. Compare and Saved views sit at the right, apart from both groups. The inspector also offers "Go inside immich-server →". *Rejected:* a zoom slider (it hides which part you are inside), and putting lenses in a dropdown (they are as important as the zoom steps).
+
+**2 · The marks aren't introduced.** Every mark can be selected: Written by AI lines, the ? badges on nodes, the trust sentence's ring, the Proven chip in the inspector, and the legend entries in ⋯. Each opens the rail with what the mark means, what you can do about it, and all four marks to compare. On a first visit to any repository page, a one-line band under the top bar names the three marks and offers "Got it". It is remembered on this browser, and the review bar can bring it back. *Rejected:* a tour, and tooltips (no hover on a phone).
+
+**3 · A notification leads to a phone.** Width › Phone draws the app at 390 × 844. The top bar becomes ☰, the repository and page name, search and the far-right slot. The menu opens as a left drawer that also holds the status (with Update locally), Share, Theme and the marks. The rail opens as a bottom sheet over a scrim. Big sentences, padding and grids scale to the width, and the What changed strip and groups wrap without losing their citations. The email in `App Notifications` is drawn at 390 too. *Not solved:* the Overview's diagram scrolls sideways on a phone. A stacked list of parts would read better.
+
+**4 · Two paths to one flow.** Upload a photo is eight steps in four stages (Send, Keep, Queue, Read). The Map's How data moves numbers its arrows with the same step numbers (1, 3, 4, 5, 7, 8), and says that 2 and 6 happen inside immich-server. Each place links to the other with the same pair of words: *See this flow as a picture* from What it does, and *Read it step by step* from the Map's flow band. Ask's answer links to the Map the same way.
+
+**5 · One invitation.** Signed out, the invitation is only the far-right slot of the top bar, the same place on every page. It is gone from the Overview and from the status menu.
+
+**6 · States not yet drawn.**
+- *Loading* (website places, from the State row): the screen's question line, three sentence bars, a picture block, and "Loading immich's docs from the 18 Oct push…". The question appears at once, because the route already knows it.
+- *Keyboard focus:* every control in the shell, menus, Map toolbar and rail can be reached with Tab. A 2 px ring in the accent colour shows on keyboard focus only, Enter and Space activate, ⌘K opens search, and Esc closes menus and drawers.
+- *Contrast* (WCAG ratios, text on its ground):
+
+  | Colour | Light | Dark |
+  |---|---|---|
+  | Ochre text, couldn't be resolved | 7.2 : 1 on paper, 6.8 on its hatch | 8.5 : 1, 7.6 on its hatch |
+  | Written by AI blue | 9.6 : 1 | 8.3 : 1 |
+  | Accent | — | 5.0 : 1 on the surface, **4.4 on the menu panel** |
+  | Faint grey (chevrons, separators) | was 2.5 → now **3.5** (#7E8886) | was 3.7 → now **4.7** (#7D8A87) |
+
+  The dark accent on the menu panel is just under 4.5. It only appears there as the 3 px selection bar and the focus ring, not as text.
+
+## 3. Words from §4.7 that didn't fit
+
+- **Not read** also had to stop looking like *couldn't be resolved*. Both used the ochre hatch. *Not read* now has a neutral grey hatch and its own legend entry, so ochre means only *couldn't be resolved*.
+- **Out of date → Update** sits awkwardly with *Generating…*, the pill's progress word, which is still in the decided list. "Updating…" would match.
+- **A folder never read** has no word. "Update" is wrong for a first read, and "Generate" is on the not-list, so its button borrows the Landing's *Show its architecture*.
+- **The plan's "Couldn't tell"** group was ochre. It is now muted ink, since ochre is only for *couldn't be resolved*. §4.7 has no word for "too vague to check".
+- **The tense slot in the agent.** §6.20 has "this push added" and "this pull request adds". The agent's message comes after a session that may not be pushed yet, so it says "This session added…". That needs a decision.
+- **Version picker in ⋯.** §4.3 keeps a version picker in ⋯, but rule 20 keeps version numbers under Advanced. ⋯ now says "Showing · the 18 Oct push" and opens What changed › Every version.
+
+## 4. Settled differently from §13
+
+- §13 "Still open" keeps the place note at the foot of the menu. §4.3 and the round-4 brief remove it. It is removed, because the far-right slot says the place.
+
+## 5. Files saved in this round, checked against the project
+
+- `App.dc.html` — updated in place
+- `App Notifications.dc.html` — new: email at 390, pull-request comment, agent message, light and dark
+- `App Findings.md` — this section
+- `github.md` — sync receipt
+- `docs/platform-surface.md` — revision 4, copied for reference
+
+Round 3's findings named `App Shell`, `App Repository`, `App Home and Systems` and `App Platform`. Those frame files did exist, but they loaded up to 45 copies of the app at once and froze the preview, so they were deleted on 20 Oct, before this round. Their states are now in the review bar of `App.dc.html`. Round 3's `App Notifications` was never saved; the file named above is new.
+
+
+## Round 5 — corrections, and the states of §4.8 (21 Oct)
+
+Brief: the round-5 message. `docs/platform-surface.md` on `develop` (read 21 Oct, 06:00 UTC) has no §4.8 and no "After round 4" section yet, and its §4.7 still lists "Generating…" in §4.3. So this round follows the brief's wording where the two differ. The repository copy should be updated to match.
+
+### Part 1 — corrections
+- **Empty change groups** now fold into one closing line, worded from whichever groups are empty, under the groups that have content (their order is unchanged). The 18 Oct push says "Nothing changed or removed.", the 16 Oct push says "No new capability, outside service or data change; nothing removed or reworded.", and the 14 Oct push says "No new outside service; nothing changed or reworded." The three notifications use the same line.
+- **"Updating…"** replaces "Generating…" on the status pill, the first-run screen's pill and the phone title. The review bar still says "Generating", because that label names the screen for reviewers.
+- **A vague requirement** is filed under "Couldn't check", in muted ink, for both the heading and the answer.
+- **Pushes carry their short commit wherever a date names them.** That covers 16 places in the app, the push picker on What changed, and the notifications header.
+- **Phone Overview:** a stacked list replaces the sideways-scrolling diagram. It shows seven parts in reading order, each with its kind, a one-line description (only when AI is on, and the list says so), what it calls, and its couldn't-be-resolved count. The same list is the diagram's text alternative. On desktop it sits visually hidden after the diagram, which is `role="img"` and points to it. "Read the picture as a list" shows it.
+- **Costs:** about $0.60 on your key for an update with AI explanations on immich, and about $0.02 for a question. Both are marked "estimate".
+
+### Part 2 — the states, under "§4.8 states" in the review bar
+Each chip sets up the place, screen and state it needs. All the states share five pieces:
+- a **notice strip** above the page (what happened, what is still true, what to do, with actions);
+- a **progress card** at the top of a page, used after an action;
+- a **rail wait**;
+- a **toast** for "Copied" and for undo;
+- a **confirm dialog** listing what stops and what stays.
+
+The groups:
+- **Loading:** Ask writes its answer word by word, with Stop and then Ask again. Search says what it has already searched and what it is still searching. The rail shows what it is loading. The Map places Supabase's parts one by one, then draws the arrows. A correction's pull request, the GitHub App install, and Claude Code's first call each have a progress card. Nothing anywhere is a bare spinner.
+- **Errors:** offline; archdoc down; AI key refused; out of credit; AI provider down; GitHub access removed; repository renamed; repository deleted; pushes stopped arriving. In every case except the AI ones, the page keeps what it already loaded, and Ask is removed while there is no connection. In the AI states the proven facts stay, the sentences come from templates, and the notice says which part is missing.
+- **Pushes stopped arriving** shows on the trailnotes card's status line, worded as in the brief, and in a notice on Home.
+- **Feedback:** "Copied" now appears after Copy link and Copy workflow. Revoke, disconnect and delete confirm with what stops and what stays; delete asks you to type your GitHub name. Removing a repository from a system offers undo, as does removing a deleted repository.
+- **While looking:** when a newer push arrives, a quiet notice offers "Show it" and the page does not change. An update running from the terminal shows "Updating…" on the pill, and the app waits with Update hidden.
+- **Access:** a private link opened without access, a part that is gone (it names what replaced it), a page that is gone (Data model → What it stores and Every table), and a version that is gone (it offers the nearest one).
+- **Reduced motion:** a review switch, which also follows `prefers-reduced-motion`. It stops the blinking "working" dots, Ask's answer appears a sentence at a time instead of word by word, and the Map's parts appear without fading in.
+- **Email and legal:** the email ends with why it was sent ("email is on for immich, for pushes that didn't come from your agent"), a link to stop these emails for immich, and a link to all notification settings. The website footer and the sign-in page show Terms and Privacy.
+
+### Didn't fit the density budget
+- **The Map's toolbar** still shows immich's parts while Supabase is drawing. Giving it a second repository would mean two models on one screen.
+- **The offline and archdoc-down notices** take three lines above every page. On the phone they push the page's opening sentence below the fold. A single line that opens the rest might be better there.
+
+### Couldn't write in plain words
+- **Pushes stopped arriving.** archdoc can't know *why*: an uninstalled app sends a webhook, which is the "GitHub access removed" state, but a hook that silently stops sends nothing. So the copy asks a question instead of stating a fact. The brief's sentence was kept.
+
+### Guessed
+- **When "pushes stopped" shows.** I used no push for a week. It should depend on how often that repository usually gets pushes.
+- **Versions that are gone.** I assumed docs made from a commit that was rewritten off main aren't shown, and the nearest kept version is offered instead. Whether archdoc deletes those docs or keeps showing them is a decision still to make.
+- **A deleted repository keeps its docs, read-only, until you remove it.** I didn't pick a retention period.
+- **What sign-in asks GitHub for** ("your name and email address"), and that asking the owner for access sends them an email.
+- **AI failures:** that a refused key or missing credit costs nothing, and that the hosted platform retries on its own when the provider is down.
+- **Sample data:** asset-sync was added to the 14 Oct push as a removal, so the "part gone" state has something to point to. The account is assumed to have 4 repositories.
+
+### Also fixed
+- Home card thumbnails, gallery thumbnails and the Generating canvas still used light-only colours. They now follow the theme.
+
+### Files saved
+- `App.dc.html` (updated in place)
+- `App Notifications.dc.html` (updated in place)
+- `App Findings.md` (this section)
+- `github.md` (sync record)
+- `docs/platform-surface.md` (copied from `develop` for reference)
+
+
+## Round 6 — housekeeping (21 Oct)
+
+Brief: the round-6 message, and §13 "After round 5" of `docs/platform-surface.md` on `develop`. That section now matches what round 5 drew, and the project's copy of the document has been refreshed.
+
+### The split
+- **What moved to `app-data.js`:** every builder of sample content. That covers Immich (the Map's levels, the inspector, Impact, Overview, What changed, the timeline, the plan), the other screens (Reference, About these docs, Settings, Home, the System map, the Landing gallery, Generating for Supabase, linux and Mastodon, Connect), and the §4.8 states and notices.
+- **How it loads:** it is a plain script in `<head>`, right after `support.js`.
+- **What stayed in `App.dc.html`:** the template, the state, the shell (top bar, menu, rail, search, share, status), the review bar and the theme tokens.
+- **The content was moved as it was written.** Its text is tangled with place and state conditions and with links to other screens, so it moved as whole functions rather than as bare tables. Those functions receive the component's state and call back into the component through `S()`, `g()`, `goTo()` and `toastOn()`.
+- **How I checked it renders the same:** I rebuilt the pre-split file from the moved pieces; it came out byte-for-byte the original size (288,687 bytes). Both versions then ran through the same sweep of 684 combinations: every place, theme, width, visitor, screen and state, plus every §4.8 state in both themes and both widths. All 684 page snapshots matched.
+- **One text bug was caught in the move.** The word "this" inside a sentence on the sign-in page was turned into "self" along with the code. It was rewritten anyway (below).
+
+### One-line notices
+- Offline and archdoc-down are now one line: "You're offline since 14:31." with a "What still works" link. It opens to show what still works, what to do and the actions, and closes again with "Less".
+- The other notices stay fully open.
+
+### Aligned with §13 "After round 5"
+- **Pushes stopped arriving** now uses the repository's own rhythm, on immich: "No push in 9 days — immich usually gets one every day or two. Is archdoc still installed?" It shows on immich's Home card and in the notice. The last push received is the 12 Oct push · b8d2a40.
+- **No longer on main** (this state was "Version gone"): the docs from commit 4a2f9e1 are kept and shown.
+  - The status pill reads "4a2f9e1 · no longer on main".
+  - A notice offers the nearest version still on main, the 14 Oct push · e4d19f3, and the latest.
+- **A deleted repository** stays read-only for 30 days, and the screen says so: "until 19 Nov, when they are deleted". The actions are "Keep until 19 Nov" and "Remove now" (with undo). The card says "read-only until 19 Nov, then deleted".
+- **Sign-in** shows two separate blocks:
+  - "Now · Sign in": archdoc asks for your name and email address, and nothing else.
+  - "Later, separately · Let archdoc read repositories": through the GitHub App. This block has a dashed border, is muted and has no button.
+- **AI failures** now say "This try cost nothing" for a refused key as well as for missing credit.
+
+### Files and sizes
+| File | Bytes |
+|---|---|
+| `App.dc.html` | 200,065 (was 288,687) |
+| `app-data.js` | 92,967 (new) |
+| `App Notifications.dc.html` | 13,922 |
+| `docs/platform-surface.md` | 74,778 (refreshed from `develop`) |
+| `App Findings.md` and `github.md` | updated, both small |
+
+### Still over 250 KB in the project
+None of these were touched this round:
+- `Surface Screens.dc.html` is 263,901 bytes, and `Surface Screens (checkpoint oct 19).dc.html` is the same. They are the old "before" files, and they can be split the same way if they need to be reviewed again.
+- `assets/galileo-logo.png` (465 KB) and `uploads/pasted-1788754752097-0.png` (473 KB) are images, not text.
+
+### Didn't render the same after the split
+- Nothing.

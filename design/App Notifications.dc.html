@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>archdoc · notifications</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<meta name="design_doc_mode" content="canvas">
+<style>
+  html, body { margin: 0; background: #E3E6E5; -webkit-font-smoothing: antialiased; }
+  a { color: #A31F62; text-decoration: none; }
+  a:hover { color: #15201E; }
+</style>
+</helmet>
+<div style="{{ root }}">
+  <div style="display:flex; flex-wrap:wrap; gap:10px 18px; align-items:baseline; max-width:1360px">
+    <div style="font-family:'Spectral',serif; font-size:28px; color:var(--ink)">One change story, three places</div>
+    <div style="font-size:13px; color:var(--mu)">The 18 Oct push · 9c3e7d1, to immich · the same groups, the same closing line and the same plan check in each</div>
+    <div style="display:flex; gap:4px; margin-left:auto"><sc-for list="{{ themes }}" as="c" hint-placeholder-count="2"><div style="padding:3px 10px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}; cursor:pointer; font-size:12px" onClick="{{ c.pick }}">{{ c.l }}</div></sc-for></div>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start; margin-top:26px">
+
+    <div id="email" data-screen-label="Email · phone" style="flex:0 0 auto">
+      <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu); margin-bottom:10px">Email · read on a phone, 390 wide</div>
+      <div style="width:390px; height:844px; overflow:auto; border:1px solid var(--ln); background:var(--sf); color:var(--ink); box-sizing:border-box">
+        <div style="padding:14px 18px 12px; border-bottom:1px solid var(--ln2); background:var(--pn)">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--mu)"><span>archdoc</span><span>18 Oct, 14:23</span></div>
+          <div style="font-size:15px; font-weight:600; margin-top:4px; line-height:1.35">immich: this push added comments on albums</div>
+        </div>
+        <div style="padding:18px 18px 24px">
+          <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">What just changed?</div>
+          <div style="font-family:'Spectral',serif; font-size:20px; line-height:1.45; margin-top:8px; text-wrap:pretty">This push added comments on albums — a new route, a table, a job that notifies album members, and a call to Firebase Cloud Messaging.</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu); margin-top:8px">9c3e7d1 · by cruzambrociogl · 18 Oct, 14:22</div>
+          <div style="display:flex; gap:7px; align-items:center; color:var(--ip); font-size:11.5px; margin-top:6px"><div style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div>Written by AI from these facts</div>
+          <div style="margin-top:16px; display:grid; gap:12px">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
+              <div style="border-top:1px {{ g.rule }} var(--ln); padding-top:7px">
+                <div style="display:flex; gap:8px; align-items:center"><div style="min-width:16px; height:16px; box-sizing:border-box; padding:0 3px; border-radius:8px; background:{{ g.tb }}; color:{{ g.tf }}; border:1px solid var(--ink); font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center">{{ g.tag }}</div><div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ g.k }}</div></div>
+                <sc-for list="{{ g.items }}" as="i" hint-placeholder-count="1"><div style="padding:6px 0 0 24px"><div style="font-size:13.5px; line-height:1.45; color:{{ i.c }}">{{ i.s }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ac); margin-top:2px">{{ i.ref }}</div></div></sc-for>
+              </div>
+            </sc-for>
+            <div style="border-top:1px solid var(--ln); padding-top:7px; font-size:13px; color:var(--mu)">{{ nothing }}</div>
+          </div>
+          <div style="margin-top:22px; border:1px solid var(--ink); padding:12px 14px">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Did it build what you asked?</div>
+            <div style="font-size:14px; line-height:1.5; margin-top:6px">{{ verdict }}</div>
+            <sc-for list="{{ missing }}" as="r" hint-placeholder-count="2"><div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--ln2)"><div style="font-size:13px; font-weight:600">Looks missing · {{ r.req }}</div><div style="font-size:12.5px; color:var(--mu); margin-top:2px; line-height:1.45">{{ r.why }}</div></div></sc-for>
+          </div>
+          <div style="margin-top:20px; padding:11px 0; background:var(--inv); color:var(--invf); text-align:center; font-size:14px; font-weight:500">Open What changed</div>
+          <div style="margin-top:20px; padding-top:12px; border-top:1px solid var(--ln2); font-size:11.5px; color:var(--mu); line-height:1.55">You get this because email is on for immich, for pushes that didn’t come from your agent. This one came from a push by cruzambrociogl to main.</div>
+          <div style="display:flex; gap:6px 16px; flex-wrap:wrap; margin-top:8px; font-size:11.5px"><a href="#unsubscribe" style="color:var(--ac)">Stop these emails for immich</a><a href="#defaults" style="color:var(--ac)">All notification settings</a></div>
+          <div style="margin-top:10px; font-size:10.5px; color:var(--mu); line-height:1.5">archdoc · Terms · Privacy</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pr" data-screen-label="Pull-request comment" style="flex:1 1 520px; max-width:600px">
+      <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu); margin-bottom:10px">Pull-request comment · before the merge</div>
+      <div style="border:1px solid var(--ln); background:var(--sf); color:var(--ink)">
+        <div style="padding:10px 16px; border-bottom:1px solid var(--ln2); background:var(--pn); display:flex; gap:10px; align-items:center; font-size:12.5px"><div style="width:22px; height:22px; border-radius:50%; background:var(--inv); color:var(--invf); font-family:'JetBrains Mono',monospace; font-size:10px; display:flex; align-items:center; justify-content:center">ad</div><span style="font-weight:600">archdoc</span><span style="color:var(--mu)">commented on #418 · Comments on albums</span></div>
+        <div style="padding:16px 18px 18px">
+          <div style="font-family:'Spectral',serif; font-size:19px; line-height:1.45; text-wrap:pretty">This pull request adds comments on albums — a new route <span style="font-family:'JetBrains Mono',monospace; font-size:14px">POST /albums/:id/comments</span>, an <span style="font-family:'JetBrains Mono',monospace; font-size:14px">album_comment</span> table, a job that notifies album members, and a call to Firebase Cloud Messaging.</div>
+          <div style="display:flex; gap:7px; align-items:center; color:var(--ip); font-size:11.5px; margin-top:8px"><div style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div>Written by AI from these facts</div>
+          <div style="margin-top:14px; border-top:1px solid var(--ln)">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
+              <div style="display:grid; grid-template-columns:22px 150px minmax(0,1fr); gap:10px; padding:7px 0; border-bottom:1px {{ g.rule }} var(--ln2); align-items:baseline">
+                <span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700">{{ g.tag }}</span><span style="font-size:12px; font-weight:600">{{ g.short }}</span>
+                <div><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="1"><div style="font-size:13px; line-height:1.45; color:{{ i.c }}">{{ i.s }} <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ac)">{{ i.ref }}</span></div></sc-for></div>
+              </div>
+            </sc-for>
+            <div style="padding:7px 0 0 32px; font-size:13px; color:var(--mu)">{{ nothing }}</div>
+          </div>
+          <div style="margin-top:16px; font-size:13.5px; line-height:1.55"><strong style="font-weight:600">Plan “Comments on albums”.</strong> {{ verdict }}</div>
+          <sc-for list="{{ missing }}" as="r" hint-placeholder-count="2"><div style="margin-top:6px; font-size:13px; line-height:1.5">Looks missing · {{ r.req }} <span style="color:var(--mu)">— {{ r.why }}</span></div></sc-for>
+          <div style="margin-top:14px; font-size:12.5px; color:var(--ac)">Open What changed in archdoc →</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="agent" data-screen-label="Agent message" style="flex:1 1 460px; max-width:560px">
+      <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu); margin-bottom:10px">In the coding agent · after the session</div>
+      <div style="background:#15201E; color:#E3E6E5; border:1px solid #3A4643; padding:16px 18px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.7">
+        <div style="color:#98A2A0">⏺ archdoc · what this session changed</div>
+        <div style="margin-top:8px; text-wrap:pretty">This session added comments on albums — a new route POST /albums/:id/comments, an album_comment table, a job that notifies album members, and a call to Firebase Cloud Messaging.</div>
+        <div style="color:#9FBAD3; margin-top:2px">◇ written by AI from these facts</div>
+        <div style="margin-top:10px">
+          <sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
+            <div style="display:grid; grid-template-columns:16px minmax(0,1fr); gap:8px"><span style="font-weight:700">{{ g.tag }}</span><div><span style="color:#98A2A0">{{ g.short }}</span><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="1"><div style="color:{{ i.ac }}">{{ i.s }} <span style="color:#C4739B">{{ i.ref }}</span></div></sc-for></div></div>
+          </sc-for>
+          <div style="color:#98A2A0; padding-left:24px">{{ nothingLc }}</div>
+        </div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid #3A4643">plan · {{ verdict }}</div>
+        <sc-for list="{{ missing }}" as="r" hint-placeholder-count="2"><div style="margin-top:4px">looks missing · {{ r.req }} <span style="color:#98A2A0">— {{ r.why }}</span></div></sc-for>
+        <div style="margin-top:12px; color:#98A2A0">Ask archdoc about any of these, or open What changed: archdoc.dev/immich-app/immich/changes@9c3e7d1</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const theme = this.state.theme || this.props.theme || 'light';
+    const dark = theme === 'dark';
+    const LV = { '--sf': '#FBFCFC', '--pn': '#F5F7F6', '--ln': '#C8CFCD', '--ln2': '#E3E6E5', '--ink': '#15201E', '--mu': '#46514F', '--ac': '#A31F62', '--ip': '#2C4658', '--ipl': '#3F5B72', '--inv': '#15201E', '--invf': '#FBFCFC', '--page': '#E3E6E5' };
+    const DV = { '--sf': '#15201E', '--pn': '#1E2927', '--ln': '#3A4643', '--ln2': '#2A3533', '--ink': '#E3E6E5', '--mu': '#98A2A0', '--ac': '#C4739B', '--ip': '#9FBAD3', '--ipl': '#7FA6C9', '--inv': '#E3E6E5', '--invf': '#15201E', '--page': '#0E1715' };
+    const v = dark ? DV : LV;
+    const it = (s, ref, c) => ({ s, ref, c: c || 'var(--ink)', ac: c === 'var(--ip)' ? '#9FBAD3' : c ? '#98A2A0' : '#E3E6E5' });
+    const G = [['+', 'New capability', 'new capability', [it('Album members can post a comment on an album.', 'album-comment.controller.ts:28'), it('A job tells the album’s other members.', 'album-comment.service.ts:64')]], ['+', 'New outside service', 'new outside service', [it('Push notifications go to phones through Firebase Cloud Messaging.', 'fcm.repository.ts:19')]], ['±', 'Data changes', 'data changes', [it('A new table, album_comment, holds each comment.', 'album-comment.table.ts:12')]], ['~', 'Wording only — doesn’t count', 'wording only', [it('The albums component’s description was rewritten.', '', 'var(--ip)')]]];
+    return {
+      root: { ...v, minHeight: '100vh', background: 'var(--page)', padding: '32px 36px 48px', boxSizing: 'border-box', fontFamily: "'Public Sans',Helvetica,sans-serif", color: 'var(--ink)' },
+      themes: [['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => ({ l, pick: () => this.setState({ theme: k }), bg: k === theme ? 'var(--inv)' : 'transparent', fg: k === theme ? 'var(--invf)' : 'var(--ink)', bd: k === theme ? 'var(--inv)' : 'var(--ln)' })),
+      groups: G.map(([tag, k, short, items]) => ({ tag, k, short, items, tb: tag === '~' ? 'transparent' : 'var(--ink)', tf: tag === '~' ? 'var(--ink)' : 'var(--sf)', rule: tag === '~' ? 'dashed' : 'solid' })),
+      nothing: 'Nothing changed or removed.', nothingLc: 'nothing changed or removed',
+      verdict: 'Reading your plan against the code: 4 of 6 requirements look built, 2 look missing, and 1 thing was built that the plan didn’t ask for.',
+      missing: [{ req: 'Members can delete their own comments.', why: 'no DELETE route under /albums/:id/comments, and no delete on album_comment' }, { req: 'Comments show on the album page in the web app.', why: 'the album page makes no call to /albums/:id/comments' }],
+    };
+  }
+}
+</script>
+</body>
+</html>
