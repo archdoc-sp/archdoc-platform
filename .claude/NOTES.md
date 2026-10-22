@@ -26,8 +26,8 @@ sit here indefinitely.
 
 ## Open
 
-- [ ] The system level, after its first cut (engines `7943bda`, Home `2f860c2`): the system's What
-  changed; generating from Home ("Show its architecture" for a folder never read) with updating from
+- [ ] The system level, after its first cut (engines `7943bda`, Home `2f860c2`, What changed
+  `ba7cbf2`): generating from Home ("Show its architecture" for a folder never read) with updating from
   the app; forgetting a place gone from the list; Home on the platform, which needs accounts; links by images,
   calls, contracts and distribution (§4.6); suggestions ("the platform imports the engine; add it?");
   on the platform, systems from connected repositories, which needs accounts. Go's dependencies page
