@@ -366,3 +366,36 @@ func TestProgressIsKeptWhileARunRuns(t *testing.T) {
 		t.Errorf("a finished run's progress changed: %s", v.Progress)
 	}
 }
+
+// The same architecture read again: by the same engine, the version keeps its site; by another,
+// the version shows the newer engine's site, and says which it replaced. A development engine is
+// never the same engine.
+func TestAnotherEngineRefreshesTheVersionsSite(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+	m := encoded(t, shop("api", 3))
+	finish := func(engine, site string) store.Outcome {
+		t.Helper()
+		out, err := s.Complete(ctx, requested(t, s), store.Result{Commit: "c", Engine: engine, Model: m, SiteKey: site})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	first := finish("v1", "runs/1/site/")
+	if out := finish("v1", "runs/2/site/"); out.Changed || out.Refreshed {
+		t.Errorf("the same engine: %+v", out)
+	}
+	if out := finish("v2", "runs/3/site/"); out.Changed || !out.Refreshed || out.Replaced != "runs/1/site/" || out.Version != first.Version {
+		t.Errorf("another engine: %+v", out)
+	}
+	if v, _ := s.View(ctx, first.Version); v.SiteKey == nil || *v.SiteKey != "runs/3/site/" {
+		t.Errorf("the version's site: %v", v.SiteKey)
+	}
+	if out := finish("devel", "runs/4/site/"); !out.Refreshed || out.Replaced != "runs/3/site/" {
+		t.Errorf("a development engine: %+v", out)
+	}
+	if out := finish("devel", "runs/5/site/"); !out.Refreshed {
+		t.Errorf("a development engine again: %+v", out)
+	}
+}

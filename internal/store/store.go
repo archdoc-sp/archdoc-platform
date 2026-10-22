@@ -93,6 +93,10 @@ type Outcome struct {
 	Changed bool
 	// Version is the run that holds the version: this run when Changed, else the latest one.
 	Version int64
+	// Refreshed is set when an unchanged run was made by another engine: the version now shows
+	// this run's site, and Replaced is the site it showed before, for the caller to delete.
+	Refreshed bool
+	Replaced  string
 }
 
 // Complete records a running run's result. The repository is locked while the latest version is
@@ -130,6 +134,19 @@ func (s *Store) Complete(ctx context.Context, id int64, r Result) (Outcome, erro
 				ID: id, CommitSha: &r.Commit, Engine: &r.Engine,
 				ModelSha256: sum[:], Fingerprint: &fingerprint, SameAs: &latest.ID,
 			})
+			// Another engine, the same architecture: its site, with whatever that engine draws better,
+			// becomes the version's (decisions, 22 Oct). A development engine is never the same
+			// engine — its checkout may have changed — so there every unchanged run refreshes it.
+			if err == nil && n == 1 && r.SiteKey != "" && (latest.Engine == nil || *latest.Engine != r.Engine || r.Engine == "devel") {
+				var refreshed int64
+				refreshed, err = q.RefreshSite(ctx, queries.RefreshSiteParams{ID: latest.ID, SiteKey: &r.SiteKey, Engine: &r.Engine})
+				if err == nil && refreshed == 1 {
+					out.Refreshed = true
+					if latest.SiteKey != nil {
+						out.Replaced = *latest.SiteKey
+					}
+				}
+			}
 		} else {
 			out = Outcome{Changed: true, Version: id}
 			n, err = q.RecordVersion(ctx, queries.RecordVersionParams{

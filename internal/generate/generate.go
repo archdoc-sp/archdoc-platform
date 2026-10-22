@@ -190,8 +190,17 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 		Commit: commit, Engine: engine, Model: model, Coverage: coverage, SiteKey: prefix + "site/",
 	})
 	if err == nil && !out.Changed {
-		// The version's own site stands; this run's copy of it is not kept.
-		err = w.Sites.Remove(ctx, prefix)
+		if out.Refreshed {
+			// Another engine read the same architecture: its site is now the version's, and the one
+			// it replaced goes (decisions, 22 Oct).
+			if out.Replaced != "" {
+				err = w.Sites.Remove(ctx, out.Replaced)
+			}
+			log.Info("refreshed the site", "version", out.Version, "engine", engine)
+		} else {
+			// The version's own site stands; this run's copy of it is not kept.
+			err = w.Sites.Remove(ctx, prefix)
+		}
 	}
 	return out, err
 }

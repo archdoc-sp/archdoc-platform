@@ -13,7 +13,7 @@ RETURNING repository_id;
 
 -- name: LatestVersion :one
 -- The repository's latest version: the run whose result was recorded last.
-SELECT id, fingerprint FROM runs
+SELECT id, fingerprint, engine, site_key FROM runs
 WHERE repository_id = @repository_id AND status = 'done'
 ORDER BY finished_at DESC, id DESC
 LIMIT 1;
@@ -30,6 +30,12 @@ UPDATE runs SET status = 'unchanged', finished_at = now(),
     commit_sha = @commit_sha, engine = @engine,
     model_sha256 = @model_sha256, fingerprint = @fingerprint, same_as = @same_as
 WHERE id = @id AND status = 'running';
+
+-- name: RefreshSite :execrows
+-- A version read again by another engine, its architecture the same: its site becomes that
+-- engine's. Its number, model and commit stay (decisions, 22 Oct).
+UPDATE runs SET site_key = @site_key, engine = @engine
+WHERE id = @id AND status = 'done';
 
 -- name: FailRun :execrows
 UPDATE runs SET status = 'failed', finished_at = now(), error = @error, failure = @failure

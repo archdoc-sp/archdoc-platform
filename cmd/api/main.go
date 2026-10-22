@@ -238,7 +238,7 @@ func run(log *slog.Logger) error {
 			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be read"})
 			return
 		}
-		body, size, kind, err := bucket.Get(r.Context(), *v.SiteKey+"data/"+file)
+		f, err := bucket.Get(r.Context(), *v.SiteKey+"data/"+file)
 		if errors.Is(err, sites.ErrNotFound) {
 			reply(w, http.StatusNotFound, map[string]string{"error": "no such file"})
 			return
@@ -248,15 +248,24 @@ func run(log *slog.Logger) error {
 			reply(w, http.StatusBadGateway, map[string]string{"error": "the documentation could not be read"})
 			return
 		}
-		defer body.Close()
+		defer f.Body.Close()
 		h := w.Header()
-		h.Set("Content-Type", kind)
-		h.Set("Content-Length", strconv.FormatInt(size, 10))
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
-		// A version's data never changes; a run that is not one yet answered 404 above.
-		h.Set("Cache-Control", "public, max-age=31536000, immutable")
-		io.Copy(w, body)
+		// A version's site is refreshed when another engine reads the same architecture (decisions,
+		// 22 Oct): kept, but asked about each time, and answered "unchanged" while it is.
+		h.Set("Cache-Control", "public, no-cache")
+		if f.ETag != "" {
+			tag := `"` + strings.Trim(f.ETag, `"`) + `"`
+			h.Set("ETag", tag)
+			if r.Header.Get("If-None-Match") == tag {
+				w.WriteHeader(http.StatusNotModified)
+				return
+			}
+		}
+		h.Set("Content-Type", f.Type)
+		h.Set("Content-Length", strconv.FormatInt(f.Size, 10))
+		io.Copy(w, f.Body)
 	})
 
 	addr := config.Get("API_ADDR", ":8080")

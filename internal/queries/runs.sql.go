@@ -91,7 +91,7 @@ func (q *Queries) LatestRun(ctx context.Context, repositoryID int64) (int64, err
 }
 
 const latestVersion = `-- name: LatestVersion :one
-SELECT id, fingerprint FROM runs
+SELECT id, fingerprint, engine, site_key FROM runs
 WHERE repository_id = $1 AND status = 'done'
 ORDER BY finished_at DESC, id DESC
 LIMIT 1
@@ -100,13 +100,20 @@ LIMIT 1
 type LatestVersionRow struct {
 	ID          int64
 	Fingerprint *string
+	Engine      *string
+	SiteKey     *string
 }
 
 // The repository's latest version: the run whose result was recorded last.
 func (q *Queries) LatestVersion(ctx context.Context, repositoryID int64) (LatestVersionRow, error) {
 	row := q.db.QueryRow(ctx, latestVersion, repositoryID)
 	var i LatestVersionRow
-	err := row.Scan(&i.ID, &i.Fingerprint)
+	err := row.Scan(
+		&i.ID,
+		&i.Fingerprint,
+		&i.Engine,
+		&i.SiteKey,
+	)
 	return i, err
 }
 
@@ -201,6 +208,27 @@ func (q *Queries) RecordVersion(ctx context.Context, arg RecordVersionParams) (i
 		arg.SiteKey,
 		arg.ID,
 	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const refreshSite = `-- name: RefreshSite :execrows
+UPDATE runs SET site_key = $1, engine = $2
+WHERE id = $3 AND status = 'done'
+`
+
+type RefreshSiteParams struct {
+	SiteKey *string
+	Engine  *string
+	ID      int64
+}
+
+// A version read again by another engine, its architecture the same: its site becomes that
+// engine's. Its number, model and commit stay (decisions, 22 Oct).
+func (q *Queries) RefreshSite(ctx context.Context, arg RefreshSiteParams) (int64, error) {
+	result, err := q.db.Exec(ctx, refreshSite, arg.SiteKey, arg.Engine, arg.ID)
 	if err != nil {
 		return 0, err
 	}

@@ -82,21 +82,29 @@ func (s *Store) Put(ctx context.Context, file, key string) (int64, error) {
 	return info.Size(), err
 }
 
-// Get opens one file of a site: its content, size and type. ErrNotFound when there is none.
-func (s *Store) Get(ctx context.Context, key string) (io.ReadCloser, int64, string, error) {
+// File is one file of a site, opened: its content, size, type, and the tag that changes when it does.
+type File struct {
+	Body io.ReadCloser
+	Size int64
+	Type string
+	ETag string
+}
+
+// Get opens one file of a site. ErrNotFound when there is none.
+func (s *Store) Get(ctx context.Context, key string) (File, error) {
 	o, err := s.c.GetObject(ctx, s.bucket, key, minio.GetObjectOptions{})
 	if err != nil {
-		return nil, 0, "", err
+		return File{}, err
 	}
 	info, err := o.Stat()
 	if err != nil {
 		o.Close()
 		if minio.ToErrorResponse(err).Code == "NoSuchKey" {
-			return nil, 0, "", ErrNotFound
+			return File{}, ErrNotFound
 		}
-		return nil, 0, "", err
+		return File{}, err
 	}
-	return o, info.Size, contentType(key), nil
+	return File{Body: o, Size: info.Size, Type: contentType(key), ETag: info.ETag}, nil
 }
 
 // ErrNotFound is a file a site does not have.

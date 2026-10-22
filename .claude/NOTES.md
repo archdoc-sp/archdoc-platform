@@ -39,10 +39,8 @@ sit here indefinitely.
   calls, contracts and distribution (§4.6); suggestions ("the platform imports the engine; add it?");
   on the platform, systems from connected repositories, which needs accounts. Go's dependencies page
   waits for Go's code to be read — 2026-10-22
-- [ ] A run's site follows the model's fingerprint only: when an engine change alters the site but
-  not the model (as the diagrams the export gained, 22 Oct), a run is recorded as unchanged and the
-  older engine's site keeps being shown. Rebuild the version's site when the engine differs? The
-  user's call; it touches the two-hashes decision (step 5) — 2026-10-22
+- [x] A version's site kept past an engine upgrade: an unchanged run by another engine now
+  refreshes it (decisions.md, 22 Oct; the user's call) — 2026-10-22
 - [ ] The hosted result's old header: the unchanged run is a notice, and hosted What changed reads
   the repository's versions (22 Oct); left is how long the run took — 2026-10-22
 - [ ] §4.8, not built yet: a Map link whose selected part is gone selects nothing, silently (only a

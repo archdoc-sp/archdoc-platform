@@ -144,3 +144,13 @@ place for now. On the platform it stays off until a deep security analysis is do
 here; locally, until the user decides. Until then, regenerating is the terminal's `archdoc generate`.
 → `.claude/NOTES.md`; `../archdoc/docs/platform-surface.md` §4.3
 
+**2026-10-22 — Another engine, the same architecture: the version's site is refreshed**
+A version was its first engine's site for good: an engine that read the same architecture better —
+the diagrams the export gained — never reached it. Now an unchanged run by another engine gives the
+version its site; the version keeps its number, model and commit, and the site it replaced is
+deleted. The engine's own rule, carried over: an unchanged run refreshes what the latest version
+carries. A development engine is never the same engine, so there each unchanged run refreshes it.
+A version's data is therefore no longer immutable: it is cached with an ETag and revalidated.
+Chosen by the user over keeping old sites, and over a new version per engine.
+→ `internal/store` (Complete, RefreshSite); `internal/generate`; `cmd/api` (data)
+
