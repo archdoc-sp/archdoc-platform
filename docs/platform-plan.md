@@ -620,3 +620,218 @@ Each is taken up where it lands; listed so the data and the API are shaped for t
 | Status page | Public, for incidents | |
 | Public docs site | How to use archdoc, what it reads | |
 | Support channel | Email or a community space | |
+
+---
+
+## 8. Phase B — accounts and private repositories
+
+> Planned 2026-10-22, **for the user's review before any code**. Phase A — the website's public
+> repositories, working in the development environment — is done (`PROGRESS.md`). Phase B lays piece
+> D's foundation, still only in the development environment: someone signs in with GitHub, connects
+> a private repository, and it documents itself on every push. Its centre is the security analysis
+> (§8.6), which also answers what the Update decision asked for (decisions, 22 Oct).
+
+### 8.1 What it is, and is not
+
+**In:** sign-in with GitHub; connecting repositories through a GitHub App; webhooks — a push
+regenerates, installs and removals are followed — through a tunnel in development; private runs,
+private storage, and every read checked against GitHub; retention and deletion; encryption; the
+security analysis, and what it decides for Update.
+
+**Out**, each where §7 puts it: billing; AI on the hosted path (`hosted-proposal.md` question 3);
+teams, and any permission system of archdoc's own; pull-request comments and email; agent tokens
+(platform-surface §5.7); deployment to a public host; systems on the website. Nothing becomes public.
+
+### 8.2 The GitHub App
+
+One App signs people in and reads their repositories (§7, Authentication).
+
+- **Two Apps, never one.** A development App, owned by the user's account and installed **only on
+  test repositories made for it** — private, throwaway, holding nothing real; later a production App
+  with its own key and secrets. A development secret that leaks then reaches test repositories only.
+- **Registered from a manifest** kept here (`deploy/github-app/dev.json`, no secrets): GitHub's
+  manifest flow creates the App from it in a few clicks and hands back its id, key and secrets once.
+  The user makes the clicks — it is their account.
+- **The fewest permissions that work.** Repository: Contents read, Metadata read. Account: Email
+  addresses read. Nothing writes; Pull requests write waits for pull-request comments.
+- **Events:** `push`; `installation`; `installation_repositories`; `repository` (renamed, transferred,
+  privatized, publicized, deleted); `github_app_authorization` (a person revoked archdoc).
+- **User authorization during installation**, and **expiring user tokens**, both on.
+- **The callback:** `http://localhost:5173/api/auth/callback` — through Vite's proxy, so the session
+  cookie belongs to the app's origin.
+
+**Where the secrets live.** The App's private key is the strongest secret archdoc will hold: it mints
+a token for every installation. It stays in a file outside every repository, mounted into **the API
+alone** as a Compose secret — never into the worker, which reads strangers' code. The client secret,
+the webhook secret and the encryption key come from `.env`, which is not committed; `.env.example`
+names them, empty. The API refuses to start half-configured.
+
+### 8.3 Accounts and sessions
+
+**Signing in** is the App's user authorization: GitHub asks the person to authorize archdoc and sends
+them back with a code, which the API exchanges for a user token. A `state` value bound to a
+short-lived cookie stops a forged callback; PKCE as well, if GitHub offers it to Apps (confirmed at
+B3). Sign-in asks only who they are; repository access is the installation, separately — as the
+design asks (§7, "What the final design asks of the backend").
+
+**What archdoc keeps of a person:** GitHub's numeric user id — the identity, since a login can be
+renamed — the login, name, primary verified email and avatar. **Possibly no token at all** after
+sign-in: if GitHub answers "can this person read this repository?" when asked as the App (§8.4,
+confirmed at B2), the user token is used once, to learn who they are, and dropped. If not, it is kept
+sealed (§8.5).
+
+**Sessions** are rows in Postgres, not tokens in the browser:
+- a random 256-bit id in a cookie, `__Host-archdoc` — `HttpOnly`, `Secure` (browsers accept it on
+  localhost), `SameSite=Lax`; the table keeps only its SHA-256, so reading the table opens no session;
+- 14 days idle, 30 days in all; signing out deletes the row; revoking archdoc on GitHub deletes every
+  session of that person;
+- anything that changes something is a POST from the app's own Origin — the local guard's rule
+  (`../archdoc/internal/serve/guard.go`).
+
+**The app** gains a capability, `account`: the hosted Source says who is signed in, and signs in and
+out. Local and published places have none.
+
+### 8.4 Who may see what
+
+**archdoc mirrors GitHub, with no permissions of its own** (§7): a private repository's
+documentation is shown to exactly the people GitHub lets read the repository.
+
+- **Asked of GitHub, remembered briefly.** On a private read the API asks GitHub whether this person
+  can read this repository — as the App, through the repository-permission endpoint, if Metadata read
+  is enough for it (B2 finds out); otherwise with the person's token — and remembers the answer ten
+  minutes, in `repository_access`. Someone removed on GitHub loses access within ten minutes, or at
+  once when a webhook says so.
+- **One door.** Every read of private data passes one function, `authorize(session, repository)`,
+  and every query for private rows takes its answer. Proven by **outsider tests**: every endpoint,
+  asked by someone signed in without access and by no one, answers **404** — the same as a repository
+  that does not exist, so even a private repository's existence does not leak through its address.
+- **Repositories by GitHub's id.** A connected repository is keyed by GitHub's numeric id, which
+  survives renames and transfers; owner and name are its address, kept current by webhook.
+- **Visibility changes.** A connected repository made private is private in archdoc at once. A public
+  repository pasted on the website, never connected, sends archdoc no webhook: archdoc rechecks it
+  once a day — GitHub answers 404 for a private one — and stops serving it. *Phase A never rechecks;
+  this closes that gap.*
+- **Who may regenerate.** On the platform Update writes into no repository: it queues a run, as a push
+  does. Allowed to people with push access on GitHub, under the run limit.
+
+### 8.5 Data — what is kept, how long, and how it is protected
+
+**A private run stores** the model — services, routes, tables, hostnames, locations named in
+configuration, never environment values, which the engine deliberately does not carry
+(`../archdoc/internal/core/types.go`, Endpoint) — its coverage, and its site. **The clone, the code,
+is deleted after every run**, as since step 6. The documentation cites files and lines rather than
+quoting code; B5 confirms that nothing in a site carries source text.
+
+**`hosted-proposal.md` question 6, answered.** A clone holds only committed files, so a real `.env` is
+read only when someone committed it — and then archdoc keeps its locations, as from any file, never
+its values. Recommended: no change to the engine; the promise on Connect a repository says so.
+
+| What | Kept | Then |
+|---|---|---|
+| A connected repository's versions | while it is connected | — |
+| A repository removed from the installation, or the App uninstalled | read-only for 30 days (the design's deleted repository) | deleted, objects included, by a River periodic job |
+| A person's account, deleted by them | — | at once: sessions, tokens, access; repositories only they connected, too |
+| Webhook deliveries | id, event, repository, time — never the payload | 7 days, to refuse replays; push times kept for "pushes stopped arriving" |
+| Sessions | until they expire | deleted |
+| Logs | never a token, a payload, a file's contents | — |
+| Backups — none in development | — | their window said on the trust page, once there are any |
+
+**Encryption:**
+- **At rest, by the host** — the database's and the storage's disks (§7, C). Nothing in development.
+- **Secrets, by archdoc** — any kept token sealed with AES-256-GCM under `ENCRYPTION_KEY`, never plain.
+- **Private output, per owner.** Each owner — the GitHub account an installation belongs to — gets a
+  data key, sealed by the master key; a private repository's model and site are sealed with it.
+  Deleting the owner deletes the key, and every copy, backups included, becomes unreadable. The cost:
+  a private model is no longer JSONB that Postgres can query into; the API opens it to serve it.
+  Public repositories stay as they are.
+- **Private sites never in the public bucket.** Sites are served by the storage itself, publicly, at
+  another origin (step 6). A private repository's files go to a private bucket and are served only
+  through the API, after `authorize` — as Phase A already serves a repository's data, with ETags.
+
+### 8.6 The security analysis
+
+**Worth protecting:** private code, while a run lasts; the stored architecture of private
+repositories; the App's private key; installation tokens and any kept user token; sessions; the
+webhook secret; the encryption key.
+
+**Who might attack:** a visitor with no account; a signed-in person after someone else's repository;
+**a hostile repository** — its owner connects it on purpose, its files crafted to break git or the
+engine; a forged or replayed webhook; whoever learns a development secret; a dependency gone bad.
+
+| # | Threat | Control | Built in |
+|---|---|---|---|
+| 1 | Reading another's private documentation by changing an id or an address | One `authorize`; 404 for no access as for nothing; outsider tests on every endpoint | B5 |
+| 2 | Keeping access after losing it on GitHub | The ten-minute recheck; webhooks revoke at once | B4, B5 |
+| 3 | A session stolen or ridden | `HttpOnly` cookie, hashed at rest, expiring; POST and Origin for every change; the app's CSP | B3 |
+| 4 | A forged sign-in — login CSRF, a stolen code | `state` bound to a cookie; PKCE where offered; the exact callback | B3 |
+| 5 | A forged or replayed webhook | HMAC-SHA256 (`X-Hub-Signature-256`) checked in constant time before anything is parsed; each delivery id accepted once; a webhook can only queue a run of a repository already connected, cloned from GitHub at a commit GitHub has | B4 |
+| 6 | **A hostile repository breaks the engine**, then reaches the App's key, the database, or other owners' code | The key never in the worker; a clone token minted per run — one repository, read-only, an hour — passed to git in a header, never in a URL or `.git/config`; one run at a time, its clone deleted; and **the engine run with no environment, no network, as another user**. Today it inherits the worker's whole environment, the database's address and password included (`internal/generate/generate.go`) | B5 — the largest piece |
+| 7 | What the engine read, sent out through the allowed egress | The proxy allows GitHub, and GitHub takes uploads from anyone with their own token; the proxy sees only the domain of HTTPS, so it cannot tell a clone from an upload. Only #6's engine without network closes this | B5 |
+| 8 | A leaked database, bucket or backup | The host's encryption; private output sealed per owner; private sites in a private bucket | B5 |
+| 9 | A repository made private, still served | The privatized webhook; the daily recheck of pasted ones | B4, B7 |
+| 10 | A token in a log, or in an error shown to a person | Tokens only in headers; git's errors scrubbed before they reach `runs.error` | B5 |
+| 11 | The development tunnel | The development App on test repositories only; every delivery verified | B4 |
+| 12 | A dependency gone bad | Versions pinned, as now; `govulncheck` and a secret scan in CI | B8 |
+| 13 | Too many runs, from pushes or Update | Pushes to one repository coalesce into one queued run, the latest commit winning; Update under the run limit | B4 |
+
+**#6 is a mechanism to prove before choosing.** In the order to try: the engine through `bubblewrap`
+or `nsjail` inside the worker — new user and network namespaces, only the clone mounted — if the
+worker's container may create them; gVisor as the worker's runtime; one short-lived container per run,
+started from outside the worker. The first that works in the Dev Container and passes its test — the
+engine trying to reach Postgres and the internet, and to read the worker's environment, and failing —
+is the one. **Until #6 holds, Phase B connects only the test repositories.**
+
+**Update from the app, analysed** — what the decision of 22 Oct asked for:
+- **On the platform** it writes into no repository; there is none on disk. It queues a run, as a push
+  does, so the questions are who and how often: people with push access, under the run limit (#13).
+  It can do nothing a push cannot. *Recommended: on, once B3–B5 hold.*
+- **Locally** it writes only archdoc's own files, as `generate` does, and the guard already stops
+  other pages from triggering it: POST only, the server's own Origin, a per-run token in a header, a
+  Host check against DNS rebinding. A hostile repository is no more dangerous started by a button than
+  by the terminal; the most a link in untrusted docs could do is regenerate the same repository.
+  *Recommended: on, after the guard's tests are reviewed against this list.*
+
+Both stay the user's call.
+
+### 8.7 Webhooks in development
+
+GitHub must reach the API, and the Dev Container is not on the internet.
+
+| | **smee.io** — recommended | A Cloudflare quick tunnel | ngrok |
+|---|---|---|---|
+| How | GitHub posts to a channel; a client in Compose pulls and forwards to the API | the API reachable from the internet | the same, with an account |
+| Opens the machine to the internet | no — the client only reaches out | yes | yes |
+| The address | stable | new at every start: the App's webhook URL edited each time | stable on a paid plan |
+| Who can read the payloads | anyone with the channel's URL | Cloudflare | ngrok |
+
+smee is what GitHub's own guides use, and nothing local listens to the internet. Its weakness —
+payloads readable by anyone holding the URL — is why the development App lives on test repositories
+only; and because every delivery is checked against the webhook secret, one forged through the
+channel is still refused. The client is a Compose service on the egress network, under a profile,
+started by `task webhooks`. The App's settings can redeliver any delivery, for testing.
+
+### 8.8 Steps
+
+| Step | What | Done when |
+|---|---|---|
+| B1 | The development App: the manifest; the user registers it; its secrets in `.env` and a secret file | the API starts with the App and reaches GitHub as it; missing one secret, it refuses to start |
+| B2 | The schema — `users`, `sessions`, `installations`, repositories by GitHub id, `repository_access`, `webhook_deliveries`, sealed values — and sealing; whether the App alone can say who may read | migrations up and down, sqlc; a sealed value round-trips and a tampered one fails; the permission question answered |
+| B3 | Sign-in, sign-out, sessions; the `account` capability; signing in from the app's bar | signing in on localhost shows the person; a forged callback and a cross-origin POST are refused |
+| B4 | Webhooks: the receiver, the smee service, installation and repository events, a push queuing a run, coalesced | installing on a test repository connects it; a push regenerates it; a wrong signature, or a replay, changes nothing |
+| B5 | Private runs: a token per run; the engine sandboxed (#6); the private bucket; sealed output; `authorize` and the outsider tests | a private test repository documents itself; every outsider test answers 404; the sandbox test reaches nothing |
+| B6 | The screens: Connect a repository (platform-surface §5.4, the promise first), Home from the second repository, Account settings — profile, GitHub, sign out, delete my account | walked in the browser, signed in and out |
+| B7 | Retention: the 30-day deletion, deleting an account, pruning sessions and deliveries, rechecking pasted repositories | each job tested against a clock; a deleted account leaves nothing readable |
+| B8 | The review: §8.6 walked row by row, each with its test; `govulncheck` and a secret scan in CI; the Update decision taken | every row checked off in `decisions.md` |
+
+### 8.9 For the user to decide
+
+1. **One GitHub App** for sign-in and repositories — a development one now, a production one later.
+2. **No user token kept**, if the App alone can say who may read a repository; sealed tokens if not.
+3. **smee.io** for webhooks in development, the App on test repositories only.
+4. **Private output sealed per owner**, deletable by deleting its key — private models no longer
+   queryable inside Postgres.
+5. **No real private repository** until the engine's sandboxing (#6) holds.
+6. **Question 6:** no change to the engine; the promise says what is kept.
+7. **Retention:** 30 days read-only after a repository is removed; at once when an account is deleted.
+8. **Update from the app:** on the platform once B3–B5 hold, locally after the guard's review — or
+   both stay off.

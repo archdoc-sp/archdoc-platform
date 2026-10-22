@@ -34,7 +34,8 @@ The engine is `../archdoc`, the website `../archdoc-website` — always siblings
 | `docs/platform-plan.md` §1 | Choosing or using a technology |
 | `docs/platform-plan.md` §2 | Anything crossing repositories — dependencies, versions, layout |
 | `docs/platform-plan.md` step N | Working on that step |
-| `docs/platform-plan.md` §7 | A need beyond the development environment — auth, the website, D, E |
+| `docs/platform-plan.md` §7 | A need beyond the development environment — the website, D, E |
+| `docs/platform-plan.md` §8 | Phase B — accounts, the GitHub App, private repositories, webhooks, retention, the security analysis |
 | `docs/hosted-proposal.md` | Direction, business, pricing, positioning |
 | `docs/decisions.md` | Before revisiting anything that looks settled |
 | `docs/testing.md` | Writing or running tests |
