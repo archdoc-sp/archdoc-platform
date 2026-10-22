@@ -179,7 +179,7 @@ func run(log *slog.Logger) error {
 		}
 		versions := make([]map[string]any, 0, len(rows))
 		for _, v := range rows {
-			versions = append(versions, map[string]any{"id": v.ID, "created_at": v.FinishedAt, "commit": v.CommitSha, "source": v.Source})
+			versions = append(versions, map[string]any{"id": v.ID, "created_at": v.FinishedAt, "started_at": v.StartedAt, "commit": v.CommitSha, "source": v.Source})
 		}
 		out := map[string]any{"owner": repo.Owner, "name": repo.Name, "url": repo.URL, "versions": versions}
 		if id, ok, err := st.LatestRun(r.Context(), repo.ID); err == nil && ok {

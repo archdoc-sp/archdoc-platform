@@ -29,7 +29,9 @@ sit here indefinitely.
 - [ ] Update from the app (platform-surface §4.3: the status menu's Update, Home's "Show its
   architecture"): it will be built, but not available — switched off. A page that makes archdoc write
   into a repository is a security question before it is a feature. On the platform it stays off until
-  a deep security analysis; locally too, until the user decides. See decisions.md, 22 Oct — 2026-10-22
+  a deep security analysis; locally too, until the user decides. See decisions.md, 22 Oct. Built and
+  switched off (engine `de7b4f2`): the capability `update` is false everywhere, and the action answers
+  403 — what is left is the security analysis (Phase B) — 2026-10-22
 - [x] Ask and the plan check, verified for real on Immich with a working key (22 Oct): one question,
   $0.0077 (estimate shown: about $0.007), and one four-requirement check, $0.0095 (about $0.01);
   both cited, both answered again from memory for nothing — 2026-10-22
@@ -41,11 +43,11 @@ sit here indefinitely.
   waits for Go's code to be read — 2026-10-22
 - [x] A version's site kept past an engine upgrade: an unchanged run by another engine now
   refreshes it (decisions.md, 22 Oct; the user's call) — 2026-10-22
-- [ ] The hosted result's old header: the unchanged run is a notice, and hosted What changed reads
-  the repository's versions (22 Oct); left is how long the run took — 2026-10-22
-- [ ] §4.8, not built yet: a Map link whose selected part is gone selects nothing, silently (only a
-  component page says where a part went); "an update running in the terminal" needs `archdoc serve`
-  to know of a generate in progress. The AI, GitHub, account and email states wait for those features — 2026-10-22
+- [x] The hosted result's old header: the unchanged run is a notice, hosted What changed reads the
+  repository's versions, and the status menu says how long reading the version took (22 Oct) — 2026-10-22
+- [ ] §4.8: a Map link to a gone part now says where it went, and the app says when an update is
+  running in the terminal — generate holds `.archdoc/updating.json` (engine `de7b4f2`). Left: the GitHub,
+  account and email states, which wait for those features — 2026-10-22
 - [x] Step 3, paused: the commit that named the licensor (`794d1f6`) was removed from the engine's
   `develop` by a force-push on the user's explicit request, with its CI run (22 Oct). The licence
   work — the placeholder `LICENSE`, the README's section, the changelog's `v0.1.0` — waits

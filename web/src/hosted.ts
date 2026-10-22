@@ -8,7 +8,7 @@
 import type { Capabilities, HostedRepository, Runs, Source } from '@archdoc/app'
 import { Refusal, staticName } from '@archdoc/app'
 
-const capabilities: Capabilities = { place: 'hosted', history: false, edit: false, runDetails: false, plans: false, links: 'host', ask: false }
+const capabilities: Capabilities = { place: 'hosted', history: false, edit: false, runDetails: false, plans: false, links: 'host', ask: false, update: false }
 
 const none = () => Promise.reject(new Error('no repository is open yet'))
 

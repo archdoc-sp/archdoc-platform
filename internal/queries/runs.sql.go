@@ -257,7 +257,7 @@ func (q *Queries) RepositoryCovered(ctx context.Context, arg RepositoryCoveredPa
 }
 
 const repositoryVersions = `-- name: RepositoryVersions :many
-SELECT id, commit_sha, finished_at, COALESCE(model->>'source', '')::text AS source FROM runs
+SELECT id, commit_sha, started_at, finished_at, COALESCE(model->>'source', '')::text AS source FROM runs
 WHERE repository_id = $1 AND status = 'done'
 ORDER BY finished_at DESC, id DESC
 `
@@ -265,12 +265,13 @@ ORDER BY finished_at DESC, id DESC
 type RepositoryVersionsRow struct {
 	ID         int64
 	CommitSha  *string
+	StartedAt  *time.Time
 	FinishedAt *time.Time
 	Source     string
 }
 
-// A repository's versions as the app lists them, newest first: when each was recorded, at which
-// commit, read from which file.
+// A repository's versions as the app lists them, newest first: when each was recorded and how long
+// reading it took, at which commit, read from which file.
 func (q *Queries) RepositoryVersions(ctx context.Context, repositoryID int64) ([]RepositoryVersionsRow, error) {
 	rows, err := q.db.Query(ctx, repositoryVersions, repositoryID)
 	if err != nil {
@@ -283,6 +284,7 @@ func (q *Queries) RepositoryVersions(ctx context.Context, repositoryID int64) ([
 		if err := rows.Scan(
 			&i.ID,
 			&i.CommitSha,
+			&i.StartedAt,
 			&i.FinishedAt,
 			&i.Source,
 		); err != nil {

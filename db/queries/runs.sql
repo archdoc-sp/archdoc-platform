@@ -97,9 +97,9 @@ SELECT id, owner, name, url FROM repositories
 WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower(@owner) AND lower(name) = lower(@name);
 
 -- name: RepositoryVersions :many
--- A repository's versions as the app lists them, newest first: when each was recorded, at which
--- commit, read from which file.
-SELECT id, commit_sha, finished_at, COALESCE(model->>'source', '')::text AS source FROM runs
+-- A repository's versions as the app lists them, newest first: when each was recorded and how long
+-- reading it took, at which commit, read from which file.
+SELECT id, commit_sha, started_at, finished_at, COALESCE(model->>'source', '')::text AS source FROM runs
 WHERE repository_id = @repository_id AND status = 'done'
 ORDER BY finished_at DESC, id DESC;
 
