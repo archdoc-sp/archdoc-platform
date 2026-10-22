@@ -96,7 +96,8 @@ Generating there now is new screens in the public engine during the freeze, and 
 stranger's data on the app's origin, which step 7 forbids. So the two screens are a small app in
 this repository on the shared app's styles, and the result embeds the site from its own origin. They
 move into `@archdoc/app` with the §4 redesign, the first work after the freeze — revisiting this.
-*The result's half reversed 22 Oct: the app renders it itself, made safe (below).*
+*Reversed 22 Oct: the app renders the result itself, made safe (below), and Start and Generating
+are the app's pages, given a Source that reads repositories on request.*
 → `web/`; `docs/platform-plan.md` step 7
 
 **2026-10-21 — The production image builds the engine's app from its pinned source**

@@ -392,6 +392,12 @@ Where the screens live was decided against step 2's "the platform adds no pages"
   `/runs/{id}/data/`; verified on Immich, dev and built, with nothing blocked by the policy. What
   the frame's header said — an unchanged run, the commit, the repository — waits for the app's
   notice strip (`platform-surface.md` §4.8).*
+
+*Since 22 Oct, Start and the run are the shared app's pages as well (platform-surface §15): the
+website's Source has `runs` — request, follow, open — and `web/` is only that adapter. Generating
+names the commit as soon as it is resolved (`SetCommit`). Verified in headless Chromium, dev and
+built: Start and its refusals, a read of Immich phase by phase to its documentation, back to Start,
+too big (linux), no such run, phone width; nothing blocked, no page errors.*
 - Verified in headless Chromium: every state above, and Mastodon end to end, its site rendering in
   the frame; no page errors. Radix is not used yet: nothing here needs it.
 

@@ -17,7 +17,7 @@ the design is done enough to build from (`../archdoc/docs/platform-surface.md` �
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** the freeze lifted 22 Oct (`decisions.md`): the shared app's redesign, `../archdoc/docs/platform-surface.md` §4, in the engine — stage 1, the shell, and stage 2, the screens rebuilt around questions, built 22 Oct (but for Ask and "Did it build what I asked?", which wait on AI decisions); stage 3, the platform's result as the shared app through its hosted adapter, built 22 Oct — Start and the run screen moving into the app are left. The design is copied in `design/`. In parallel, the user's: step 3 (the licensor's name) and CI enforcing (rulesets on `main`). Steps 1, 2 and 4–7 and 9 are done; step 8's checks are green.
+**Next:** the freeze lifted 22 Oct (`decisions.md`): the shared app's redesign, `../archdoc/docs/platform-surface.md` §4, in the engine — stage 1, the shell, and stage 2, the screens rebuilt around questions, built 22 Oct (but for Ask and "Did it build what I asked?", which wait on AI decisions); stage 3, the platform as the shared app — Start, Generating and the result, through its hosted adapter — built 22 Oct. Next: stage 4, Home and the system level, and the §4.8 states. The design is copied in `design/`. In parallel, the user's: step 3 (the licensor's name) and CI enforcing (rulesets on `main`). Steps 1, 2 and 4–7 and 9 are done; step 8's checks are green.
 
 ---
 
@@ -31,7 +31,7 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | 4 | The platform repository and the development environment | `archdoc-platform` | `✓` | 21 Oct. Opened in VS Code: the stack, the fail-closed worker lockdown, `task setup`, the API's health, git through the forwarded SSH agent |
 | 5 | The data foundation | `archdoc-platform` | `✓` | 21 Oct. `repositories`, `runs`, River's tables; run and job in one transaction; two hashes per model (`decisions.md`); tests on cloned databases. `sqlc` without diff runs in CI from step 8 |
 | 6 | One request, end to end | `archdoc-platform` | `✓` | 21 Oct. `POST /runs` → clone, engine, site, model → `GET /runs/{id}`; the three seed repositories documented; limits fail clearly and leave nothing. Choices in `decisions.md`; production's engine app answered in step 8 |
-| 7 | The platform web app | `archdoc-platform` | `✓` | 21 Oct. Start, the run, the result embedded from its own origin; the designed states; verified in a headless browser. Here until the freeze lifts, then into the shared app (`decisions.md`). 22 Oct: the result is the shared app, through the hosted adapter; Start and the run still here |
+| 7 | The platform web app | `archdoc-platform` | `✓` | 21 Oct. Start, the run, the result embedded from its own origin; the designed states; verified in a headless browser. Here until the freeze lifts, then into the shared app (`decisions.md`). 22 Oct: every page is the shared app's — Start, the run, the result — through the hosted adapter |
 | 8 | Continuous integration — all three | all | `~` | 21 Oct. Green in all three on `develop`. **Left:** rulesets on `main`, so a broken pull request is blocked — the private two need a paid plan (README, "CI") |
 | 9 | Project context | all | `✓` | 21 Oct. The engine's context opens on its part in the product; the definition (§7) and vision (§2.2) amended; the platform's says where work runs. The report's wording is left to the team |
 

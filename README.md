@@ -79,10 +79,10 @@ task engine-app  rebuild the engine's web app, after changing ../archdoc/web
 ```
 
 **The web app** (`web/`): paste a link at `localhost:5173`, follow the run, and read the result —
-the shared app itself (`@archdoc/app`, from the engine beside this repository), reading the run's
-documentation through the API (`web/src/hosted.ts`; `docs/decisions.md`, 22 Oct). The website's
-link box will open `/new?repo=<link>`. Start and the run screen are still this repository's own, on
-the shared app's styles. `task web-check` typechecks and builds it.
+all of it the shared app (`@archdoc/app`, from the engine beside this repository): `web/` is only
+the website's Source, `web/src/hosted.ts`, which asks for runs and reads their documentation through
+the API (`docs/decisions.md`, 22 Oct). The website's link box will open `/new?repo=<link>`. A change
+to `../archdoc/web/app` shows on reload. `task web-check` typechecks and builds it.
 
 **A run, end to end.** `task run` asks the API; the worker resolves the default branch's commit,
 clones exactly that commit, runs the engine, uploads the site and stores the model — and deletes the
