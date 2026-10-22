@@ -26,9 +26,9 @@ sit here indefinitely.
 
 ## Open
 
-- [ ] The ANTHROPIC_API_KEY on the Mac is refused by Anthropic ("invalid x-api-key", checked free
-  against /v1/models, 22 Oct). Ask and the plan check were verified against a stand-in API; one real
-  question and one real check, under two cents together, wait for a working key — 2026-10-22
+- [x] Ask and the plan check, verified for real on Immich with a working key (22 Oct): one question,
+  $0.0077 (estimate shown: about $0.007), and one four-requirement check, $0.0095 (about $0.01);
+  both cited, both answered again from memory for nothing — 2026-10-22
 - [ ] The system level, after its first cut (engines `7943bda`, Home `2f860c2`, What changed
   `ba7cbf2`): generating from Home ("Show its architecture" for a folder never read) with updating from
   the app; forgetting a place gone from the list; Home on the platform, which needs accounts; links by images,
