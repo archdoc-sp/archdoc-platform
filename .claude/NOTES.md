@@ -26,8 +26,9 @@ sit here indefinitely.
 
 ## Open
 
-- [ ] The system level, after its first cut (engine `7943bda`): Home (locally a process that knows
-  more than one folder — recent folders and systems); the system's What changed; links by images,
+- [ ] The system level, after its first cut (engines `7943bda`, Home `2f860c2`): the system's What
+  changed; generating from Home ("Show its architecture" for a folder never read) with updating from
+  the app; forgetting a place gone from the list; Home on the platform, which needs accounts; links by images,
   calls, contracts and distribution (§4.6); suggestions ("the platform imports the engine; add it?");
   on the platform, systems from connected repositories, which needs accounts. Go's dependencies page
   waits for Go's code to be read — 2026-10-22
