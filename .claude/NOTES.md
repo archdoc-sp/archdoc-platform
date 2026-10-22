@@ -26,11 +26,10 @@ sit here indefinitely.
 
 ## Open
 
-- [ ] Step 3, paused: the engine's `develop` has `794d1f6`, whose `LICENSE` and commit message name a
-  licensor; it was pushed before the pause. The user's call: a commit back to a placeholder, a
-  history rewrite (force-push — only on their explicit say-so), or leave it. The engine's working
-  copy holds the placeholder `LICENSE`, uncommitted. The changelog there already says `v0.1.0` —
-  untrue until the tag — 2026-10-21
+- [x] Step 3, paused: the commit that named the licensor (`794d1f6`) was removed from the engine's
+  `develop` by a force-push on the user's explicit request, with its CI run (22 Oct). The licence
+  work — the placeholder `LICENSE`, the README's section, the changelog's `v0.1.0` — waits
+  uncommitted in the engine's working copy until the licensor is decided — 2026-10-22
 - [ ] The engine is public, and its `main` — the branch GitHub shows visitors — is still the
   "Initial commit", 230 commits behind `develop`. A pull request `develop` → `main` publishes it;
   with step 3 (licence, tag) or before — the user's call — 2026-10-21
