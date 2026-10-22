@@ -17,7 +17,7 @@ the design is done enough to build from (`../archdoc/docs/platform-surface.md` �
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** the freeze lifted 22 Oct (`decisions.md`): the shared app's redesign, `../archdoc/docs/platform-surface.md` §4, in the engine. In parallel, the user's: step 3 (the licensor's name) and CI enforcing (rulesets on `main`). Steps 1, 2 and 4–7 and 9 are done; step 8's checks are green.
+**Next:** the freeze lifted 22 Oct (`decisions.md`): the shared app's redesign, `../archdoc/docs/platform-surface.md` §4, in the engine — stage 1, the shell, built 22 Oct; stage 2, the screens rebuilt around questions, next. The design is copied in `design/`. In parallel, the user's: step 3 (the licensor's name) and CI enforcing (rulesets on `main`). Steps 1, 2 and 4–7 and 9 are done; step 8's checks are green.
 
 ---
 
