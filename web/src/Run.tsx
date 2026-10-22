@@ -2,7 +2,9 @@
 // result, or which of the designed failed states it is in. The answer comes first, in plain words;
 // the evidence — commit, times, the engine's own message — one step behind.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { App, SourceProvider } from '@archdoc/app'
+import { hosted } from './hosted'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { finished, getRun, requestRun, type Phase, type Run as RunData } from './api'
@@ -54,57 +56,19 @@ function Working({ run: r }: { run: RunData }) {
   )
 }
 
+/**
+ * The result: the shared app itself, reading this run's documentation through the hosted adapter —
+ * every page, the same as locally and published (decisions, 22 Oct). What a stranger's repository
+ * says is sanitised before it is shown, and the page runs under a Content-Security-Policy.
+ */
 function Result({ run: r }: { run: RunData }) {
+  const source = useMemo(() => hosted(r.version ?? r.id), [r.version, r.id])
   return (
-    <main className="page result">
-      <header className="result-head">
-        <h1 className="answer">
-          {r.status === 'done'
-            ? `${r.owner}/${r.name} is documented.`
-            : `${r.owner}/${r.name}'s architecture has not changed since its last version.`}
-        </h1>
-        <p className="evidence">
-          {r.status === 'done' ? (
-            <>
-              From commit <code>{r.commit && short(r.commit)}</code>
-              {r.finished_at && <> · {when(r.finished_at)}</>}
-              {r.started_at && r.finished_at && <> · took {duration(Date.parse(r.finished_at) - Date.parse(r.started_at))}</>}
-            </>
-          ) : (
-            <>
-              The documentation below is from commit <code>{r.version_commit && short(r.version_commit)}</code>
-              {r.version_finished_at && <>, {when(r.version_finished_at)}</>}; checked again at{' '}
-              <code>{r.commit && short(r.commit)}</code>
-            </>
-          )}
-          {' · '}
-          <a href={r.repository} target="_blank" rel="noreferrer">
-            the repository
-          </a>
-        </p>
-        {r.site && (
-          <p className="lead">
-            <a href={r.site} target="_blank" rel="noreferrer">
-              Open the documentation in its own tab
-            </a>
-          </p>
-        )}
-      </header>
-      {/*
-        The site is a stranger's repository, served from its own origin (SITES_URL), never this one.
-        allow-same-origin keeps that origin — not this app's — so the site can read its own data;
-        without allow-top-navigation it cannot take this page elsewhere.
-      */}
-      {r.site && (
-        <iframe
-          className="site"
-          src={r.site}
-          title={`${r.owner}/${r.name}'s documentation`}
-          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-          referrerPolicy="no-referrer"
-        />
-      )}
-    </main>
+    <div className="hosted-app">
+      <SourceProvider value={source}>
+        <App />
+      </SourceProvider>
+    </div>
   )
 }
 

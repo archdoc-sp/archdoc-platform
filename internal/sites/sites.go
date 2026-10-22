@@ -5,7 +5,9 @@ package sites
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"mime"
 	"net/url"
@@ -79,6 +81,26 @@ func (s *Store) Put(ctx context.Context, file, key string) (int64, error) {
 	_, err = s.c.PutObject(ctx, s.bucket, key, f, info.Size(), minio.PutObjectOptions{ContentType: contentType(key)})
 	return info.Size(), err
 }
+
+// Get opens one file of a site: its content, size and type. ErrNotFound when there is none.
+func (s *Store) Get(ctx context.Context, key string) (io.ReadCloser, int64, string, error) {
+	o, err := s.c.GetObject(ctx, s.bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, 0, "", err
+	}
+	info, err := o.Stat()
+	if err != nil {
+		o.Close()
+		if minio.ToErrorResponse(err).Code == "NoSuchKey" {
+			return nil, 0, "", ErrNotFound
+		}
+		return nil, 0, "", err
+	}
+	return o, info.Size, contentType(key), nil
+}
+
+// ErrNotFound is a file a site does not have.
+var ErrNotFound = errors.New("no such file in the site")
 
 // Remove deletes everything under prefix.
 func (s *Store) Remove(ctx context.Context, prefix string) error {

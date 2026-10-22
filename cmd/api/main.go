@@ -1,14 +1,16 @@
 // Command api is the platform's HTTP API (platform-plan steps 4 and 6): whether it is up, and the
 // runs — ask for a public GitHub repository to be documented, then follow the run to its site.
 //
-// The API never serves a site. A site carries text from a stranger's repository, so it is served
-// from another origin, SITES_URL (step 7); the API only says where.
+// The API never serves a site as a page. The shared app renders a run's documentation itself,
+// reading the site's data files through /runs/{id}/data/ — served sandboxed, never to be run
+// (decisions, 22 Oct). The whole site stays at another origin, SITES_URL, which a run's reply names.
 package main
 
 import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -23,6 +25,7 @@ import (
 
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
 )
 
@@ -52,6 +55,10 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	sitesURL, err := config.Must("SITES_URL")
+	if err != nil {
+		return err
+	}
+	bucket, err := sites.Open()
 	if err != nil {
 		return err
 	}
@@ -130,6 +137,48 @@ func run(log *slog.Logger) error {
 			out["site"] = strings.TrimSuffix(sitesURL, "/") + "/" + *v.SiteKey + "index.html"
 		}
 		reply(w, http.StatusOK, out)
+	})
+
+	// GET /runs/{id}/data/{file...} → the exported data of the version the run is: what the shared
+	// app reads through the hosted adapter, as a published site reads it beside its page (decisions,
+	// 22 Oct). It is a stranger's repository, served on the app's origin, so each answer is
+	// sandboxed: opened on its own, an SVG or a document runs nothing here.
+	mux.HandleFunc("GET /runs/{id}/data/{file...}", func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+		file := r.PathValue("file")
+		if err != nil || file == "" || strings.Contains(file, "..") || strings.HasPrefix(file, "/") {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such file"})
+			return
+		}
+		v, err := st.View(r.Context(), id)
+		if errors.Is(err, pgx.ErrNoRows) || (err == nil && v.SiteKey == nil) {
+			reply(w, http.StatusNotFound, map[string]string{"error": "this run has no documentation yet"})
+			return
+		}
+		if err != nil {
+			log.Error("data", "run", id, "error", err.Error())
+			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be read"})
+			return
+		}
+		body, size, kind, err := bucket.Get(r.Context(), *v.SiteKey+"data/"+file)
+		if errors.Is(err, sites.ErrNotFound) {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such file"})
+			return
+		}
+		if err != nil {
+			log.Error("data", "run", id, "file", file, "error", err.Error())
+			reply(w, http.StatusBadGateway, map[string]string{"error": "the documentation could not be read"})
+			return
+		}
+		defer body.Close()
+		h := w.Header()
+		h.Set("Content-Type", kind)
+		h.Set("Content-Length", strconv.FormatInt(size, 10))
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+		// A version's data never changes; a run that is not one yet answered 404 above.
+		h.Set("Cache-Control", "public, max-age=31536000, immutable")
+		io.Copy(w, body)
 	})
 
 	addr := config.Get("API_ADDR", ":8080")

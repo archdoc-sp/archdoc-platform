@@ -83,7 +83,8 @@
   outline: 2px solid var(--accent-line);
   outline-offset: 1px;
 }
-button {
+/* The platform's own pages only: the shared app, rendered beside them, styles its own buttons. */
+.page button {
   padding: 10px 16px;
   border: 1px solid var(--ink);
   border-radius: var(--radius-box);
@@ -91,7 +92,7 @@ button {
   color: var(--on-ink);
   cursor: pointer;
 }
-button:disabled {
+.page button:disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -114,27 +115,12 @@ button:disabled {
   margin-top: 20px;
 }
 
-/* The result: the answer above, the site filling the rest of the window. */
-.result {
-  max-width: none;
-  padding: 24px 20px 0;
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 44px);
-}
-.result-head {
-  max-width: 720px;
-}
-.result .answer {
-  font-size: 22px;
-}
-.site {
-  flex: 1;
-  width: 100%;
-  margin-top: 8px;
-  border: 1px solid var(--rule-soft);
-  border-radius: var(--radius-box) var(--radius-box) 0 0;
-  background: var(--surface);
+/* The result: the shared app, over the whole window — it has its own top bar. */
+.hosted-app {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--page);
 }
 
 @media (max-width: 520px) {
