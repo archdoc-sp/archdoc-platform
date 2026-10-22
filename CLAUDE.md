@@ -5,8 +5,8 @@ source for the three repositories**: the product's direction, the plan across al
 that span them, and everything confidential. Private and closed.
 
 **Phase:** steps 4–9 are built — the development environment, the data, one run end to end, the web
-app, CI, the context. The engine stays frozen for new features until the plan's exit criteria are
-met (`docs/platform-plan.md` §5); left: the engine's licence and tag (step 3), and CI enforcing.
+app, CI, the context. The engine's freeze lifted 22 Oct, with the licence and tag (step 3) and CI enforcing
+still open (`docs/decisions.md`); next is the shared app's redesign.
 
 **Where work runs: the Dev Container** (`README.md`, "Working"). Postgres, storage, the worker and
 the pinned tools exist only inside it; from the Mac, run commands there —

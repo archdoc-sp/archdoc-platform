@@ -115,3 +115,11 @@ adapter comes when Start and the run screen move into the app after the freeze. 
 criterion could not be met before the freeze lifts, and the freeze could never lift.
 → `../archdoc/docs/product-definition.md` §7; `../archdoc/docs/vision.md` §2.2; `PROGRESS.md` §5
 
+**2026-10-22 — The freeze lifts, with two exit criteria still open**
+Five of seven criteria are met. The two left — the engine's licence and tag (step 3, waiting for the
+licensor), and CI enforcing (rulesets, the user's settings) — are a legal and an administrative
+step that gate no code, so they go on in parallel rather than holding the work. The first feature
+work is the plan's: the shared app's redesign, `platform-surface.md` §4, with Start and the run
+screen moving into it. The delivery schedule no longer drives what comes next.
+→ `PROGRESS.md`; `platform-plan.md` §5
+
