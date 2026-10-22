@@ -212,6 +212,21 @@ func (q *Queries) RunForJob(ctx context.Context, id int64) (RunForJobRow, error)
 	return i, err
 }
 
+const setCommit = `-- name: SetCommit :exec
+UPDATE runs SET commit_sha = $1 WHERE id = $2 AND status = 'running'
+`
+
+type SetCommitParams struct {
+	CommitSha *string
+	ID        int64
+}
+
+// The commit a running run reads, once resolved: the run screen names it while the run works.
+func (q *Queries) SetCommit(ctx context.Context, arg SetCommitParams) error {
+	_, err := q.db.Exec(ctx, setCommit, arg.CommitSha, arg.ID)
+	return err
+}
+
 const setPhase = `-- name: SetPhase :exec
 UPDATE runs SET phase = $1 WHERE id = $2 AND status = 'running'
 `

@@ -123,6 +123,9 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 	if err != nil {
 		return store.Outcome{}, err
 	}
+	if err := w.Store.SetCommit(ctx, j.Run, commit); err != nil {
+		log.Error("could not record the commit", "error", err.Error())
+	}
 
 	engine, reusable := Engine()
 	if reusable {

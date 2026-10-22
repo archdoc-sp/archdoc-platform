@@ -226,6 +226,28 @@ func TestARunFinishesOnce(t *testing.T) {
 	}
 }
 
+// The commit a run reads is named while it works; once the run has finished, its record stands.
+func TestARunningRunNamesItsCommit(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+
+	id := requested(t, s)
+	if err := s.SetCommit(ctx, id, "c1"); err != nil {
+		t.Fatal(err)
+	}
+	if run, err := s.Run(ctx, id); err != nil || run.CommitSha == nil || *run.CommitSha != "c1" {
+		t.Errorf("running: commit %v (%v), want c1", run.CommitSha, err)
+	}
+
+	complete(t, s, id, encoded(t, shop("api", 3)))
+	if err := s.SetCommit(ctx, id, "late"); err != nil {
+		t.Fatal(err)
+	}
+	if run, _ := s.Run(ctx, id); *run.CommitSha != "0123abc" {
+		t.Errorf("done: commit %s, want the one it finished with", *run.CommitSha)
+	}
+}
+
 // A result stored at a commit is reused only for that commit and the engine that made it — and a
 // reuse of a run that was itself unchanged points at the version, not at that run.
 func TestAStoredResultIsReusedAtItsCommitByItsEngine(t *testing.T) {

@@ -172,6 +172,11 @@ func (s *Store) SetPhase(ctx context.Context, id int64, p Phase) error {
 	return s.q.SetPhase(ctx, queries.SetPhaseParams{ID: id, Phase: &p})
 }
 
+// SetCommit records the commit a running run reads, before it has read it.
+func (s *Store) SetCommit(ctx context.Context, id int64, commit string) error {
+	return s.q.SetCommit(ctx, queries.SetCommitParams{ID: id, CommitSha: &commit})
+}
+
 // Fail records why a queued or running run did not finish: the kind, for the screen, and the cause
 // in plain words.
 func (s *Store) Fail(ctx context.Context, id int64, kind Failure, cause error) error {

@@ -38,6 +38,10 @@ WHERE id = @id AND status IN ('queued', 'running');
 -- name: SetPhase :exec
 UPDATE runs SET phase = @phase WHERE id = @id AND status = 'running';
 
+-- name: SetCommit :exec
+-- The commit a running run reads, once resolved: the run screen names it while the run works.
+UPDATE runs SET commit_sha = @commit_sha WHERE id = @id AND status = 'running';
+
 -- name: Versions :many
 -- A repository's versions, newest first: its runs that recorded a model.
 SELECT id, commit_sha, engine, fingerprint, finished_at FROM runs
