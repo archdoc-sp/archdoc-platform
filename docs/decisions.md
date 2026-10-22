@@ -134,3 +134,13 @@ Markdown is escaped then sanitised (DOMPurify), the page runs under a Content-Se
 allowing only its own scripts and no frames, and the data is served sandboxed and `nosniff`, never
 as a page. Chosen over keeping the frame: one app in every place, sharing the platform's shell.
 → `web/src/hosted.ts`; `cmd/api`; `../archdoc/web/app/src/ui/safeMarkdown.ts`; `platform-plan.md` step 7
+
+**2026-10-22 — Updating from the app is built switched off; on the platform, not before a security analysis**
+The Update action (platform-surface §4.3) and Home's "Show its architecture" would let a page make
+archdoc write into the repository it reads — only archdoc's own files, the same as `generate`, but
+triggered from a browser. That is a security question first: who can trigger it, from where, and
+what a hostile page or repository could make of it. So it is built but not available — off in every
+place for now. On the platform it stays off until a deep security analysis is done and recorded
+here; locally, until the user decides. Until then, regenerating is the terminal's `archdoc generate`.
+→ `.claude/NOTES.md`; `../archdoc/docs/platform-surface.md` §4.3
+

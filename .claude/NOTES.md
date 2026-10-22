@@ -26,6 +26,10 @@ sit here indefinitely.
 
 ## Open
 
+- [ ] Update from the app (platform-surface §4.3: the status menu's Update, Home's "Show its
+  architecture"): it will be built, but not available — switched off. A page that makes archdoc write
+  into a repository is a security question before it is a feature. On the platform it stays off until
+  a deep security analysis; locally too, until the user decides. See decisions.md, 22 Oct — 2026-10-22
 - [x] Ask and the plan check, verified for real on Immich with a working key (22 Oct): one question,
   $0.0077 (estimate shown: about $0.007), and one four-requirement check, $0.0095 (about $0.01);
   both cited, both answered again from memory for nothing — 2026-10-22
