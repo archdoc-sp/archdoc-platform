@@ -3,7 +3,7 @@ module github.com/cruzambrociogl/archdoc-platform
 go 1.27.0
 
 require (
-	github.com/cruzambrociogl/archdoc v0.0.0-20261022174123-ba7cbf2c0b48
+	github.com/cruzambrociogl/archdoc v0.0.0-20261022181143-0ef8ae57a177
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/pressly/goose/v3 v3.29.0
