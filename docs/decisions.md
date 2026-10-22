@@ -106,3 +106,12 @@ results are reused across deployments. CI builds the web app the same way: one e
 and for the web, by construction. Verified: the production worker reused a stored run in 480 ms.
 → `Dockerfile`; `.github/workflows/ci.yml`; `platform-plan.md` §6 question 7
 
+**2026-10-21 — The definition and the vision amended; exit criterion 2 read with step 7's choice**
+`product-definition.md` §7 and `vision.md` §2.2 amended as the 2026-10-19 decision required, in the
+public engine, describing the product's shape and nothing confidential. Exit criterion 2 — local,
+published and platform one app, each through its adapter — is met with the platform showing the
+shared app through the published adapter, embedded from its own origin (step 7); its own hosted
+adapter comes when Start and the run screen move into the app after the freeze. Read literally, the
+criterion could not be met before the freeze lifts, and the freeze could never lift.
+→ `../archdoc/docs/product-definition.md` §7; `../archdoc/docs/vision.md` §2.2; `PROGRESS.md` §5
+

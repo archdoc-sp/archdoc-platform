@@ -428,6 +428,15 @@ on a paid plan or in an organisation (README, "CI").
 **Done when:** a new session in any of the three repositories orients itself from its own context
 file alone.
 
+**As built (21 Oct):** the records were in place in all three; what changed is what they say. The
+engine's `CLAUDE.md` and `PROGRESS.md` now open on the engine as the part of archdoc that runs
+everywhere, with the freeze's real exit — §5, not "the environment exists". `product-definition.md`
+§7 and `vision.md` §2.2 are amended in place, dated, the original wording kept beside the new:
+the zero-service rule binds the engine and the local tool, the hosted place is built on the engine
+apart, and the positioning is "verifiable, wherever it runs". The platform's context says where
+work runs — the Dev Container — and how to reach it. The report's wording (`../archdoc/docs/brief.md`)
+still has the old positioning: the report is its own workstream, and its wording the team's call.
+
 ---
 
 ## 4. Out of scope for this phase

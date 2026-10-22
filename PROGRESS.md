@@ -12,12 +12,12 @@ Last updated: 2026-10-21
 
 ## Where this stands — 21 Oct 2026
 
-The platform's development environment, data foundation and first end-to-end run and its web app are built (steps 4–7), as are the engine's public API (step 1) and the shared app (step 2); the platform's features are not. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
+The platform's development environment, data foundation and first end-to-end run, its web app, CI and context are built (steps 4–9), as are the engine's public API (step 1) and the shared app (step 2); the platform's features are not. The direction is settled (`docs/hosted-proposal.md` §8), the plan is written, and
 the design is done enough to build from (`../archdoc/docs/platform-surface.md` §13, after round 5).
 The three repositories exist, are siblings in one folder, and keep the same records
 (`WORKSPACE.md`). The engine is frozen for new features until §5 below is met.
 
-**Next:** step 8, continuous integration — all three repositories. Steps 1, 2 and 4–7 are done; step 3 is deferred by choice.
+**Next:** what lifts the freeze — step 3 (the engine's licence and tag, deferred by choice) and CI enforcing (rulesets on `main`). Steps 1, 2 and 4–7 and 9 are done; step 8's checks are green.
 
 ---
 
@@ -33,19 +33,19 @@ The three repositories exist, are siblings in one folder, and keep the same reco
 | 6 | One request, end to end | `archdoc-platform` | `✓` | 21 Oct. `POST /runs` → clone, engine, site, model → `GET /runs/{id}`; the three seed repositories documented; limits fail clearly and leave nothing. Choices in `decisions.md`; production's engine app answered in step 8 |
 | 7 | The platform web app | `archdoc-platform` | `✓` | 21 Oct. Start, the run, the result embedded from its own origin; the designed states; verified in a headless browser. Here until the freeze lifts, then into the shared app (`decisions.md`) |
 | 8 | Continuous integration — all three | all | `~` | 21 Oct. Green in all three on `develop`. **Left:** rulesets on `main`, so a broken pull request is blocked — the private two need a paid plan (README, "CI") |
-| 9 | Project context | all | `~` | The record system of `WORKSPACE.md` §3 is in place; the definition and vision are not yet amended |
+| 9 | Project context | all | `✓` | 21 Oct. The engine's context opens on its part in the product; the definition (§7) and vision (§2.2) amended; the platform's says where work runs. The report's wording is left to the team |
 
 ## Exit criteria — when the freeze lifts (`docs/platform-plan.md` §5)
 
 | # | Criterion | Status |
 |---|---|---|
 | 1 | The CLI runs on the engine's public API, output byte-identical | `✓` 21 Oct |
-| 2 | Local, published and platform are one shared app, each through its adapter | `~` local and published; the hosted adapter comes with step 7 |
+| 2 | Local, published and platform are one shared app, each through its adapter | `✓` 21 Oct — the platform through the published adapter, embedded (`decisions.md`); its own adapter after the freeze |
 | 3 | The engine repository is public, FSL-licensed and tagged | `~` public; not licensed or tagged |
 | 4 | The platform's Dev Container runs the whole stack with no other step | `✓` 21 Oct |
 | 5 | Pasting a public repository's URL shows its documentation, end to end | `✓` 21 Oct — in the browser, by a locked-down worker, from a separate origin |
 | 6 | CI green and enforcing in all three repositories | `~` green in all three, 21 Oct; enforcing needs rulesets |
-| 7 | Each repository has its own context; the definition and vision amended | `~` |
+| 7 | Each repository has its own context; the definition and vision amended | `✓` 21 Oct |
 
 ## Open questions
 

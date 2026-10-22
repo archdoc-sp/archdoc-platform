@@ -4,9 +4,15 @@ The hosted side of archdoc — API, worker, hosted app, the development environm
 source for the three repositories**: the product's direction, the plan across all three, decisions
 that span them, and everything confidential. Private and closed.
 
-**Phase:** steps 4–7 are built — the development environment, the data, one run end to end, the
-web app. The engine is frozen for new features until the plan's exit criteria are met
-(`docs/platform-plan.md` §5); this repository's part is steps 4–9.
+**Phase:** steps 4–9 are built — the development environment, the data, one run end to end, the web
+app, CI, the context. The engine stays frozen for new features until the plan's exit criteria are
+met (`docs/platform-plan.md` §5); left: the engine's licence and tag (step 3), and CI enforcing.
+
+**Where work runs: the Dev Container** (`README.md`, "Working"). Postgres, storage, the worker and
+the pinned tools exist only inside it; from the Mac, run commands there —
+`docker exec -u dev archdoc-workspace-1 bash -lc 'cd /workspaces/archdoc-platform && task …'` — which
+needs the user's container window open. `task` is the only interface: `task test`, `task gen-check`,
+`task web-check`, `task migrate`, `task run -- <link>`.
 
 ---
 
@@ -14,9 +20,10 @@ web app. The engine is frozen for new features until the plan's exit criteria ar
 
 1. **`WORKSPACE.md`** — the three repositories, which is the source of what, where every record goes.
 2. **`PROGRESS.md`** — where the plan stands, step by step.
-3. **`docs/hosted-proposal.md` §8** — the settled direction: who it is for, "readable before complete".
-4. **`docs/platform-plan.md` §1–§3** — the stack, the repositories, the steps.
-5. **`../archdoc/docs/platform-surface.md` §0, §4** — the app every place shares, from the design.
+3. **`README.md`** — the setup, the daily commands, what runs where, and what to do when it breaks.
+4. **`docs/hosted-proposal.md` §8** — the settled direction: who it is for, "readable before complete".
+5. **`docs/platform-plan.md` §1–§3** — the stack, the repositories, the steps.
+6. **`../archdoc/docs/platform-surface.md` §0, §4** — the app every place shares, from the design.
 
 The engine is `../archdoc`, the website `../archdoc-website` — always siblings (`WORKSPACE.md` §1).
 
