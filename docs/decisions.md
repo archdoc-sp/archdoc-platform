@@ -175,3 +175,14 @@ since storage serves them to anyone with the address, then its rows. Deleted rat
 hidden: the owner withdrew it, and hiding alone would leave the files reachable. If it is public
 again, a paste reads it anew; a paste GitHub agrees with also shows a hidden one again.
 → `internal/recheck`; `internal/github` (Public); `db/migrations/00006_repository_recheck.sql`
+
+**2026-10-23 — A branch, a tag or one commit, each a history of its own; GitHub only, for now**
+The website reads what a GitHub link names — `/tree/<branch or tag>`, a path after it allowed, or
+`/commit/<hash>` — at addresses made the same way. Each run names its line ('' the default branch,
+`heads/…`, `tags/…`, `commit/…`), and versions, What changed and reuse are counted within it: mixing
+branches in one history would compare unrelated code. A name is matched against GitHub's refs,
+longest first, since a branch name may hold slashes — through git's protocol v2 `ls-refs`, which the
+server filters, so it is quick on any repository and spends no API rate limit. The default branch by
+name is the default line; its name is kept, learned when the default line is read. Other hosts —
+GitLab, Bitbucket — were weighed and left for later: the user's call, GitHub only for now.
+→ `internal/github` (Line, At); `db/migrations/00007_run_lines.sql`; `../archdoc/web/app/src/shell/line.ts`

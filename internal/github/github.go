@@ -42,26 +42,54 @@ var (
 // Parse reads a pasted link — https://github.com/owner/name, with or without the scheme, "www.",
 // ".git" or a path into the repository after it.
 func Parse(link string) (Repo, error) {
+	r, _, err := ParseTarget(link)
+	return r, err
+}
+
+// Target is what a link names inside its repository: nothing — the default branch —, a tree — a
+// branch or a tag, perhaps followed by a path into it; which part is the name only GitHub's refs
+// can say, since a branch name may hold slashes — or one commit.
+type Target struct {
+	Tree   string // "feature/login/src/app.ts", from …/tree/… or …/blob/…
+	Commit string // a full commit hash, from …/commit/…
+}
+
+var commitHash = regexp.MustCompile(`^[0-9a-f]{40}$`)
+
+// ParseTarget reads a pasted link, and what it names inside the repository.
+func ParseTarget(link string) (Repo, Target, error) {
 	s := strings.TrimSpace(link)
 	if !strings.Contains(s, "://") {
 		s = "https://" + s
 	}
 	u, err := url.Parse(s)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
-		return Repo{}, fmt.Errorf("%q is not a link to a GitHub repository", link)
+		return Repo{}, Target{}, fmt.Errorf("%q is not a link to a GitHub repository", link)
 	}
 	if host := strings.ToLower(u.Hostname()); host != "github.com" && host != "www.github.com" {
-		return Repo{}, fmt.Errorf("%q is not on GitHub — only GitHub repositories, for now", link)
+		return Repo{}, Target{}, fmt.Errorf("%q is not on GitHub — only GitHub repositories, for now", link)
 	}
 	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
 	if len(parts) < 2 {
-		return Repo{}, fmt.Errorf("%q names no repository: it should be github.com/owner/name", link)
+		return Repo{}, Target{}, fmt.Errorf("%q names no repository: it should be github.com/owner/name", link)
 	}
 	r := Repo{Owner: parts[0], Name: strings.TrimSuffix(parts[1], ".git")}
 	if !owner.MatchString(r.Owner) || !name.MatchString(r.Name) || r.Name == "." || r.Name == ".." {
-		return Repo{}, fmt.Errorf("%q is not a GitHub owner and repository name", r.Owner+"/"+r.Name)
+		return Repo{}, Target{}, fmt.Errorf("%q is not a GitHub owner and repository name", r.Owner+"/"+r.Name)
 	}
-	return r, nil
+	var t Target
+	if len(parts) >= 4 {
+		switch parts[2] {
+		case "tree", "blob":
+			t.Tree = strings.Join(parts[3:], "/")
+		case "commit":
+			t.Commit = strings.ToLower(parts[3])
+			if !commitHash.MatchString(t.Commit) {
+				return Repo{}, Target{}, fmt.Errorf("%q is not a whole commit: a commit link names all 40 characters of it", parts[3])
+			}
+		}
+	}
+	return r, t, nil
 }
 
 // ErrNotFound is a repository GitHub does not show to anonymous visitors: missing, or private.
@@ -151,6 +179,166 @@ func parseHead(body io.Reader) (branch, commit string, err error) {
 		return branch, string(sha), nil
 	}
 	return "", "", errors.New("reading GitHub's answer: no refs")
+}
+
+// A line is what a run reads, and the versions it adds to — one history per line (decisions,
+// 23 Oct): "" the default branch, whatever it is named; "heads/<branch>"; "tags/<tag>"; or
+// "commit/<hash>", one commit read on its own.
+
+// ErrNoRef is a branch or tag the repository does not have.
+type ErrNoRef struct{ Repo, Name string }
+
+func (e ErrNoRef) Error() string {
+	return fmt.Sprintf("GitHub's %s has no branch or tag named %q", e.Repo, e.Name)
+}
+
+// Line is the line a link's target belongs to. A tree's name is matched against the repository's
+// branches, then its tags, longest first — so feature/login/src names the branch feature/login when
+// there is one. The default branch, named, is the default line.
+func Line(ctx context.Context, r Repo, t Target) (string, error) {
+	switch {
+	case t.Commit != "":
+		return "commit/" + t.Commit, nil
+	case t.Tree == "":
+		return "", nil
+	}
+	segments := strings.Split(strings.Trim(t.Tree, "/"), "/")
+	prefixes := []string{"HEAD"}
+	var names []string
+	for i := len(segments); i > 0; i-- {
+		n := strings.Join(segments[:i], "/")
+		names = append(names, n)
+		prefixes = append(prefixes, "refs/heads/"+n, "refs/tags/"+n)
+	}
+	refs, err := lsRefs(ctx, r, prefixes)
+	if err != nil {
+		return "", err
+	}
+	def := strings.TrimPrefix(refs["HEAD"].symref, "refs/heads/")
+	for _, n := range names {
+		if _, ok := refs["refs/heads/"+n]; ok {
+			if n == def {
+				return "", nil
+			}
+			return "heads/" + n, nil
+		}
+		if _, ok := refs["refs/tags/"+n]; ok {
+			return "tags/" + n, nil
+		}
+	}
+	return "", ErrNoRef{Repo: r.Owner + "/" + r.Name, Name: t.Tree}
+}
+
+// At is the commit a line is at now, and, for the default line, the default branch's name.
+func At(ctx context.Context, r Repo, line string) (commit, branch string, err error) {
+	switch {
+	case line == "":
+		branch, commit, err = Head(ctx, r)
+		return commit, branch, err
+	case strings.HasPrefix(line, "commit/"):
+		return strings.TrimPrefix(line, "commit/"), "", nil
+	}
+	refs, err := lsRefs(ctx, r, []string{"refs/" + line})
+	if err != nil {
+		return "", "", err
+	}
+	got, ok := refs["refs/"+line]
+	if !ok {
+		_, n, _ := strings.Cut(line, "/")
+		return "", "", ErrNoRef{Repo: r.Owner + "/" + r.Name, Name: n}
+	}
+	// An annotated tag names a tag object; the commit is what it peels to.
+	if got.peeled != "" {
+		return got.peeled, "", nil
+	}
+	return got.oid, "", nil
+}
+
+// ref is one ref GitHub advertises: the object it names, what an annotated tag peels to, and what a
+// symbolic ref — HEAD — points at.
+type ref struct{ oid, peeled, symref string }
+
+// lsRefs asks GitHub for the refs starting with any of prefixes, in git's protocol version 2 — the
+// command ls-refs, over HTTP, as `git ls-remote` asks. The server filters them, so asking for one
+// branch of a repository with thousands is quick, and the API's rate limit is not spent.
+func lsRefs(ctx context.Context, r Repo, prefixes []string) (map[string]ref, error) {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	var body bytes.Buffer
+	pkt := func(s string) { fmt.Fprintf(&body, "%04x%s", len(s)+4, s) }
+	pkt("command=ls-refs\n")
+	body.WriteString("0001")
+	pkt("peel\n")
+	pkt("symrefs\n")
+	for _, p := range prefixes {
+		pkt("ref-prefix " + p + "\n")
+	}
+	body.WriteString("0000")
+	req, err := http.NewRequestWithContext(ctx, "POST", gitURL+"/"+r.Owner+"/"+r.Name+".git/git-upload-pack", &body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/x-git-upload-pack-request")
+	req.Header.Set("Accept", "application/x-git-upload-pack-result")
+	req.Header.Set("Git-Protocol", "version=2")
+	req.Header.Set("User-Agent", "git/2 archdoc-platform")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("asking GitHub: %w", err)
+	}
+	defer resp.Body.Close()
+	switch resp.StatusCode {
+	case http.StatusOK:
+	case http.StatusNotFound, http.StatusUnauthorized:
+		return nil, ErrNotFound
+	default:
+		return nil, fmt.Errorf("asking GitHub: %s", resp.Status)
+	}
+	return parseRefs(resp.Body)
+}
+
+// gitURL is where git is spoken; a test points it at a stand-in.
+var gitURL = "https://github.com"
+
+// parseRefs reads ls-refs' answer: a pkt-line per ref — "<oid> <name>", then attributes such as
+// symref-target:<ref> and peeled:<oid> — until a flush.
+func parseRefs(body io.Reader) (map[string]ref, error) {
+	rd := bufio.NewReader(body)
+	refs := map[string]ref{}
+	for {
+		var size [4]byte
+		if _, err := io.ReadFull(rd, size[:]); err != nil {
+			return nil, fmt.Errorf("reading GitHub's refs: %w", err)
+		}
+		n, err := strconv.ParseUint(string(size[:]), 16, 16)
+		if err != nil {
+			return nil, fmt.Errorf("reading GitHub's refs: a line of length %q", size)
+		}
+		if n == 0 {
+			return refs, nil
+		}
+		if n < 4 {
+			return nil, fmt.Errorf("reading GitHub's refs: a line of length %d", n)
+		}
+		line := make([]byte, n-4)
+		if _, err := io.ReadFull(rd, line); err != nil {
+			return nil, fmt.Errorf("reading GitHub's refs: %w", err)
+		}
+		fields := strings.Fields(string(line))
+		if len(fields) < 2 {
+			continue
+		}
+		got := ref{oid: fields[0]}
+		for _, a := range fields[2:] {
+			if v, ok := strings.CutPrefix(a, "symref-target:"); ok {
+				got.symref = v
+			}
+			if v, ok := strings.CutPrefix(a, "peeled:"); ok {
+				got.peeled = v
+			}
+		}
+		refs[fields[1]] = got
+	}
 }
 
 // apiURL is GitHub's REST API; a test points it at a stand-in.

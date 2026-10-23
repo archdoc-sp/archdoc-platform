@@ -119,17 +119,28 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 	} else if ok && size > w.Limits.Reported {
 		return store.Outcome{}, github.ErrTooLarge{Limit: w.Limits.Reported, When: "GitHub reports " + github.Megabytes(size)}
 	}
-	_, commit, err := github.Head(ctx, repo)
-	if err != nil {
-		return store.Outcome{}, err
-	}
-	if err := w.Store.SetCommit(ctx, j.Run, commit); err != nil {
-		log.Error("could not record the commit", "error", err.Error())
+	// The line's commit now: the default branch's, a branch's or a tag's — which may have moved since
+	// the request — or the one a commit's line names.
+	commit := j.Commit
+	if commit == "" {
+		var branch string
+		var err error
+		if commit, branch, err = github.At(ctx, repo, j.Line); err != nil {
+			return store.Outcome{}, err
+		}
+		if branch != "" {
+			if err := w.Store.SetDefaultBranch(ctx, j.Repository, branch); err != nil {
+				log.Error("could not record the default branch", "error", err.Error())
+			}
+		}
+		if err := w.Store.SetCommit(ctx, j.Run, commit); err != nil {
+			log.Error("could not record the commit", "error", err.Error())
+		}
 	}
 
 	engine, reusable := Engine()
 	if reusable {
-		if out, ok, err := w.Store.Reuse(ctx, j.Run, j.Repository, commit, engine); err != nil || ok {
+		if out, ok, err := w.Store.Reuse(ctx, j, commit, engine); err != nil || ok {
 			if ok {
 				log.Info("served from what is stored", "commit", commit, "version", out.Version)
 			}

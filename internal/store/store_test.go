@@ -274,7 +274,7 @@ func TestAStoredResultIsReusedAtItsCommitByItsEngine(t *testing.T) {
 		{"c3", "v1", false}, // another commit
 	} {
 		id := requested(t, s)
-		out, ok, err := s.Reuse(ctx, id, run.RepositoryID, c.commit, c.engine)
+		out, ok, err := s.Reuse(ctx, store.Job{Run: id, Repository: run.RepositoryID}, c.commit, c.engine)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -331,11 +331,11 @@ func TestARepositoryHasItsVersions(t *testing.T) {
 	if err != nil || repo.Owner != "acme" || repo.URL != "https://github.com/acme/shop" {
 		t.Fatalf("by name: %+v %v", repo, err)
 	}
-	versions, err := s.RepositoryVersions(ctx, repo.ID)
+	versions, err := s.RepositoryVersions(ctx, repo.ID, "")
 	if err != nil || len(versions) != 2 || versions[0].ID != second || versions[0].Source != "docker-compose.yml" {
 		t.Errorf("versions: %+v %v", versions, err)
 	}
-	if id, ok, err := s.LatestRun(ctx, repo.ID); err != nil || !ok || id != pending {
+	if id, ok, err := s.LatestRun(ctx, repo.ID, ""); err != nil || !ok || id != pending {
 		t.Errorf("latest run: %d %v %v, want %d", id, ok, err, pending)
 	}
 	if m, err := s.VersionModel(ctx, repo.ID, first); err != nil || m.Nodes[0].Name != "api" {
@@ -397,5 +397,71 @@ func TestAnotherEngineRefreshesTheVersionsSite(t *testing.T) {
 	}
 	if out := finish("devel", "runs/5/site/"); !out.Refreshed {
 		t.Errorf("a development engine again: %+v", out)
+	}
+}
+
+// Each line is a history of its own: the same architecture on a branch is that branch's first
+// version, not "unchanged" against the default branch's; a commit read on one line is not reused
+// for another; and a commit's line knows its commit from the request.
+func TestLinesAreHistoriesOfTheirOwn(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+	model := encoded(t, shop("api", 4))
+	read := func(line, commit string) (int64, store.Outcome) {
+		t.Helper()
+		id, err := s.RequestLine(ctx, "acme", "shop", line)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Start(ctx, id); err != nil {
+			t.Fatal(err)
+		}
+		out, err := s.Complete(ctx, id, store.Result{Commit: commit, Engine: "v1", Model: model, SiteKey: "k"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id, out
+	}
+	main, _ := read("", "c1")
+	dev, out := read("heads/dev", "c1")
+	if !out.Changed || out.Version != dev {
+		t.Errorf("a branch's first read: %+v, want a version of its own", out)
+	}
+	if _, out := read("heads/dev", "c2"); out.Changed || out.Version != dev {
+		t.Errorf("the branch again, the same architecture: %+v, want unchanged against %d", out, dev)
+	}
+
+	id, err := s.RequestLine(ctx, "acme", "shop", "tags/v1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Start(ctx, id)
+	j, _ := s.ForJob(ctx, id)
+	if _, ok, _ := s.Reuse(ctx, j, "c1", "v1"); ok {
+		t.Error("a tag reused the default branch's version at the same commit")
+	}
+
+	repo, _ := s.PublicRepository(ctx, "acme", "shop")
+	for line, want := range map[string]int64{"": main, "heads/dev": dev} {
+		vs, err := s.RepositoryVersions(ctx, repo.ID, line)
+		if err != nil || len(vs) != 1 || vs[0].ID != want {
+			t.Errorf("line %q: versions %+v, %v — want only %d", line, vs, err, want)
+		}
+	}
+	lines, _ := s.Lines(ctx, repo.ID)
+	if len(lines) != 2 || lines[0].Ref != "" || lines[1].Ref != "heads/dev" {
+		t.Errorf("lines %+v, want the default, then heads/dev", lines)
+	}
+
+	sha := "0123456789abcdef0123456789abcdef01234567"
+	id, err = s.RequestLine(ctx, "acme", "shop", "commit/"+sha)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if j, _ := s.ForJob(ctx, id); j.Line != "commit/"+sha || j.Commit != sha {
+		t.Errorf("a commit's run: %+v", j)
+	}
+	if _, err := s.RequestLine(ctx, "acme", "shop", "branch-without-a-kind"); err == nil {
+		t.Error("a line that is no line was recorded")
 	}
 }

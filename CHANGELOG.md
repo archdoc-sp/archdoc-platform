@@ -11,6 +11,9 @@ Nothing deployed yet. The repository holds the plan, the direction and the works
 - **Citations open on GitHub, at the line, in a new tab.** Every read now records where its
   repository is, so a site's citations link to the file at the commit; on the website, versions read
   before that link through the repository's own address.
+- **Any branch, tag or commit, not only the default branch.** Paste its GitHub link —
+  `…/tree/develop`, `…/tree/v1.2`, `…/commit/<hash>` — and it is read at an address made the same
+  way, with a history of its own. The top bar says which one you are reading and lists the others.
 - **A repository its owner makes private, or deletes, leaves archdoc.** Each public repository is
   asked about once a day: one GitHub no longer shows is hidden at once, and deleted — its versions
   and their sites — when a check a day later agrees. Pasted again once public, it is read anew.

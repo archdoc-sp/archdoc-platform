@@ -113,7 +113,7 @@ func run(log *slog.Logger) error {
 			reply(w, http.StatusBadRequest, map[string]string{"error": `send {"url": "https://github.com/owner/name"}`})
 			return
 		}
-		repo, err := github.Parse(body.URL)
+		repo, target, err := github.ParseTarget(body.URL)
 		if err != nil {
 			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error(), "failure": "not_github"})
 			return
@@ -126,7 +126,17 @@ func run(log *slog.Logger) error {
 		if !known && err == nil {
 			_, _, err = github.Head(r.Context(), repo)
 		}
-		if errors.Is(err, github.ErrNotFound) {
+		// A link into a branch or a tag names one of the repository's refs, matched against GitHub's
+		// (decisions, 23 Oct); a commit's link names its line outright.
+		var line string
+		if err == nil {
+			line, err = github.Line(r.Context(), repo, target)
+		}
+		var noRef github.ErrNoRef
+		if errors.As(err, &noRef) {
+			reply(w, http.StatusNotFound, map[string]string{"error": err.Error(), "failure": "no_ref"})
+			return
+		} else if errors.Is(err, github.ErrNotFound) {
 			reply(w, http.StatusNotFound, map[string]string{"error": err.Error(), "failure": "not_found"})
 			return
 		} else if err != nil {
@@ -134,7 +144,7 @@ func run(log *slog.Logger) error {
 			reply(w, http.StatusBadGateway, map[string]string{"error": "GitHub did not answer; try again in a moment"})
 			return
 		}
-		id, err := st.Request(r.Context(), repo.Owner, repo.Name)
+		id, err := st.RequestLine(r.Context(), repo.Owner, repo.Name, line)
 		if err != nil {
 			log.Error("request", "error", err.Error())
 			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be recorded"})
@@ -164,14 +174,38 @@ func run(log *slog.Logger) error {
 		reply(w, http.StatusOK, runJSON(v, sitesURL))
 	})
 
-	// GET /repos/{owner}/{name} → a public repository as the website addresses it: its versions,
-	// newest first — the runs that recorded one — and its latest run, whatever became of it.
+	// GET /repos/{owner}/{name}[?at=<branch or tag>|?commit=<hash>] → a public repository as the
+	// website addresses it, at one of its lines — the default branch unless one is named: its
+	// versions, newest first — the runs that recorded one — its latest run, whatever became of it, and
+	// every line it has a version of.
 	mux.HandleFunc("GET /repos/{owner}/{name}", func(w http.ResponseWriter, r *http.Request) {
 		repo, ok := repository(w, r, st, log)
 		if !ok {
 			return
 		}
-		rows, err := st.RepositoryVersions(r.Context(), repo.ID)
+		lines, err := st.Lines(r.Context(), repo.ID)
+		if err != nil {
+			log.Error("lines", "repository", repo.ID, "error", err.Error())
+			reply(w, http.StatusInternalServerError, map[string]string{"error": "the repository could not be read"})
+			return
+		}
+		line, ok := lineOf(r, repo, lines)
+		// The default branch named before archdoc knew its name — reads before 23 Oct did not keep
+		// it: GitHub is asked once, and the answer kept.
+		if !ok && repo.DefaultBranch == "" && r.URL.Query().Get("at") != "" {
+			if _, branch, err := github.At(r.Context(), github.Repo{Owner: repo.Owner, Name: repo.Name}, ""); err == nil && branch != "" {
+				repo.DefaultBranch = branch
+				if err := st.SetDefaultBranch(r.Context(), repo.ID, branch); err != nil {
+					log.Error("default branch", "repository", repo.ID, "error", err.Error())
+				}
+				line, ok = lineOf(r, repo, lines)
+			}
+		}
+		if !ok {
+			reply(w, http.StatusNotFound, map[string]string{"error": "archdoc has not read that branch, tag or commit of " + repo.Owner + "/" + repo.Name + " yet"})
+			return
+		}
+		rows, err := st.RepositoryVersions(r.Context(), repo.ID, line)
 		if err != nil {
 			log.Error("versions", "repository", repo.ID, "error", err.Error())
 			reply(w, http.StatusInternalServerError, map[string]string{"error": "the repository could not be read"})
@@ -181,8 +215,13 @@ func run(log *slog.Logger) error {
 		for _, v := range rows {
 			versions = append(versions, map[string]any{"id": v.ID, "created_at": v.FinishedAt, "started_at": v.StartedAt, "commit": v.CommitSha, "source": v.Source})
 		}
-		out := map[string]any{"owner": repo.Owner, "name": repo.Name, "url": repo.URL, "versions": versions}
-		if id, ok, err := st.LatestRun(r.Context(), repo.ID); err == nil && ok {
+		read := make([]map[string]any, 0, len(lines))
+		for _, l := range lines {
+			read = append(read, map[string]any{"ref": l.Ref, "versions": l.Versions, "latest": l.Latest})
+		}
+		out := map[string]any{"owner": repo.Owner, "name": repo.Name, "url": repo.URL, "versions": versions,
+			"ref": line, "default_branch": repo.DefaultBranch, "lines": read}
+		if id, ok, err := st.LatestRun(r.Context(), repo.ID, line); err == nil && ok {
 			if v, err := st.View(r.Context(), id); err == nil {
 				out["latest_run"] = runJSON(v, sitesURL)
 			}
@@ -292,7 +331,7 @@ func reply(w http.ResponseWriter, code int, body any) {
 // runJSON is a run as the API shows it; "site" once it is a version.
 func runJSON(v queries.ViewRunRow, sitesURL string) map[string]any {
 	out := map[string]any{
-		"id": v.ID, "owner": v.Owner, "name": v.Name, "repository": v.Repository,
+		"id": v.ID, "owner": v.Owner, "name": v.Name, "repository": v.Repository, "ref": v.Ref,
 		"status": v.Status, "phase": v.Phase, "failure": v.Failure, "error": v.Error, "commit": v.CommitSha,
 		"queued_at": v.QueuedAt, "started_at": v.StartedAt, "finished_at": v.FinishedAt, "version": v.Version,
 		"version_commit": v.VersionCommit, "version_finished_at": v.VersionFinishedAt,
@@ -304,6 +343,44 @@ func runJSON(v queries.ViewRunRow, sitesURL string) map[string]any {
 		out["site"] = strings.TrimSuffix(sitesURL, "/") + "/" + *v.SiteKey + "index.html"
 	}
 	return out
+}
+
+// lineOf is the line a repository's address names: a commit, by its whole hash; a branch or tag
+// by name — perhaps followed by a path into it, as a GitHub link has — matched against the lines
+// read, the longest first; the default branch, by name or by naming nothing. ok is false for a
+// line never read.
+func lineOf(r *http.Request, repo store.Repository, lines []queries.RepositoryLinesRow) (string, bool) {
+	q := r.URL.Query()
+	if c := strings.ToLower(q.Get("commit")); c != "" {
+		line := "commit/" + c
+		for _, l := range lines {
+			if l.Ref == line {
+				return line, true
+			}
+		}
+		return "", false
+	}
+	at := strings.Trim(q.Get("at"), "/")
+	if at == "" {
+		return "", true
+	}
+	best, found := "", false
+	within := func(name string) bool { return at == name || strings.HasPrefix(at, name+"/") }
+	if repo.DefaultBranch != "" && within(repo.DefaultBranch) {
+		best, found = "", true
+	}
+	longest := len(repo.DefaultBranch)
+	if !found {
+		longest = 0
+	}
+	for _, l := range lines {
+		_, name, ok := strings.Cut(l.Ref, "/")
+		if !ok || strings.HasPrefix(l.Ref, "commit/") || !within(name) || len(name) <= longest {
+			continue
+		}
+		best, found, longest = l.Ref, true, len(name)
+	}
+	return best, found
 }
 
 // repository is the public repository a request's path names, or the answer already sent: not a

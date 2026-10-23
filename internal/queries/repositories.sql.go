@@ -72,7 +72,7 @@ INSERT INTO repositories (host, owner, name, visibility)
 VALUES ($1, $2, $3, 'public')
 ON CONFLICT (host, lower(owner), lower(name)) WHERE visibility = 'public'
 DO UPDATE SET host = excluded.host, unseen_since = NULL
-RETURNING id, host, owner, name, url, visibility, created_at, checked_at, unseen_since
+RETURNING id, host, owner, name, url, visibility, created_at, checked_at, unseen_since, default_branch
 `
 
 type EnsurePublicRepositoryParams struct {
@@ -97,6 +97,7 @@ func (q *Queries) EnsurePublicRepository(ctx context.Context, arg EnsurePublicRe
 		&i.CreatedAt,
 		&i.CheckedAt,
 		&i.UnseenSince,
+		&i.DefaultBranch,
 	)
 	return i, err
 }
@@ -168,4 +169,19 @@ func (q *Queries) RepositoryRuns(ctx context.Context, repositoryID int64) ([]int
 		return nil, err
 	}
 	return items, nil
+}
+
+const setDefaultBranch = `-- name: SetDefaultBranch :exec
+UPDATE repositories SET default_branch = $1 WHERE id = $2
+`
+
+type SetDefaultBranchParams struct {
+	Branch *string
+	ID     int64
+}
+
+// The default branch's name, as a read of the default line found it.
+func (q *Queries) SetDefaultBranch(ctx context.Context, arg SetDefaultBranchParams) error {
+	_, err := q.db.Exec(ctx, setDefaultBranch, arg.Branch, arg.ID)
+	return err
 }

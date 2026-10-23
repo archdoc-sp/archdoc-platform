@@ -41,3 +41,7 @@ SELECT id FROM runs WHERE repository_id = @repository_id ORDER BY id;
 DELETE FROM repositories repo
 WHERE repo.id = @id AND repo.unseen_since IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.repository_id = repo.id AND r.status IN ('queued', 'running'));
+
+-- name: SetDefaultBranch :exec
+-- The default branch's name, as a read of the default line found it.
+UPDATE repositories SET default_branch = @branch WHERE id = @id;

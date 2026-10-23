@@ -1,6 +1,7 @@
 -- name: InsertRun :one
-INSERT INTO runs (repository_id, commit_sha)
-VALUES (@repository_id, sqlc.narg(commit_sha))
+-- A run of one line of the repository; a commit's line names its commit from the start.
+INSERT INTO runs (repository_id, ref, commit_sha)
+VALUES (@repository_id, @ref, sqlc.narg(commit_sha))
 RETURNING id;
 
 -- name: GetRun :one
@@ -12,9 +13,9 @@ WHERE id = @id AND status = 'queued'
 RETURNING repository_id;
 
 -- name: LatestVersion :one
--- The repository's latest version: the run whose result was recorded last.
+-- A line's latest version: the run of it whose result was recorded last.
 SELECT id, fingerprint, engine, site_key FROM runs
-WHERE repository_id = @repository_id AND status = 'done'
+WHERE repository_id = @repository_id AND ref = @ref AND status = 'done'
 ORDER BY finished_at DESC, id DESC
 LIMIT 1;
 
@@ -59,16 +60,17 @@ WHERE repository_id = @repository_id AND status = 'done'
 ORDER BY finished_at DESC, id DESC;
 
 -- name: RunForJob :one
--- What the worker needs to start a run: its repository, and whether it is still queued.
-SELECT r.id, r.status, r.repository_id, repo.owner, repo.name
+-- What the worker needs to start a run: its repository and line, and whether it is still queued.
+SELECT r.id, r.status, r.repository_id, r.ref, r.commit_sha, repo.owner, repo.name
 FROM runs r JOIN repositories repo ON repo.id = r.repository_id
 WHERE r.id = @id;
 
 -- name: StoredAt :one
--- A result already stored for the repository at this commit, by this engine — AC-7 makes it the
--- result a new run would produce. Version is the run that holds it.
+-- A result already stored for the line at this commit, by this engine — AC-7 makes it the result a
+-- new run would produce. Version is the run that holds it. Only the line's own: a version is part
+-- of one history, and another line's would leave this one empty.
 SELECT COALESCE(same_as, id)::bigint AS version, model_sha256, fingerprint FROM runs
-WHERE repository_id = @repository_id AND commit_sha = @commit_sha AND engine = @engine
+WHERE repository_id = @repository_id AND ref = @ref AND commit_sha = @commit_sha AND engine = @engine
   AND status IN ('done', 'unchanged')
 ORDER BY id DESC
 LIMIT 1;
@@ -76,7 +78,7 @@ LIMIT 1;
 -- name: ViewRun :one
 -- A run as the API shows it, with the site of the version it is, once it is one. A run of a
 -- repository hidden as gone from GitHub is not found.
-SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
+SELECT r.id, r.status, r.ref, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
     r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
     v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r
@@ -95,21 +97,28 @@ SELECT EXISTS (
 -- name: PublicRepository :one
 -- A public GitHub repository by its owner and name, whatever their case: GitHub's names ignore it.
 -- One hidden as gone from GitHub is not found.
-SELECT id, owner, name, url FROM repositories
+SELECT id, owner, name, url, default_branch FROM repositories
 WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower(@owner) AND lower(name) = lower(@name)
   AND unseen_since IS NULL;
 
 -- name: RepositoryVersions :many
--- A repository's versions as the app lists them, newest first: when each was recorded and how long
+-- A line's versions as the app lists them, newest first: when each was recorded and how long
 -- reading it took, at which commit, read from which file.
 SELECT id, commit_sha, started_at, finished_at, COALESCE(model->>'source', '')::text AS source FROM runs
-WHERE repository_id = @repository_id AND status = 'done'
+WHERE repository_id = @repository_id AND ref = @ref AND status = 'done'
 ORDER BY finished_at DESC, id DESC;
 
 -- name: LatestRun :one
--- A repository's most recent run, whatever became of it: a read on its way, or one that found
--- nothing changed.
-SELECT id FROM runs WHERE repository_id = @repository_id ORDER BY id DESC LIMIT 1;
+-- A line's most recent run, whatever became of it: a read on its way, or one that found nothing
+-- changed.
+SELECT id FROM runs WHERE repository_id = @repository_id AND ref = @ref ORDER BY id DESC LIMIT 1;
+
+-- name: RepositoryLines :many
+-- The lines of a repository that have a version, the default first, then the latest recorded.
+SELECT ref, count(*)::bigint AS versions, max(finished_at)::timestamptz AS latest FROM runs
+WHERE repository_id = @repository_id AND status = 'done'
+GROUP BY ref
+ORDER BY ref = '' DESC, max(finished_at) DESC;
 
 -- name: VersionModel :one
 -- One version's model, as the engine wrote it, if the run is a version of this repository.

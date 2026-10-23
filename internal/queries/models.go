@@ -187,15 +187,16 @@ func (ns NullVisibility) Value() (driver.Value, error) {
 }
 
 type Repository struct {
-	ID          int64
-	Host        string
-	Owner       string
-	Name        string
-	Url         *string
-	Visibility  Visibility
-	CreatedAt   time.Time
-	CheckedAt   *time.Time
-	UnseenSince *time.Time
+	ID            int64
+	Host          string
+	Owner         string
+	Name          string
+	Url           *string
+	Visibility    Visibility
+	CreatedAt     time.Time
+	CheckedAt     *time.Time
+	UnseenSince   *time.Time
+	DefaultBranch *string
 }
 
 type Run struct {
@@ -217,4 +218,5 @@ type Run struct {
 	Phase        *RunPhase
 	Failure      *RunFailure
 	Progress     []byte
+	Ref          string
 }

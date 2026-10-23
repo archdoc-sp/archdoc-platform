@@ -5,7 +5,7 @@
 // the platform's history. A visitor's place: nothing to save, citations that open on GitHub at the
 // commit.
 
-import type { Capabilities, HostedRepository, Runs, Source } from '@archdoc/app'
+import type { At, Capabilities, HostedRepository, Runs, Source } from '@archdoc/app'
 import { Refusal, staticName } from '@archdoc/app'
 
 const capabilities: Capabilities = { place: 'hosted', history: false, edit: false, runDetails: false, plans: false, links: 'host', ask: false, update: false }
@@ -25,6 +25,18 @@ async function json<T>(res: Response): Promise<T> {
 
 const repoPath = (owner: string, name: string) => `/api/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`
 
+// Which line the platform is asked for: a branch or tag by name, a commit by its hash, the default
+// branch by naming none (decisions, 23 Oct).
+function lineQuery(at?: At) {
+  if (at?.commit) return `?commit=${encodeURIComponent(at.commit)}`
+  if (at?.tree) return `?at=${encodeURIComponent(at.tree)}`
+  return ''
+}
+
+// A stored line as an address asks for it: '' the default branch, 'heads/x' and 'tags/x' by name.
+const atOfRef = (ref = ''): At | undefined =>
+  ref === '' ? undefined : ref.startsWith('commit/') ? { commit: ref.slice(7) } : { tree: ref.slice(ref.indexOf('/') + 1) }
+
 const runs: Runs = {
   async request(link) {
     const res = await fetch('/api/runs', {
@@ -34,7 +46,7 @@ const runs: Runs = {
     })
     const body = await res.json().catch(() => ({}))
     if (!res.ok) {
-      const kind = body.failure === 'not_github' || body.failure === 'not_found' ? body.failure : 'unavailable'
+      const kind = body.failure === 'not_github' || body.failure === 'not_found' || body.failure === 'no_ref' ? body.failure : 'unavailable'
       throw new Refusal(body.error ?? `The platform answered ${res.status}.`, kind)
     }
     return body.id
@@ -44,8 +56,8 @@ const runs: Runs = {
     if (!res.ok) throw new Error(res.status === 404 ? 'There is no such run.' : `The platform answered ${res.status}.`)
     return res.json()
   },
-  async repository(owner, name) {
-    const res = await fetch(repoPath(owner, name))
+  async repository(owner, name, at) {
+    const res = await fetch(repoPath(owner, name) + lineQuery(at))
     return res.status === 404 ? undefined : json<HostedRepository>(res)
   },
   openRepository: (repo) => repository(repo),
@@ -60,7 +72,9 @@ const answer = (body: unknown) => new Response(JSON.stringify(body), { headers: 
  */
 function repository(repo: HostedRepository): Source {
   const latest = repo.versions[0].id
-  const self = repoPath(repo.owner, repo.name)
+  const base = repoPath(repo.owner, repo.name)
+  // The line shown: its versions, and the latest of them, are asked for again at it.
+  const self = base + lineQuery(atOfRef(repo.ref))
   // A version's file: the path, its version taken out, read from that version's run.
   const at = (path: string) => {
     const [p, query = ''] = path.replace(/#.*$/, '').split('?')
@@ -76,7 +90,7 @@ function repository(repo: HostedRepository): Source {
     async get(path) {
       const p = path.replace(/#.*$/, '')
       if (p === '/api/versions') return answer((await json<HostedRepository>(await fetch(self))).versions)
-      if (p.startsWith('/api/diff?')) return answer(await json(await fetch(`${self}/diff?${p.split('?')[1]}`)))
+      if (p.startsWith('/api/diff?')) return answer(await json(await fetch(`${base}/diff?${p.split('?')[1]}`)))
       if (p === '/api/summary' || p === '/api/session') {
         // The latest is asked for again, so a newer version arriving while the page is open is seen.
         const now = await json<HostedRepository>(await fetch(self))

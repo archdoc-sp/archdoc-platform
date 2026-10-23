@@ -270,6 +270,24 @@ You need **Docker** and **VS Code** with the Dev Containers extension.
 5. Read the result. Every repository gets its own address, such as
    `localhost:5173/immich-app/immich`, with every version that has been read.
 
+### A branch, a tag or one commit
+
+By default the website reads the repository's default branch. To read another, paste the link
+GitHub shows for it:
+
+| To read | Paste |
+|---|---|
+| A branch | `https://github.com/owner/repo/tree/develop` |
+| A tag | `https://github.com/owner/repo/tree/v1.2` |
+| One exact commit | `https://github.com/owner/repo/commit/<the full hash>` |
+
+Each one gets an address made the same way (`localhost:5173/owner/repo/tree/develop`) and keeps its
+own history, so "What changed" never mixes branches. The top bar shows which one you are reading,
+such as **⎇ develop**, **tag v1.2** or **commit e4552d3**. Click it to switch to another one that was
+already read.
+
+Only GitHub is supported for now. GitLab and Bitbucket are possible later.
+
 ### What it does by itself
 
 - **The same repository at the same commit is not read twice:** the second person gets it
@@ -314,3 +332,4 @@ in `docs/platform-plan.md` §8.
 | Get PR comments | the workflow in section 3 |
 | Publish on GitHub Pages | `site: "true"` in the Action, section 3 |
 | Try the website | the dev container → `task api` + `task web` → http://localhost:5173 |
+| Read a branch, tag or commit on the website | paste its GitHub link: `…/tree/develop`, `…/commit/<hash>` |

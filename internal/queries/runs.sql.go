@@ -30,7 +30,7 @@ func (q *Queries) FailRun(ctx context.Context, arg FailRunParams) (int64, error)
 }
 
 const getRun = `-- name: GetRun :one
-SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure, progress FROM runs WHERE id = $1
+SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure, progress, ref FROM runs WHERE id = $1
 `
 
 func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
@@ -55,36 +55,44 @@ func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
 		&i.Phase,
 		&i.Failure,
 		&i.Progress,
+		&i.Ref,
 	)
 	return i, err
 }
 
 const insertRun = `-- name: InsertRun :one
-INSERT INTO runs (repository_id, commit_sha)
-VALUES ($1, $2)
+INSERT INTO runs (repository_id, ref, commit_sha)
+VALUES ($1, $2, $3)
 RETURNING id
 `
 
 type InsertRunParams struct {
 	RepositoryID int64
+	Ref          string
 	CommitSha    *string
 }
 
+// A run of one line of the repository; a commit's line names its commit from the start.
 func (q *Queries) InsertRun(ctx context.Context, arg InsertRunParams) (int64, error) {
-	row := q.db.QueryRow(ctx, insertRun, arg.RepositoryID, arg.CommitSha)
+	row := q.db.QueryRow(ctx, insertRun, arg.RepositoryID, arg.Ref, arg.CommitSha)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
 }
 
 const latestRun = `-- name: LatestRun :one
-SELECT id FROM runs WHERE repository_id = $1 ORDER BY id DESC LIMIT 1
+SELECT id FROM runs WHERE repository_id = $1 AND ref = $2 ORDER BY id DESC LIMIT 1
 `
 
-// A repository's most recent run, whatever became of it: a read on its way, or one that found
-// nothing changed.
-func (q *Queries) LatestRun(ctx context.Context, repositoryID int64) (int64, error) {
-	row := q.db.QueryRow(ctx, latestRun, repositoryID)
+type LatestRunParams struct {
+	RepositoryID int64
+	Ref          string
+}
+
+// A line's most recent run, whatever became of it: a read on its way, or one that found nothing
+// changed.
+func (q *Queries) LatestRun(ctx context.Context, arg LatestRunParams) (int64, error) {
+	row := q.db.QueryRow(ctx, latestRun, arg.RepositoryID, arg.Ref)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
@@ -92,10 +100,15 @@ func (q *Queries) LatestRun(ctx context.Context, repositoryID int64) (int64, err
 
 const latestVersion = `-- name: LatestVersion :one
 SELECT id, fingerprint, engine, site_key FROM runs
-WHERE repository_id = $1 AND status = 'done'
+WHERE repository_id = $1 AND ref = $2 AND status = 'done'
 ORDER BY finished_at DESC, id DESC
 LIMIT 1
 `
+
+type LatestVersionParams struct {
+	RepositoryID int64
+	Ref          string
+}
 
 type LatestVersionRow struct {
 	ID          int64
@@ -104,9 +117,9 @@ type LatestVersionRow struct {
 	SiteKey     *string
 }
 
-// The repository's latest version: the run whose result was recorded last.
-func (q *Queries) LatestVersion(ctx context.Context, repositoryID int64) (LatestVersionRow, error) {
-	row := q.db.QueryRow(ctx, latestVersion, repositoryID)
+// A line's latest version: the run of it whose result was recorded last.
+func (q *Queries) LatestVersion(ctx context.Context, arg LatestVersionParams) (LatestVersionRow, error) {
+	row := q.db.QueryRow(ctx, latestVersion, arg.RepositoryID, arg.Ref)
 	var i LatestVersionRow
 	err := row.Scan(
 		&i.ID,
@@ -118,7 +131,7 @@ func (q *Queries) LatestVersion(ctx context.Context, repositoryID int64) (Latest
 }
 
 const publicRepository = `-- name: PublicRepository :one
-SELECT id, owner, name, url FROM repositories
+SELECT id, owner, name, url, default_branch FROM repositories
 WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower($1) AND lower(name) = lower($2)
   AND unseen_since IS NULL
 `
@@ -129,10 +142,11 @@ type PublicRepositoryParams struct {
 }
 
 type PublicRepositoryRow struct {
-	ID    int64
-	Owner string
-	Name  string
-	Url   *string
+	ID            int64
+	Owner         string
+	Name          string
+	Url           *string
+	DefaultBranch *string
 }
 
 // A public GitHub repository by its owner and name, whatever their case: GitHub's names ignore it.
@@ -145,6 +159,7 @@ func (q *Queries) PublicRepository(ctx context.Context, arg PublicRepositoryPara
 		&i.Owner,
 		&i.Name,
 		&i.Url,
+		&i.DefaultBranch,
 	)
 	return i, err
 }
@@ -258,11 +273,50 @@ func (q *Queries) RepositoryCovered(ctx context.Context, arg RepositoryCoveredPa
 	return exists, err
 }
 
+const repositoryLines = `-- name: RepositoryLines :many
+SELECT ref, count(*)::bigint AS versions, max(finished_at)::timestamptz AS latest FROM runs
+WHERE repository_id = $1 AND status = 'done'
+GROUP BY ref
+ORDER BY ref = '' DESC, max(finished_at) DESC
+`
+
+type RepositoryLinesRow struct {
+	Ref      string
+	Versions int64
+	Latest   time.Time
+}
+
+// The lines of a repository that have a version, the default first, then the latest recorded.
+func (q *Queries) RepositoryLines(ctx context.Context, repositoryID int64) ([]RepositoryLinesRow, error) {
+	rows, err := q.db.Query(ctx, repositoryLines, repositoryID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RepositoryLinesRow
+	for rows.Next() {
+		var i RepositoryLinesRow
+		if err := rows.Scan(&i.Ref, &i.Versions, &i.Latest); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const repositoryVersions = `-- name: RepositoryVersions :many
 SELECT id, commit_sha, started_at, finished_at, COALESCE(model->>'source', '')::text AS source FROM runs
-WHERE repository_id = $1 AND status = 'done'
+WHERE repository_id = $1 AND ref = $2 AND status = 'done'
 ORDER BY finished_at DESC, id DESC
 `
+
+type RepositoryVersionsParams struct {
+	RepositoryID int64
+	Ref          string
+}
 
 type RepositoryVersionsRow struct {
 	ID         int64
@@ -272,10 +326,10 @@ type RepositoryVersionsRow struct {
 	Source     string
 }
 
-// A repository's versions as the app lists them, newest first: when each was recorded and how long
+// A line's versions as the app lists them, newest first: when each was recorded and how long
 // reading it took, at which commit, read from which file.
-func (q *Queries) RepositoryVersions(ctx context.Context, repositoryID int64) ([]RepositoryVersionsRow, error) {
-	rows, err := q.db.Query(ctx, repositoryVersions, repositoryID)
+func (q *Queries) RepositoryVersions(ctx context.Context, arg RepositoryVersionsParams) ([]RepositoryVersionsRow, error) {
+	rows, err := q.db.Query(ctx, repositoryVersions, arg.RepositoryID, arg.Ref)
 	if err != nil {
 		return nil, err
 	}
@@ -301,7 +355,7 @@ func (q *Queries) RepositoryVersions(ctx context.Context, repositoryID int64) ([
 }
 
 const runForJob = `-- name: RunForJob :one
-SELECT r.id, r.status, r.repository_id, repo.owner, repo.name
+SELECT r.id, r.status, r.repository_id, r.ref, r.commit_sha, repo.owner, repo.name
 FROM runs r JOIN repositories repo ON repo.id = r.repository_id
 WHERE r.id = $1
 `
@@ -310,11 +364,13 @@ type RunForJobRow struct {
 	ID           int64
 	Status       RunStatus
 	RepositoryID int64
+	Ref          string
+	CommitSha    *string
 	Owner        string
 	Name         string
 }
 
-// What the worker needs to start a run: its repository, and whether it is still queued.
+// What the worker needs to start a run: its repository and line, and whether it is still queued.
 func (q *Queries) RunForJob(ctx context.Context, id int64) (RunForJobRow, error) {
 	row := q.db.QueryRow(ctx, runForJob, id)
 	var i RunForJobRow
@@ -322,6 +378,8 @@ func (q *Queries) RunForJob(ctx context.Context, id int64) (RunForJobRow, error)
 		&i.ID,
 		&i.Status,
 		&i.RepositoryID,
+		&i.Ref,
+		&i.CommitSha,
 		&i.Owner,
 		&i.Name,
 	)
@@ -387,7 +445,7 @@ func (q *Queries) StartRun(ctx context.Context, id int64) (int64, error) {
 
 const storedAt = `-- name: StoredAt :one
 SELECT COALESCE(same_as, id)::bigint AS version, model_sha256, fingerprint FROM runs
-WHERE repository_id = $1 AND commit_sha = $2 AND engine = $3
+WHERE repository_id = $1 AND ref = $2 AND commit_sha = $3 AND engine = $4
   AND status IN ('done', 'unchanged')
 ORDER BY id DESC
 LIMIT 1
@@ -395,6 +453,7 @@ LIMIT 1
 
 type StoredAtParams struct {
 	RepositoryID int64
+	Ref          string
 	CommitSha    *string
 	Engine       *string
 }
@@ -405,10 +464,16 @@ type StoredAtRow struct {
 	Fingerprint *string
 }
 
-// A result already stored for the repository at this commit, by this engine — AC-7 makes it the
-// result a new run would produce. Version is the run that holds it.
+// A result already stored for the line at this commit, by this engine — AC-7 makes it the result a
+// new run would produce. Version is the run that holds it. Only the line's own: a version is part
+// of one history, and another line's would leave this one empty.
 func (q *Queries) StoredAt(ctx context.Context, arg StoredAtParams) (StoredAtRow, error) {
-	row := q.db.QueryRow(ctx, storedAt, arg.RepositoryID, arg.CommitSha, arg.Engine)
+	row := q.db.QueryRow(ctx, storedAt,
+		arg.RepositoryID,
+		arg.Ref,
+		arg.CommitSha,
+		arg.Engine,
+	)
 	var i StoredAtRow
 	err := row.Scan(&i.Version, &i.ModelSha256, &i.Fingerprint)
 	return i, err
@@ -473,7 +538,7 @@ func (q *Queries) Versions(ctx context.Context, repositoryID int64) ([]VersionsR
 }
 
 const viewRun = `-- name: ViewRun :one
-SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
+SELECT r.id, r.status, r.ref, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
     r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
     v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r
@@ -485,6 +550,7 @@ WHERE r.id = $1 AND repo.unseen_since IS NULL
 type ViewRunRow struct {
 	ID                int64
 	Status            RunStatus
+	Ref               string
 	Phase             *RunPhase
 	Failure           *RunFailure
 	CommitSha         *string
@@ -510,6 +576,7 @@ func (q *Queries) ViewRun(ctx context.Context, id int64) (ViewRunRow, error) {
 	err := row.Scan(
 		&i.ID,
 		&i.Status,
+		&i.Ref,
 		&i.Phase,
 		&i.Failure,
 		&i.CommitSha,

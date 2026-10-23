@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -139,5 +140,106 @@ func TestPublicConcludesOnlyFromA404(t *testing.T) {
 	}
 	if public, err := Public(ctx, Repo{Owner: "acme", Name: "down"}); public || err == nil {
 		t.Errorf("an outage: %v, %v — want an error, and nothing concluded", public, err)
+	}
+}
+
+// A link names the default branch, a tree — a branch or tag, then perhaps a path — or one whole
+// commit; a commit link with part of a hash is refused.
+func TestParseTargetReadsWhatALinkNames(t *testing.T) {
+	sha := "0123456789abcdef0123456789abcdef01234567"
+	for link, want := range map[string]Target{
+		"github.com/acme/shop":                                {},
+		"https://github.com/acme/shop/issues/4":               {},
+		"https://github.com/acme/shop/tree/develop":           {Tree: "develop"},
+		"https://github.com/acme/shop/tree/feature/login/src": {Tree: "feature/login/src"},
+		"https://github.com/acme/shop/blob/v1.2/README.md":    {Tree: "v1.2/README.md"},
+		"https://github.com/acme/shop/commit/" + sha:          {Commit: sha},
+	} {
+		r, got, err := ParseTarget(link)
+		if err != nil || r != (Repo{"acme", "shop"}) || got != want {
+			t.Errorf("%s: %v %+v %v, want %+v", link, r, got, err, want)
+		}
+	}
+	if _, _, err := ParseTarget("https://github.com/acme/shop/commit/0123abc"); err == nil {
+		t.Error("part of a commit's hash was accepted")
+	}
+}
+
+// fakeRefs is a stand-in for GitHub's git endpoint: it answers ls-refs with the refs whose names
+// start with a prefix the request names, as GitHub filters them.
+func fakeRefs(t *testing.T, refs []string) {
+	t.Helper()
+	gh := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/acme/shop.git/git-upload-pack" || r.Header.Get("Git-Protocol") != "version=2" {
+			http.NotFound(w, r)
+			return
+		}
+		body := new(strings.Builder)
+		io.Copy(body, r.Body)
+		for _, line := range refs {
+			name := strings.Fields(line)[1]
+			for _, p := range strings.Split(body.String(), "ref-prefix ")[1:] {
+				if strings.HasPrefix(name, p[:strings.IndexByte(p, '\n')]) {
+					fmt.Fprintf(w, "%04x%s\n", len(line)+5, line)
+					break
+				}
+			}
+		}
+		io.WriteString(w, "0000")
+	}))
+	t.Cleanup(gh.Close)
+	was := gitURL
+	gitURL = gh.URL
+	t.Cleanup(func() { gitURL = was })
+}
+
+// A tree's name is matched against the branches, then the tags, longest first; the default branch
+// by name is the default line; an annotated tag is read at the commit it peels to.
+func TestLineMatchesGitHubsRefs(t *testing.T) {
+	fakeRefs(t, []string{
+		"aaaa HEAD symref-target:refs/heads/main",
+		"aaaa refs/heads/main",
+		"bbbb refs/heads/feature/login",
+		"cccc refs/heads/feature",
+		"dddd refs/tags/v1.2 peeled:eeee",
+	})
+	ctx := context.Background()
+	repo := Repo{"acme", "shop"}
+	for tree, want := range map[string]string{
+		"main": "", "main/src/app.ts": "", "feature/login/src": "heads/feature/login", "feature/other": "heads/feature",
+		"v1.2/README.md": "tags/v1.2",
+	} {
+		if got, err := Line(ctx, repo, Target{Tree: tree}); err != nil || got != want {
+			t.Errorf("tree %q: %q, %v — want %q", tree, got, err, want)
+		}
+	}
+	var noRef ErrNoRef
+	if _, err := Line(ctx, repo, Target{Tree: "nope/x"}); !errors.As(err, &noRef) {
+		t.Errorf("an unknown name: %v", err)
+	}
+	if commit, _, err := At(ctx, repo, "tags/v1.2"); err != nil || commit != "eeee" {
+		t.Errorf("an annotated tag is at %q, %v — want the commit it peels to", commit, err)
+	}
+	if commit, _, err := At(ctx, repo, "heads/feature/login"); err != nil || commit != "bbbb" {
+		t.Errorf("a branch is at %q, %v", commit, err)
+	}
+	if _, _, err := At(ctx, repo, "heads/gone"); !errors.As(err, &noRef) {
+		t.Errorf("a branch deleted since: %v", err)
+	}
+}
+
+// The real GitHub answers ls-refs: the engine's develop branch, named with a path after it.
+func TestLineAsksGitHub(t *testing.T) {
+	if os.Getenv("ARCHDOC_NETWORK_TESTS") == "" {
+		t.Skip("reaches GitHub; set ARCHDOC_NETWORK_TESTS=1")
+	}
+	ctx := context.Background()
+	repo := Repo{"cruzambrociogl", "archdoc"}
+	line, err := Line(ctx, repo, Target{Tree: "develop/README.md"})
+	if err != nil || line != "heads/develop" {
+		t.Fatalf("Line(develop/README.md) = %q, %v", line, err)
+	}
+	if commit, _, err := At(ctx, repo, line); err != nil || len(commit) != 40 {
+		t.Errorf("At(%s) = %q, %v", line, commit, err)
 	}
 }

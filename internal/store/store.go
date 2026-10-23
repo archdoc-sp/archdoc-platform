@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -42,9 +43,19 @@ func New(db *pgxpool.Pool) (*Store, error) {
 	return &Store{db: db, q: queries.New(db), river: client}, nil
 }
 
-// Request records a run of a public GitHub repository and enqueues the job that does it, in one
-// transaction. The repository's row is created on its first request.
+// Request records a run of a public GitHub repository's default branch and enqueues the job that
+// does it, in one transaction. The repository's row is created on its first request.
 func (s *Store) Request(ctx context.Context, owner, name string) (int64, error) {
+	return s.RequestLine(ctx, owner, name, "")
+}
+
+// RequestLine is Request for one line of the repository: "" its default branch, "heads/<branch>",
+// "tags/<tag>" or "commit/<hash>" (github.Line).
+func (s *Store) RequestLine(ctx context.Context, owner, name, line string) (int64, error) {
+	var commit *string
+	if c, ok := strings.CutPrefix(line, "commit/"); ok {
+		commit = &c
+	}
 	var id int64
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
@@ -52,7 +63,7 @@ func (s *Store) Request(ctx context.Context, owner, name string) (int64, error) 
 		if err != nil {
 			return err
 		}
-		if id, err = q.InsertRun(ctx, queries.InsertRunParams{RepositoryID: repo.ID}); err != nil {
+		if id, err = q.InsertRun(ctx, queries.InsertRunParams{RepositoryID: repo.ID, Ref: line, CommitSha: commit}); err != nil {
 			return err
 		}
 		_, err = s.river.InsertTx(ctx, tx, jobs.Generate{RunID: id}, nil)
@@ -123,7 +134,7 @@ func (s *Store) Complete(ctx context.Context, id int64, r Result) (Outcome, erro
 		if err := q.LockRepository(ctx, run.RepositoryID); err != nil {
 			return err
 		}
-		latest, err := q.LatestVersion(ctx, run.RepositoryID)
+		latest, err := q.LatestVersion(ctx, queries.LatestVersionParams{RepositoryID: run.RepositoryID, Ref: run.Ref})
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
@@ -220,7 +231,9 @@ func (s *Store) Versions(ctx context.Context, repository int64) ([]queries.Versi
 type Job struct {
 	Run, Repository int64
 	Owner, Name     string
-	Status          queries.RunStatus
+	// Line is what the run reads (github.Line); Commit is set from the start for a commit's line.
+	Line, Commit string
+	Status       queries.RunStatus
 }
 
 // ForJob is the run a job names.
@@ -229,13 +242,19 @@ func (s *Store) ForJob(ctx context.Context, id int64) (Job, error) {
 	if err != nil {
 		return Job{}, err
 	}
-	return Job{Run: r.ID, Repository: r.RepositoryID, Owner: r.Owner, Name: r.Name, Status: r.Status}, nil
+	j := Job{Run: r.ID, Repository: r.RepositoryID, Owner: r.Owner, Name: r.Name, Line: r.Ref, Status: r.Status}
+	if r.CommitSha != nil {
+		j.Commit = *r.CommitSha
+	}
+	return j, nil
 }
 
-// Reuse records a running run as the result already stored at its commit by its engine, when there
-// is one — AC-7 makes that the result it would produce. It reports whether there was.
-func (s *Store) Reuse(ctx context.Context, id, repository int64, commit, engine string) (Outcome, bool, error) {
-	stored, err := s.q.StoredAt(ctx, queries.StoredAtParams{RepositoryID: repository, CommitSha: &commit, Engine: &engine})
+// Reuse records a running run as the result already stored for its line at its commit by its
+// engine, when there is one — AC-7 makes that the result it would produce. It reports whether there
+// was.
+func (s *Store) Reuse(ctx context.Context, j Job, commit, engine string) (Outcome, bool, error) {
+	id := j.Run
+	stored, err := s.q.StoredAt(ctx, queries.StoredAtParams{RepositoryID: j.Repository, Ref: j.Line, CommitSha: &commit, Engine: &engine})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Outcome{}, false, nil
 	}
@@ -267,6 +286,8 @@ type Repository struct {
 	ID          int64
 	Owner, Name string
 	URL         string
+	// DefaultBranch is the default branch's name as its last read found it; empty before one.
+	DefaultBranch string
 }
 
 // ErrNoRepository is a repository the platform has never been asked for.
@@ -284,6 +305,9 @@ func (s *Store) PublicRepository(ctx context.Context, owner, name string) (Repos
 	out := Repository{ID: r.ID, Owner: r.Owner, Name: r.Name}
 	if r.Url != nil {
 		out.URL = *r.Url
+	}
+	if r.DefaultBranch != nil {
+		out.DefaultBranch = *r.DefaultBranch
 	}
 	return out, nil
 }
@@ -317,14 +341,24 @@ func (s *Store) DeleteHidden(ctx context.Context, id int64) (bool, error) {
 	return n == 1, err
 }
 
-// RepositoryVersions are a repository's versions as the app lists them, newest first.
-func (s *Store) RepositoryVersions(ctx context.Context, repository int64) ([]queries.RepositoryVersionsRow, error) {
-	return s.q.RepositoryVersions(ctx, repository)
+// RepositoryVersions are a line's versions as the app lists them, newest first.
+func (s *Store) RepositoryVersions(ctx context.Context, repository int64, line string) ([]queries.RepositoryVersionsRow, error) {
+	return s.q.RepositoryVersions(ctx, queries.RepositoryVersionsParams{RepositoryID: repository, Ref: line})
 }
 
-// LatestRun is a repository's most recent run; ok is false when it has none.
-func (s *Store) LatestRun(ctx context.Context, repository int64) (id int64, ok bool, err error) {
-	id, err = s.q.LatestRun(ctx, repository)
+// Lines are the lines of a repository that have a version: the default first, then the latest.
+func (s *Store) Lines(ctx context.Context, repository int64) ([]queries.RepositoryLinesRow, error) {
+	return s.q.RepositoryLines(ctx, repository)
+}
+
+// SetDefaultBranch records the default branch's name, as a read of the default line found it.
+func (s *Store) SetDefaultBranch(ctx context.Context, repository int64, branch string) error {
+	return s.q.SetDefaultBranch(ctx, queries.SetDefaultBranchParams{ID: repository, Branch: &branch})
+}
+
+// LatestRun is a line's most recent run; ok is false when it has none.
+func (s *Store) LatestRun(ctx context.Context, repository int64, line string) (id int64, ok bool, err error) {
+	id, err = s.q.LatestRun(ctx, queries.LatestRunParams{RepositoryID: repository, Ref: line})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return 0, false, nil
 	}
