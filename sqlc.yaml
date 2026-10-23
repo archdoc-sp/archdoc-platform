@@ -11,6 +11,7 @@ sql:
       - db/migrations/00005_run_progress.sql
       - db/migrations/00006_repository_recheck.sql
       - db/migrations/00007_run_lines.sql
+      - db/migrations/00008_run_failure_nothing.sql
     queries: db/queries
     gen:
       go:

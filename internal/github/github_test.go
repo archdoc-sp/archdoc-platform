@@ -243,3 +243,18 @@ func TestLineAsksGitHub(t *testing.T) {
 		t.Errorf("At(%s) = %q, %v", line, commit, err)
 	}
 }
+
+// Branches lists every branch, the default first and the rest by name; tags are not branches.
+func TestBranchesPutTheDefaultFirst(t *testing.T) {
+	fakeRefs(t, []string{
+		"aaaa HEAD symref-target:refs/heads/main",
+		"cccc refs/heads/feature/login",
+		"aaaa refs/heads/main",
+		"bbbb refs/heads/develop",
+		"dddd refs/tags/v1.2",
+	})
+	def, branches, err := Branches(context.Background(), Repo{"acme", "shop"})
+	if err != nil || def != "main" || strings.Join(branches, " ") != "main develop feature/login" {
+		t.Errorf("Branches = %q, %v, %v", def, branches, err)
+	}
+}

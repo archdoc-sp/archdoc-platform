@@ -184,5 +184,9 @@ branches in one history would compare unrelated code. A name is matched against 
 longest first, since a branch name may hold slashes — through git's protocol v2 `ls-refs`, which the
 server filters, so it is quick on any repository and spends no API rate limit. The default branch by
 name is the default line; its name is kept, learned when the default line is read. Other hosts —
-GitLab, Bitbucket — were weighed and left for later: the user's call, GitHub only for now.
-→ `internal/github` (Line, At); `db/migrations/00007_run_lines.sql`; `../archdoc/web/app/src/shell/line.ts`
+GitLab, Bitbucket — were weighed and left for later: the user's call, GitHub only for now. Start
+offers a pasted repository's branches, the default chosen, so one click still reads the default
+(`GET /branches`, limited per address); a read that finds nothing archdoc reads is a failure of its
+own, `nothing`, whose screen offers the other branches — the engine's own `main` holds only a README.
+→ `internal/github` (Line, At, Branches); `db/migrations/00007_run_lines.sql`, `00008_run_failure_nothing.sql`;
+`../archdoc/web/app/src/shell/line.ts`

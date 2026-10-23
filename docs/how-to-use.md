@@ -272,8 +272,9 @@ You need **Docker** and **VS Code** with the Dev Containers extension.
 
 ### A branch, a tag or one commit
 
-By default the website reads the repository's default branch. To read another, paste the link
-GitHub shows for it:
+By default the website reads the repository's default branch. When you paste a repository's link,
+a **Branch** menu appears next to the button, with the default chosen: leave it to read the
+default, or pick another. You can also paste the link GitHub shows for a branch, a tag or a commit:
 
 | To read | Paste |
 |---|---|
@@ -285,6 +286,9 @@ Each one gets an address made the same way (`localhost:5173/owner/repo/tree/deve
 own history, so "What changed" never mixes branches. The top bar shows which one you are reading,
 such as **⎇ develop**, **tag v1.2** or **commit e4552d3**. Click it to switch to another one that was
 already read.
+
+If a branch has nothing archdoc can read (for example, only a README), the page says so and offers
+the repository's other branches, one click each.
 
 Only GitHub is supported for now. GitLab and Bitbucket are possible later.
 

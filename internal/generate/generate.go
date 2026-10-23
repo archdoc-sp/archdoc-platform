@@ -96,6 +96,8 @@ func (w *Worker) Work(ctx context.Context, job *river.Job[jobs.Generate]) error 
 			kind = store.NotFound
 		case errors.As(err, &tooBig):
 			kind = store.TooBig
+		case errors.Is(err, ErrNothing):
+			kind = store.Nothing
 		}
 		w.cleanUp(id, log)
 		if ferr := w.Store.Fail(context.WithoutCancel(ctx), id, kind, err); ferr != nil {
@@ -107,6 +109,10 @@ func (w *Worker) Work(ctx context.Context, job *river.Job[jobs.Generate]) error 
 	log.Info("run done", "changed", out.Changed, "version", out.Version, "took", since(started))
 	return nil
 }
+
+// ErrNothing is a repository with nothing archdoc reads — the engine's "nothing to document", said
+// without the clone's path, which is the worker's business and not the visitor's.
+var ErrNothing = errors.New("nothing to document: no Compose file, no application manifest, and no Python, JavaScript or HTML files")
 
 // Timeout leaves the time limit to Work, which reports it clearly; River's own would only cancel.
 func (w *Worker) Timeout(*river.Job[jobs.Generate]) time.Duration { return w.Limits.Time + time.Minute }
@@ -280,6 +286,9 @@ func runEngine(ctx context.Context, dir string, said func([]byte)) error {
 			return ctx.Err()
 		}
 		if msg := bytes.TrimSpace(tail.b); len(msg) > 0 {
+			if bytes.Contains(msg, []byte("nothing to document")) {
+				return ErrNothing
+			}
 			return fmt.Errorf("the engine failed: %s", msg)
 		}
 		return fmt.Errorf("the engine failed: %w", err)

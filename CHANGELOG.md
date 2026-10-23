@@ -14,6 +14,10 @@ Nothing deployed yet. The repository holds the plan, the direction and the works
 - **Any branch, tag or commit, not only the default branch.** Paste its GitHub link —
   `…/tree/develop`, `…/tree/v1.2`, `…/commit/<hash>` — and it is read at an address made the same
   way, with a history of its own. The top bar says which one you are reading and lists the others.
+  Pasting a repository's link offers its branches, the default chosen.
+- **A branch with nothing to read says so.** No Compose file, no manifest, no code archdoc reads —
+  a branch holding only a README — gets its own screen, with the repository's other branches one
+  click away.
 - **A repository its owner makes private, or deletes, leaves archdoc.** Each public repository is
   asked about once a day: one GitHub no longer shows is hidden at once, and deleted — its versions
   and their sites — when a check a day later agrees. Pasted again once public, it is read anew.

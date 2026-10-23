@@ -183,6 +183,7 @@ const (
 	TooBig   = queries.RunFailureTooBig
 	TimedOut = queries.RunFailureTimedOut
 	Stopped  = queries.RunFailureStopped // the worker stopped partway
+	Nothing  = queries.RunFailureNothing // nothing archdoc reads: no Compose file, no manifest, no code it reads
 	Failed   = queries.RunFailureFailed  // anything else
 )
 

@@ -18,6 +18,7 @@ const (
 	RunFailureTimedOut RunFailure = "timed_out"
 	RunFailureStopped  RunFailure = "stopped"
 	RunFailureFailed   RunFailure = "failed"
+	RunFailureNothing  RunFailure = "nothing"
 )
 
 func (e *RunFailure) Scan(src interface{}) error {

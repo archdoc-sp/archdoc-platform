@@ -154,6 +154,39 @@ func run(log *slog.Logger) error {
 		reply(w, http.StatusAccepted, map[string]any{"id": id, "status": "queued"})
 	})
 
+	// GET /branches?url=<link> → the repository's branches, its default first, for Start's choice of
+	// which to read (decisions, 23 Oct). Asked of GitHub each time — branches come and go — so it has
+	// a limit of its own per address.
+	perAddressBranches := &limit.PerAddress{N: 30, Window: time.Minute}
+	mux.HandleFunc("GET /branches", func(w http.ResponseWriter, r *http.Request) {
+		if !perAddressBranches.Allow(r) {
+			w.Header().Set("Retry-After", "60")
+			reply(w, http.StatusTooManyRequests, map[string]string{"error": "too many lookups from here in the last minute"})
+			return
+		}
+		repo, err := github.Parse(r.URL.Query().Get("url"))
+		if err != nil {
+			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error(), "failure": "not_github"})
+			return
+		}
+		def, branches, err := github.Branches(r.Context(), repo)
+		if errors.Is(err, github.ErrNotFound) {
+			reply(w, http.StatusNotFound, map[string]string{"error": err.Error(), "failure": "not_found"})
+			return
+		} else if err != nil {
+			log.Error("branches", "repository", repo.Owner+"/"+repo.Name, "error", err.Error())
+			reply(w, http.StatusBadGateway, map[string]string{"error": "GitHub did not answer; try again in a moment"})
+			return
+		}
+		// Enough to choose from; a repository with more is read by pasting the branch's own link.
+		const most = 200
+		more := len(branches) > most
+		if more {
+			branches = branches[:most]
+		}
+		reply(w, http.StatusOK, map[string]any{"owner": repo.Owner, "name": repo.Name, "default": def, "branches": branches, "more": more})
+	})
+
 	// GET /runs/{id} → the run; "site" once it is a version.
 	mux.HandleFunc("GET /runs/{id}", func(w http.ResponseWriter, r *http.Request) {
 		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)

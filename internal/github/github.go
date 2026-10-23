@@ -21,6 +21,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -252,6 +253,26 @@ func At(ctx context.Context, r Repo, line string) (commit, branch string, err er
 		return got.peeled, "", nil
 	}
 	return got.oid, "", nil
+}
+
+// Branches are the repository's branches, its default first and the rest by name, from one ls-refs
+// — quick on any repository, and outside the API's rate limit.
+func Branches(ctx context.Context, r Repo) (def string, branches []string, err error) {
+	refs, err := lsRefs(ctx, r, []string{"HEAD", "refs/heads/"})
+	if err != nil {
+		return "", nil, err
+	}
+	def = strings.TrimPrefix(refs["HEAD"].symref, "refs/heads/")
+	for name := range refs {
+		if b, ok := strings.CutPrefix(name, "refs/heads/"); ok && b != def {
+			branches = append(branches, b)
+		}
+	}
+	sort.Strings(branches)
+	if def != "" {
+		branches = append([]string{def}, branches...)
+	}
+	return def, branches, nil
 }
 
 // ref is one ref GitHub advertises: the object it names, what an annotated tag peels to, and what a

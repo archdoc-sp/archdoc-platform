@@ -61,6 +61,15 @@ const runs: Runs = {
     return res.status === 404 ? undefined : json<HostedRepository>(res)
   },
   openRepository: (repo) => repository(repo),
+  async branches(link) {
+    const res = await fetch(`/api/branches?url=${encodeURIComponent(link)}`)
+    const body = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      const kind = body.failure === 'not_github' || body.failure === 'not_found' ? body.failure : 'unavailable'
+      throw new Refusal(body.error ?? `The platform answered ${res.status}.`, kind)
+    }
+    return body
+  },
 }
 
 const answer = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
