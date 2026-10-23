@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -101,4 +103,41 @@ func TestCloneStopsAtTheLimit(t *testing.T) {
 		t.Fatalf("Clone with a 256 KB limit = %v, want ErrTooLarge", err)
 	}
 	t.Log(err)
+}
+
+// Public concludes "not public" from GitHub's 404 alone. A rate limit says so; any other answer
+// is an error, from which a caller concludes nothing.
+func TestPublicConcludesOnlyFromA404(t *testing.T) {
+	gh := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/repos/acme/open":
+			w.Write([]byte(`{"size": 1}`))
+		case "/repos/acme/closed":
+			http.NotFound(w, r)
+		case "/repos/acme/limited":
+			w.Header().Set("X-RateLimit-Remaining", "0")
+			w.WriteHeader(http.StatusForbidden)
+		case "/repos/acme/too-many":
+			w.WriteHeader(http.StatusTooManyRequests)
+		default:
+			w.WriteHeader(http.StatusBadGateway)
+		}
+	}))
+	defer gh.Close()
+	defer func(was string) { apiURL = was }(apiURL)
+	apiURL = gh.URL
+
+	ctx := context.Background()
+	for name, want := range map[string]struct {
+		public bool
+		err    error
+	}{"open": {true, nil}, "closed": {false, nil}, "limited": {false, ErrRateLimited}, "too-many": {false, ErrRateLimited}} {
+		public, err := Public(ctx, Repo{Owner: "acme", Name: name})
+		if public != want.public || !errors.Is(err, want.err) {
+			t.Errorf("%s: %v, %v; want %v, %v", name, public, err, want.public, want.err)
+		}
+	}
+	if public, err := Public(ctx, Repo{Owner: "acme", Name: "down"}); public || err == nil {
+		t.Errorf("an outage: %v, %v — want an error, and nothing concluded", public, err)
+	}
 }

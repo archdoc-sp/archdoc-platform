@@ -22,6 +22,9 @@ import (
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 )
 
+// RunPrefix is where a run's files are kept: its site and its model.json, and nothing else's.
+func RunPrefix(id int64) string { return fmt.Sprintf("runs/%d/", id) }
+
 // Store is a bucket of sites.
 type Store struct {
 	c      *minio.Client

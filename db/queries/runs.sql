@@ -74,14 +74,15 @@ ORDER BY id DESC
 LIMIT 1;
 
 -- name: ViewRun :one
--- A run as the API shows it, with the site of the version it is, once it is one.
+-- A run as the API shows it, with the site of the version it is, once it is one. A run of a
+-- repository hidden as gone from GitHub is not found.
 SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
     r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
     v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
-WHERE r.id = @id;
+WHERE r.id = @id AND repo.unseen_since IS NULL;
 
 -- name: RepositoryCovered :one
 -- Whether a public repository has a result, or a run on the way to one. Failed runs do not count.
@@ -93,8 +94,10 @@ SELECT EXISTS (
 
 -- name: PublicRepository :one
 -- A public GitHub repository by its owner and name, whatever their case: GitHub's names ignore it.
+-- One hidden as gone from GitHub is not found.
 SELECT id, owner, name, url FROM repositories
-WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower(@owner) AND lower(name) = lower(@name);
+WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower(@owner) AND lower(name) = lower(@name)
+  AND unseen_since IS NULL;
 
 -- name: RepositoryVersions :many
 -- A repository's versions as the app lists them, newest first: when each was recorded and how long

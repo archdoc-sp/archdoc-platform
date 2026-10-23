@@ -25,6 +25,9 @@ import (
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/egress"
 	"github.com/cruzambrociogl/archdoc-platform/internal/generate"
+	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
+	"github.com/cruzambrociogl/archdoc-platform/internal/recheck"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
 )
@@ -96,10 +99,25 @@ func run(ctx context.Context, log *slog.Logger) error {
 		return err
 	}
 
+	batch, err := strconv.Atoi(config.Get("RECHECK_BATCH", "40"))
+	if err != nil || batch < 1 {
+		return fmt.Errorf("RECHECK_BATCH: want a whole number from 1, got %q", os.Getenv("RECHECK_BATCH"))
+	}
+
 	workers := river.NewWorkers()
 	river.AddWorker(workers, &generate.Worker{Store: st, Sites: bucket, Clones: clones, Limits: limits, Log: log})
+	river.AddWorker(workers, &recheck.Worker{Store: st, Files: bucket, Public: github.Public, Batch: batch, Log: log.With("from", "recheck")})
 	client, err := river.NewClient(riverpgxv5.New(db), &river.Config{
-		Queues:  map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: concurrency}},
+		Queues: map[string]river.QueueConfig{
+			river.QueueDefault: {MaxWorkers: concurrency},
+			jobs.RecheckQueue:  {MaxWorkers: 1},
+		},
+		// Each hour, a batch of the public repositories kept here is asked about again: one made
+		// private or deleted is hidden, and deleted a day later (decisions, 23 Oct).
+		PeriodicJobs: []*river.PeriodicJob{river.NewPeriodicJob(river.PeriodicInterval(time.Hour),
+			func() (river.JobArgs, *river.InsertOpts) {
+				return jobs.Recheck{}, &river.InsertOpts{Queue: jobs.RecheckQueue}
+			}, &river.PeriodicJobOpts{RunOnStart: true})},
 		Workers: workers,
 		Logger:  log.With("from", "river"),
 		// A job still running past its limit belongs to a worker that died — killed, or out of

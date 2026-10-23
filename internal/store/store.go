@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -285,6 +286,35 @@ func (s *Store) PublicRepository(ctx context.Context, owner, name string) (Repos
 		out.URL = *r.Url
 	}
 	return out, nil
+}
+
+// DueForCheck are public repositories not asked about since before, longest unasked first, at most
+// n; one with a run on its way is left for a later round.
+func (s *Store) DueForCheck(ctx context.Context, before time.Time, n int) ([]queries.DueForCheckRow, error) {
+	return s.q.DueForCheck(ctx, queries.DueForCheckParams{Before: before, N: int32(n)})
+}
+
+// Seen records that GitHub shows the repository: checked at at, and shown again if it was hidden.
+func (s *Store) Seen(ctx context.Context, id int64, at time.Time) error {
+	return s.q.MarkSeen(ctx, queries.MarkSeenParams{ID: id, At: &at})
+}
+
+// Unseen records that GitHub does not show the repository: it is hidden from now on. since is the
+// first check that found it gone.
+func (s *Store) Unseen(ctx context.Context, id int64, at time.Time) (since time.Time, err error) {
+	return s.q.MarkUnseen(ctx, queries.MarkUnseenParams{ID: id, At: &at})
+}
+
+// RunsOf are the ids of every run of a repository.
+func (s *Store) RunsOf(ctx context.Context, repository int64) ([]int64, error) {
+	return s.q.RepositoryRuns(ctx, repository)
+}
+
+// DeleteHidden deletes a hidden repository and its runs. False when it was shown again, or a run of
+// it started, since it was found gone: it is kept.
+func (s *Store) DeleteHidden(ctx context.Context, id int64) (bool, error) {
+	n, err := s.q.DeleteHiddenRepository(ctx, id)
+	return n == 1, err
 }
 
 // RepositoryVersions are a repository's versions as the app lists them, newest first.

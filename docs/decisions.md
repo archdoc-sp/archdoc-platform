@@ -165,3 +165,13 @@ local tool (done); `archdoc mcp` and a skill for coding agents; a GitHub Action;
 path's last gap; then publishing — sign-in and who may see. "Connect and we read it" (§8 as planned
 22 Oct) and self-hosting are parked until someone needs them. Going online is out of scope.
 → `docs/platform-plan.md` §8, to be rewritten for publishing; `PROGRESS.md`
+
+**2026-10-23 — A public repository gone from GitHub is hidden, then deleted**
+Each public repository kept here is asked about once a day, unauthenticated, in hourly batches under
+GitHub's limit (`RECHECK_BATCH`, 40). Only a 404 — private, or deleted; GitHub does not say which —
+counts: a rate limit or an outage concludes nothing. Hidden at the first 404, from its address, its
+runs' pages and their data; deleted when a check a day later still gets one — its runs' files first,
+since storage serves them to anyone with the address, then its rows. Deleted rather than kept
+hidden: the owner withdrew it, and hiding alone would leave the files reachable. If it is public
+again, a paste reads it anew; a paste GitHub agrees with also shows a hidden one again.
+→ `internal/recheck`; `internal/github` (Public); `db/migrations/00006_repository_recheck.sql`

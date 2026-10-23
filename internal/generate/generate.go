@@ -177,7 +177,7 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return store.Outcome{}, err
 	}
-	prefix := runPrefix(j.Run)
+	prefix := sites.RunPrefix(j.Run)
 	if _, _, err := w.Sites.Upload(ctx, filepath.Join(dir, siteDir), prefix+"site"); err != nil {
 		return store.Outcome{}, fmt.Errorf("uploading the site: %w", err)
 	}
@@ -217,14 +217,12 @@ func (w *Worker) phase(ctx context.Context, id int64, p store.Phase, log *slog.L
 func (w *Worker) cleanUp(id int64, log *slog.Logger) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	if err := w.Sites.Remove(ctx, runPrefix(id)); err != nil {
+	if err := w.Sites.Remove(ctx, sites.RunPrefix(id)); err != nil {
 		log.Error("could not remove the run's uploads", "error", err.Error())
 	}
 }
 
 func since(t time.Time) string { return time.Since(t).Round(time.Millisecond).String() }
-
-func runPrefix(id int64) string { return fmt.Sprintf("runs/%d/", id) }
 
 // engineVersion is set by the production image (-ldflags -X), which builds against the engine's
 // source at the commit go.mod pins — a replace, which Engine would otherwise take for a checkout.

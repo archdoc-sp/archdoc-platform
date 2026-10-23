@@ -153,19 +153,27 @@ func parseHead(body io.Reader) (branch, commit string, err error) {
 	return "", "", errors.New("reading GitHub's answer: no refs")
 }
 
+// apiURL is GitHub's REST API; a test points it at a stand-in.
+var apiURL = "https://api.github.com"
+
+// repository asks GitHub's API about a repository, unauthenticated. The caller closes the body.
+func repository(ctx context.Context, r Repo) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, "GET", apiURL+"/repos/"+r.Owner+"/"+r.Name, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("User-Agent", "archdoc-platform")
+	return http.DefaultClient.Do(req)
+}
+
 // Size is the repository's size as GitHub reports it, in bytes — of the whole history, so above
 // what a shallow clone fetches. ok is false when GitHub would not say (a rate limit, say): the
 // limit is then enforced during the clone alone.
 func Size(ctx context.Context, r Repo) (size int64, ok bool, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, "GET", "https://api.github.com/repos/"+r.Owner+"/"+r.Name, nil)
-	if err != nil {
-		return 0, false, err
-	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "archdoc-platform")
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := repository(ctx, r)
 	if err != nil {
 		return 0, false, nil
 	}
@@ -183,6 +191,35 @@ func Size(ctx context.Context, r Repo) (size int64, ok bool, err error) {
 		return 0, false, nil
 	}
 	return body.Size << 10, true, nil
+}
+
+// ErrRateLimited is GitHub refusing to answer more questions for now: unauthenticated, about sixty
+// an hour from one address.
+var ErrRateLimited = errors.New("GitHub's rate limit is reached; it resets within the hour")
+
+// Public reports whether GitHub shows the repository to anyone. GitHub answers 404 alike for a
+// repository made private and one deleted, and that answer alone makes it false; any other — an
+// outage, a refusal — is an error, from which nothing is concluded. A renamed or transferred
+// repository is followed to where it went, and is public.
+func Public(ctx context.Context, r Repo) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	resp, err := repository(ctx, r)
+	if err != nil {
+		return false, err
+	}
+	defer resp.Body.Close()
+	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
+	switch {
+	case resp.StatusCode == http.StatusOK:
+		return true, nil
+	case resp.StatusCode == http.StatusNotFound:
+		return false, nil
+	case resp.StatusCode == http.StatusTooManyRequests,
+		resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-RateLimit-Remaining") == "0":
+		return false, ErrRateLimited
+	}
+	return false, fmt.Errorf("GitHub answered %s about %s/%s", resp.Status, r.Owner, r.Name)
 }
 
 // Clone fetches commit into dir, which must not exist, and checks it out. It is stopped, with

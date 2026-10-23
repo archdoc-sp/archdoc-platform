@@ -120,6 +120,7 @@ func (q *Queries) LatestVersion(ctx context.Context, repositoryID int64) (Latest
 const publicRepository = `-- name: PublicRepository :one
 SELECT id, owner, name, url FROM repositories
 WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower($1) AND lower(name) = lower($2)
+  AND unseen_since IS NULL
 `
 
 type PublicRepositoryParams struct {
@@ -135,6 +136,7 @@ type PublicRepositoryRow struct {
 }
 
 // A public GitHub repository by its owner and name, whatever their case: GitHub's names ignore it.
+// One hidden as gone from GitHub is not found.
 func (q *Queries) PublicRepository(ctx context.Context, arg PublicRepositoryParams) (PublicRepositoryRow, error) {
 	row := q.db.QueryRow(ctx, publicRepository, arg.Owner, arg.Name)
 	var i PublicRepositoryRow
@@ -477,7 +479,7 @@ SELECT r.id, r.status, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
-WHERE r.id = $1
+WHERE r.id = $1 AND repo.unseen_since IS NULL
 `
 
 type ViewRunRow struct {
@@ -500,7 +502,8 @@ type ViewRunRow struct {
 	VersionFinishedAt *time.Time
 }
 
-// A run as the API shows it, with the site of the version it is, once it is one.
+// A run as the API shows it, with the site of the version it is, once it is one. A run of a
+// repository hidden as gone from GitHub is not found.
 func (q *Queries) ViewRun(ctx context.Context, id int64) (ViewRunRow, error) {
 	row := q.db.QueryRow(ctx, viewRun, id)
 	var i ViewRunRow

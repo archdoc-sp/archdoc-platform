@@ -9,3 +9,13 @@ type Generate struct {
 
 // Kind is the job's name in River's tables; renaming it orphans queued jobs.
 func (Generate) Kind() string { return "generate" }
+
+// Recheck asks GitHub whether the public repositories archdoc keeps are still public, a batch an
+// hour, each once a day (decisions, 23 Oct). Periodic, and on a queue of its own, so a long read
+// does not hold it up.
+type Recheck struct{}
+
+func (Recheck) Kind() string { return "recheck" }
+
+// RecheckQueue is the queue rechecks run on.
+const RecheckQueue = "recheck"

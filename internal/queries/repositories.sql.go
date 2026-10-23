@@ -7,14 +7,72 @@ package queries
 
 import (
 	"context"
+	"time"
 )
+
+const deleteHiddenRepository = `-- name: DeleteHiddenRepository :execrows
+DELETE FROM repositories repo
+WHERE repo.id = $1 AND repo.unseen_since IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.repository_id = repo.id AND r.status IN ('queued', 'running'))
+`
+
+// A hidden repository and, through the cascade, its runs — unless it was shown again, or a run of
+// it started, since it was found gone.
+func (q *Queries) DeleteHiddenRepository(ctx context.Context, id int64) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteHiddenRepository, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const dueForCheck = `-- name: DueForCheck :many
+SELECT repo.id, repo.owner, repo.name FROM repositories repo
+WHERE repo.visibility = 'public' AND (repo.checked_at IS NULL OR repo.checked_at < $1::timestamptz)
+  AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.repository_id = repo.id AND r.status IN ('queued', 'running'))
+ORDER BY repo.checked_at NULLS FIRST, repo.id
+LIMIT $2
+`
+
+type DueForCheckParams struct {
+	Before time.Time
+	N      int32
+}
+
+type DueForCheckRow struct {
+	ID    int64
+	Owner string
+	Name  string
+}
+
+// Public repositories not asked about since before, longest unasked first, at most n — leaving out
+// any with a run on its way, which is reading it now.
+func (q *Queries) DueForCheck(ctx context.Context, arg DueForCheckParams) ([]DueForCheckRow, error) {
+	rows, err := q.db.Query(ctx, dueForCheck, arg.Before, arg.N)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DueForCheckRow
+	for rows.Next() {
+		var i DueForCheckRow
+		if err := rows.Scan(&i.ID, &i.Owner, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
 
 const ensurePublicRepository = `-- name: EnsurePublicRepository :one
 INSERT INTO repositories (host, owner, name, visibility)
 VALUES ($1, $2, $3, 'public')
 ON CONFLICT (host, lower(owner), lower(name)) WHERE visibility = 'public'
-DO UPDATE SET host = excluded.host
-RETURNING id, host, owner, name, url, visibility, created_at
+DO UPDATE SET host = excluded.host, unseen_since = NULL
+RETURNING id, host, owner, name, url, visibility, created_at, checked_at, unseen_since
 `
 
 type EnsurePublicRepositoryParams struct {
@@ -23,7 +81,8 @@ type EnsurePublicRepositoryParams struct {
 	Name  string
 }
 
-// The row for a public repository, created on its first request. The no-op update makes RETURNING
+// The row for a public repository, created on its first request. A request comes after GitHub has
+// shown the repository, so one hidden as gone is shown again; the update also makes RETURNING
 // answer for a row that already existed.
 func (q *Queries) EnsurePublicRepository(ctx context.Context, arg EnsurePublicRepositoryParams) (Repository, error) {
 	row := q.db.QueryRow(ctx, ensurePublicRepository, arg.Host, arg.Owner, arg.Name)
@@ -36,6 +95,8 @@ func (q *Queries) EnsurePublicRepository(ctx context.Context, arg EnsurePublicRe
 		&i.Url,
 		&i.Visibility,
 		&i.CreatedAt,
+		&i.CheckedAt,
+		&i.UnseenSince,
 	)
 	return i, err
 }
@@ -48,4 +109,63 @@ SELECT id FROM repositories WHERE id = $1 FOR UPDATE
 func (q *Queries) LockRepository(ctx context.Context, id int64) error {
 	_, err := q.db.Exec(ctx, lockRepository, id)
 	return err
+}
+
+const markSeen = `-- name: MarkSeen :exec
+UPDATE repositories SET checked_at = $1, unseen_since = NULL WHERE id = $2
+`
+
+type MarkSeenParams struct {
+	At *time.Time
+	ID int64
+}
+
+// GitHub shows the repository: checked now, and shown if it was hidden.
+func (q *Queries) MarkSeen(ctx context.Context, arg MarkSeenParams) error {
+	_, err := q.db.Exec(ctx, markSeen, arg.At, arg.ID)
+	return err
+}
+
+const markUnseen = `-- name: MarkUnseen :one
+UPDATE repositories SET checked_at = $1, unseen_since = COALESCE(unseen_since, $1)
+WHERE id = $2
+RETURNING unseen_since::timestamptz
+`
+
+type MarkUnseenParams struct {
+	At *time.Time
+	ID int64
+}
+
+// GitHub does not show the repository: hidden, since the first check that found it gone.
+func (q *Queries) MarkUnseen(ctx context.Context, arg MarkUnseenParams) (time.Time, error) {
+	row := q.db.QueryRow(ctx, markUnseen, arg.At, arg.ID)
+	var unseen_since time.Time
+	err := row.Scan(&unseen_since)
+	return unseen_since, err
+}
+
+const repositoryRuns = `-- name: RepositoryRuns :many
+SELECT id FROM runs WHERE repository_id = $1 ORDER BY id
+`
+
+// Every run of a repository, whose files are kept under its id.
+func (q *Queries) RepositoryRuns(ctx context.Context, repositoryID int64) ([]int64, error) {
+	rows, err := q.db.Query(ctx, repositoryRuns, repositoryID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
