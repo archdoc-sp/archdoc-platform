@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // The platform's web app (platform-plan step 7). In development the page calls /api, which Vite
@@ -11,9 +12,31 @@ const policy =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
   "font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
 
+// The engine's app is reached through node_modules, which the watcher ignores, and is known by that
+// path (preserveSymlinks, below). So its real folder is watched, and each change is told under the
+// linked path: else a reload serves the copy loaded first, and an engine change is never seen.
+function watchEngineApp(): Plugin {
+  const at = (p: string) => decodeURIComponent(new URL(p, import.meta.url).pathname)
+  const real = at('../../archdoc/web/app')
+  const linked = at('node_modules/@archdoc/app')
+  return {
+    name: 'watch-engine-app',
+    apply: 'serve',
+    configureServer(server) {
+      // Vite's type leaves out the emitter chokidar's watcher is.
+      const watcher = server.watcher as typeof server.watcher & { emit(event: 'change', file: string): boolean }
+      watcher.add(real)
+      watcher.on('change', (file) => {
+        if (file.startsWith(real + '/')) watcher.emit('change', linked + file.slice(real.length))
+      })
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
     react(),
+    watchEngineApp(),
     {
       name: 'content-security-policy',
       apply: 'build',

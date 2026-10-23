@@ -229,9 +229,11 @@ func Clone(ctx context.Context, r Repo, commit, dir string, limit int64) error {
 	defer cancel(nil)
 	go watch(ctx, cancel, dir, limit)
 
+	// The clone names its origin, so the engine knows where its citations open on GitHub.
 	steps := [][]string{
 		{"init", "--quiet", dir},
-		{"-C", dir, "fetch", "--quiet", "--depth=1", "--no-tags", "--no-recurse-submodules", r.URL(), commit},
+		{"-C", dir, "remote", "add", "origin", r.URL()},
+		{"-C", dir, "fetch", "--quiet", "--depth=1", "--no-tags", "--no-recurse-submodules", "origin", commit},
 		{"-C", dir, "checkout", "--quiet", "--detach", commit},
 	}
 	for _, args := range steps {

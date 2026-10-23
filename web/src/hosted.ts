@@ -97,9 +97,12 @@ function repository(repo: HostedRepository): Source {
     },
     url,
     act: () => Promise.reject(new Error('the website shows documentation; it changes nothing')),
+    // The repository is on GitHub, at the commit the site says: a run whose clone named no remote
+    // still links to the line.
     link(place, file, line) {
-      if (!place.remote || !place.commit) return undefined
-      return `${place.remote}/blob/${place.commit}/${file.replace(/^\.\//, '')}${line ? `#L${line}` : ''}`
+      const remote = place.remote || repo.url
+      if (!remote || !place.commit) return undefined
+      return `${remote}/blob/${place.commit}/${file.replace(/^\.\//, '')}${line ? `#L${line}` : ''}`
     },
   }
 }
