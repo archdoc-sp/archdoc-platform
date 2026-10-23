@@ -625,6 +625,11 @@ Each is taken up where it lands; listed so the data and the API are shaped for t
 
 ## 8. Phase B — accounts and private repositories
 
+> **Parked 2026-10-23** (decisions): private repositories will be *published* — the engine runs in
+> the person's own CI and sends only the documentation — rather than read by archdoc. This section
+> stays as the plan for "connect and we read it", if ever wanted; its sign-in (§8.3), access (§8.4)
+> and retention (§8.5) carry over to publishing, which gets its own section before any code.
+
 > Planned 2026-10-22, **for the user's review before any code**. Phase A — the website's public
 > repositories, working in the development environment — is done (`PROGRESS.md`). Phase B lays piece
 > D's foundation, still only in the development environment: someone signs in with GitHub, connects

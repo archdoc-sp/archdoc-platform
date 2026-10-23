@@ -154,3 +154,14 @@ A version's data is therefore no longer immutable: it is cached with an ETag and
 Chosen by the user over keeping old sites, and over a new version per engine.
 → `internal/store` (Complete, RefreshSite); `internal/generate`; `cmd/api` (data)
 
+
+**2026-10-23 — Private repositories by publishing, not by reading them; local first, nothing online**
+The user's call, after comparing with DeepWiki: archdoc reading private code on its own servers
+holds strangers' code and makes the platform's security the product's largest liability. Instead,
+the engine runs where the code already is — the person's machine or their own CI — and **publishes
+only the documentation** to the platform, which shows it to the right people. No clone of a private
+repository, no sandbox for it, no webhooks. The order, all in the development environment: the
+local tool (done); `archdoc mcp` and a skill for coding agents; a GitHub Action; the public-paste
+path's last gap; then publishing — sign-in and who may see. "Connect and we read it" (§8 as planned
+22 Oct) and self-hosting are parked until someone needs them. Going online is out of scope.
+→ `docs/platform-plan.md` §8, to be rewritten for publishing; `PROGRESS.md`
