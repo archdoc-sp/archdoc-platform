@@ -838,5 +838,5 @@ started by `task webhooks`. The App's settings can redeliver any delivery, for t
 5. **No real private repository** until the engine's sandboxing (#6) holds.
 6. **Question 6:** no change to the engine; the promise says what is kept.
 7. **Retention:** 30 days read-only after a repository is removed; at once when an account is deleted.
-8. **Update from the app:** on the platform once B3–B5 hold, locally after the guard's review — or
-   both stay off.
+8. **Update from the app:** on the platform once B3–B5 hold — or it stays off. Locally it is on
+   (decisions, 23 Oct).

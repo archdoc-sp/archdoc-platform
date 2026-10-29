@@ -31,7 +31,10 @@ sit here indefinitely.
   into a repository is a security question before it is a feature. On the platform it stays off until
   a deep security analysis; locally too, until the user decides. See decisions.md, 22 Oct. Built and
   switched off (engine `de7b4f2`): the capability `update` is false everywhere, and the action answers
-  403 — what is left is the security analysis (Phase B) — 2026-10-22
+  403 — what is left is the security analysis (Phase B) — 2026-10-22. **Locally on, 23 Oct**
+  (decisions): Update, Update with AI, Out of date in the top bar and on Home. Still open: the
+  platform's analysis; Home's "Show its architecture" for a folder never documented; cancel, and a
+  progress drawer with stages
 - [x] Ask and the plan check, verified for real on Immich with a working key (22 Oct): one question,
   $0.0077 (estimate shown: about $0.007), and one four-requirement check, $0.0095 (about $0.01);
   both cited, both answered again from memory for nothing — 2026-10-22

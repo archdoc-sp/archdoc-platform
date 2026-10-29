@@ -142,7 +142,7 @@ triggered from a browser. That is a security question first: who can trigger it,
 what a hostile page or repository could make of it. So it is built but not available — off in every
 place for now. On the platform it stays off until a deep security analysis is done and recorded
 here; locally, until the user decides. Until then, regenerating is the terminal's `archdoc generate`.
-→ `.claude/NOTES.md`; `../archdoc/docs/platform-surface.md` §4.3
+→ `.claude/NOTES.md`; `../archdoc/docs/platform-surface.md` §4.3 · **Locally, decided 23 Oct: on** (below)
 
 **2026-10-22 — Another engine, the same architecture: the version's site is refreshed**
 A version was its first engine's site for good: an engine that read the same architecture better —
@@ -190,3 +190,13 @@ offers a pasted repository's branches, the default chosen, so one click still re
 own, `nothing`, whose screen offers the other branches — the engine's own `main` holds only a README.
 → `internal/github` (Line, At, Branches); `db/migrations/00007_run_lines.sql`, `00008_run_failure_nothing.sql`;
 `../archdoc/web/app/src/shell/line.ts`
+
+**2026-10-23 — Updating from the app is on, locally; Update with AI shows its cost first**
+The user's call, closing the local half of 22 Oct: the guard's tests were checked against
+platform-plan §8 — POST only, the server's own Origin, the session token in a header, the Host check —
+and the one row with no test, no CORS header on the token, now has one. The top bar says Out of date
+when another commit is checked out (Home says it too); Update is free and offline; Update with AI
+shows what label and explain would send and cost — a dry run of the same pipeline
+(`GenerateOptions.DryRun`) — and the run sends no more requests, and costs no more than a quarter
+over, what was agreed to. On the platform it stays off until the security analysis.
+→ engine `71a5c26`: `../archdoc/internal/serve/update.go`; `../archdoc/server`; `../archdoc/web/app/src/shell/Update.tsx`
