@@ -12,3 +12,7 @@ tmp/
 # The web app (step 7): its packages live in a container volume; its build is made, never kept.
 web/node_modules/
 web/dist/
+
+# archdoc's own output, when it is pointed at this repository — not kept until it reads well
+/.archdoc/
+/docs/architecture/
