@@ -1,0 +1,532 @@
+<title>Petclinic Microservices, Explained</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--HEAD-->
+<style>
+:root { --warn: #b03a2e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn: #ef8a7c; } }
+:root[data-theme="dark"] { --warn: #ef8a7c; }
+.diagram text[text-anchor="start"] { text-anchor: start; }
+.diagram text[text-anchor="end"] { text-anchor: end; }
+.diagram .rel.cross { stroke: var(--warn); stroke-dasharray: 6 4; stroke-width: 1.6; }
+.diagram .rel-t.warn { fill: var(--warn); }
+.diagram .ar.dashed { stroke-dasharray: 6 4; }
+.diagram .ar.warn { stroke: var(--warn); stroke-width: 1.8; }
+.diagram .lbl.warn { fill: var(--warn); font-weight: 500; }
+.diagram .arrowhead.warn { fill: var(--warn); }
+.diagram .node { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.diagram .node.inner { stroke: var(--muted); }
+.diagram .band-plat { fill: var(--band-later); }
+.diagram .c4cmp { fill: #85bbf0; }
+.diagram .cmp-n { fill: #0b2540; font-weight: 600; font-size: 13px; text-anchor: middle; }
+.diagram .cmp-k { fill: #0b2540; font-size: 10.5px; text-anchor: middle; opacity: 0.85; }
+.diagram .cmp-d { fill: #0b2540; font-size: 11px; text-anchor: middle; }
+.sysm { border-collapse: collapse; font-size: 0.88rem; min-width: 900px; }
+.sysm th, .sysm td { border-bottom: 1px solid var(--line); }
+.sysm th[scope="row"] { text-align: left; font-weight: 400; padding: 9px 14px 9px 0; min-width: 270px; }
+.sysm .sn { display: grid; gap: 1px; }
+.sysm .sn span { color: var(--muted); font-size: 0.82rem; }
+.sysm .v { height: 120px; vertical-align: bottom; padding: 0 0 8px; width: 36px; }
+.sysm .v span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 0.76rem; font-weight: 500; white-space: nowrap; }
+.sysm td { text-align: center; width: 36px; }
+.sysm td.sep, .sysm th.sep { border-left: 1px solid var(--line); }
+.flags { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; max-width: 82ch; }
+.flags li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: baseline; }
+.flags li::before { content: "!"; font-family: var(--display); font-size: 1.3rem; color: var(--warn); text-align: center; }
+.flags li.ok::before { content: "✓"; color: var(--spine); font-size: 1.05rem; }
+.flags li.q::before { content: "?"; color: var(--later); }
+.consoles { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 560px; }
+.consoles td { border-bottom: 1px solid var(--line); padding: 8px 12px 8px 0; vertical-align: top; }
+.consoles td:first-child { font-weight: 600; white-space: nowrap; }
+.consoles td:nth-child(2) { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">archdoc · the target picture, tested across services · spring-petclinic-microservices at 1d76b00 · 30 Oct 2026</div>
+    <h1>Petclinic Microservices, explained</h1>
+    <p class="lede">The documentation archdoc should generate for a system split into eleven containers in one repository. It was made by hand, to test what Immich could not: calls between services, data split across databases, and systems that span services.</p>
+    <p class="thesis">Spring Petclinic Microservices is <em>a small clinic, split up to show how microservices fit together.</em> Three services each own one part of the clinic's records: owners and pets, visits, vets. A gateway serves the web app and stitches answers together. An AI assistant beside them can read the records and add to them. Around all of this, <em>six of the eleven containers are platform</em>: they configure, find and watch the other five.</p>
+    <nav class="toc" aria-label="Contents">
+      <div><h3>C4 documentation</h3><ol>
+        <li><a href="#context">Who uses it, and what does it depend on?</a></li>
+        <li><a href="#containers">What runs, and what talks to what?</a></li>
+        <li><a href="#components">What is the assistant made of?</a></li>
+        <li><a href="#dynamic">How does a service find its settings and its peers?</a></li>
+        <li><a href="#deployment">Where does it run, and in what order?</a></li>
+      </ol></div>
+      <div><h3>How the whole works</h3><ol start="6">
+        <li><a href="#systems">What is it made of, by purpose?</a></li>
+        <li><a href="#owner">What happens when you open an owner?</a></li>
+        <li><a href="#chat">What happens when you ask the assistant to add a pet?</a></li>
+        <li><a href="#data">What does it hold, and where?</a></li>
+        <li><a href="#usage">How is it used, and by whom?</a></li>
+      </ol></div>
+      <div><h3>A professional's review</h3><ol start="11">
+        <li><a href="#flags">What would an architect point out?</a></li>
+        <li><a href="#compare">What archdoc says today</a></li>
+      </ol></div>
+    </nav>
+  </header>
+
+  <div class="part"><span class="kicker">Part one</span><h2>C4 documentation</h2><p class="col">Every C4 diagram the evidence supports. Blue belongs to the system, grey is outside it.</p></div>
+
+  <section id="context">
+    <span class="kicker">1 · System context</span>
+    <h2>Who uses it, and what does it depend on?</h2>
+    <div class="walk">
+      <p>Two kinds of people use it. Clinic staff keep the records and chat with the assistant. An operator runs the services and watches them through their consoles. Nobody signs in: the code has no notion of users at all.</p>
+      <p>It depends on two things outside the repository. A chat model, OpenAI by default, answers the assistant. And a second Git repository on GitHub holds the configuration every service loads at start-up. Part of how this system behaves is written in a place this repository does not contain.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1000 420" class="diagram" role="img" aria-label="C4 system context: clinic staff and an operator use Spring Petclinic; it sends chats to OpenAI and reads its configuration from a Git repository on GitHub.">
+          <defs><marker id="pcx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+          <circle cx="120" cy="70" r="18" class="c4p-head"/>
+          <rect x="40" y="84" width="160" height="84" rx="24" class="c4p"/>
+          <text x="120" y="110" class="c4-n">Clinic staff</text><text x="120" y="126" class="c4-k">[Person]</text>
+          <text x="120" y="146" class="c4-d">Owners, pets, visits;</text><text x="120" y="160" class="c4-d">asks the assistant</text>
+          <circle cx="120" cy="250" r="18" class="c4p-head"/>
+          <rect x="40" y="264" width="160" height="84" rx="24" class="c4p"/>
+          <text x="120" y="290" class="c4-n">Operator</text><text x="120" y="306" class="c4-k">[Person]</text>
+          <text x="120" y="326" class="c4-d">Runs and watches</text><text x="120" y="340" class="c4-d">the services</text>
+          <rect x="370" y="150" width="270" height="124" rx="6" class="c4s"/>
+          <text x="505" y="184" class="c4-n" style="font-size:16px">Spring Petclinic</text>
+          <text x="505" y="202" class="c4-k">[Software System]</text>
+          <text x="505" y="228" class="c4-d">A pet clinic's records and an AI</text>
+          <text x="505" y="244" class="c4-d">assistant, split into services</text>
+          <rect x="790" y="60" width="190" height="84" rx="6" class="c4x"/>
+          <text x="885" y="88" class="c4-n">OpenAI</text><text x="885" y="104" class="c4-k">[Software System, external]</text>
+          <text x="885" y="124" class="c4-d">The chat model</text>
+          <rect x="790" y="270" width="190" height="84" rx="6" class="c4x"/>
+          <text x="885" y="298" class="c4-n">Config repository</text><text x="885" y="314" class="c4-k">[Software System, external]</text>
+          <text x="885" y="334" class="c4-d">on GitHub</text>
+          <line x1="200" y1="130" x2="366" y2="186" class="ar" marker-end="url(#pcx)"/>
+          <text x="284" y="138" class="lbl">Keeps records, chats</text><text x="284" y="152" class="lbl">[web, HTTP]</text>
+          <line x1="200" y1="300" x2="366" y2="246" class="ar" marker-end="url(#pcx)"/>
+          <text x="284" y="296" class="lbl">Watches health, traces,</text><text x="284" y="310" class="lbl">metrics [web consoles]</text>
+          <line x1="640" y1="186" x2="786" y2="116" class="ar" marker-end="url(#pcx)"/>
+          <text x="716" y="134" class="lbl">Sends chats and</text><text x="716" y="148" class="lbl">tool results [HTTPS]</text>
+          <line x1="640" y1="244" x2="786" y2="300" class="ar" marker-end="url(#pcx)"/>
+          <text x="716" y="254" class="lbl">Reads its configuration</text><text x="716" y="268" class="lbl">at start-up [Git]</text>
+          <rect x="40" y="392" width="14" height="14" rx="7" class="c4p"/><text x="62" y="403" class="c4-bk" text-anchor="start">Person</text>
+          <rect x="130" y="392" width="14" height="14" rx="3" class="c4s"/><text x="152" y="403" class="c4-bk" text-anchor="start">Software system</text>
+          <rect x="270" y="392" width="14" height="14" rx="3" class="c4x"/><text x="292" y="403" class="c4-bk" text-anchor="start">External software system</text>
+        </svg>
+      </div>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>The model: <span class="cite">spring-petclinic-genai-service/src/main/resources/application.yml:29</span> (<code>gpt-4o-mini</code>); Azure OpenAI is the alternative, <span class="cite">genai pom.xml:28</span></li>
+      <li>The config repository: <span class="cite">spring-petclinic-config-server/src/main/resources/application.yml</span> (<code>git.uri</code>)</li>
+      <li>No sign-in: no service depends on Spring Security (every <code>pom.xml</code>)</li>
+    </ul><p>archdoc has OpenAI and github.com. It draws one "User" who reaches all eleven containers; staff and operator are interpretation, from which ports serve what.</p></details>
+  </section>
+
+  <section id="containers">
+    <span class="kicker">2 · Containers</span>
+    <h2>What runs, and what talks to what?</h2>
+    <div class="walk">
+      <p>Read it in two bands. On top is <b>the clinic</b>, what staff use. The web app talks only to the gateway. The gateway routes each call to the service that owns the data, and it builds one answer itself, the owner page, from two services. On the right, the assistant reaches into the owners' records, and can write to them.</p>
+      <p>Below is <b>the platform</b>, which staff never see. Every clinic service asks the config server for its settings when it starts, registers with the discovery server so others can find it, sends traces to Zipkin and is scraped by Prometheus. Each clinic service keeps its own database, so no two services share a table.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1100 660" class="diagram" role="img" aria-label="C4 container diagram: the web app calls the API gateway, which routes to customers, visits, vets and genai services; genai calls customers and OpenAI. Below, config-server, discovery-server, admin-server, Zipkin, Prometheus and Grafana serve every clinic service; the config server reads a Git repository.">
+          <defs>
+            <marker id="pct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+            <marker id="pctw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead warn"/></marker>
+          </defs>
+          <circle cx="80" cy="96" r="16" class="c4p-head"/>
+          <rect x="20" y="110" width="120" height="58" rx="22" class="c4p"/>
+          <text x="80" y="136" class="c4-n">Clinic staff</text><text x="80" y="154" class="c4-k">[Person]</text>
+          <circle cx="80" cy="476" r="16" class="c4p-head"/>
+          <rect x="20" y="490" width="120" height="58" rx="22" class="c4p"/>
+          <text x="80" y="516" class="c4-n">Operator</text><text x="80" y="534" class="c4-k">[Person]</text>
+
+          <rect x="160" y="20" width="740" height="620" rx="10" class="c4-boundary"/>
+          <rect x="161" y="21" width="738" height="350" class="band-now"/>
+          <rect x="161" y="371" width="738" height="268" class="band-plat"/>
+          <text x="174" y="42" class="lane" text-anchor="start">THE CLINIC · WHAT STAFF USE</text>
+          <text x="174" y="392" class="lane" text-anchor="start">THE PLATFORM · WHAT KEEPS IT RUNNING</text>
+
+          <rect x="190" y="60" width="200" height="66" rx="6" class="c4c"/>
+          <text x="290" y="86" class="c4-n">Web app</text><text x="290" y="102" class="c4-k">[Container: Vue, in the browser]</text>
+          <rect x="190" y="170" width="200" height="104" rx="6" class="c4c"/>
+          <text x="290" y="196" class="c4-n">API gateway</text><text x="290" y="212" class="c4-k">[Container: Spring Cloud Gateway]</text>
+          <text x="290" y="234" class="c4-d">Serves the web app; routes</text><text x="290" y="248" class="c4-d">/api/*; builds the owner page;</text><text x="290" y="262" class="c4-d">breaks circuits, retries</text>
+
+          <rect x="470" y="52" width="200" height="70" rx="6" class="c4c"/>
+          <text x="570" y="76" class="c4-n">customers-service</text><text x="570" y="92" class="c4-k">[Container: Spring Boot]</text><text x="570" y="110" class="c4-d">Owners, pets, pet types + its DB</text>
+          <rect x="470" y="134" width="200" height="70" rx="6" class="c4c"/>
+          <text x="570" y="158" class="c4-n">visits-service</text><text x="570" y="174" class="c4-k">[Container: Spring Boot]</text><text x="570" y="192" class="c4-d">Visits + its DB</text>
+          <rect x="470" y="216" width="200" height="70" rx="6" class="c4c"/>
+          <text x="570" y="240" class="c4-n">vets-service</text><text x="570" y="256" class="c4-k">[Container: Spring Boot]</text><text x="570" y="274" class="c4-d">Vets, specialties, cached + its DB</text>
+          <rect x="470" y="298" width="200" height="62" rx="6" class="c4c"/>
+          <text x="570" y="320" class="c4-n">genai-service</text><text x="570" y="336" class="c4-k">[Container: Spring AI]</text><text x="570" y="352" class="c4-d">The chat assistant</text>
+
+          <rect x="190" y="410" width="190" height="76" rx="6" class="c4c"/>
+          <text x="285" y="436" class="c4-n">config-server</text><text x="285" y="452" class="c4-k">[Container: Spring Cloud Config]</text><text x="285" y="472" class="c4-d">Hands each service its settings</text>
+          <rect x="400" y="410" width="190" height="76" rx="6" class="c4c"/>
+          <text x="495" y="436" class="c4-n">discovery-server</text><text x="495" y="452" class="c4-k">[Container: Eureka]</text><text x="495" y="472" class="c4-d">Where each service is</text>
+          <rect x="610" y="410" width="190" height="76" rx="6" class="c4c"/>
+          <text x="705" y="436" class="c4-n">admin-server</text><text x="705" y="452" class="c4-k">[Container: Spring Boot Admin]</text><text x="705" y="472" class="c4-d">Health of every service</text>
+          <rect x="190" y="510" width="190" height="76" rx="6" class="c4c"/>
+          <text x="285" y="536" class="c4-n">tracing-server</text><text x="285" y="552" class="c4-k">[Container: Zipkin]</text><text x="285" y="572" class="c4-d">One trace per request</text>
+          <rect x="400" y="510" width="190" height="76" rx="6" class="c4c"/>
+          <text x="495" y="536" class="c4-n">prometheus-server</text><text x="495" y="552" class="c4-k">[Container: Prometheus]</text><text x="495" y="572" class="c4-d">Scrapes four services' metrics</text>
+          <rect x="610" y="510" width="190" height="76" rx="6" class="c4c"/>
+          <text x="705" y="536" class="c4-n">grafana-server</text><text x="705" y="552" class="c4-k">[Container: Grafana]</text><text x="705" y="572" class="c4-d">Dashboards</text>
+          <text x="495" y="606" class="note">Every clinic service gets its settings from config-server at start-up,</text><text x="495" y="621" class="note">registers with discovery-server, and sends traces to Zipkin</text>
+
+          <rect x="930" y="280" width="160" height="70" rx="6" class="c4x"/>
+          <text x="1010" y="308" class="c4-n">OpenAI</text><text x="1010" y="326" class="c4-k">[external]</text>
+          <rect x="930" y="410" width="160" height="70" rx="6" class="c4x"/>
+          <text x="1010" y="438" class="c4-n">Config repository</text><text x="1010" y="456" class="c4-k">[external, GitHub]</text>
+
+          <line x1="140" y1="132" x2="186" y2="104" class="ar" marker-end="url(#pct)"/>
+          <line x1="290" y1="126" x2="290" y2="166" class="ar" marker-end="url(#pct)"/>
+          <text x="298" y="150" class="lbl" text-anchor="start">JSON [HTTP]</text>
+          <line x1="390" y1="196" x2="466" y2="92" class="ar" marker-end="url(#pct)"/>
+          <line x1="390" y1="212" x2="466" y2="170" class="ar" marker-end="url(#pct)"/>
+          <line x1="390" y1="236" x2="466" y2="250" class="ar" marker-end="url(#pct)"/>
+          <line x1="390" y1="260" x2="466" y2="324" class="ar" marker-end="url(#pct)"/>
+          <text x="430" y="300" class="lbl">routes,</text><text x="430" y="314" class="lbl">via discovery</text>
+          <polyline points="670,312 710,312 710,82 674,82" class="ar warn" marker-end="url(#pctw)"/>
+          <text x="718" y="190" class="lbl warn" text-anchor="start">Lists owners;</text><text x="718" y="204" class="lbl warn" text-anchor="start">adds owners and pets</text>
+          <line x1="670" y1="340" x2="926" y2="320" class="ar" marker-end="url(#pct)"/>
+          <text x="800" y="320" class="lbl">Chats [HTTPS]</text>
+          <polyline points="285,410 285,398 860,398 860,440 926,440" class="ar" marker-end="url(#pct)"/>
+          <text x="680" y="393" class="lbl">Reads settings [Git]</text>
+          <line x1="610" y1="448" x2="594" y2="448" class="ar" marker-end="url(#pct)"/>
+          <line x1="610" y1="548" x2="594" y2="548" class="ar" marker-end="url(#pct)"/>
+          <line x1="140" y1="519" x2="186" y2="536" class="ar" marker-end="url(#pct)"/>
+          <text x="163" y="508" class="lbl">consoles</text>
+        </svg>
+      </div>
+      <figcaption>C4 level 2, with a point of view: the two bands are an addition to C4. The red arrow is the one archdoc does not draw today (view 12). The admin-server watches what discovery knows; Grafana reads Prometheus.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Eleven containers: <span class="cite">docker-compose.yml</span>; the Vue web app: <span class="cite">spring-petclinic-api-gateway/src/main/resources/static/scripts/router.js:1</span></li>
+      <li>Routes, circuit breaker, retry: <span class="cite">spring-petclinic-api-gateway/src/main/resources/application.yml</span>; the owner page: <span class="cite">ApiGatewayController.java:54-66</span></li>
+      <li>genai → customers: <span class="cite">AIDataProvider.java:42-90</span>, an address found at run time, <span class="cite">:89-90</span></li>
+      <li>Registration: <code>@EnableDiscoveryClient</code> in every clinic service and admin-server; settings: <code>spring.config.import: configserver</code> in each <code>application.yml</code>; traces: <code>spring-boot-starter-zipkin</code> in every clinic service's pom; scraping: <span class="cite">docker/prometheus/prometheus.yml:14-32</span></li>
+      <li>Each its own database: <span class="cite">*/src/main/resources/db/hsqldb/schema.sql</span>, and a MySQL variant</li>
+    </ul></details>
+  </section>
+
+  <section id="components">
+    <span class="kicker">3 · Components</span>
+    <h2>What is the assistant made of?</h2>
+    <div class="walk">
+      <p>Most services here are three or four classes, which is too small for a component diagram. The assistant is the exception, and the most interesting part of the system. A chat endpoint sends each message to the model with a system prompt, recent messages and four tools. When the model asks for a tool, the tools call a data provider. The provider calls customers-service for owners and pets.</p>
+      <p>Vets are answered differently. They come from a vector store filled at start-up from <code>vectorstore.json</code>, a file shipped inside the service. vets-service is called only if that file is missing, so the assistant's knowledge of vets is a snapshot from when the service was built.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1000 440" class="diagram" role="img" aria-label="C4 component diagram of genai-service: the chat endpoint calls OpenAI and runs tools; the tools use a data provider, which calls customers-service and searches an in-memory vector store; a loader fills the store from a file at start-up, and calls vets-service only if the file is missing.">
+          <defs>
+            <marker id="pcc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+          </defs>
+          <rect x="20" y="30" width="760" height="280" rx="10" class="c4-boundary"/>
+          <text x="34" y="52" class="c4-bl" text-anchor="start">genai-service</text><text x="140" y="52" class="c4-bk" text-anchor="start">[Container: Spring Boot, Spring AI]</text>
+          <rect x="40" y="70" width="220" height="96" rx="6" class="c4cmp"/>
+          <text x="150" y="94" class="cmp-n">Chat endpoint</text><text x="150" y="110" class="cmp-k">[Component: PetclinicChatClient]</text>
+          <text x="150" y="132" class="cmp-d">POST /chatclient; system prompt;</text><text x="150" y="146" class="cmp-d">memory of recent messages</text>
+          <rect x="290" y="70" width="220" height="96" rx="6" class="c4cmp"/>
+          <text x="400" y="94" class="cmp-n">Tools</text><text x="400" y="110" class="cmp-k">[Component: PetclinicTools]</text>
+          <text x="400" y="132" class="cmp-d">listOwners, addOwnerToPetclinic,</text><text x="400" y="146" class="cmp-d">listVets, addPetToOwner</text>
+          <rect x="540" y="70" width="220" height="96" rx="6" class="c4cmp"/>
+          <text x="650" y="94" class="cmp-n">Data provider</text><text x="650" y="110" class="cmp-k">[Component: AIDataProvider]</text>
+          <text x="650" y="132" class="cmp-d">Owners and pets over HTTP;</text><text x="650" y="146" class="cmp-d">vets by similarity search</text>
+          <rect x="290" y="196" width="220" height="90" rx="6" class="c4cmp"/>
+          <text x="400" y="220" class="cmp-n">Vector store</text><text x="400" y="236" class="cmp-k">[Component: SimpleVectorStore]</text>
+          <text x="400" y="258" class="cmp-d">Every vet as an embedded</text><text x="400" y="272" class="cmp-d">document, in memory</text>
+          <rect x="540" y="196" width="220" height="90" rx="6" class="c4cmp"/>
+          <text x="650" y="220" class="cmp-n">Vet loader</text><text x="650" y="236" class="cmp-k">[Component: VectorStoreController]</text>
+          <text x="650" y="258" class="cmp-d">At start-up: vectorstore.json,</text><text x="650" y="272" class="cmp-d">or else fetch and embed vets</text>
+
+          <rect x="40" y="350" width="220" height="70" rx="6" class="c4x"/>
+          <text x="150" y="378" class="c4-n">OpenAI</text><text x="150" y="396" class="c4-k">[Software System, external]</text>
+          <rect x="810" y="83" width="170" height="70" rx="6" class="c4c"/>
+          <text x="895" y="111" class="c4-n">customers-service</text><text x="895" y="129" class="c4-k">[Container]</text>
+          <rect x="810" y="206" width="170" height="70" rx="6" class="c4c" style="opacity:0.55"/>
+          <text x="895" y="234" class="c4-n">vets-service</text><text x="895" y="252" class="c4-k">[Container]</text>
+
+          <line x1="260" y1="118" x2="286" y2="118" class="ar" marker-end="url(#pcc)"/>
+          <line x1="510" y1="118" x2="536" y2="118" class="ar" marker-end="url(#pcc)"/>
+          <line x1="760" y1="118" x2="806" y2="118" class="ar" marker-end="url(#pcc)"/>
+          <text x="895" y="172" class="lbl">HTTP; address from discovery</text>
+          <line x1="590" y1="166" x2="490" y2="192" class="ar" marker-end="url(#pcc)"/>
+          <text x="520" y="190" class="lbl" text-anchor="end">searches</text>
+          <line x1="540" y1="241" x2="514" y2="241" class="ar" marker-end="url(#pcc)"/>
+          <line x1="760" y1="241" x2="806" y2="241" class="ar dashed" marker-end="url(#pcc)"/>
+          <text x="895" y="296" class="lbl">only if the file is missing</text>
+          <line x1="150" y1="166" x2="150" y2="346" class="ar" marker-end="url(#pcc)"/>
+          <text x="160" y="330" class="lbl" text-anchor="start">Prompt, history, tools [HTTPS]</text>
+        </svg>
+      </div>
+      <figcaption>C4 level 3 for the one service large enough to need it. The faded box is reached only in an unusual case.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Chat endpoint: <span class="cite">PetclinicChatClient.java:31-57</span>; system prompt <span class="cite">:35-45</span>; memory <span class="cite">:48</span>; tools <span class="cite">:53</span></li>
+      <li>Tools: <span class="cite">PetclinicTools.java:38-69</span></li>
+      <li>Data provider: <span class="cite">AIDataProvider.java:42-90</span>; similarity search, 20 or 50 results <span class="cite">:51-67</span></li>
+      <li>Loader: <span class="cite">VectorStoreController.java:50-60</span> (the file), <span class="cite">:66-72</span> (vets-service, only without it); the file <span class="cite">spring-petclinic-genai-service/src/main/resources/vectorstore.json</span></li>
+    </ul></details>
+  </section>
+
+  <section id="dynamic">
+    <span class="kicker">4 · Dynamic</span>
+    <h2>How does a service find its settings and its peers?</h2>
+    <div class="walk">
+      <p>This is the platform's whole job, shown for one service. When customers-service starts, it asks the config server for its settings (1), which come from the Git repository (2). It then registers its name and address with the discovery server (3). From then on, nobody needs to know where it runs. The gateway asks discovery for "customers-service" and calls whichever address it gets (4, 5). The admin server finds it the same way and watches its health (6).</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1000 300" class="diagram" role="img" aria-label="C4 dynamic diagram of start-up: 1 customers-service asks config-server for its settings, 2 which reads them from Git, 3 customers-service registers with discovery-server, 4 the gateway looks it up, 5 calls it, 6 admin-server finds it and watches its health.">
+          <defs><marker id="pcd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+          <rect x="20" y="120" width="160" height="70" rx="6" class="c4x"/>
+          <text x="100" y="148" class="c4-n">Config repository</text><text x="100" y="166" class="c4-k">[external, GitHub]</text>
+          <rect x="250" y="120" width="170" height="70" rx="6" class="c4c"/>
+          <text x="335" y="148" class="c4-n">config-server</text><text x="335" y="166" class="c4-k">[Container]</text>
+          <rect x="500" y="120" width="190" height="70" rx="6" class="c4c"/>
+          <text x="595" y="148" class="c4-n">customers-service</text><text x="595" y="166" class="c4-k">[Container]</text>
+          <rect x="790" y="120" width="190" height="70" rx="6" class="c4c"/>
+          <text x="885" y="148" class="c4-n">discovery-server</text><text x="885" y="166" class="c4-k">[Container: Eureka]</text>
+          <rect x="790" y="10" width="190" height="60" rx="6" class="c4c"/>
+          <text x="885" y="36" class="c4-n">API gateway</text><text x="885" y="54" class="c4-k">[Container]</text>
+          <rect x="790" y="232" width="190" height="60" rx="6" class="c4c"/>
+          <text x="885" y="258" class="c4-n">admin-server</text><text x="885" y="276" class="c4-k">[Container]</text>
+          <line x1="500" y1="145" x2="424" y2="145" class="ar" marker-end="url(#pcd)"/>
+          <text x="462" y="136" class="lbl">1. Settings?</text>
+          <line x1="250" y1="155" x2="184" y2="155" class="ar" marker-end="url(#pcd)"/>
+          <text x="217" y="146" class="lbl">2. Reads</text>
+          <line x1="690" y1="155" x2="786" y2="155" class="ar" marker-end="url(#pcd)"/>
+          <text x="738" y="146" class="lbl">3. Registers</text>
+          <line x1="885" y1="70" x2="885" y2="116" class="ar" marker-end="url(#pcd)"/>
+          <text x="893" y="98" class="lbl" text-anchor="start">4. Where is it?</text>
+          <line x1="790" y1="50" x2="640" y2="116" class="ar" marker-end="url(#pcd)"/>
+          <text x="690" y="70" class="lbl" text-anchor="end">5. Calls it</text>
+          <line x1="885" y1="232" x2="885" y2="194" class="ar" marker-end="url(#pcd)"/>
+          <text x="877" y="218" class="lbl" text-anchor="end">6. Finds and watches it</text>
+        </svg>
+      </div>
+      <figcaption>C4 dynamic diagram. Every clinic service starts this way. The gateway's calls carry the service's name, not its address.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Settings: <code>spring.config.import</code> in <span class="cite">spring-petclinic-customers-service/src/main/resources/application.yml:5, 13</span>; from Git: the config server's <code>git.uri</code></li>
+      <li>Registers: <code>@EnableDiscoveryClient</code>, <span class="cite">CustomersServiceApplication.java:25</span>; the discovery server: <code>@EnableEurekaServer</code>, <span class="cite">DiscoveryServerApplication.java:26</span></li>
+      <li>Calls by name: <code>lb://customers-service</code> in the gateway's routes; <code>http://customers-service/…</code> in <span class="cite">CustomersServiceClient.java:37</span></li>
+      <li>Watches: <code>@EnableAdminServer</code> and <code>@EnableDiscoveryClient</code>, <span class="cite">SpringBootAdminApplication.java:24-25</span></li>
+    </ul></details>
+  </section>
+
+  <section id="deployment">
+    <span class="kicker">5 · Deployment</span>
+    <h2>Where does it run, and in what order?</h2>
+    <div class="walk">
+      <p>One machine runs all eleven containers with Docker Compose, each limited to 512 MB. The order matters, and Compose enforces it with health checks. The config server starts first. The discovery server waits for it to be healthy. Everything else waits for both. A service that started before its settings existed would not know its own configuration.</p>
+      <p>No database container appears here. Each service keeps its database inside itself: HSQLDB by default, with a MySQL variant in the code. The settings that choose between them live in the config repository, not here.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1000 400" class="diagram" role="img" aria-label="C4 deployment diagram: one Docker host. config-server starts first, then discovery-server when it is healthy, then the gateway, four clinic services and admin-server when both are healthy. Zipkin, Prometheus and Grafana start on their own. Ports are listed on each.">
+          <defs><marker id="pcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+          <rect x="20" y="20" width="960" height="370" rx="10" class="node"/>
+          <text x="36" y="44" class="t" text-anchor="start">One Docker host</text><text x="160" y="44" class="s" text-anchor="start">[Deployment node: Docker Compose · 512 MB per container]</text>
+          <text x="40" y="76" class="lane" text-anchor="start">FIRST</text>
+          <text x="250" y="76" class="lane" text-anchor="start">THEN</text>
+          <text x="460" y="76" class="lane" text-anchor="start">THEN, ALL AT ONCE</text>
+          <rect x="40" y="90" width="170" height="64" rx="6" class="c4c"/>
+          <text x="125" y="116" class="c4-n">config-server</text><text x="125" y="134" class="c4-k">:8888</text>
+          <rect x="250" y="90" width="170" height="64" rx="6" class="c4c"/>
+          <text x="335" y="116" class="c4-n">discovery-server</text><text x="335" y="134" class="c4-k">:8761</text>
+          <rect x="460" y="90" width="160" height="56" rx="6" class="c4c"/><text x="540" y="114" class="c4-n">api-gateway</text><text x="540" y="132" class="c4-k">:8080</text>
+          <rect x="640" y="90" width="160" height="56" rx="6" class="c4c"/><text x="720" y="114" class="c4-n">customers</text><text x="720" y="132" class="c4-k">:8081</text>
+          <rect x="820" y="90" width="140" height="56" rx="6" class="c4c"/><text x="890" y="114" class="c4-n">visits</text><text x="890" y="132" class="c4-k">:8082</text>
+          <rect x="460" y="160" width="160" height="56" rx="6" class="c4c"/><text x="540" y="184" class="c4-n">vets</text><text x="540" y="202" class="c4-k">:8083</text>
+          <rect x="640" y="160" width="160" height="56" rx="6" class="c4c"/><text x="720" y="184" class="c4-n">genai</text><text x="720" y="202" class="c4-k">:8084 · OPENAI_API_KEY</text>
+          <rect x="820" y="160" width="140" height="56" rx="6" class="c4c"/><text x="890" y="184" class="c4-n">admin-server</text><text x="890" y="202" class="c4-k">:9090</text>
+          <line x1="210" y1="122" x2="246" y2="122" class="ar" marker-end="url(#pcp)"/>
+          <text x="228" y="170" class="lbl">when healthy</text>
+          <line x1="420" y1="122" x2="456" y2="122" class="ar" marker-end="url(#pcp)"/>
+          <text x="438" y="230" class="lbl">when both are healthy</text>
+          <text x="40" y="276" class="lane" text-anchor="start">ON THEIR OWN</text>
+          <rect x="40" y="290" width="170" height="60" rx="6" class="c4c"/><text x="125" y="316" class="c4-n">tracing-server</text><text x="125" y="334" class="c4-k">Zipkin · :9411</text>
+          <rect x="250" y="290" width="170" height="60" rx="6" class="c4c"/><text x="335" y="316" class="c4-n">prometheus-server</text><text x="335" y="334" class="c4-k">:9091</text>
+          <rect x="460" y="290" width="160" height="60" rx="6" class="c4c"/><text x="540" y="316" class="c4-n">grafana-server</text><text x="540" y="334" class="c4-k">:3030</text>
+          <text x="660" y="316" class="note" text-anchor="start">Each clinic service holds its own</text>
+          <text x="660" y="332" class="note" text-anchor="start">database inside it: HSQLDB by default</text>
+        </svg>
+      </div>
+      <figcaption>C4 deployment diagram for <code>docker-compose.yml</code>. The arrows here mean "starts after".</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Containers, ports and memory limits: <span class="cite">docker-compose.yml</span>; the start order: <code>depends_on … condition: service_healthy</code> in each service; the health checks on config-server and discovery-server</li>
+      <li>The key: <code>OPENAI_API_KEY</code> on genai-service; Prometheus and Grafana built from <span class="cite">docker/prometheus</span>, <span class="cite">docker/grafana</span></li>
+      <li>HSQLDB and MySQL: each service's <code>pom.xml</code> and <code>db/hsqldb</code>, <code>db/mysql</code> schemas</li>
+    </ul><p>archdoc reads the Compose file, so the containers and ports are its own facts. The start order and the memory limits are in that file but not extracted yet.</p></details>
+  </section>
+
+  <div class="part"><span class="kicker">Part two</span><h2>How the whole works</h2></div>
+
+  <section id="systems">
+    <span class="kicker">6 · The systems</span>
+    <h2>What is it made of, by purpose?</h2>
+    <div class="walk">
+      <p>Here systems cross service boundaries, which Immich could not show. <i>Owners and pets</i> is owned by customers-service, but its main page is built by the gateway and borrows visits from another service. <i>The assistant</i> lives in genai-service and borrows from two others, writing to one of them. The platform is two systems that every other system leans on.</p>
+    </div>
+    <div class="mapkey" style="display:flex;gap:8px 22px;font-size:.86rem;color:var(--muted);flex-wrap:wrap">
+      <span style="display:inline-flex;gap:8px;align-items:center"><span class="dot own"></span>its own</span>
+      <span style="display:inline-flex;gap:8px;align-items:center"><span class="dot borrowed"></span>borrowed from another system</span>
+      <span style="display:inline-flex;gap:8px;align-items:center"><span class="dot"></span>relies on</span>
+    </div>
+    <div class="tablewrap">
+      <table class="sysm">
+        <thead><tr><th></th>
+          <th class="v"><span>Web app</span></th><th class="v"><span>api-gateway</span></th><th class="v"><span>customers</span></th><th class="v"><span>visits</span></th><th class="v"><span>vets</span></th><th class="v"><span>genai</span></th>
+          <th class="v sep"><span>config, discovery</span></th><th class="v"><span>admin, tracing</span></th><th class="v"><span>metrics</span></th>
+          <th class="v sep"><span>OpenAI</span></th><th class="v"><span>Config repository</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><div class="sn"><b>Owners and pets</b><span>Who the clinic's clients are, and their pets</span></div></th>
+            <td><span class="dot own"></span></td><td><span class="dot own"></span></td><td><span class="dot own"></span></td><td><span class="dot borrowed"></span></td><td></td><td></td><td class="sep"><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td><td class="sep"></td><td></td></tr>
+          <tr><th scope="row"><div class="sn"><b>Visits</b><span>Each pet's visits, by pet</span></div></th>
+            <td><span class="dot own"></span></td><td><span class="dot"></span></td><td><span class="dot borrowed"></span></td><td><span class="dot own"></span></td><td></td><td></td><td class="sep"><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td><td class="sep"></td><td></td></tr>
+          <tr><th scope="row"><div class="sn"><b>Vets</b><span>The clinic's vets and their specialties</span></div></th>
+            <td><span class="dot own"></span></td><td><span class="dot"></span></td><td></td><td></td><td><span class="dot own"></span></td><td></td><td class="sep"><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td><td class="sep"></td><td></td></tr>
+          <tr><th scope="row"><div class="sn"><b>The assistant</b><span>Answers questions and acts on owners and pets</span></div></th>
+            <td><span class="dot own"></span></td><td><span class="dot"></span></td><td><span class="dot borrowed"></span></td><td></td><td><span class="dot borrowed"></span></td><td><span class="dot own"></span></td><td class="sep"><span class="dot"></span></td><td><span class="dot"></span></td><td></td><td class="sep"><span class="dot"></span></td><td></td></tr>
+          <tr><th scope="row"><div class="sn"><b>Configuration and discovery</b><span>Settings for every service, and where each one is</span></div></th>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td class="sep"><span class="dot own"></span></td><td></td><td></td><td class="sep"></td><td><span class="dot"></span></td></tr>
+          <tr><th scope="row"><div class="sn"><b>Observability</b><span>Health, traces, metrics and dashboards</span></div></th>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td class="sep"><span class="dot"></span></td><td><span class="dot own"></span></td><td><span class="dot own"></span></td><td class="sep"></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="col" style="font-size:.9rem;color:var(--muted)">Coverage: all 16 routes archdoc knows belong to a system. The web app's 10 pages are not in archdoc's facts, because it does not read Vue Router yet. Here they were assigned by reading <code>router.js</code>.</p>
+    <details><summary>Evidence, and how this was made</summary><p>By hand: the purposes and members were read from the code. In the product, each would be traced from its entry points, as on the Immich page. Owners and pets borrows visits through <span class="cite">ApiGatewayController.java:58</span>. Visits borrows pets only by id, <span class="cite">visits db/hsqldb/schema.sql:5</span>. The assistant borrows customers through <span class="cite">AIDataProvider.java:42-90</span> and vets through its snapshot.</p></details>
+  </section>
+
+  <section id="owner">
+    <span class="kicker">7 · Sequence · Owners and pets</span>
+    <h2>What happens when you open an owner?</h2>
+    <div class="walk">
+      <p>The owner page is the one answer the gateway builds itself. It needs data from two services. It gets the owner and their pets from customers-service (2, 3), then all their pets' visits from visits-service in one request (4, 5), and files each visit under its pet (6).</p>
+      <p>Look at the alternative. If visits-service fails or is too slow, a circuit breaker returns an empty list instead (7). The page still opens, showing the owner and pets without visits. The system was designed to degrade, not to fail.</p>
+    </div>
+    <figure>
+      <div class="frame"><!--SEQ_OWNER--></div>
+    </figure>
+    <details><summary>Evidence</summary><ol>
+      <li><span class="cite">OwnerDetailsPage.js:13</span></li><li><span class="cite">ApiGatewayController.java:56</span>; <span class="cite">CustomersServiceClient.java:36-39</span></li><li>—</li>
+      <li><span class="cite">ApiGatewayController.java:58</span>; <span class="cite">VisitsServiceClient.java:44-47</span></li><li>—</li>
+      <li><span class="cite">ApiGatewayController.java:68-77</span></li><li><span class="cite">ApiGatewayController.java:59-62, 80-82</span></li><li>—</li>
+    </ol></details>
+  </section>
+
+  <section id="chat">
+    <span class="kicker">8 · Sequence · The assistant</span>
+    <h2>What happens when you ask the assistant to add a pet?</h2>
+    <div class="walk">
+      <p>The message passes through the gateway to genai-service (1, 2). The service sends it to the model together with the recent conversation, the system prompt and four tools it may use (3). The model does not change anything itself. It answers with a request to call a tool (4). genai-service makes the call, adding the pet in customers-service (5, 6). It hands the result back to the model (7), and the model writes the reply (8, 9).</p>
+      <p>So a sentence typed in a chat box becomes a write to the clinic's records. Nothing in between asks who is typing (view 11).</p>
+    </div>
+    <figure>
+      <div class="frame"><!--SEQ_CHAT--></div>
+    </figure>
+    <details><summary>Evidence</summary><ol>
+      <li><span class="cite">ChatBox.js:47</span></li><li>The gateway's <code>/api/genai/**</code> route; <span class="cite">PetclinicChatClient.java:57</span></li><li><span class="cite">PetclinicChatClient.java:35-53</span></li><li>The model's tool call: Spring AI's tool calling</li>
+      <li><span class="cite">PetclinicTools.java:64-69</span>; <span class="cite">AIDataProvider.java:70-73</span></li><li>—</li><li>—</li><li>—</li><li><span class="cite">PetclinicChatClient.java:57-66</span></li>
+    </ol><p>Steps 4, 7 and 8 are how Spring AI's tool calling works, not lines in this repository.</p></details>
+  </section>
+
+  <section id="data">
+    <span class="kicker">9 · Entity-relationship</span>
+    <h2>What does it hold, and where?</h2>
+    <div class="walk">
+      <p>Six tables of records, in three databases that know nothing of each other. Inside customers-service, an owner has pets and each pet is of a type. Inside vets-service, vets have specialties. Inside visits-service there is one table: visits.</p>
+      <p>The red line is the important one. A visit names its pet by an id, but the pet lives in another database, so no database can check that the pet exists. A visit can point at a pet that was never there. Splitting the data this way gives each service independence, and that is what it costs.</p>
+    </div>
+    <figure>
+      <div class="frame"><!--ERD--></div>
+      <figcaption>Crow's-foot notation inside each database; vets and specialties are joined through <code>vet_specialties</code>. The dashed red line is a reference by id, with nothing to enforce it.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>customers: <code>owners</code>, <code>pets</code>, <code>types</code>, with foreign keys from pets to owners and to types, <span class="cite">spring-petclinic-customers-service/src/main/resources/db/hsqldb/schema.sql</span></li>
+      <li>vets: <code>vets</code>, <code>specialties</code>, <code>vet_specialties</code>, <span class="cite">spring-petclinic-vets-service/…/db/hsqldb/schema.sql</span></li>
+      <li>visits: <code>visits.pet_id</code>, indexed but with no foreign key, <span class="cite">spring-petclinic-visits-service/…/db/hsqldb/schema.sql:5, 10</span></li>
+    </ul><p>archdoc has all six tables and the two foreign-key relations. That the id crosses databases is interpretation over those facts.</p></details>
+  </section>
+
+  <section id="usage">
+    <span class="kicker">10 · How it is used</span>
+    <h2>How is it used, and by whom?</h2>
+    <div class="walk">
+      <p>Three faces. Clinic staff use <b>the web app</b>. Any client can use <b>the gateway's API</b>, which is the same one the web app uses, with no sign-in. Operators use <b>five consoles</b> that come with the platform.</p>
+    </div>
+
+    <h3 class="face-h">The web app · for clinic staff</h3>
+    <div class="screens">
+      <article class="screen"><div class="bar"><i></i>/owners</div><div class="body"><h4>Owners</h4><p>Every owner, with their pets, to search and open.</p><dl><dt>Loads</dt><dd class="chip">GET /api/customer/owners</dd><dt>System</dt><dd class="sys">Owners and pets</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/owners/details/:id</div><div class="body"><h4>Owner</h4><p>One owner, each pet, and each pet's visits, built by the gateway from two services (view 7).</p><dl><dt>Loads</dt><dd class="chip">GET /api/gateway/owners/:id</dd><dt>System</dt><dd class="sys">Owners and pets · Visits</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/owners/new, …/edit</div><div class="body"><h4>Owner form</h4><p>Add an owner, or change one's details.</p><dl><dt>Saves</dt><dd class="chip">POST, PUT /api/customer/owners</dd><dt>System</dt><dd class="sys">Owners and pets</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/owners/:id/new-pet, /pets/:id</div><div class="body"><h4>Pet form</h4><p>Add a pet or change one, choosing its type from a list.</p><dl><dt>Loads</dt><dd class="chip">GET /api/customer/petTypes</dd><dt>Saves</dt><dd class="chip">POST, PUT …/pets</dd><dt>System</dt><dd class="sys">Owners and pets</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/owners/:id/pets/:id/visits</div><div class="body"><h4>Visits</h4><p>A pet's past visits, and a form to add one.</p><dl><dt>Loads</dt><dd class="chip">GET, POST /api/visit/…/visits</dd><dt>System</dt><dd class="sys">Visits</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/vets</div><div class="body"><h4>Veterinarians</h4><p>Every vet and their specialties. The list is cached by the service.</p><dl><dt>Loads</dt><dd class="chip">GET /api/vet/vets</dd><dt>System</dt><dd class="sys">Vets</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>every page</div><div class="body"><h4>Chat box</h4><p>A chat with the assistant, on every page. It can answer and also act: list or add owners, add pets, find vets.</p><dl><dt>Sends</dt><dd class="chip">POST /api/genai/chatclient</dd><dt>System</dt><dd class="sys">The assistant</dd></dl></div></article>
+    </div>
+
+    <h3 class="face-h">The gateway's API · for any client</h3>
+    <div class="walk">
+      <p>Five path prefixes. Four are passed through to a service with the prefix removed: <code>/api/customer/**</code>, <code>/api/visit/**</code>, <code>/api/vet/**</code> and <code>/api/genai/**</code>. One, <code>/api/gateway/owners/{id}</code>, is answered by the gateway itself. Every route is behind a circuit breaker with a fallback, and a POST that finds a service unavailable is retried once. There is no authentication, so anyone who can reach port 8080 can read and change the records.</p>
+    </div>
+
+    <h3 class="face-h">The consoles · for operators</h3>
+    <div class="tablewrap"><table class="consoles"><tbody>
+      <tr><td>Eureka</td><td>:8761</td><td>Which services are registered, and where</td></tr>
+      <tr><td>Spring Boot Admin</td><td>:9090</td><td>Each service's health, logs and settings</td></tr>
+      <tr><td>Zipkin</td><td>:9411</td><td>One request followed across services</td></tr>
+      <tr><td>Prometheus</td><td>:9091</td><td>Raw metrics from the gateway and three services</td></tr>
+      <tr><td>Grafana</td><td>:3030</td><td>Dashboards over those metrics</td></tr>
+    </tbody></table></div>
+    <details><summary>Evidence</summary><ul>
+      <li>Pages: <span class="cite">static/scripts/router.js:14-47</span>; their calls: <span class="cite">pages/*.js</span>; the chat box on every page: <span class="cite">RootApp.js:23</span>, <span class="cite">components/ChatBox.js:47</span></li>
+      <li>The gateway's routes, circuit breakers and retry: <span class="cite">spring-petclinic-api-gateway/src/main/resources/application.yml</span>; vets cached: <span class="cite">VetResource.java:45</span></li>
+      <li>Consoles: ports in <span class="cite">docker-compose.yml</span>; scrape targets <span class="cite">docker/prometheus/prometheus.yml</span></li>
+    </ul></details>
+  </section>
+
+  <div class="part"><span class="kicker">Part three</span><h2>A professional's review</h2></div>
+
+  <section id="flags">
+    <span class="kicker">11 · What an architect would point out</span>
+    <h2>What would an architect point out?</h2>
+    <ul class="flags">
+      <li><span><b>Nobody signs in, and the assistant can write.</b> No service uses any security library. Anyone who reaches the gateway can read every owner, and can ask the assistant to add owners and pets. For a demo that is a choice; for anything real it is the first thing to change. <span class="cite">every pom.xml</span>; <span class="cite">PetclinicTools.java:44-69</span></span></li>
+      <li><span><b>The assistant's vets are a snapshot.</b> It answers about vets from <code>vectorstore.json</code>, shipped inside the service, not from vets-service. Add a vet, and the assistant will not know until the file is rebuilt. <span class="cite">VectorStoreController.java:50-60</span></span></li>
+      <li class="q"><span><b>One memory for every conversation?</b> The chat keeps recent messages, but no conversation id is set anywhere in the code. If the library's default applies, every user shares one conversation. The code alone cannot settle it; it depends on Spring AI's default. <span class="cite">PetclinicChatClient.java:48, 57-63</span></span></li>
+      <li><span><b>Visits trust their pet ids.</b> Nothing checks that a visit's pet exists, because the pet is in another database (view 9). <span class="cite">visits schema.sql:5</span></span></li>
+      <li><span><b>Some of the system lives elsewhere.</b> Ports, database choices and other settings come from a separate Git repository at start-up. This repository alone does not tell you how the system is configured. <span class="cite">config-server application.yml</span></span></li>
+      <li class="ok"><span><b>It degrades gracefully.</b> The owner page survives a visits outage (view 7). Every route has a fallback, and the start order is enforced by health checks (view 5).</span></li>
+      <li class="ok"><span><b>The weight is in the platform.</b> Six of eleven containers configure, find and watch the other five. That suits what the project says it is for, it "demonstrates how to split the classic Spring PetClinic sample application into microservices", and it is the price of the pattern at this size. <span class="cite">README.md:6</span></span></li>
+    </ul>
+  </section>
+
+  <section id="compare">
+    <span class="kicker">12 · Against today</span>
+    <h2>What archdoc says today</h2>
+    <div class="walk">
+      <p>archdoc has the eleven containers, their ports, the sixteen routes, the six tables, OpenAI and GitHub. It draws one "User" who reaches every container, and four calls between services. Two of those calls are wrong in an instructive way:</p>
+    </div>
+    <ul class="flags">
+      <li><span><b>It misses the call that always happens.</b> genai-service calls customers-service on every question about owners. The address is looked up at run time (<code>discoveryClient.getInstances("customers-service")</code>), so archdoc draws no arrow. It does not list the call as unresolved either, so the gap is silent. <span class="cite">AIDataProvider.java:89-90</span></span></li>
+      <li><span><b>It draws the call that almost never happens.</b> genai-service → vets-service, cited at <span class="cite">VectorStoreController.java:66</span>, runs only when <code>vectorstore.json</code> is missing. The file ships with the service, so in practice it never runs.</span></li>
+    </ul>
+    <div class="walk">
+      <p>Also missing: the web app's ten pages (Vue Router is not read), the start order, the gateway's own answer, the circuit breakers, and the line between staff and operators. The fact work is: a service name passed to discovery, a branch that a file decides, Vue Router, and Compose's <code>depends_on</code> conditions.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Made by hand by Claude on 30 Oct 2026, from spring-petclinic-microservices at <code>1d76b00</code> and archdoc's <code>model.json</code> for it. The two sequences and the data diagram are drawn by the same generator as the Immich page's. Part of archdoc's <code>diagrams-proposal.md</code>, phase 0, "more testing".</p>
+  </footer>
+</main>

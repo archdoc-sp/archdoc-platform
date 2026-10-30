@@ -32,7 +32,8 @@ code (§4.6); the user's reaction and two framing rules followed (30 Oct, §1.2,
 refinements — C4 offered, not nested, and diagrams for systems as well as the whole (§1.3, §3.6),
 tried on Immich (§4.8) — and a review by Gemini (§4.9); then the target picture, everything applied
 (§4.10); the user's questions on it (§4.11); its second round (§4.12); and the reaction to that,
-with a new idea, answers made of views (§5.4), and Gemini's second review (§4.13).
+with a new idea, answers made of views (§5.4), and Gemini's second review (§4.13); then two more
+subjects, a 21-line script and eleven services (§4.14).
 
 ---
 
@@ -789,6 +790,83 @@ complete response built from these diagrams. "I think we have almost all things 
   gate depends on whether the model reads code: §4.6 needed about forty file reads (§4.9).
 - **"Proceed directly to Phase 0c."** Not taken: the user holds it until more testing is done.
 
+### 4.14 More testing: a 21-line script and eleven services — 30 Oct
+
+The target picture made by hand for two subjects unlike Immich, kept in
+`docs/experiments/2026-10-30-more-subjects/`:
+
+- *small-script, explained* — https://claude.ai/artifact/VcavvuEhjE5EkXevpN97oz: one Python file of 21
+  lines that converts a CSV of amounts with rates from an exchange-rate API.
+- *Petclinic Microservices, explained* — https://claude.ai/artifact/GqeUAfZ9m2RB46BzXzCNU4: eleven
+  containers in one repository, three business services, a gateway, an AI assistant, six platform
+  services.
+
+**What held across all three subjects:**
+
+- **One page, one skeleton, at every size.** The thesis; C4 as far as the evidence goes; systems
+  when there is more than one; sequences; data; lifecycles where something changes state; the usage
+  view's faces; a professional's review; and what archdoc says today. Size changed which views
+  appear, never the standard.
+- **Bands carry the point of view.** They appeared on all three subjects: *now* and *later* on Immich's
+  containers; Accounts and access as a band in Immich's components; *the clinic* and *the platform*
+  in petclinic. It is the most reusable editorial device found so far.
+- **The review is where the judgement shows.** "What an architect would point out" came naturally on
+  every subject, and it is the part a developer who cannot keep up most needs. It mixes what the
+  code proves with questions the code cannot settle, marked as such.
+
+**From the script — the small end:**
+
+- **"Views left out, and why" is a view.** Listing containers, components, deployment, systems,
+  entities and lifecycle with one line each on why there is nothing to draw tells the reader they
+  have seen everything. It does for a small program what coverage does for a large one (§3.6).
+- **For a script, the usage view is its contract:** what you run, what you give it, what you get
+  back, what it touches, what it needs. That confirms §4.11's proposal for something without screens.
+- **Data flow, not an entity diagram.** A script that stores nothing has data moving through it: two
+  inputs joined on a currency code, one output.
+- **What it assumes is most of the value.** For 21 lines the architecture is obvious. What a
+  professional adds is what the code takes for granted: an argument is required, every currency must
+  be in the answer, there is no timeout, no key is sent. It also asks one question the code cannot
+  answer: which currency the results are in.
+- **C4 has no element for a file.** The script's input had to be drawn as a file outside C4's
+  vocabulary. archdoc's C4 needs a data-source element for programs whose world is files.
+- **The fact work is cheap:** the script's arguments, the files it opens, the columns it reads, what
+  it prints, whether a request has a timeout.
+
+**From petclinic — across services:**
+
+- **Systems span services, as §3.6 predicted.** *Owners and pets* is owned by customers-service, but
+  its main page is built by the gateway and borrows visits. *The assistant* lives in genai-service,
+  borrows from two services and writes to one.
+- **Components only where they are earned.** One container of eleven, the assistant, was large
+  enough for a component diagram. That is §2.6 of the vision applied per container.
+- **The C4 dynamic diagram suits the platform.** Sequences told the business flows; the dynamic
+  diagram told how a service finds its settings and its peers. Each form has its own job.
+- **A reference across databases is a finding archdoc can derive.** `visits.pet_id` is indexed but has
+  no foreign key, and `pets` lives in another service's database. A column named for a table in
+  another service, with no constraint, is a rule over facts archdoc already has.
+- **Operators are a face of their own.** The consoles (Eureka, Spring Boot Admin, Zipkin, Prometheus,
+  Grafana) are known images with known ports. The usage view gains a third kind of user beside
+  people using the product and clients calling its API.
+- **The review found what matters:** no sign-in anywhere while an AI can write to the records; the
+  assistant's vets come from a snapshot shipped in the service; one chat memory for everyone, a
+  question the code alone cannot settle; configuration that lives in another repository.
+
+**The most important finding of the round: two of archdoc's facts mislead.**
+
+- **A call that always happens is missing, silently.** genai-service calls customers-service on
+  every question about owners, but it finds the address at run time
+  (`discoveryClient.getInstances("customers-service")`). archdoc draws no arrow, and does not list
+  the call as unresolved either, so the gap is invisible. That breaks the promise of §3.1: what
+  archdoc cannot see, it says.
+- **A call that almost never happens is drawn.** genai-service → vets-service is cited at a real
+  line, but the line runs only when a file that ships with the service is missing. It is proven at
+  a line, yet it does not happen.
+
+"Proven at a line" says a call *exists*, not that it *runs*. Edges need a condition: **always**,
+**conditional** (inside a branch, with the condition cited), or **fallback**. Most of that is
+fact work, the branch around the call. Naming the condition in words is interpretation. → the
+engine's notes; §12, question 12.
+
 ---
 
 ## 5. The views
@@ -950,8 +1028,7 @@ order is the plan. Fact work and interpretation are listed separately so neither
   component level as areas, a C4 dynamic and a deployment diagram; systems up to full coverage, with
   coverage shown; and the usage view's other faces — the REST API as a client sees it, and the two
   command lines.
-- **More testing, by hand — next.** The user wants more testing before 0c (§4.13). The target
-  picture made for subjects unlike Immich:
+- **More testing, by hand. Done 30 Oct** (§4.14). The target picture made for subjects unlike Immich:
   - **spring-petclinic-microservices:** several services, Java and Spring, calls between services.
     It tests the landscape and systems that span services.
   - **A small subject** (`small-script` or `small-app`): no screens, a few files. It tests "no
@@ -1149,6 +1226,10 @@ about.
     what one sets off in another, and the systems map could draw those links.
 11. **Bands:** which areas are drawn as cross-cutting bands. §4.13 tried a numeric rule; it only finds
     candidates, and the rest is a classification. Is 70% the right threshold for a candidate?
+12. **Edges with conditions** (§4.14): should every call carry *always*, *conditional* or *fallback*,
+    and should a conditional call be drawn by default, or only when its condition holds?
+13. **The review as a view:** "what an architect would point out" appeared on every subject (§4.14).
+    Should it be a view of its own, beside Surprises (§5.3), or the place Surprises live?
 6. **The user's view:** what it should be is not settled. The user is unsure, and it must work for a
    backend service or a script as well as an app with screens. Proposed in §4.11: *how the thing is
    used, as whoever uses it sees it*, its form chosen by the kinds of entry points. And how far the

@@ -1,0 +1,206 @@
+<title>small-script, Explained</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--HEAD-->
+<style>
+.diagram .file { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
+.diagram .stage { fill: var(--card); stroke: var(--spine); stroke-width: 1.8; }
+.io { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 620px; }
+.io th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; padding: 0 14px 10px 0; border-bottom: 1px solid var(--line); }
+.io td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.io td:first-child { font-family: var(--display); font-size: 1.05rem; width: 22%; }
+.io td:last-child { width: 24%; }
+.skip { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.skip div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
+.skip b { font-family: var(--display); font-weight: 500; font-size: 1.05rem; }
+.skip span { font-size: 0.9rem; color: var(--muted); }
+.asks { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; max-width: 80ch; }
+.asks li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: baseline; }
+.asks li::before { content: "?"; font-family: var(--display); font-size: 1.3rem; color: var(--later); text-align: center; }
+.asks li.fails::before { content: "!"; }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">archdoc · the target picture, tested small · small-script · 30 Oct 2026</div>
+    <h1>small-script, explained</h1>
+    <p class="lede">The documentation archdoc should generate for a program of one file and 21 lines. It was made by hand, to test the goal's other end, "no matter the size". The bar is the same as for a system of fifteen parts: what a professional would tell you about it. Only the number of views changes.</p>
+    <p class="thesis">small-script is <em>a one-shot converter.</em> It reads a list of amounts from the CSV file you name, fetches exchange rates once, and prints each amount multiplied by the rate for its currency. It keeps nothing and writes no file. Everything it needs, it gets in one run.</p>
+    <nav class="toc" aria-label="Contents">
+      <div><h3>C4 documentation</h3><ol>
+        <li><a href="#context">What does it talk to?</a></li>
+        <li><a href="#skipped">Which views are left out, and why?</a></li>
+      </ol></div>
+      <div><h3>How it works</h3><ol start="3">
+        <li><a href="#usage">What do you give it, and what do you get back?</a></li>
+        <li><a href="#flow">How does the data move through it?</a></li>
+        <li><a href="#run">What happens in one run?</a></li>
+      </ol></div>
+      <div><h3>What to know before trusting it</h3><ol start="6">
+        <li><a href="#assumes">What does it assume?</a></li>
+        <li><a href="#compare">What archdoc says today</a></li>
+      </ol></div>
+    </nav>
+  </header>
+
+  <section id="context">
+    <span class="kicker">1 · System context</span>
+    <h2>What does it talk to?</h2>
+    <div class="walk">
+      <p>Three things, and only three. You run it in a terminal and read its answer there. It reads one file from your disk. And it makes one request to an exchange-rate service on the internet. Nothing else goes in or out.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 900 300" class="diagram" role="img" aria-label="C4 system context: you run small-script in a terminal and read its output; it reads amounts.csv from your disk and requests rates from api.exchangerate.host over HTTPS.">
+          <defs><marker id="sx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+          <circle cx="110" cy="110" r="18" class="c4p-head"/>
+          <rect x="30" y="124" width="160" height="72" rx="24" class="c4p"/>
+          <text x="110" y="152" class="c4-n">You</text><text x="110" y="170" class="c4-k">[Person, at a terminal]</text>
+          <rect x="350" y="110" width="200" height="96" rx="6" class="c4s"/>
+          <text x="450" y="142" class="c4-n" style="font-size:15px">small-script</text>
+          <text x="450" y="160" class="c4-k">[Software System: a Python script]</text>
+          <text x="450" y="184" class="c4-d">Converts a list of amounts</text>
+          <rect x="680" y="30" width="200" height="80" rx="6" class="c4x"/>
+          <text x="780" y="58" class="c4-n">Exchange-rate API</text><text x="780" y="74" class="c4-k">[Software System, external]</text>
+          <text x="780" y="94" class="c4-d">api.exchangerate.host</text>
+          <rect x="680" y="200" width="200" height="80" rx="6" class="file"/>
+          <text x="780" y="228" class="t">amounts.csv</text><text x="780" y="246" class="s">[File, on your disk]</text>
+          <text x="780" y="264" class="s">name, amount, currency</text>
+          <line x1="190" y1="150" x2="346" y2="150" class="ar" marker-end="url(#sx)"/>
+          <text x="268" y="140" class="lbl">Runs it, reads</text><text x="268" y="174" class="lbl">its printed lines</text>
+          <line x1="550" y1="140" x2="676" y2="84" class="ar" marker-end="url(#sx)"/>
+          <text x="612" y="96" class="lbl" text-anchor="end">Gets rates [HTTPS]</text>
+          <line x1="550" y1="180" x2="676" y2="232" class="ar" marker-end="url(#sx)"/>
+          <text x="612" y="226" class="lbl" text-anchor="end">Reads</text>
+        </svg>
+      </div>
+      <figcaption>C4 level 1. A file is not a system in C4's terms. It is drawn because it is half of what the script works on.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Run as <code>python report.py</code>: <span class="cite">report.py:20</span>; with a file: <span class="cite">README.md:6</span>, <span class="cite">report.py:15</span></li>
+      <li>Reads the file: <span class="cite">report.py:8-9</span></li>
+      <li>The API: <span class="cite">report.py:5, 12</span></li>
+      <li>Prints: <span class="cite">report.py:18</span></li>
+    </ul><p>archdoc has the person, the script and the API. The file and the terminal are read from the code, but not extracted yet.</p></details>
+  </section>
+
+  <section id="skipped">
+    <span class="kicker">2 · Views left out</span>
+    <h2>Which views are left out, and why?</h2>
+    <div class="walk">
+      <p>A professional would not draw these for a 21-line script, and neither does archdoc. Each one is left out because there is nothing for it to show. Saying so tells you that you have seen everything.</p>
+    </div>
+    <div class="skip">
+      <div><b>Containers</b><span>There is one: the script. A diagram of one box says nothing view 1 does not.</span></div>
+      <div><b>Components</b><span>One file of three functions: <code>load</code>, <code>rates</code>, <code>main</code>. View 5 shows how they connect.</span></div>
+      <div><b>Deployment</b><span>It runs wherever you run it. Nothing is installed, served or scheduled.</span></div>
+      <div><b>Systems</b><span>It has one purpose, so it is one system.</span></div>
+      <div><b>Entity-relationship</b><span>It stores nothing. The shape of its input is in view 3.</span></div>
+      <div><b>Lifecycle</b><span>Nothing it handles changes state. It reads, converts and prints.</span></div>
+    </div>
+  </section>
+
+  <div class="part"><span class="kicker">How it works</span><h2>The deeper views</h2></div>
+
+  <section id="usage">
+    <span class="kicker">3 · How it is used</span>
+    <h2>What do you give it, and what do you get back?</h2>
+    <div class="walk">
+      <p>For a script, the usage view is its contract: what goes in, what comes out, and what it touches on the way. This is what you would want to know before running it on your own file.</p>
+    </div>
+    <div class="tablewrap">
+      <table class="io">
+        <thead><tr><th></th><th>What</th><th>Where the code says so</th></tr></thead>
+        <tbody>
+          <tr><td>You run</td><td><code>python report.py amounts.csv</code>. The path to the file is the first argument, and it is required.</td><td><span class="cite">report.py:15, 20</span></td></tr>
+          <tr><td>You give it</td><td>A CSV file with a header row and three columns: <code>name</code>, <code>amount</code> (a number) and <code>currency</code> (a code such as EUR). Other columns are ignored.</td><td><span class="cite">report.py:9, 18</span></td></tr>
+          <tr><td>You get back</td><td>One printed line per row: the name, then the amount multiplied by the rate for its currency. No file is written.</td><td><span class="cite">report.py:17-18</span></td></tr>
+          <tr><td>It touches</td><td>One HTTPS request to <code>api.exchangerate.host/latest</code>, once per run, before any row is printed. It sends no key and names no base currency.</td><td><span class="cite">report.py:5, 12, 16</span></td></tr>
+          <tr><td>It needs</td><td>Python and the <code>requests</code> package. No manifest lists it, so you install it yourself.</td><td><span class="cite">report.py:3</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="flow">
+    <span class="kicker">4 · Data flow</span>
+    <h2>How does the data move through it?</h2>
+    <div class="walk">
+      <p>Two streams meet in the middle. Your rows come from the file; the rates come from the internet. Each row is joined to the rates by its currency code. The only thing that leaves is text on your screen.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 900 250" class="diagram" role="img" aria-label="Data flow: rows from amounts.csv and rates from the exchange-rate API are joined by currency code; each row's amount is multiplied by its rate and printed.">
+          <defs><marker id="sf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+          <text x="30" y="24" class="lane">IN</text><text x="420" y="24" class="lane">IN THE SCRIPT</text><text x="770" y="24" class="lane">OUT</text>
+          <rect x="30" y="40" width="170" height="70" rx="6" class="file"/>
+          <text x="115" y="68" class="t">amounts.csv</text><text x="115" y="88" class="s">name · amount · currency</text>
+          <rect x="30" y="150" width="170" height="70" rx="6" class="c4x"/>
+          <text x="115" y="178" class="c4-n">Exchange-rate API</text><text x="115" y="198" class="c4-d">rates: currency → rate</text>
+          <rect x="270" y="40" width="150" height="70" rx="6" class="stage"/>
+          <text x="345" y="68" class="t">load</text><text x="345" y="88" class="s">every row, as text</text>
+          <rect x="270" y="150" width="150" height="70" rx="6" class="stage"/>
+          <text x="345" y="178" class="t">rates</text><text x="345" y="198" class="s">only the rates part</text>
+          <rect x="500" y="95" width="200" height="70" rx="6" class="stage"/>
+          <text x="600" y="123" class="t">convert</text><text x="600" y="143" class="s">amount × rate[currency]</text>
+          <rect x="770" y="95" width="110" height="70" rx="6" class="file"/>
+          <text x="825" y="123" class="t">Your screen</text><text x="825" y="143" class="s">name, number</text>
+          <line x1="200" y1="75" x2="266" y2="75" class="ar" marker-end="url(#sf)"/>
+          <line x1="200" y1="185" x2="266" y2="185" class="ar" marker-end="url(#sf)"/>
+          <line x1="420" y1="75" x2="496" y2="115" class="ar" marker-end="url(#sf)"/>
+          <text x="470" y="80" class="lbl">rows</text>
+          <line x1="420" y1="185" x2="496" y2="145" class="ar" marker-end="url(#sf)"/>
+          <text x="470" y="192" class="lbl">rates</text>
+          <line x1="700" y1="130" x2="766" y2="130" class="ar" marker-end="url(#sf)"/>
+          <text x="733" y="120" class="lbl">print</text>
+        </svg>
+      </div>
+      <figcaption>The join on the currency code is where it can fail: a code the API does not know stops the run (view 6).</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li><code>load</code>: <span class="cite">report.py:7-9</span>; <code>rates</code>: <span class="cite">report.py:11-12</span>; the conversion and print: <span class="cite">report.py:18</span></li>
+    </ul><p>archdoc knows the three functions and the call to the API. What flows between them is read from the code, not extracted.</p></details>
+  </section>
+
+  <section id="run">
+    <span class="kicker">5 · Sequence</span>
+    <h2>What happens in one run?</h2>
+    <div class="walk">
+      <p>All the rows are read before anything is fetched (2, 3). The rates are fetched once for the whole file, not once per row (4, 5). Then the rows are printed in the file's order (6). If the request fails, nothing is printed at all.</p>
+    </div>
+    <figure>
+      <div class="frame"><!--SEQ_RUN--></div>
+    </figure>
+    <details><summary>Evidence</summary><ol>
+      <li><span class="cite">report.py:20-21</span></li><li><span class="cite">report.py:15, 8-9</span></li><li>—</li>
+      <li><span class="cite">report.py:16, 12</span></li><li>—</li><li><span class="cite">report.py:17-18</span></li>
+    </ol></details>
+  </section>
+
+  <div class="part"><span class="kicker">What to know before trusting it</span><h2>A professional's review</h2><p class="col">For a small program, this is most of an architect's value: what the code takes for granted. Each point is read from the code. The marked ones are questions the code cannot answer for you.</p></div>
+
+  <section id="assumes">
+    <span class="kicker">6 · What it assumes</span>
+    <h2>What does it assume?</h2>
+    <ul class="asks">
+      <li class="fails"><span><b>That you name a file.</b> Run it without one and it stops with an error, not a message. <span class="cite">report.py:15</span></span></li>
+      <li class="fails"><span><b>That every currency in the file is in the API's answer.</b> One unknown code, or a typo like "EURO", stops the run partway through, after printing the rows before it. <span class="cite">report.py:18</span></span></li>
+      <li class="fails"><span><b>That every amount is a number.</b> An empty cell or "1,200" stops it the same way. <span class="cite">report.py:18</span></span></li>
+      <li class="fails"><span><b>That the request succeeds, and in time.</b> There is no timeout, no retry and no check of the answer. A slow service makes the script wait; a failed one ends it. <span class="cite">report.py:12</span></span></li>
+      <li><span><b>That the service answers without a key.</b> The script sends none. Whether api.exchangerate.host still allows that is outside the code, and worth checking before relying on it. <span class="cite">report.py:5, 12</span></span></li>
+      <li><span><b>Which currency the results are in.</b> The code never names a base currency. It multiplies each amount by the rate for the row's own currency. If the rates are quoted per unit of a base currency, as exchange-rate services usually are, that converts <i>from</i> the base <i>into</i> the row's currency, not the other way round. So "900 EUR" and "40 GBP" may not come out in one common currency. Whether that is what was meant, the code does not say. <span class="cite">report.py:18</span></span></li>
+    </ul>
+  </section>
+
+  <section id="compare">
+    <span class="kicker">7 · Against today</span>
+    <h2>What archdoc says today</h2>
+    <div class="walk">
+      <p>archdoc's current page for this script is correct, and it says: "small-script is a tool you run: 1 file, 21 lines of Python. You run <code>python report.py</code>. It calls api.exchangerate.host over https." Everything else on this page is missing from it: the file and its columns, what is printed, the order of the run, and every assumption in view 6.</p>
+      <p>Most of the gap is fact work, and none of it is hard: the script's arguments, the files it opens, the columns it reads, what it prints, and whether a request has a timeout. Only the thesis, the walkthroughs and the last two questions in view 6 are interpretation.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Made by hand by Claude on 30 Oct 2026, from <code>small-script</code> (<code>report.py</code>, 21 lines) and archdoc's <code>model.json</code> for it. The sequence is drawn by the same generator as the Immich page's. Part of archdoc's <code>diagrams-proposal.md</code>, phase 0, "more testing".</p>
+  </footer>
+</main>
