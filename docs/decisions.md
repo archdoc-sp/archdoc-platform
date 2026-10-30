@@ -200,3 +200,47 @@ shows what label and explain would send and cost — a dry run of the same pipel
 (`GenerateOptions.DryRun`) — and the run sends no more requests, and costs no more than a quarter
 over, what was agreed to. On the platform it stays off until the security analysis.
 → engine `71a5c26`: `../archdoc/internal/serve/update.go`; `../archdoc/server`; `../archdoc/web/app/src/shell/Update.tsx`
+
+**2026-10-30 — Who archdoc is for: people who want to understand what an AI built**
+The user's goal, in their words: someone who develops using AI can understand what the AI created, at
+a professional level, whether it is a big multi-repository project or a simple script. The reader is
+defined by that one job, not by a persona — it covers the person who directed an AI and never typed
+the code, and the developer who knew every line and can no longer keep up. They have some technical
+skill; their limit is time, not skill. Two moments: catching up and keeping up. Widens hosted
+proposal §8.6; narrows the engine's `vision.md` §1.2 (no longer designed for a reader with no
+technical knowledge) — that document is amended when the proposal is agreed.
+→ `docs/diagrams-proposal.md` §1.1
+
+**2026-10-30 — C4 stays the core; every other diagram goes deeper beneath it**
+High-quality, industry-standard C4 — landscape, context, containers, components, dynamic,
+deployment — in C4's own notation, is a core feature. Every other view explains in more depth what
+C4 describes: how a section of the project works, what happens between two parts in order, how data
+travels between entities, what states things move through, and how the user interacts — what the
+user is seeing, not a click-by-click tutorial. Archify's catalogue (its gallery: workflow,
+architecture, sequence, data flow, lifecycle, entity-relationship) is the reference for those views;
+the sequence diagram is the most significant one missing today. *Clarified the same day:* "deeper"
+is in understanding, not in navigation — C4 must be offered as the professional documentation, and
+nothing requires a C4 box to open another diagram inside it; whether the families are mixed or kept in
+sections of their own is left open. *And:* C4 at the core means every C4 diagram the evidence
+supports — context, containers, components (grouped into areas when there are too many), dynamic,
+deployment, and the landscape when there are several repositories; the code level is left to the code.
+→ `docs/diagrams-proposal.md` §1.2, §5, §6
+
+**2026-10-30 — The deeper views describe systems, not only the whole project**
+A system is a slice of the program that exists for one purpose and uses parts of other systems —
+in Immich, People and faces runs through pages, routes, jobs, machine learning, its own tables and
+borrowed ones. The deeper views are drawn for each system as well as for the whole, with a systems
+map beside them. Proposed, not decided: the model chooses a system's purpose and entry points, and
+archdoc traces everything they reach, sorted into own, borrowed and plumbing — tried on Immich's nine.
+→ `docs/diagrams-proposal.md` §1.3, §3.6, §4.8
+
+**2026-10-30 — Diagrams that explain: architect-level interpretation over checked facts**
+archdoc's output was correct and of little value to read: an index, drawn at the code's own
+granularity. Direction agreed: the model does what an architect does — a thesis, the main path,
+concepts, forces — and every interpretation rests on facts archdoc checks, marked as interpretation.
+Tried by hand on Immich (29 Oct): 43 claims — 13 already proven, 1 derived, 16 true at a line archdoc
+does not yet read, 13 inferred, each resting on checkable ones. The user judged it the right kind of
+documentation, asked for more description around each diagram, and found the concept graph hard to
+read. Evidence stays as the app already shows it: the citation one step behind, the truth-state
+legend. The interpretation layer itself is decided after the model experiment (proposal phase 0c).
+→ `docs/diagrams-proposal.md` §3, §4.6, §4.7; `docs/experiments/2026-10-29-immich-architect/`

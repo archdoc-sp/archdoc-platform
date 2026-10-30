@@ -1,0 +1,501 @@
+{
+ "areas": {
+  "Library and media": [
+   "asset",
+   "media",
+   "metadata",
+   "storage",
+   "move",
+   "stack",
+   "trash",
+   "timeline",
+   "view",
+   "download",
+   "map",
+   "transcoding",
+   "hls",
+   "video-stream",
+   "duplicate"
+  ],
+  "People and faces": [
+   "person",
+   "face",
+   "cluster-group"
+  ],
+  "Search": [
+   "search",
+   "smart-info",
+   "ocr"
+  ],
+  "Albums and sharing": [
+   "album",
+   "shared-link",
+   "partner",
+   "activity"
+  ],
+  "Tags and memories": [
+   "tag",
+   "memory"
+  ],
+  "Accounts and access": [
+   "auth",
+   "user",
+   "session",
+   "api-key",
+   "oauth",
+   "access"
+  ],
+  "Mobile sync": [
+   "sync"
+  ],
+  "External libraries": [
+   "library"
+  ],
+  "Workflows and plugins": [
+   "workflow",
+   "plugin"
+  ],
+  "Notifications": [
+   "notification",
+   "email",
+   "emails"
+  ],
+  "Administration and upkeep": [
+   "server",
+   "system-config",
+   "system-metadata",
+   "queue",
+   "maintenance",
+   "integrity",
+   "version",
+   "license",
+   "cli",
+   "commands"
+  ],
+  "Plumbing": [
+   "job",
+   "event",
+   "websocket",
+   "crypto",
+   "database",
+   "logging",
+   "config",
+   "cron",
+   "process",
+   "app",
+   "machine-learning",
+   "telemetry",
+   "middleware",
+   "cores",
+   "utils",
+   "schema",
+   "repositories",
+   "services",
+   "controllers",
+   "dtos",
+   "base",
+   "bin",
+   "workers",
+   "api",
+   "src"
+  ]
+ },
+ "size": {
+  "Accounts and access": 6,
+  "Albums and sharing": 4,
+  "Plumbing": 24,
+  "Library and media": 15,
+  "Administration and upkeep": 10,
+  "People and faces": 3,
+  "Notifications": 3,
+  "External libraries": 1,
+  "Tags and memories": 2,
+  "Search": 3,
+  "Workflows and plugins": 2,
+  "Mobile sync": 1
+ },
+ "uses": [
+  [
+   "Plumbing",
+   "Library and media",
+   59
+  ],
+  [
+   "Plumbing",
+   "Administration and upkeep",
+   35
+  ],
+  [
+   "Plumbing",
+   "Accounts and access",
+   34
+  ],
+  [
+   "Plumbing",
+   "Albums and sharing",
+   22
+  ],
+  [
+   "Library and media",
+   "Accounts and access",
+   12
+  ],
+  [
+   "Plumbing",
+   "People and faces",
+   12
+  ],
+  [
+   "Plumbing",
+   "Tags and memories",
+   11
+  ],
+  [
+   "Plumbing",
+   "Search",
+   11
+  ],
+  [
+   "Plumbing",
+   "Workflows and plugins",
+   11
+  ],
+  [
+   "Albums and sharing",
+   "Accounts and access",
+   8
+  ],
+  [
+   "Plumbing",
+   "Notifications",
+   8
+  ],
+  [
+   "Plumbing",
+   "Mobile sync",
+   8
+  ],
+  [
+   "Administration and upkeep",
+   "Accounts and access",
+   7
+  ],
+  [
+   "Plumbing",
+   "External libraries",
+   5
+  ],
+  [
+   "People and faces",
+   "Accounts and access",
+   5
+  ],
+  [
+   "Albums and sharing",
+   "Library and media",
+   4
+  ],
+  [
+   "Administration and upkeep",
+   "Library and media",
+   4
+  ],
+  [
+   "Tags and memories",
+   "Accounts and access",
+   4
+  ],
+  [
+   "Albums and sharing",
+   "Notifications",
+   2
+  ],
+  [
+   "Library and media",
+   "External libraries",
+   2
+  ],
+  [
+   "Library and media",
+   "Search",
+   2
+  ],
+  [
+   "Library and media",
+   "People and faces",
+   2
+  ],
+  [
+   "Notifications",
+   "Albums and sharing",
+   2
+  ],
+  [
+   "Library and media",
+   "Administration and upkeep",
+   2
+  ],
+  [
+   "Tags and memories",
+   "Library and media",
+   2
+  ],
+  [
+   "Notifications",
+   "Accounts and access",
+   2
+  ],
+  [
+   "Search",
+   "Library and media",
+   2
+  ],
+  [
+   "Mobile sync",
+   "Accounts and access",
+   2
+  ],
+  [
+   "Workflows and plugins",
+   "Accounts and access",
+   2
+  ],
+  [
+   "Library and media",
+   "Tags and memories",
+   1
+  ],
+  [
+   "People and faces",
+   "Albums and sharing",
+   1
+  ],
+  [
+   "External libraries",
+   "Library and media",
+   1
+  ],
+  [
+   "External libraries",
+   "Accounts and access",
+   1
+  ],
+  [
+   "Administration and upkeep",
+   "Notifications",
+   1
+  ],
+  [
+   "Notifications",
+   "Library and media",
+   1
+  ],
+  [
+   "People and faces",
+   "Library and media",
+   1
+  ],
+  [
+   "Search",
+   "Albums and sharing",
+   1
+  ],
+  [
+   "Search",
+   "Accounts and access",
+   1
+  ],
+  [
+   "Search",
+   "People and faces",
+   1
+  ],
+  [
+   "Accounts and access",
+   "Library and media",
+   1
+  ],
+  [
+   "Accounts and access",
+   "People and faces",
+   1
+  ],
+  [
+   "Accounts and access",
+   "Administration and upkeep",
+   1
+  ],
+  [
+   "Workflows and plugins",
+   "Albums and sharing",
+   1
+  ],
+  [
+   "Workflows and plugins",
+   "Library and media",
+   1
+  ],
+  [
+   "Workflows and plugins",
+   "Tags and memories",
+   1
+  ]
+ ],
+ "plumb": {
+  "Accounts and access": 26,
+  "Albums and sharing": 16,
+  "Library and media": 70,
+  "Administration and upkeep": 43,
+  "People and faces": 12,
+  "Notifications": 8,
+  "External libraries": 6,
+  "Tags and memories": 9,
+  "Search": 13,
+  "Workflows and plugins": 11,
+  "Mobile sync": 5
+ },
+ "tables": {
+  "Accounts and access": [
+   "activity",
+   "album",
+   "api_key",
+   "asset",
+   "asset_face",
+   "asset_file",
+   "cluster_group_request",
+   "memory",
+   "notification",
+   "partner",
+   "person",
+   "session",
+   "session_sync_checkpoint",
+   "shared_link",
+   "stack",
+   "tag",
+   "user",
+   "user_metadata",
+   "workflow"
+  ],
+  "Albums and sharing": [
+   "activity",
+   "album",
+   "album_asset",
+   "album_user",
+   "asset",
+   "asset_exif",
+   "partner",
+   "shared_link",
+   "shared_link_asset",
+   "user"
+  ],
+  "Library and media": [
+   "agg",
+   "album_asset",
+   "asset",
+   "asset_audio",
+   "asset_edit",
+   "asset_exif",
+   "asset_file",
+   "asset_job_status",
+   "asset_keyframe",
+   "asset_metadata",
+   "asset_video",
+   "cte",
+   "duplicates",
+   "geodata_places",
+   "move_history",
+   "naturalearth_countries",
+   "res",
+   "smart_search",
+   "stack",
+   "tag",
+   "today",
+   "video_stream_segment",
+   "video_stream_session",
+   "video_stream_variant"
+  ],
+  "People and faces": [
+   "asset",
+   "asset_face",
+   "asset_job_status",
+   "cluster_group",
+   "cluster_group_request",
+   "face_search",
+   "mapping",
+   "person",
+   "person_group",
+   "shared",
+   "user"
+  ],
+  "Plumbing": [
+   "album",
+   "album_asset",
+   "album_user",
+   "asset",
+   "asset_edit",
+   "asset_face",
+   "asset_file",
+   "asset_ocr",
+   "kysely_migrations",
+   "library",
+   "ocr_search",
+   "person",
+   "tag",
+   "tag_asset",
+   "tag_closure",
+   "user"
+  ],
+  "Administration and upkeep": [
+   "asset",
+   "asset_file",
+   "integrity_report",
+   "person",
+   "system_metadata",
+   "version_history"
+  ],
+  "External libraries": [
+   "asset",
+   "library"
+  ],
+  "Tags and memories": [
+   "asset",
+   "asset_face",
+   "memory",
+   "memory_asset",
+   "tag",
+   "tag_asset",
+   "tag_closure"
+  ],
+  "Notifications": [
+   "notification"
+  ],
+  "Search": [
+   "asset",
+   "asset_exif",
+   "asset_face",
+   "asset_ocr",
+   "cte",
+   "geodata_places",
+   "ocr_search",
+   "person",
+   "smart_search",
+   "user"
+  ],
+  "Workflows and plugins": [
+   "asset",
+   "asset_exif",
+   "plugin",
+   "plugin_method",
+   "workflow",
+   "workflow_log",
+   "workflow_step"
+  ],
+  "Mobile sync": [
+   "album_user",
+   "asset",
+   "memory",
+   "partner",
+   "session_sync_checkpoint"
+  ]
+ }
+}

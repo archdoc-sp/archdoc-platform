@@ -1,0 +1,1065 @@
+<title>Immich, Explained</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Spectral:ital,wght@0,500;1,400;1,500&display=swap">
+<style>
+/* Layout: a documentation page. One reading column; each view is a question, a walkthrough, a figure, and its evidence folded away. */
+:root {
+  --paper: #f5f6f4;
+  --card: #ffffff;
+  --ink: #1b2229;
+  --muted: #5d6772;
+  --line: #d3d8dc;
+  --spine: #0d6b73;
+  --later: #a25a00;
+  --wait: #7b4aa8;
+  --c4-person: #08427b;
+  --c4-system: #1168bd;
+  --c4-container: #438dd5;
+  --c4-external: #8a9099;
+  --on-fill: #ffffff;
+  --band-now: rgba(13, 107, 115, 0.06);
+  --band-later: rgba(162, 90, 0, 0.07);
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121619; --card: #1a2024; --ink: #e4e8eb; --muted: #9aa5ae; --line: #2d353b;
+    --spine: #4cb7bf; --later: #e09a45; --wait: #b48ce6;
+    --c4-person: #1d5d96; --c4-system: #2a78c2; --c4-container: #3f7fb8; --c4-external: #5d646d; --on-fill: #ffffff;
+    --band-now: rgba(76, 183, 191, 0.07); --band-later: rgba(224, 154, 69, 0.08);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121619; --card: #1a2024; --ink: #e4e8eb; --muted: #9aa5ae; --line: #2d353b;
+  --spine: #4cb7bf; --later: #e09a45; --wait: #b48ce6;
+  --c4-person: #1d5d96; --c4-system: #2a78c2; --c4-container: #3f7fb8; --c4-external: #5d646d; --on-fill: #ffffff;
+  --band-now: rgba(76, 183, 191, 0.07); --band-later: rgba(224, 154, 69, 0.08);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+}
+main { max-width: 1060px; margin: 0 auto; display: grid; gap: 72px; }
+.col { max-width: 70ch; }
+h1, h2 { font-family: var(--display); font-weight: 500; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.3rem); line-height: 1.06; }
+h2 { font-size: 1.7rem; line-height: 1.2; }
+h3 { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; margin: 0; }
+p { margin: 0; }
+section { display: grid; gap: 18px; }
+.eyebrow { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); letter-spacing: 0.02em; }
+.lede { font-size: 1.06rem; color: var(--muted); max-width: 70ch; }
+code, .cite { font-family: var(--mono); font-size: 0.8em; }
+.cite { color: var(--muted); }
+.kicker { font-family: var(--mono); font-size: 0.72rem; color: var(--spine); letter-spacing: 0.06em; text-transform: uppercase; }
+header { display: grid; gap: 18px; }
+
+.thesis {
+  font-family: var(--display); font-size: clamp(1.22rem, 2.5vw, 1.55rem); line-height: 1.45;
+  border-left: 3px solid var(--spine); padding: 4px 0 4px 24px; max-width: 62ch;
+}
+.thesis em { font-style: italic; color: var(--spine); }
+
+.toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px 28px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 18px; }
+.toc div { display: grid; gap: 6px; align-content: start; }
+.toc ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 0.93rem; }
+.toc a { color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
+.toc a:hover { text-decoration-color: var(--spine); }
+
+.part { display: grid; gap: 8px; border-top: 2px solid var(--ink); padding-top: 14px; }
+.part h2 { font-size: 2rem; }
+
+.walk { display: grid; gap: 10px; max-width: 70ch; }
+.walk p { font-size: 1rem; }
+.notice { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+
+figure { margin: 0; display: grid; gap: 10px; }
+.frame { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; overflow-x: auto; }
+.diagram { display: block; width: 100%; height: auto; min-width: 780px; font-family: var(--body); }
+figcaption { font-size: 0.88rem; color: var(--muted); max-width: 80ch; }
+
+details { border-top: 1px solid var(--line); padding-top: 10px; max-width: 80ch; }
+summary { cursor: pointer; font-size: 0.86rem; color: var(--muted); font-weight: 500; }
+summary:focus-visible { outline: 2px solid var(--spine); outline-offset: 3px; }
+details ul, details ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 0.88rem; }
+details p { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+
+/* shared diagram text */
+.diagram text { fill: var(--ink); font-size: 12.5px; }
+.diagram .t { font-weight: 600; font-size: 13.5px; text-anchor: middle; }
+.diagram .s { fill: var(--muted); font-size: 11.5px; text-anchor: middle; }
+.diagram .lbl { fill: var(--muted); font-size: 11.5px; text-anchor: middle; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.diagram .lane { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.diagram .note { fill: var(--muted); font-size: 11.5px; font-style: italic; }
+.diagram .arrowhead { fill: var(--ink); }
+.diagram .openhead { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.diagram .ar { stroke: var(--ink); stroke-width: 1.4; fill: none; }
+.diagram .ar.wait { stroke: var(--wait); stroke-dasharray: 6 4; stroke-width: 1.8; }
+.diagram .lbl.wait { fill: var(--wait); font-weight: 500; }
+.diagram .arrowhead.wait { fill: var(--wait); }
+.diagram .band-now { fill: var(--band-now); }
+.diagram .band-later { fill: var(--band-later); }
+
+/* C4 */
+.diagram .c4p, .diagram .c4p-head { fill: var(--c4-person); }
+.diagram .c4s { fill: var(--c4-system); }
+.diagram .c4c { fill: var(--c4-container); }
+.diagram .c4x { fill: var(--c4-external); }
+.diagram .c4-n { fill: var(--on-fill); font-weight: 600; font-size: 13.5px; text-anchor: middle; }
+.diagram .c4-k { fill: var(--on-fill); font-size: 10.5px; text-anchor: middle; opacity: 0.88; }
+.diagram .c4-d { fill: var(--on-fill); font-size: 11px; text-anchor: middle; }
+.diagram .c4-boundary { fill: none; stroke: var(--muted); stroke-dasharray: 7 5; stroke-width: 1.2; }
+.diagram .c4-bl { font-size: 12px; font-weight: 600; fill: var(--muted); }
+.diagram .c4-bk { font-size: 10.5px; fill: var(--muted); }
+
+/* sequences, generated */
+.diagram .head { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
+.diagram .lifeline { stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1; }
+.diagram .msg { stroke: var(--ink); stroke-width: 1.3; fill: none; }
+.diagram .msg.async { stroke: var(--later); }
+.diagram .msg.ret { stroke-dasharray: 5 4; stroke: var(--muted); }
+.diagram .msg-t { font-size: 12px; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.diagram .frag { fill: none; stroke: var(--muted); stroke-width: 1; }
+.diagram .frag-tab { fill: var(--paper); stroke: var(--muted); stroke-width: 1; }
+.diagram .frag-kind { font-family: var(--mono); font-size: 11px; font-weight: 500; }
+.diagram .frag-else { stroke: var(--muted); stroke-dasharray: 6 4; }
+.diagram .guard { font-size: 11.5px; font-style: italic; fill: var(--muted); }
+
+/* entity diagram, generated */
+.diagram .ent { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
+.diagram .ent.hub { stroke: var(--spine); stroke-width: 2.2; }
+.diagram .ent-rule { stroke: var(--line); }
+.diagram .rel { stroke: var(--muted); stroke-width: 1.3; }
+.diagram .cf { stroke: var(--ink); stroke-width: 1.4; }
+.diagram .cf-o { fill: var(--card); stroke: var(--ink); stroke-width: 1.3; }
+.diagram .rel-t { font-size: 11.5px; fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+
+/* the system in depth */
+.diagram .own { fill: var(--card); stroke: var(--spine); stroke-width: 2; }
+.diagram .borrowed { fill: var(--card); stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 6 4; }
+.diagram .shared { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
+
+/* the systems map */
+.tablewrap { overflow-x: auto; }
+.sysmap { border-collapse: collapse; min-width: 860px; font-size: 0.9rem; }
+.sysmap th, .sysmap td { border-bottom: 1px solid var(--line); }
+.sysmap th[scope="row"] { text-align: left; font-weight: 400; padding: 10px 16px 10px 0; min-width: 300px; }
+.sysmap .sn { display: grid; gap: 1px; }
+.sysmap .sn span { color: var(--muted); font-size: 0.84rem; }
+.sysmap .sn small { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.sysmap .grp { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; text-align: left; padding: 0 0 6px 6px; border-bottom: none; }
+.sysmap .v { height: 118px; vertical-align: bottom; padding: 0 0 8px; width: 38px; }
+.sysmap .v span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 0.78rem; font-weight: 500; white-space: nowrap; }
+.sysmap .c { text-align: center; width: 38px; }
+.sysmap td.c:nth-child(6) { border-right: 1px solid var(--line); }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); vertical-align: middle; }
+.dot.own { background: var(--spine); width: 13px; height: 13px; }
+.dot.borrowed { background: transparent; border: 1.5px solid var(--muted); }
+.mapkey { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.86rem; color: var(--muted); }
+.mapkey span { display: inline-flex; align-items: center; gap: 8px; }
+
+/* the user's view */
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.screen { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.screen .bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+.screen .bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block; }
+.screen .body { padding: 12px 14px 14px; display: grid; gap: 8px; align-content: start; }
+.screen h4 { margin: 0; font-family: var(--display); font-weight: 500; font-size: 1.2rem; }
+.screen p { font-size: 0.92rem; }
+.screen dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 0.8rem; }
+.screen dt { color: var(--muted); }
+.screen dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.chip { font-family: var(--mono); font-size: 0.72rem; }
+.sys { color: var(--spine); font-weight: 500; }
+
+.forces { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 640px; }
+.forces th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; padding: 0 14px 10px 0; border-bottom: 1px solid var(--line); }
+.forces td { padding: 13px 14px 13px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.forces td:first-child { font-family: var(--display); font-size: 1.04rem; width: 40%; }
+
+footer { font-size: 0.85rem; color: var(--muted); max-width: 80ch; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 8px; }
+
+
+/* round two: components, deployment, coverage, the API, the command lines */
+.diagram text[text-anchor="start"] { text-anchor: start; }
+.diagram text[text-anchor="end"] { text-anchor: end; }
+:root { --c4-component: #85bbf0; --on-component: #0b2540; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c4-component: #4f86b8; --on-component: #ffffff; } }
+:root[data-theme="dark"] { --c4-component: #4f86b8; --on-component: #ffffff; }
+.diagram .c4cmp { fill: var(--c4-component); }
+.diagram .c4cmp.hub { stroke: var(--spine); stroke-width: 2.4; }
+.diagram .c4cmp.band { fill-opacity: 0.55; }
+.diagram .c4cmp.plumb { fill-opacity: 0.3; }
+.diagram .cmp-n { fill: var(--on-component); font-weight: 600; font-size: 13.5px; text-anchor: middle; }
+.diagram .cmp-k { fill: var(--on-component); font-size: 10.5px; text-anchor: middle; opacity: 0.85; font-weight: 400; }
+.diagram .cmp-d { fill: var(--on-component); font-size: 11px; text-anchor: middle; }
+.diagram .c4cmp.band ~ text, .diagram .c4cmp.plumb ~ text { }
+.diagram .node { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.diagram .node.host { stroke-width: 1.6; }
+.diagram .node.inner { stroke: var(--muted); stroke-dasharray: 2 0; }
+.diagram .node.disk { stroke: var(--muted); stroke-dasharray: 6 4; }
+.diagram .vol { fill: var(--card); stroke: var(--ink); stroke-width: 1.1; }
+.diagram .mount { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 4 4; }
+.diagram .ar.later { stroke: var(--later); }
+.diagram .arrowhead.later { fill: var(--later); }
+.covs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; max-width: 900px; }
+.cov { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; }
+.cov-n { font-family: var(--display); font-size: 1.5rem; font-variant-numeric: tabular-nums; grid-row: span 2; }
+.cov-n small { font-family: var(--body); font-size: 0.8rem; color: var(--muted); }
+.cov-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.cov-bar i { display: block; height: 100%; background: var(--spine); }
+.cov-l { font-size: 0.82rem; color: var(--muted); }
+.cov-note { font-size: 0.9rem; color: var(--muted); }
+.face-h { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink); font-size: 0.8rem; }
+.caps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.capg { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; }
+.capg h5 { margin: 0; font-family: var(--display); font-weight: 500; font-size: 1.1rem; display: flex; justify-content: space-between; gap: 8px; }
+.capg h5 span { font-family: var(--mono); font-size: 0.8rem; color: var(--spine); }
+.capg p { font-size: 0.85rem; color: var(--ink); }
+.capg p span { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+.cmds { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.cmds > div { min-width: 0; display: grid; gap: 8px; align-content: start; }
+.cmds h4 { margin: 0; font-weight: 600; font-size: 1rem; display: grid; gap: 2px; }
+.cmds h4 span { font-weight: 400; font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.cmdt { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.cmdt td { border-bottom: 1px solid var(--line); padding: 7px 10px 7px 0; vertical-align: top; }
+.cmdt td:first-child { white-space: nowrap; }
+
+@media (max-width: 560px) { main { gap: 56px; } .cmdt td:first-child { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">archdoc · the target picture (phase 0b, second round) · Immich at commit cbf5d83 · 30 Oct 2026</div>
+    <h1>Immich, explained</h1>
+    <p class="lede">The architecture documentation archdoc should generate for Immich. It was made by hand, from Immich's code and archdoc's facts, as the picture to build towards. It has two parts: the C4 diagrams, which are the professional documentation, every one the evidence supports; and deeper views that explain how the whole project, and each of its systems, works and is used. Every view answers one question. Its evidence is folded underneath.</p>
+    <p class="thesis">Immich is <em>an ingestion pipeline with a gallery on top.</em> An upload is accepted fast and cheaply: checked, recorded, queued. Everything that makes a photo useful happens later, in a fixed order of background jobs, and the heavy part is handed to a separate machine-learning service. Two things carry the weight, <em>assets</em> and <em>users</em>. And the phone keeps its own copy of your library.</p>
+    <nav class="toc" aria-label="Contents">
+      <div><h3>C4 documentation</h3><ol>
+        <li><a href="#context">Who uses Immich, and what does it depend on?</a></li>
+        <li><a href="#containers">What runs, and what talks to what?</a></li>
+        <li><a href="#components">What is the server made of?</a></li>
+        <li><a href="#dynamic">How does an upload travel through the containers?</a></li>
+        <li><a href="#deployment">Where does it run?</a></li>
+      </ol></div>
+      <div><h3>How the whole works</h3><ol start="6">
+        <li><a href="#systems">What is Immich made of, by purpose?</a></li>
+        <li><a href="#upload">What happens when you upload a photo?</a></li>
+        <li><a href="#pipeline">What happens after the upload?</a></li>
+        <li><a href="#search">How does a smart search find a photo?</a></li>
+        <li><a href="#data">What does Immich hold?</a></li>
+        <li><a href="#life">What does an asset go through?</a></li>
+        <li><a href="#usage">How is Immich used, and what does each user see?</a></li>
+      </ol></div>
+      <div><h3>One system in depth</h3><ol start="13">
+        <li><a href="#people">How do People and faces work?</a></li>
+        <li><a href="#face">How does a face become a person?</a></li>
+      </ol>
+      <h3 style="margin-top:10px">And</h3><ol start="15">
+        <li><a href="#why">Why is it built this way?</a></li>
+      </ol></div>
+    </nav>
+  </header>
+
+  <!-- ============================== C4 ============================== -->
+  <div class="part"><span class="kicker">Part one</span><h2>C4 documentation</h2><p class="col">Every C4 diagram the evidence supports, in the C4 model's notation: the context, the containers, the components, one dynamic view and the deployment. Blue boxes belong to Immich, and grey boxes are outside it. Every arrow says what flows and how. C4's code level is left to the code itself.</p></div>
+
+  <section id="context">
+    <span class="kicker">1 · System context</span>
+    <h2>Who uses Immich, and what does it depend on?</h2>
+    <div class="walk">
+      <p>Immich is one system, used by the people whose photos it holds. Start at the top: a photo owner uses it to back up, browse, search and share, and an administrator runs it for everyone.</p>
+      <p>Then look around it. Immich depends on very little outside itself. Sign-in can be handed to your own identity provider, and email can go through your own mail server. It downloads its machine-learning models, loads map tiles from Immich's own tile server, and checks for new releases. None of these receives the photos themselves.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 980 600" class="diagram" role="img" aria-label="C4 system context: a photo owner and an administrator use Immich. Immich signs users in with an OpenID Connect provider, sends email through an SMTP server, downloads models from the Hugging Face Hub, loads map tiles, checks for new releases and can export telemetry.">
+          <defs>
+            <marker id="cx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+          </defs>
+          <circle cx="330" cy="30" r="18" class="c4p-head"/>
+          <rect x="250" y="44" width="160" height="84" rx="24" class="c4p"/>
+          <text x="330" y="70" class="c4-n">Photo owner</text>
+          <text x="330" y="86" class="c4-k">[Person]</text>
+          <text x="330" y="104" class="c4-d">Backs up and enjoys</text>
+          <text x="330" y="118" class="c4-d">their photos and videos</text>
+          <circle cx="650" cy="30" r="18" class="c4p-head"/>
+          <rect x="570" y="44" width="160" height="84" rx="24" class="c4p"/>
+          <text x="650" y="70" class="c4-n">Administrator</text>
+          <text x="650" y="86" class="c4-k">[Person]</text>
+          <text x="650" y="104" class="c4-d">Runs the server</text>
+          <text x="650" y="118" class="c4-d">for everyone</text>
+
+          <rect x="355" y="215" width="270" height="124" rx="6" class="c4s"/>
+          <text x="490" y="248" class="c4-n" style="font-size:16px">Immich</text>
+          <text x="490" y="266" class="c4-k">[Software System]</text>
+          <text x="490" y="290" class="c4-d">A self-hosted library for photos and</text>
+          <text x="490" y="306" class="c4-d">videos, with search, faces and sharing</text>
+
+          <rect x="30" y="200" width="200" height="84" rx="6" class="c4x"/>
+          <text x="130" y="228" class="c4-n">Identity provider</text>
+          <text x="130" y="245" class="c4-k">[Software System, external]</text>
+          <text x="130" y="266" class="c4-d">Your OpenID Connect sign-in</text>
+          <rect x="30" y="350" width="200" height="84" rx="6" class="c4x"/>
+          <text x="130" y="378" class="c4-n">Email server</text>
+          <text x="130" y="395" class="c4-k">[Software System, external]</text>
+          <text x="130" y="416" class="c4-d">Delivers invitations and notices</text>
+          <rect x="750" y="200" width="200" height="84" rx="6" class="c4x"/>
+          <text x="850" y="228" class="c4-n">Hugging Face Hub</text>
+          <text x="850" y="245" class="c4-k">[Software System, external]</text>
+          <text x="850" y="266" class="c4-d">Hosts the ML models</text>
+          <rect x="750" y="350" width="200" height="84" rx="6" class="c4x"/>
+          <text x="850" y="378" class="c4-n">Map tile server</text>
+          <text x="850" y="395" class="c4-k">[Software System, external]</text>
+          <text x="850" y="416" class="c4-d">tiles.immich.cloud</text>
+          <rect x="250" y="470" width="200" height="84" rx="6" class="c4x"/>
+          <text x="350" y="498" class="c4-n">Release feed</text>
+          <text x="350" y="515" class="c4-k">[Software System, external]</text>
+          <text x="350" y="536" class="c4-d">version.immich.cloud</text>
+          <rect x="530" y="470" width="200" height="84" rx="6" class="c4x"/>
+          <text x="630" y="498" class="c4-n">Telemetry collector</text>
+          <text x="630" y="515" class="c4-k">[Software System, external]</text>
+          <text x="630" y="536" class="c4-d">Optional, if you run one</text>
+
+          <line x1="345" y1="128" x2="440" y2="211" class="ar" marker-end="url(#cx)"/>
+          <text x="370" y="158" class="lbl" text-anchor="end">Backs up, browses,</text>
+          <text x="370" y="172" class="lbl" text-anchor="end">searches and shares</text>
+          <text x="370" y="186" class="lbl" text-anchor="end">[web, mobile, CLI]</text>
+          <line x1="635" y1="128" x2="545" y2="211" class="ar" marker-end="url(#cx)"/>
+          <text x="612" y="158" class="lbl" text-anchor="start">Manages users, libraries,</text>
+          <text x="612" y="172" class="lbl" text-anchor="start">jobs and settings [web]</text>
+          <line x1="355" y1="250" x2="234" y2="244" class="ar" marker-end="url(#cx)"/>
+          <text x="294" y="226" class="lbl">Signs users in with</text>
+          <text x="294" y="240" class="lbl">[OpenID Connect]</text>
+          <line x1="355" y1="310" x2="234" y2="378" class="ar" marker-end="url(#cx)"/>
+          <text x="300" y="368" class="lbl">Sends email</text>
+          <text x="300" y="382" class="lbl">through [SMTP]</text>
+          <line x1="625" y1="250" x2="746" y2="244" class="ar" marker-end="url(#cx)"/>
+          <text x="686" y="226" class="lbl">Downloads models</text>
+          <text x="686" y="240" class="lbl">from [HTTPS]</text>
+          <line x1="625" y1="310" x2="746" y2="378" class="ar" marker-end="url(#cx)"/>
+          <text x="680" y="368" class="lbl">Loads map tiles</text>
+          <text x="680" y="382" class="lbl">from [HTTPS]</text>
+          <line x1="450" y1="339" x2="378" y2="466" class="ar" marker-end="url(#cx)"/>
+          <text x="404" y="410" class="lbl" text-anchor="end">Checks for new</text>
+          <text x="404" y="424" class="lbl" text-anchor="end">releases [HTTPS]</text>
+          <line x1="530" y1="339" x2="602" y2="466" class="ar" marker-end="url(#cx)"/>
+          <text x="576" y="410" class="lbl" text-anchor="start">Exports metrics and</text>
+          <text x="576" y="424" class="lbl" text-anchor="start">traces [OpenTelemetry]</text>
+
+          <rect x="30" y="574" width="14" height="14" rx="7" class="c4p"/><text x="52" y="585" class="c4-bk">Person</text>
+          <rect x="120" y="574" width="14" height="14" rx="3" class="c4s"/><text x="142" y="585" class="c4-bk">Software system</text>
+          <rect x="260" y="574" width="14" height="14" rx="3" class="c4x"/><text x="282" y="585" class="c4-bk">External software system</text>
+        </svg>
+      </div>
+      <figcaption>C4 level 1. The CLI counts as a way of using Immich, not as a separate system.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>People use the web app, the mobile app and the CLI: <span class="cite">web/package.json:80</span> <span class="cite">mobile/pubspec.yaml:9</span> <span class="cite">packages/cli/package.json:12</span></li>
+      <li>Administrators: 42 routes under <code>/api/admin</code> and the pages under <code>/admin</code>.</li>
+      <li>Signs users in with OpenID Connect: <span class="cite">server/src/repositories/oauth.repository.ts:17</span></li>
+      <li>Sends email through SMTP: <span class="cite">server/src/repositories/email.repository.ts:3</span></li>
+      <li>Downloads models from the Hugging Face Hub: <span class="cite">machine-learning/immich_ml/models/base.py:8</span></li>
+      <li>Map tiles: <span class="cite">server/src/dtos/config.dto.ts:655</span>; release checks: <span class="cite">server/src/repositories/config.repository.ts:323</span>; telemetry: <span class="cite">server/src/repositories/telemetry.repository.ts:5</span></li>
+    </ul><p>All of these are already in archdoc's facts.</p></details>
+  </section>
+
+  <section id="containers">
+    <span class="kicker">2 · Containers</span>
+    <h2>What runs, and what talks to what?</h2>
+    <div class="walk">
+      <p>Read this diagram in two halves. The top half, <b>now</b>, is what happens while you wait. The web and mobile apps call the API, and the API only checks, records and queues. The bottom half, <b>later</b>, is everything else. A job worker takes jobs from the queue and does the expensive work: it reads metadata, writes previews and asks the machine-learning service for vectors, faces and text.</p>
+      <p>The API and the job worker are the same program, started in two modes. By default they run in one container; a larger install runs them apart. The queue also carries events between them. On the right are the two places Immich keeps things: Postgres for the library and its search vectors, and a volume for the files themselves. The mobile app keeps its own small database, a replica of your library, so it can browse offline.</p>
+      <p>One dashed arrow breaks the pattern: a smart search makes the API wait for machine learning (view 9).</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1000 840" class="diagram" role="img" aria-label="C4 container diagram of Immich: inside a request, the web and mobile apps call the API, which reads and writes Postgres, stores originals and queues jobs in Valkey. In the background, the job worker takes jobs from Valkey, calls the machine-learning service, writes results to Postgres and previews to file storage. The mobile app keeps a local replica. A smart search makes the API call machine learning while the user waits.">
+          <defs>
+            <marker id="ct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+            <marker id="ctw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead wait"/></marker>
+          </defs>
+          <circle cx="450" cy="22" r="16" class="c4p-head"/>
+          <rect x="385" y="36" width="130" height="60" rx="22" class="c4p"/>
+          <text x="450" y="62" class="c4-n">Photo owner</text>
+          <text x="450" y="80" class="c4-k">[Person]</text>
+
+          <rect x="20" y="116" width="960" height="612" rx="10" class="c4-boundary"/>
+          <rect x="21" y="117" width="690" height="300" class="band-now"/>
+          <rect x="21" y="417" width="690" height="310" class="band-later"/>
+          <text x="34" y="140" class="lane">NOW · WHILE YOU WAIT</text>
+          <text x="34" y="440" class="lane">LATER · BACKGROUND JOBS</text>
+          <text x="736" y="712" class="c4-bl">Immich</text>
+          <text x="736" y="726" class="c4-bk">[Software System]</text>
+
+          <rect x="100" y="160" width="180" height="92" rx="6" class="c4c"/>
+          <text x="190" y="186" class="c4-n">Web app</text>
+          <text x="190" y="202" class="c4-k">[Container: SvelteKit]</text>
+          <text x="190" y="224" class="c4-d">Timeline, albums,</text>
+          <text x="190" y="238" class="c4-d">people and search</text>
+          <rect x="355" y="160" width="180" height="92" rx="6" class="c4c"/>
+          <text x="445" y="186" class="c4-n">Mobile app</text>
+          <text x="445" y="202" class="c4-k">[Container: Flutter]</text>
+          <text x="445" y="224" class="c4-d">Backs up the camera</text>
+          <text x="445" y="238" class="c4-d">roll; browses offline</text>
+          <rect x="575" y="160" width="125" height="92" rx="6" class="c4c"/>
+          <text x="637" y="186" class="c4-n">Local database</text>
+          <text x="637" y="202" class="c4-k">[Container: SQLite]</text>
+          <text x="637" y="224" class="c4-d">A replica of</text>
+          <text x="637" y="238" class="c4-d">the library</text>
+
+          <rect x="250" y="300" width="240" height="92" rx="6" class="c4c"/>
+          <text x="370" y="326" class="c4-n">API</text>
+          <text x="370" y="342" class="c4-k">[Container: NestJS, Node.js]</text>
+          <text x="370" y="364" class="c4-d">Checks, records and queues;</text>
+          <text x="370" y="378" class="c4-d">REST, websocket and sync stream</text>
+
+          <rect x="280" y="450" width="180" height="70" rx="6" class="c4c"/>
+          <text x="370" y="474" class="c4-n">Queue</text>
+          <text x="370" y="490" class="c4-k">[Container: Valkey 9]</text>
+          <text x="370" y="508" class="c4-d">Jobs, and events between workers</text>
+
+          <rect x="250" y="565" width="240" height="92" rx="6" class="c4c"/>
+          <text x="370" y="591" class="c4-n">Job worker</text>
+          <text x="370" y="607" class="c4-k">[Container: NestJS, Node.js]</text>
+          <text x="370" y="629" class="c4-d">The same program in its second</text>
+          <text x="370" y="643" class="c4-d">mode: 19 queues of background jobs</text>
+
+          <rect x="530" y="565" width="170" height="92" rx="6" class="c4c"/>
+          <text x="615" y="591" class="c4-n">Machine learning</text>
+          <text x="615" y="607" class="c4-k">[Container: FastAPI]</text>
+          <text x="615" y="629" class="c4-d">Image and text vectors,</text>
+          <text x="615" y="643" class="c4-d">faces, text (ONNX)</text>
+
+          <rect x="740" y="250" width="220" height="104" rx="6" class="c4c"/>
+          <text x="850" y="276" class="c4-n">Database</text>
+          <text x="850" y="292" class="c4-k">[Container: PostgreSQL 14]</text>
+          <text x="850" y="314" class="c4-d">The library, its people and albums,</text>
+          <text x="850" y="328" class="c4-d">and vector search (VectorChord)</text>
+          <rect x="740" y="470" width="220" height="92" rx="6" class="c4c"/>
+          <text x="850" y="496" class="c4-n">File storage</text>
+          <text x="850" y="512" class="c4-k">[Container: volume at /data]</text>
+          <text x="850" y="534" class="c4-d">Originals, previews and</text>
+          <text x="850" y="548" class="c4-d">encoded video</text>
+
+          <rect x="530" y="766" width="170" height="60" rx="6" class="c4x"/>
+          <text x="615" y="792" class="c4-n">Hugging Face Hub</text>
+          <text x="615" y="810" class="c4-k">[Software System, external]</text>
+
+          <line x1="410" y1="96" x2="240" y2="156" class="ar" marker-end="url(#ct)"/>
+          <text x="296" y="108" class="lbl">Uses [HTTPS]</text>
+          <line x1="450" y1="96" x2="447" y2="156" class="ar" marker-end="url(#ct)"/>
+          <text x="458" y="132" class="lbl" text-anchor="start">Uses</text>
+          <line x1="535" y1="206" x2="571" y2="206" class="ar" marker-end="url(#ct)"/>
+          <line x1="215" y1="252" x2="300" y2="296" class="ar" marker-end="url(#ct)"/>
+          <text x="248" y="290" class="lbl" text-anchor="end">REST, websocket</text>
+          <line x1="440" y1="252" x2="415" y2="296" class="ar" marker-end="url(#ct)"/>
+          <text x="438" y="282" class="lbl" text-anchor="start">REST, sync stream</text>
+          <line x1="490" y1="325" x2="736" y2="300" class="ar" marker-end="url(#ct)"/>
+          <text x="612" y="302" class="lbl">Reads and writes [SQL]</text>
+          <line x1="490" y1="370" x2="736" y2="490" class="ar" marker-end="url(#ct)"/>
+          <text x="626" y="424" class="lbl" text-anchor="start">Stores the original</text>
+          <line x1="370" y1="392" x2="370" y2="446" class="ar" marker-end="url(#ct)"/>
+          <text x="380" y="424" class="lbl" text-anchor="start">Queues jobs [BullMQ]</text>
+          <line x1="370" y1="520" x2="370" y2="561" class="ar" marker-end="url(#ct)"/>
+          <text x="380" y="546" class="lbl" text-anchor="start">Delivers jobs</text>
+          <line x1="490" y1="611" x2="526" y2="611" class="ar" marker-end="url(#ct)"/>
+          <line x1="470" y1="565" x2="760" y2="358" class="ar" marker-end="url(#ct)"/>
+          <text x="560" y="520" class="lbl" text-anchor="start">Writes results [SQL]</text>
+          <polyline points="370,657 370,695 850,695 850,566" class="ar" marker-end="url(#ct)"/>
+          <text x="610" y="689" class="lbl">Writes previews and video</text>
+          <line x1="615" y1="657" x2="615" y2="762" class="ar" marker-end="url(#ct)"/>
+          <text x="624" y="740" class="lbl" text-anchor="start">Downloads models</text>
+          <line x1="470" y1="392" x2="560" y2="561" class="ar wait" marker-end="url(#ctw)"/>
+          <text x="572" y="548" class="lbl wait" text-anchor="start">Search text, while you wait</text>
+
+          <rect x="30" y="776" width="14" height="14" rx="7" class="c4p"/><text x="52" y="787" class="c4-bk">Person</text>
+          <rect x="30" y="800" width="14" height="14" rx="3" class="c4c"/><text x="52" y="811" class="c4-bk">Container</text>
+          <rect x="140" y="776" width="14" height="14" rx="3" class="c4x"/><text x="162" y="787" class="c4-bk">External system</text>
+          <line x1="140" y1="807" x2="170" y2="807" class="ar wait"/><text x="178" y="811" class="c4-bk">Inside a request, waits on ML</text>
+        </svg>
+      </div>
+      <figcaption>C4 level 2, with a point of view: the two bands are not part of C4's notation. They show the design's main idea, that a request does as little as possible. Left out for clarity, and shown in view 1: the CLI, the identity provider, the email server.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Containers and their technology: <span class="cite">docker/docker-compose.yml:13, 34, 50, 57</span>; image <span class="cite">:59</span> (Postgres with VectorChord); <span class="cite">web/package.json:80</span>; <span class="cite">mobile/pubspec.yaml:9</span></li>
+      <li>One program, two modes, chosen by <code>IMMICH_WORKERS_INCLUDE</code>: <span class="cite">server/src/repositories/config.repository.ts:185</span>; <span class="cite">server/src/workers/api.ts</span>, <span class="cite">microservices.ts</span></li>
+      <li>The local replica: <span class="cite">mobile/pubspec.yaml:22</span> (drift on SQLite); <span class="cite">mobile/lib/infrastructure/entities/</span></li>
+      <li>Jobs on BullMQ: <span class="cite">server/src/repositories/job.repository.ts:4</span>; events between workers: <span class="cite">server/src/repositories/app.repository.ts:34</span></li>
+      <li>The API calls machine learning for a search: <span class="cite">server/src/services/search.service.ts:165</span>; the worker for vectors, faces and text: <span class="cite">server/src/repositories/machine-learning.repository.ts:192-219</span></li>
+    </ul><p>archdoc proves the containers, the server's call to machine learning and the packages. The two modes, the replica, the event bus and the bands are read from the code but not yet extracted.</p></details>
+  </section>
+
+  <section id="components">
+    <span class="kicker">3 · Components</span>
+    <h2>What is the server made of?</h2>
+    <div class="walk">
+      <p>The API and the job worker run the same code, made of 75 components. That is too many to draw one by one, so here they are grouped into ten areas by what they are about, plus two groups that every area relies on. Start in the middle. <b>Library and media</b> is the largest area and the one the others reach into: the photo is at the centre of the code, as it is of the data.</p>
+      <p>Then look at the two bands at the bottom. Every area asks <b>Accounts and access</b> who is calling and what they may touch, so access is decided in one place instead of in each area. And every area stands on <b>shared plumbing</b>: the job queue, events, the websocket and database connections. Each area keeps its own repositories, so the code that talks to Postgres lives with the area it serves.</p>
+      <p>The arrows between areas are few and thin. Apart from Library and media, the areas barely know about each other, which is why each feature can change without touching the rest.</p>
+    </div>
+    <figure>
+      <div class="frame"><svg viewBox="0 0 960 730" class="diagram" role="img" aria-label="C4 component diagram of the API and job worker: ten groups of components around Library and media, every group checked by Accounts and access, all of them on shared plumbing; the code reaches the database, the queue, file storage and machine learning below."><defs><marker id="cpa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="20" y="30" width="920" height="560" rx="10" class="c4-boundary"/><text x="34" y="54" class="c4-bl">API and job worker</text><text x="170" y="54" class="c4-bk">[Container: NestJS, Node.js] · 75 components</text><g><title>Administration and upkeep uses Library and media: 4; Library and media uses Administration and upkeep: 2</title><line x1="730" y1="242" x2="690" y2="242" class="ar" style="stroke-width:3.1" marker-start="url(#cpa)" marker-end="url(#cpa)"/></g><g><title>Albums and sharing uses Library and media: 4</title><line x1="562" y1="146" x2="516" y2="200" class="ar" style="stroke-width:2.4" marker-end="url(#cpa)"/></g><g><title>Albums and sharing uses Notifications: 2; Notifications uses Albums and sharing: 2</title><line x1="690" y1="108" x2="730" y2="108" class="ar" style="stroke-width:2.4" marker-start="url(#cpa)" marker-end="url(#cpa)"/></g><g><title>Library and media uses External libraries: 2; External libraries uses Library and media: 1</title><line x1="230" y1="242" x2="270" y2="242" class="ar" style="stroke-width:2.0" marker-start="url(#cpa)" marker-end="url(#cpa)"/></g><g><title>Library and media uses People and faces: 2; People and faces uses Library and media: 1</title><line x1="372" y1="200" x2="230" y2="145" class="ar" style="stroke-width:2.0" marker-start="url(#cpa)" marker-end="url(#cpa)"/></g><g><title>Library and media uses Search: 2; Search uses Library and media: 2</title><line x1="444" y1="200" x2="398" y2="146" class="ar" style="stroke-width:2.4" marker-start="url(#cpa)" marker-end="url(#cpa)"/></g><g><title>Tags and memories uses Library and media: 2; Library and media uses Tags and memories: 1</title><line x1="373" y1="284" x2="230" y2="341" class="ar" style="stroke-width:2.0" marker-start="url(#cpa)" marker-end="url(#cpa)"/></g><rect x="40" y="70" width="190" height="76" rx="6" class="c4cmp"/><text x="135" y="94" class="cmp-n">People and faces</text><text x="135" y="110" class="cmp-k">[Component group: 3]</text><text x="135" y="130" class="cmp-d">person, face, …</text><rect x="270" y="70" width="190" height="76" rx="6" class="c4cmp"/><text x="365" y="94" class="cmp-n">Search</text><text x="365" y="110" class="cmp-k">[Component group: 3]</text><text x="365" y="130" class="cmp-d">search, smart-info, …</text><rect x="500" y="70" width="190" height="76" rx="6" class="c4cmp"/><text x="595" y="94" class="cmp-n">Albums and sharing</text><text x="595" y="110" class="cmp-k">[Component group: 4]</text><text x="595" y="130" class="cmp-d">album, shared-link, …</text><rect x="730" y="70" width="190" height="76" rx="6" class="c4cmp"/><text x="825" y="94" class="cmp-n">Notifications</text><text x="825" y="110" class="cmp-k">[Component group: 3]</text><text x="825" y="130" class="cmp-d">notification, email, …</text><rect x="40" y="200" width="190" height="84" rx="6" class="c4cmp"/><text x="135" y="224" class="cmp-n">External libraries</text><text x="135" y="240" class="cmp-k">[Component group: 1]</text><text x="135" y="260" class="cmp-d">library</text><rect x="270" y="200" width="420" height="84" rx="6" class="c4cmp hub"/><text x="480" y="224" class="cmp-n">Library and media</text><text x="480" y="240" class="cmp-k">[Component group: 15]</text><text x="480" y="260" class="cmp-d">asset, media, metadata, storage, move, stack, …</text><rect x="730" y="200" width="190" height="84" rx="6" class="c4cmp"/><text x="825" y="224" class="cmp-n">Administration and upkeep</text><text x="825" y="240" class="cmp-k">[Component group: 10]</text><text x="825" y="260" class="cmp-d">server, system-config, …</text><rect x="40" y="340" width="190" height="76" rx="6" class="c4cmp"/><text x="135" y="364" class="cmp-n">Tags and memories</text><text x="135" y="380" class="cmp-k">[Component group: 2]</text><text x="135" y="400" class="cmp-d">tag, memory</text><rect x="270" y="340" width="190" height="76" rx="6" class="c4cmp"/><text x="365" y="364" class="cmp-n">Workflows and plugins</text><text x="365" y="380" class="cmp-k">[Component group: 2]</text><text x="365" y="400" class="cmp-d">workflow, plugin</text><rect x="500" y="340" width="190" height="76" rx="6" class="c4cmp"/><text x="595" y="364" class="cmp-n">Mobile sync</text><text x="595" y="380" class="cmp-k">[Component group: 1]</text><text x="595" y="400" class="cmp-d">sync</text><rect x="40" y="446" width="880" height="56" rx="6" class="c4cmp band"/><text x="56" y="469" class="cmp-n" text-anchor="start">Accounts and access <tspan class="cmp-k">[Component group: 6]</tspan></text><text x="56" y="489" class="cmp-d" text-anchor="start">Every group asks it who you are and what you may touch. Uses from: Library 12 · Albums 8 · Administration 7 · People 5 · Tags 4, and the rest</text><rect x="40" y="514" width="880" height="56" rx="6" class="c4cmp band plumb"/><text x="56" y="537" class="cmp-n" text-anchor="start">Shared plumbing <tspan class="cmp-k">[Component group: 25]</tspan></text><text x="56" y="557" class="cmp-d" text-anchor="start">The job queue and events, the websocket, crypto, database connections, config and logging, under every group</text><line x1="135" y1="590" x2="135" y2="648" class="ar" marker-end="url(#cpa)"/><text x="143" y="622" class="lbl" text-anchor="start">every group&#x27;s repositories [SQL]</text><rect x="40" y="652" width="190" height="62" rx="6" class="c4c"/><text x="135" y="678" class="c4-n">Database</text><text x="135" y="696" class="c4-k">[Container: PostgreSQL 14]</text><line x1="365" y1="590" x2="365" y2="648" class="ar" marker-end="url(#cpa)"/><text x="373" y="622" class="lbl" text-anchor="start">jobs and events [BullMQ]</text><rect x="270" y="652" width="190" height="62" rx="6" class="c4c"/><text x="365" y="678" class="c4-n">Queue</text><text x="365" y="696" class="c4-k">[Container: Valkey 9]</text><line x1="595" y1="590" x2="595" y2="648" class="ar" marker-end="url(#cpa)"/><text x="603" y="622" class="lbl" text-anchor="start">Library and media&#x27;s storage</text><rect x="500" y="652" width="190" height="62" rx="6" class="c4c"/><text x="595" y="678" class="c4-n">File storage</text><text x="595" y="696" class="c4-k">[Container: volume at /data]</text><line x1="825" y1="590" x2="825" y2="648" class="ar" marker-end="url(#cpa)"/><text x="833" y="622" class="lbl" text-anchor="start">the ML client [HTTP]</text><rect x="730" y="652" width="190" height="62" rx="6" class="c4c"/><text x="825" y="678" class="c4-n">Machine learning</text><text x="825" y="696" class="c4-k">[Container: FastAPI]</text></svg></div>
+      <figcaption>C4 level 3, grouped. Each box is a group of components rather than one component: the grouping is interpretation, while the arrows are counted from the code's imports. An arrow points from the group that uses to the group it uses, and a thicker line means more uses. Barrel files (<code>index.ts</code>) that import everything are left out of the arrows.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul><li>Albums and sharing → Library and media: 4</li><li>Administration and upkeep → Library and media: 4</li><li>Albums and sharing → Notifications: 2</li><li>Library and media → External libraries: 2</li><li>Library and media → Search: 2</li><li>Library and media → People and faces: 2</li><li>Notifications → Albums and sharing: 2</li><li>Library and media → Administration and upkeep: 2</li><li>Tags and memories → Library and media: 2</li><li>Search → Library and media: 2</li></ul><p>archdoc has the 75 components and the 1,956 uses between them. Which component belongs to which area is the interpretation; every count above is derived from archdoc's uses. Hover a line in the diagram to see its counts.</p></details>
+  </section>
+
+  <section id="dynamic">
+    <span class="kicker">4 · Dynamic</span>
+    <h2>How does an upload travel through the containers?</h2>
+    <div class="walk">
+      <p>This is view 2 again, numbered with the path one upload takes. Steps 1 to 4 happen while the app waits. From 5 on, the job worker takes over.</p>
+      <p>Look at steps 8 to 10. The job worker has no connection to your phone. It tells the queue, the queue passes the message to the API, and the API holds the phone's websocket. So Valkey is more than a queue: it is also how the two halves of the server talk to each other.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1000 470" class="diagram" role="img" aria-label="C4 dynamic diagram of an upload: 1 the app uploads to the API, 2 the API writes the original, 3 records the asset, 4 queues extraction; 5 the queue delivers jobs to the job worker, 6 which reads and moves files and writes previews, 7 writes metadata, 8 sends a photo-ready event through the queue, 9 which passes it to the API, 10 which tells the app; 11 the worker asks machine learning for vectors, faces and text, 12 and stores them.">
+          <defs>
+            <marker id="dy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+            <marker id="dyl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead later"/></marker>
+          </defs>
+          <rect x="30" y="90" width="170" height="84" rx="6" class="c4c"/>
+          <text x="115" y="124" class="c4-n">Mobile app</text><text x="115" y="142" class="c4-k">[Container: Flutter]</text>
+          <rect x="290" y="90" width="190" height="84" rx="6" class="c4c"/>
+          <text x="385" y="124" class="c4-n">API</text><text x="385" y="142" class="c4-k">[Container: NestJS]</text>
+          <rect x="560" y="20" width="200" height="70" rx="6" class="c4c"/>
+          <text x="660" y="50" class="c4-n">Database</text><text x="660" y="68" class="c4-k">[Container: PostgreSQL 14]</text>
+          <rect x="560" y="180" width="200" height="70" rx="6" class="c4c"/>
+          <text x="660" y="210" class="c4-n">File storage</text><text x="660" y="228" class="c4-k">[Container: volume at /data]</text>
+          <rect x="290" y="340" width="190" height="70" rx="6" class="c4c"/>
+          <text x="385" y="370" class="c4-n">Queue</text><text x="385" y="388" class="c4-k">[Container: Valkey 9]</text>
+          <rect x="560" y="330" width="200" height="84" rx="6" class="c4c"/>
+          <text x="660" y="364" class="c4-n">Job worker</text><text x="660" y="382" class="c4-k">[Container: NestJS]</text>
+          <rect x="850" y="330" width="130" height="84" rx="6" class="c4c"/>
+          <text x="915" y="364" class="c4-n">ML</text><text x="915" y="382" class="c4-k">[Container: FastAPI]</text>
+
+          <line x1="200" y1="118" x2="286" y2="118" class="ar" marker-end="url(#dy)"/>
+          <text x="243" y="110" class="lbl">1. Uploads</text>
+          <line x1="480" y1="110" x2="556" y2="66" class="ar" marker-end="url(#dy)"/>
+          <text x="520" y="76" class="lbl" text-anchor="end">3. Records the asset</text>
+          <line x1="480" y1="150" x2="556" y2="200" class="ar" marker-end="url(#dy)"/>
+          <text x="418" y="196" class="lbl" text-anchor="start">2. Writes the original</text>
+          <line x1="410" y1="174" x2="410" y2="336" class="ar" marker-end="url(#dy)"/>
+          <text x="418" y="262" class="lbl" text-anchor="start">4. Queues extraction</text>
+          <line x1="480" y1="360" x2="556" y2="360" class="ar later" marker-end="url(#dyl)"/>
+          <text x="518" y="352" class="lbl">5. Jobs</text>
+          <line x1="640" y1="330" x2="640" y2="254" class="ar later" marker-end="url(#dyl)"/>
+          <text x="632" y="296" class="lbl" text-anchor="end">6. EXIF, move,</text>
+          <text x="632" y="310" class="lbl" text-anchor="end">previews</text>
+          <polyline points="760,346 800,346 800,56 764,56" class="ar later" marker-end="url(#dyl)"/>
+          <text x="808" y="160" class="lbl" text-anchor="start">7. Metadata</text>
+          <text x="808" y="176" class="lbl" text-anchor="start">12. Vectors, faces, text</text>
+          <line x1="556" y1="396" x2="484" y2="396" class="ar later" marker-end="url(#dyl)"/>
+          <text x="520" y="414" class="lbl">8. "Photo ready"</text>
+          <line x1="350" y1="340" x2="350" y2="178" class="ar later" marker-end="url(#dyl)"/>
+          <text x="342" y="262" class="lbl" text-anchor="end">9. Passes it on</text>
+          <line x1="290" y1="152" x2="204" y2="152" class="ar later" marker-end="url(#dyl)"/>
+          <text x="245" y="170" class="lbl">10. Photo ready</text>
+          <text x="245" y="184" class="lbl">[websocket]</text>
+          <line x1="760" y1="390" x2="846" y2="390" class="ar later" marker-end="url(#dyl)"/>
+          <text x="804" y="408" class="lbl">11. Asks</text>
+
+          <line x1="30" y1="452" x2="60" y2="452" class="ar"/><text x="68" y="456" class="c4-bk">While the app waits</text>
+          <line x1="220" y1="452" x2="250" y2="452" class="ar later"/><text x="258" y="456" class="c4-bk">In the background</text>
+        </svg>
+      </div>
+      <figcaption>C4 dynamic diagram. The numbers give the order; views 7 and 8 give the detail of each step. The web app follows the same path.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Steps 1–4: <span class="cite">server/src/services/asset-media.service.ts:149-187</span>; 5–7 and 11–12: <span class="cite">job.service.ts:104-251</span> and the jobs it names</li>
+      <li>Steps 8–10: the job worker runs a websocket adapter backed by Valkey, <span class="cite">server/src/workers/microservices.ts:27</span>, <span class="cite">server/src/middleware/websocket.adapter.ts:18</span>; the message <span class="cite">job.service.ts:190</span>; the phone's sockets are held by the API, <span class="cite">server/src/repositories/websocket.repository.ts:85-90</span></li>
+    </ul><p>That the message reaches the phone through Valkey is read from the adapter's set-up, not from a traced flow.</p></details>
+  </section>
+
+  <section id="deployment">
+    <span class="kicker">5 · Deployment</span>
+    <h2>Where does it run?</h2>
+    <div class="walk">
+      <p>A default install is one machine running Docker Compose with four containers, and the API and the job worker share one of them. Everything Immich keeps lives in two folders on that machine's disk: the library (originals, previews, video) and the database's files. The machine-learning models sit in a volume of their own and can always be downloaded again.</p>
+      <p>Two things can move. The machine-learning container can run on another machine, one with a GPU, because the server only knows its address. And optional Compose files give machine learning or video transcoding access to the GPU on this one.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1000 560" class="diagram" role="img" aria-label="C4 deployment diagram: a browser and a phone reach port 2283 of one Docker host. The host runs four containers: immich_server with the API and the job worker, immich_machine_learning, immich_redis with Valkey, and immich_postgres. The library and the database files are folders on the host's disk; the models are in a named volume.">
+          <defs>
+            <marker id="dp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+          </defs>
+          <rect x="30" y="90" width="170" height="64" rx="6" class="node"/>
+          <text x="115" y="117" class="t">Browser</text><text x="115" y="135" class="s">[web app]</text>
+          <rect x="30" y="190" width="170" height="64" rx="6" class="node"/>
+          <text x="115" y="217" class="t">Phone</text><text x="115" y="235" class="s">[mobile app]</text>
+
+          <rect x="240" y="20" width="740" height="520" rx="10" class="node host"/>
+          <text x="256" y="44" class="t" text-anchor="start">Your server</text>
+          <text x="352" y="44" class="s" text-anchor="start">[Deployment node: a Docker host, Docker Compose]</text>
+
+          <rect x="260" y="64" width="360" height="164" rx="8" class="node inner"/>
+          <text x="274" y="84" class="t" text-anchor="start" style="font-size:12.5px">immich_server</text>
+          <text x="376" y="84" class="s" text-anchor="start">[Docker container] · port 2283</text>
+          <rect x="275" y="98" width="160" height="72" rx="6" class="c4c"/>
+          <text x="355" y="128" class="c4-n">API</text><text x="355" y="146" class="c4-k">[Container: NestJS]</text>
+          <rect x="445" y="98" width="160" height="72" rx="6" class="c4c"/>
+          <text x="525" y="128" class="c4-n">Job worker</text><text x="525" y="146" class="c4-k">[Container: NestJS]</text>
+          <text x="440" y="200" class="s">one program, two modes</text>
+          <text x="440" y="216" class="s">mounts ./library at /data</text>
+
+          <rect x="650" y="64" width="310" height="164" rx="8" class="node inner"/>
+          <text x="664" y="84" class="t" text-anchor="start" style="font-size:12.5px">immich_machine_learning</text>
+          <text x="664" y="100" class="s" text-anchor="start">[Docker container] · port 3003</text>
+          <rect x="700" y="112" width="210" height="64" rx="6" class="c4c"/>
+          <text x="805" y="140" class="c4-n">Machine learning</text><text x="805" y="158" class="c4-k">[Container: FastAPI]</text>
+          <text x="805" y="198" class="s">can run on another machine:</text>
+          <text x="805" y="214" class="s">IMMICH_MACHINE_LEARNING_URL</text>
+
+          <rect x="260" y="258" width="200" height="124" rx="8" class="node inner"/>
+          <text x="274" y="278" class="t" text-anchor="start" style="font-size:12.5px">immich_redis</text>
+          <text x="274" y="294" class="s" text-anchor="start">[Docker container]</text>
+          <rect x="280" y="306" width="160" height="60" rx="6" class="c4c"/>
+          <text x="360" y="332" class="c4-n">Queue</text><text x="360" y="350" class="c4-k">[Container: Valkey 9]</text>
+
+          <rect x="480" y="258" width="260" height="124" rx="8" class="node inner"/>
+          <text x="494" y="278" class="t" text-anchor="start" style="font-size:12.5px">immich_postgres</text>
+          <text x="494" y="294" class="s" text-anchor="start">[Docker container]</text>
+          <rect x="500" y="306" width="220" height="60" rx="6" class="c4c"/>
+          <text x="610" y="332" class="c4-n">Database</text><text x="610" y="350" class="c4-k">[PostgreSQL 14 + VectorChord]</text>
+
+          <rect x="480" y="405" width="490" height="120" rx="8" class="node disk"/>
+          <text x="494" y="425" class="t" text-anchor="start" style="font-size:12.5px">The host's disk</text>
+          <rect x="490" y="444" width="150" height="62" rx="5" class="vol"/>
+          <text x="565" y="470" class="t">./library</text><text x="565" y="488" class="s">originals, previews, video</text>
+          <rect x="650" y="444" width="150" height="62" rx="5" class="vol"/>
+          <text x="725" y="470" class="t">./postgres</text><text x="725" y="488" class="s">the database's files</text>
+          <rect x="810" y="444" width="150" height="62" rx="5" class="vol"/>
+          <text x="885" y="470" class="t">model-cache</text><text x="885" y="488" class="s">a named volume</text>
+
+          <line x1="200" y1="122" x2="256" y2="132" class="ar" marker-end="url(#dp)"/>
+          <line x1="200" y1="222" x2="256" y2="190" class="ar" marker-end="url(#dp)"/>
+          <text x="228" y="176" class="lbl">HTTPS</text>
+          <line x1="360" y1="228" x2="360" y2="254" class="ar" marker-end="url(#dp)"/>
+          <line x1="560" y1="228" x2="560" y2="254" class="ar" marker-end="url(#dp)"/>
+          <line x1="620" y1="134" x2="696" y2="140" class="ar" marker-end="url(#dp)"/>
+          <text x="658" y="128" class="lbl">HTTP</text>
+          <polyline points="470,228 470,395 565,395 565,440" class="mount" fill="none"/>
+          <line x1="700" y1="382" x2="700" y2="440" class="mount"/>
+          <line x1="885" y1="228" x2="885" y2="440" class="mount"/>
+          <text x="256" y="420" class="note" text-anchor="start">Optional: a GPU for ML</text>
+          <text x="256" y="436" class="note" text-anchor="start">(cuda, rocm, openvino, armnn,</text>
+          <text x="256" y="452" class="note" text-anchor="start">rknn) or for video (nvenc,</text>
+          <text x="256" y="468" class="note" text-anchor="start">quicksync, vaapi, rkmpp)</text>
+        </svg>
+      </div>
+      <figcaption>C4 deployment diagram for the default <code>docker-compose.yml</code>. Dashed lines are folders mounted into a container. The CLI runs wherever its user is, and is not deployed.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Four containers: <span class="cite">docker/docker-compose.yml:14, 35, 51, 58</span>; the port <span class="cite">:26</span></li>
+      <li>The library mount <span class="cite">:21</span> (<code>UPLOAD_LOCATION=./library</code>, <span class="cite">docker/example.env:4</span>); the database's files <span class="cite">:69</span> (<code>DB_DATA_LOCATION=./postgres</code>, <span class="cite">example.env:7</span>); the model cache <span class="cite">:43, 76</span></li>
+      <li>Machine learning's address, default port 3003: <span class="cite">server/src/dtos/config.dto.ts:624</span></li>
+      <li>GPUs: <span class="cite">docker/hwaccel.ml.yml:10-43</span>, <span class="cite">docker/hwaccel.transcoding.yml:12-44</span></li>
+    </ul><p>archdoc reads the Compose file. The env file's defaults and the hardware-acceleration overrides are not read yet.</p></details>
+  </section>
+
+
+
+  <!-- ============================== Deeper ============================== -->
+  <div class="part"><span class="kicker">Part two</span><h2>How the whole works</h2><p class="col">These views explain, at a deeper level, what the C4 diagrams name. View 6 introduces Immich's systems: the parts of the program that exist for one purpose. The rest describe the whole.</p></div>
+
+  <section id="systems">
+    <span class="kicker">6 · The systems</span>
+    <h2>What is Immich made of, by purpose?</h2>
+    <div class="walk">
+      <p>C4 divides Immich by what runs. This view divides it by what it is <i>for</i>: fifteen systems. Each row is a system: a purpose, the entry points that serve it (routes, pages, jobs, commands), and everything those reach. Read along a row to see what one system involves. Read down a column to see how many systems share a part.</p>
+      <p>Two things stand out. Almost every system touches <b>Assets</b>: the photo is the centre of everything, and most systems borrow it. And the systems overlap. <i>Upload and processing</i> sets off work that belongs to <i>Search</i> and <i>People and faces</i>. A system is a slice that crosses the code's structure, not a box inside it.</p>
+      <p>Below the map, coverage says how much of Immich these systems account for. Nearly everything belongs to one of them. The few routes that do not are listed, with why.</p>
+    </div>
+    <div class="mapkey">
+      <span><span class="dot own"></span>its own data</span>
+      <span><span class="dot borrowed"></span>data it borrows from another system</span>
+      <span><span class="dot"></span>runs there</span>
+    </div>
+    <div class="tablewrap"><table class="sysmap"><thead><tr><th></th><th colspan="5" class="grp">Runs in</th><th colspan="11" class="grp">Data it touches</th></tr><tr><th></th><th class="v"><span>Web pages</span></th><th class="v"><span>API</span></th><th class="v"><span>Job worker</span></th><th class="v"><span>Machine learning</span></th><th class="v"><span>Command line</span></th><th class="v"><span>Assets</span></th><th class="v"><span>People</span></th><th class="v"><span>Search</span></th><th class="v"><span>Albums</span></th><th class="v"><span>Sharing</span></th><th class="v"><span>Tags</span></th><th class="v"><span>Memories</span></th><th class="v"><span>Users</span></th><th class="v"><span>Libraries</span></th><th class="v"><span>Workflows</span></th><th class="v"><span>System</span></th></tr></thead><tbody><tr><th scope="row"><div class="sn"><b>Upload and processing</b><span>Takes a file in and makes it useful: metadata, previews, vectors, faces, text.</span><small>6 routes · 1 page · 12 jobs · 1 command</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"><span class=dot></span></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>Browsing and editing</b><span>The timeline, map, favourites, archive, folders and locked folder; viewing and editing one photo.</span><small>44 routes · 12 pages · 2 jobs</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>Search</b><span>Finds photos by what is in them, by text in them, or by place and date.</span><small>10 routes · 3 pages · 4 jobs</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>People and faces</b><span>Finds faces and groups them into the people you name.</span><small>23 routes · 3 pages · 6 jobs</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td></tr><tr><th scope="row"><div class="sn"><b>Albums and sharing</b><span>Albums, shared links, partners, comments and likes.</span><small>31 routes · 8 pages · 2 jobs</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>Tags and memories</b><span>Your tags, and the memories Immich puts together each day.</span><small>19 routes · 2 pages · 3 jobs</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td></tr><tr><th scope="row"><div class="sn"><b>Trash and deletion</b><span>Trash, restore, and the delayed removal of rows and files.</span><small>4 routes · 1 page · 4 jobs</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>External libraries</b><span>Imports folders that already exist on disk and keeps them in step.</span><small>9 routes · 4 pages · 8 jobs</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>Workflows and plugins</b><span>Runs your automations, as plugins, when an asset is added or tagged.</span><small>13 routes · 2 pages · 1 job</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>Sign-in and access</b><span>Passwords, OAuth, API keys and sessions; which ways to sign in are on.</span><small>32 routes · 6 pages · 1 job · 6 commands</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot own" title="its own"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>Your account</b><span>Your profile, preferences and storage use.</span><small>18 routes · 2 pages · 1 job</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>Notifications and email</b><span>In-app notifications, and the email that announces them.</span><small>9 routes · 3 jobs</small></div></th><td class="c"></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><th scope="row"><div class="sn"><b>Administration</b><span>Users, settings, queues and the server&#x27;s own information, for admins.</span><small>76 routes · 15 pages · 17 jobs · 5 commands</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"><span class=dot></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td></tr><tr><th scope="row"><div class="sn"><b>Server upkeep</b><span>Integrity checks, backups, file migrations, maintenance mode, the version check.</span><small>17 routes · 3 pages · 17 jobs · 5 commands</small></div></th><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"><span class=dot></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot own" title="its own"></span></td></tr><tr><th scope="row"><div class="sn"><b>Mobile sync</b><span>Streams changes to the phone&#x27;s replica since its last checkpoint.</span><small>4 routes</small></div></th><td class="c"></td><td class="c"><span class=dot></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot borrowed" title="borrowed"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr></tbody></table></div>
+    <div class="covs"><div class="cov"><span class="cov-n">295<small> of 304</small></span><span class="cov-bar"><i style="width:97%"></i></span><span class="cov-l">API routes</span></div><div class="cov"><span class="cov-n">55<small> of 55</small></span><span class="cov-bar"><i style="width:100%"></i></span><span class="cov-l">pages</span></div><div class="cov"><span class="cov-n">66<small> of 66</small></span><span class="cov-bar"><i style="width:100%"></i></span><span class="cov-l">jobs</span></div><div class="cov"><span class="cov-n">17<small> of 17</small></span><span class="cov-bar"><i style="width:100%"></i></span><span class="cov-l">commands</span></div></div><p class="col cov-note">Not in any system: <b>3</b> routes are the machine-learning service's own (<code>GET /</code>, <code>GET /ping</code>, <code>POST /predict</code>), called by the systems above; <b>6</b> let a client discover and theme the server (<code>GET /api/.well-known/immich</code>, <code>GET /api/config</code>, <code>GET /api/config/defaults</code>, <code>GET /api/custom.css</code>, <code>GET /api/public/config</code>, <code>GET /api/public/config/defaults</code>).</p>
+    <details><summary>Evidence, and how this was made</summary>
+      <p>The purpose and the entry points of each system were chosen by hand, standing in for the model. Everything else was traced from archdoc's flows: each entry point's flow was followed, and the components and tables it reached were collected. The routes, pages and jobs counted are archdoc's own. <i>Mobile sync</i> reads almost every table the phone mirrors, but its flow is cut before those queries. That is a gap in the facts, so the row is incomplete.</p>
+    </details>
+  </section>
+
+  <section id="upload">
+    <span class="kicker">7 · Sequence · Upload and processing</span>
+    <h2>What happens when you upload a photo?</h2>
+    <div class="walk">
+      <p>An upload is quick on purpose. The file is streamed to disk and hashed on the way in (2). After a check that you may upload and have space (3), the asset is recorded with what the app already knows about it (4, 5). The real work is queued, not done (6). Then the API answers.</p>
+      <p>The hash is how Immich spots a file it already has. If the same file is already in your library, creating the row fails, the upload is cleaned up, and the app is told "duplicate" with the existing photo's id (10, 11). The upload still counts as a success, so an app that backs up the same camera roll twice does no harm.</p>
+    </div>
+    <figure>
+      <div class="frame"><svg viewBox="0 0 980 610" class="diagram seq" role="img" aria-label="Uploading a photo: the app sends the file, the API stores it, records the asset, queues metadata extraction and answers created; a file that is already there is answered as a duplicate."><defs><marker id="sq-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker><marker id="sq-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" class="openhead"/></marker></defs><rect x="20" y="214" width="940" height="356" class="frag"/><path d="M20,232 h38 l8,-8 v-10" class="frag-tab"/><text x="26" y="227" class="frag-kind">alt</text><text x="76" y="227" class="guard">[the file is new]</text><line x1="20" y1="484" x2="960" y2="484" class="frag-else"/><text x="28" y="498" class="guard">[the same file is already in this library]</text><line x1="90" y1="62" x2="90" y2="600" class="lifeline"/><rect x="18" y="18" width="144" height="44" rx="5" class="head"/><text x="90" y="37" class="t">Web or mobile app</text><text x="90" y="53" class="s">the uploader</text><line x1="290" y1="62" x2="290" y2="600" class="lifeline"/><rect x="218" y="18" width="144" height="44" rx="5" class="head"/><text x="290" y="37" class="t">API</text><text x="290" y="53" class="s">NestJS</text><line x1="490" y1="62" x2="490" y2="600" class="lifeline"/><rect x="418" y="18" width="144" height="44" rx="5" class="head"/><text x="490" y="37" class="t">File storage</text><text x="490" y="53" class="s">/data</text><line x1="690" y1="62" x2="690" y2="600" class="lifeline"/><rect x="618" y="18" width="144" height="44" rx="5" class="head"/><text x="690" y="37" class="t">Postgres</text><text x="690" y="53" class="s">the library</text><line x1="890" y1="62" x2="890" y2="600" class="lifeline"/><rect x="818" y="18" width="144" height="44" rx="5" class="head"/><text x="890" y="37" class="t">Valkey</text><text x="890" y="53" class="s">job queues</text><line x1="93" y1="104" x2="287" y2="104" class="msg" marker-end="url(#sq-f)"/><text x="190" y="97" class="msg-t" text-anchor="middle">1. POST /api/assets: the file and its dates</text><line x1="293" y1="142" x2="487" y2="142" class="msg" marker-end="url(#sq-f)"/><text x="390" y="135" class="msg-t" text-anchor="middle">2. stream it to the upload folder, hashing it</text><path d="M290,172 h28 v16 h-26" class="msg" marker-end="url(#sq-f)"/><text x="326" y="184" class="msg-t" text-anchor="start">3. check access and storage quota</text><line x1="293" y1="254" x2="687" y2="254" class="msg" marker-end="url(#sq-f)"/><text x="302" y="247" class="msg-t" text-anchor="start">4. create the asset row</text><line x1="293" y1="292" x2="687" y2="292" class="msg" marker-end="url(#sq-f)"/><text x="302" y="285" class="msg-t" text-anchor="start">5. write its metadata, file and EXIF rows</text><line x1="293" y1="330" x2="887" y2="330" class="msg async" marker-end="url(#sq-o)"/><text x="302" y="323" class="msg-t" text-anchor="start">6. queue AssetExtractMetadata</text><line x1="293" y1="368" x2="687" y2="368" class="msg" marker-end="url(#sq-f)"/><text x="302" y="361" class="msg-t" text-anchor="start">7. add it to the album or shared link it came through</text><path d="M290,398 h28 v16 h-26" class="msg" marker-end="url(#sq-f)"/><text x="326" y="410" class="msg-t" text-anchor="start">8. emit AssetCreate: count storage, run workflows</text><line x1="287" y1="454" x2="93" y2="454" class="msg ret" marker-end="url(#sq-o)"/><text x="190" y="447" class="msg-t" text-anchor="middle">9. 201: created, with the new id</text><line x1="293" y1="514" x2="887" y2="514" class="msg async" marker-end="url(#sq-o)"/><text x="302" y="507" class="msg-t" text-anchor="start">10. queue FileDelete for the upload</text><line x1="287" y1="552" x2="93" y2="552" class="msg ret" marker-end="url(#sq-o)"/><text x="190" y="545" class="msg-t" text-anchor="middle">11. 200: duplicate, with the existing id</text></svg></div>
+      <figcaption>Solid arrows with filled heads wait for an answer; orange arrows with open heads are queued and not waited for; dashed arrows are replies.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ol>
+      <li>Upload route: <span class="cite">server/src/controllers/asset-media.controller.ts:83</span></li>
+      <li>Streamed and hashed: <span class="cite">server/src/middleware/file-upload.interceptor.ts:117</span></li>
+      <li>Access and quota: <span class="cite">server/src/services/asset-media.service.ts:133, 140</span></li>
+      <li>Asset row: <span class="cite">asset-media.service.ts:149</span></li>
+      <li>Metadata, file, EXIF: <span class="cite">asset-media.service.ts:170, 174, 182</span></li>
+      <li>Queued: <span class="cite">asset-media.service.ts:187</span></li>
+      <li>Shared link or album: <span class="cite">asset-media.service.ts:190</span></li>
+      <li>AssetCreate: <span class="cite">asset-media.service.ts:193</span>; storage counted <span class="cite">user.service.ts:244</span>; workflows <span class="cite">workflow-execution.service.ts:307</span></li>
+      <li>Created: <span class="cite">asset-media.service.ts:195</span></li>
+      <li>Clean-up: <span class="cite">asset-media.service.ts:197</span></li>
+      <li>Duplicate: <span class="cite">asset-media.service.ts:203-216</span></li>
+    </ol><p>Steps 1–9 are in archdoc's flow for this route. The duplicate branch, an error handled in a <code>catch</code>, is read from the code.</p></details>
+  </section>
+
+  <section id="pipeline">
+    <span class="kicker">8 · Sequence · Upload and processing</span>
+    <h2>What happens after the upload?</h2>
+    <div class="walk">
+      <p>This is the heart of Immich. Each step is a background job, and each job queues the next. First the metadata is read (1–3): the date, the place and the camera. That has to come first, because the file's final location depends on the date. So the original is then moved to the path your storage template asks for (6, 7). Only then are the preview and thumbnail written (9, 10). At that point the apps are told the photo is ready, and it appears in your timeline (12).</p>
+      <p>From the thumbnail, three jobs run side by side, each asking machine learning for something different: a vector that describes the image (13, 14), the faces in it (15, 16), and the text in it (17, 18). A video is also re-encoded. When the vector is ready, Immich looks for duplicates of the photo (19).</p>
+      <p>The links between steps are written in three different ways: an event (4, 5), a central switch that runs when a job finishes (8, 11, 19), and a direct call. No single file lists the whole order. Someone adding a step has to find which way its neighbours use.</p>
+    </div>
+    <figure>
+      <div class="frame"><svg viewBox="0 0 1000 926" class="diagram seq" role="img" aria-label="After an upload: metadata extraction, then an event queues the storage move, then onDone queues thumbnails, tells the apps the photo is ready, and fans out to smart search, faces and OCR, each through machine learning; smart search is followed by duplicate detection."><defs><marker id="sq-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker><marker id="sq-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" class="openhead"/></marker></defs><rect x="184" y="556" width="468" height="292" class="frag"/><path d="M184,574 h38 l8,-8 v-10" class="frag-tab"/><text x="190" y="569" class="frag-kind">par</text><text x="240" y="569" class="guard">[each its own job, in its own queue]</text><line x1="184" y1="664" x2="652" y2="664" class="frag-else"/><text x="192" y="678" class="guard"></text><line x1="184" y1="762" x2="652" y2="762" class="frag-else"/><text x="192" y="776" class="guard"></text><line x1="90" y1="62" x2="90" y2="916" class="lifeline"/><rect x="18" y="18" width="144" height="44" rx="5" class="head"/><text x="90" y="37" class="t">Valkey</text><text x="90" y="53" class="s">job queues</text><line x1="254" y1="62" x2="254" y2="916" class="lifeline"/><rect x="182" y="18" width="144" height="44" rx="5" class="head"/><text x="254" y="37" class="t">Job worker</text><text x="254" y="53" class="s">NestJS</text><line x1="418" y1="62" x2="418" y2="916" class="lifeline"/><rect x="346" y="18" width="144" height="44" rx="5" class="head"/><text x="418" y="37" class="t">Machine learning</text><text x="418" y="53" class="s">FastAPI</text><line x1="582" y1="62" x2="582" y2="916" class="lifeline"/><rect x="510" y="18" width="144" height="44" rx="5" class="head"/><text x="582" y="37" class="t">Postgres</text><text x="582" y="53" class="s">the library</text><line x1="746" y1="62" x2="746" y2="916" class="lifeline"/><rect x="674" y="18" width="144" height="44" rx="5" class="head"/><text x="746" y="37" class="t">File storage</text><text x="746" y="53" class="s">/data</text><line x1="910" y1="62" x2="910" y2="916" class="lifeline"/><rect x="838" y="18" width="144" height="44" rx="5" class="head"/><text x="910" y="37" class="t">Apps</text><text x="910" y="53" class="s">websocket</text><line x1="93" y1="104" x2="251" y2="104" class="msg async" marker-end="url(#sq-o)"/><text x="172" y="97" class="msg-t" text-anchor="middle">1. AssetExtractMetadata</text><line x1="257" y1="142" x2="743" y2="142" class="msg" marker-end="url(#sq-f)"/><text x="266" y="135" class="msg-t" text-anchor="start">2. read EXIF from the original (exiftool)</text><line x1="257" y1="180" x2="579" y2="180" class="msg" marker-end="url(#sq-f)"/><text x="266" y="173" class="msg-t" text-anchor="start">3. write date, place and camera</text><path d="M254,210 h28 v16 h-26" class="msg" marker-end="url(#sq-f)"/><text x="290" y="222" class="msg-t" text-anchor="start">4. event: AssetMetadataExtracted</text><line x1="251" y1="266" x2="93" y2="266" class="msg async" marker-end="url(#sq-o)"/><text x="172" y="259" class="msg-t" text-anchor="middle">5. listener queues StorageTemplateMigrationSingle</text><line x1="93" y1="304" x2="251" y2="304" class="msg async" marker-end="url(#sq-o)"/><text x="172" y="297" class="msg-t" text-anchor="middle">6. StorageTemplateMigrationSingle</text><line x1="257" y1="342" x2="743" y2="342" class="msg" marker-end="url(#sq-f)"/><text x="266" y="335" class="msg-t" text-anchor="start">7. move the original to its template path</text><line x1="251" y1="380" x2="93" y2="380" class="msg async" marker-end="url(#sq-o)"/><text x="172" y="373" class="msg-t" text-anchor="middle">8. onDone: queue AssetGenerateThumbnails</text><line x1="93" y1="418" x2="251" y2="418" class="msg async" marker-end="url(#sq-o)"/><text x="172" y="411" class="msg-t" text-anchor="middle">9. AssetGenerateThumbnails</text><line x1="257" y1="456" x2="743" y2="456" class="msg" marker-end="url(#sq-f)"/><text x="266" y="449" class="msg-t" text-anchor="start">10. write the preview and thumbnail</text><line x1="251" y1="494" x2="93" y2="494" class="msg async" marker-end="url(#sq-o)"/><text x="172" y="487" class="msg-t" text-anchor="middle">11. onDone: queue smart search, faces, OCR (and video)</text><line x1="257" y1="532" x2="907" y2="532" class="msg async" marker-end="url(#sq-o)"/><text x="266" y="525" class="msg-t" text-anchor="start">12. the photo is ready</text><line x1="257" y1="596" x2="415" y2="596" class="msg" marker-end="url(#sq-f)"/><text x="336" y="589" class="msg-t" text-anchor="middle">13. encode the image (CLIP)</text><line x1="257" y1="634" x2="579" y2="634" class="msg" marker-end="url(#sq-f)"/><text x="266" y="627" class="msg-t" text-anchor="start">14. store its vector: smart_search</text><line x1="257" y1="694" x2="415" y2="694" class="msg" marker-end="url(#sq-f)"/><text x="336" y="687" class="msg-t" text-anchor="middle">15. detect faces</text><line x1="257" y1="732" x2="579" y2="732" class="msg" marker-end="url(#sq-f)"/><text x="266" y="725" class="msg-t" text-anchor="start">16. store faces and their vectors</text><line x1="257" y1="792" x2="415" y2="792" class="msg" marker-end="url(#sq-f)"/><text x="336" y="785" class="msg-t" text-anchor="middle">17. read the text in it (OCR)</text><line x1="257" y1="830" x2="579" y2="830" class="msg" marker-end="url(#sq-f)"/><text x="266" y="823" class="msg-t" text-anchor="start">18. store the text</text><line x1="251" y1="868" x2="93" y2="868" class="msg async" marker-end="url(#sq-o)"/><text x="172" y="861" class="msg-t" text-anchor="middle">19. after smart search: queue duplicate detection</text></svg></div>
+      <figcaption>"onDone" is <code>JobService.onDone</code>, a switch on the name of the job that just finished. Each job stamps its progress on the asset in <code>asset_job_status</code>.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Metadata: <span class="cite">server/src/services/metadata.service.ts:230</span>, exiftool <span class="cite">repositories/metadata.repository.ts:85</span>; the event <span class="cite">metadata.service.ts:406</span></li>
+      <li>The listener queues the move: <span class="cite">storage-template.service.ts:136-138</span>; the move <span class="cite">:141</span></li>
+      <li>onDone queues thumbnails: <span class="cite">job.service.ts:119</span>; thumbnails <span class="cite">media.service.ts:193</span></li>
+      <li>onDone fans out and tells the apps: <span class="cite">job.service.ts:167-190</span></li>
+      <li>Smart search <span class="cite">smart-info.service.ts:87</span>; faces <span class="cite">person.service.ts:315</span>; OCR <span class="cite">ocr.service.ts:31, 47-51</span></li>
+      <li>Duplicates after smart search: <span class="cite">job.service.ts:251</span></li>
+    </ul><p>archdoc has each job's own flow. The chain between them is not yet extracted: following dispatch by name is fact work.</p></details>
+  </section>
+
+  <section id="search">
+    <span class="kicker">9 · Sequence · Search</span>
+    <h2>How does a smart search find a photo?</h2>
+    <div class="walk">
+      <p>When you type "dog on the beach", Immich does not look for those words. It turns your text into a vector with the same model that described every photo (2, 3), then asks Postgres for the photos whose vectors are nearest (4). The vectors live in Postgres itself, through the VectorChord extension, not in a separate search engine.</p>
+      <p>This is the one request that waits for machine learning. If the machine-learning service is down, uploads keep working and their processing waits, but smart search fails.</p>
+    </div>
+    <figure>
+      <div class="frame"><svg viewBox="0 0 980 352" class="diagram seq" role="img" aria-label="A smart search: the API asks machine learning to encode the text, then asks Postgres for the nearest image vectors, and returns the results."><defs><marker id="sq-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker><marker id="sq-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" class="openhead"/></marker></defs><line x1="90" y1="62" x2="90" y2="342" class="lifeline"/><rect x="18" y="18" width="144" height="44" rx="5" class="head"/><text x="90" y="37" class="t">Web or mobile app</text><text x="90" y="53" class="s">the searcher</text><line x1="357" y1="62" x2="357" y2="342" class="lifeline"/><rect x="285" y="18" width="144" height="44" rx="5" class="head"/><text x="357" y="37" class="t">API</text><text x="357" y="53" class="s">NestJS</text><line x1="623" y1="62" x2="623" y2="342" class="lifeline"/><rect x="551" y="18" width="144" height="44" rx="5" class="head"/><text x="623" y="37" class="t">Machine learning</text><text x="623" y="53" class="s">FastAPI</text><line x1="890" y1="62" x2="890" y2="342" class="lifeline"/><rect x="818" y="18" width="144" height="44" rx="5" class="head"/><text x="890" y="37" class="t">Postgres</text><text x="890" y="53" class="s">VectorChord</text><line x1="93" y1="104" x2="354" y2="104" class="msg" marker-end="url(#sq-f)"/><text x="223" y="97" class="msg-t" text-anchor="middle">1. POST /api/search/smart: “dog on the beach”</text><line x1="360" y1="142" x2="620" y2="142" class="msg" marker-end="url(#sq-f)"/><text x="490" y="135" class="msg-t" text-anchor="middle">2. encode the text (CLIP)</text><line x1="620" y1="180" x2="360" y2="180" class="msg ret" marker-end="url(#sq-o)"/><text x="490" y="173" class="msg-t" text-anchor="middle">3. a vector</text><line x1="360" y1="218" x2="887" y2="218" class="msg" marker-end="url(#sq-f)"/><text x="369" y="211" class="msg-t" text-anchor="start">4. nearest image vectors</text><line x1="887" y1="256" x2="360" y2="256" class="msg ret" marker-end="url(#sq-o)"/><text x="878" y="249" class="msg-t" text-anchor="end">5. matching assets</text><line x1="354" y1="294" x2="93" y2="294" class="msg ret" marker-end="url(#sq-o)"/><text x="223" y="287" class="msg-t" text-anchor="middle">6. results, a page at a time</text></svg></div>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>The route and the text encoding: <span class="cite">server/src/services/search.service.ts:149, 165</span></li>
+      <li>Nearest vectors: <span class="cite">server/src/repositories/search.repository.ts:317-321</span></li>
+      <li>VectorChord: <span class="cite">docker/docker-compose.yml:59</span></li>
+    </ul><p>The route, its flow and the call to machine learning are in archdoc's facts. The consequence, that search fails when machine learning is down, is inferred.</p></details>
+  </section>
+
+  <section id="data">
+    <span class="kicker">10 · Entity-relationship</span>
+    <h2>What does Immich hold?</h2>
+    <div class="walk">
+      <p>Start in the middle, at <b>Asset</b>: one photo or video, with its EXIF data, its files and a vector that describes it. A <b>User</b> owns assets, and owns almost everything else too, so ownership is written inside each box instead of drawn eleven more times.</p>
+      <p>Around the asset are four ways to gather photos: albums, tags, memories and shared links. Each can hold many assets, and an asset can be in many of each. An album is also shared with other users, each with a role.</p>
+      <p>Below it is the chain that makes people work. An asset shows <b>faces</b>. Faces that look alike belong to one <b>person group</b>. Each user then has their own <b>person</b> for that group, so two people sharing a library can each call the same face by a different name.</p>
+    </div>
+    <figure>
+      <div class="frame"><svg viewBox="0 0 980 720" class="diagram erd" role="img" aria-label="What Immich holds: users own assets; albums, tags, memories and shared links each gather many assets; an asset shows faces, each face belongs to a person group, and each user names that group as their own person."><line x1="185.0" y1="300.0" x2="370.0" y2="300.0" class="rel"/><line x1="191.0" y1="307.0" x2="191.0" y2="293.0" class="cf"/><line x1="196.0" y1="307.0" x2="196.0" y2="293.0" class="cf"/><line x1="358.0" y1="300.0" x2="370.0" y2="307.0" class="cf"/><line x1="358.0" y1="300.0" x2="370.0" y2="300.0" class="cf"/><line x1="358.0" y1="300.0" x2="370.0" y2="293.0" class="cf"/><circle cx="351.0" cy="300.0" r="4.5" class="cf-o"/><text x="278" y="294" class="rel-t">owns</text><line x1="470.0" y1="105.0" x2="470.0" y2="248.0" class="rel"/><line x1="470.0" y1="117.0" x2="477.0" y2="105.0" class="cf"/><line x1="470.0" y1="117.0" x2="470.0" y2="105.0" class="cf"/><line x1="470.0" y1="117.0" x2="463.0" y2="105.0" class="cf"/><circle cx="470.0" cy="124.0" r="4.5" class="cf-o"/><line x1="470.0" y1="236.0" x2="463.0" y2="248.0" class="cf"/><line x1="470.0" y1="236.0" x2="470.0" y2="248.0" class="cf"/><line x1="470.0" y1="236.0" x2="477.0" y2="248.0" class="cf"/><circle cx="470.0" cy="229.0" r="4.5" class="cf-o"/><text x="470" y="170" class="rel-t">contains</text><line x1="429.1" y1="105.0" x2="155.8" y2="272.0" class="rel"/><line x1="418.9" y1="111.3" x2="432.7" y2="111.0" class="cf"/><line x1="418.9" y1="111.3" x2="429.1" y2="105.0" class="cf"/><line x1="418.9" y1="111.3" x2="425.4" y2="99.0" class="cf"/><circle cx="412.9" cy="114.9" r="4.5" class="cf-o"/><line x1="166.1" y1="265.7" x2="152.2" y2="266.0" class="cf"/><line x1="166.1" y1="265.7" x2="155.8" y2="272.0" class="cf"/><line x1="166.1" y1="265.7" x2="159.5" y2="278.0" class="cf"/><circle cx="172.0" cy="262.1" r="4.5" class="cf-o"/><text x="292" y="182" class="rel-t">shared with, by role</text><line x1="789.1" y1="105.0" x2="555.1" y2="248.0" class="rel"/><line x1="778.9" y1="111.3" x2="792.7" y2="111.0" class="cf"/><line x1="778.9" y1="111.3" x2="789.1" y2="105.0" class="cf"/><line x1="778.9" y1="111.3" x2="785.4" y2="99.0" class="cf"/><circle cx="772.9" cy="114.9" r="4.5" class="cf-o"/><line x1="565.3" y1="241.7" x2="551.4" y2="242.0" class="cf"/><line x1="565.3" y1="241.7" x2="555.1" y2="248.0" class="cf"/><line x1="565.3" y1="241.7" x2="558.7" y2="254.0" class="cf"/><circle cx="571.3" cy="238.1" r="4.5" class="cf-o"/><text x="672" y="170" class="rel-t">exposes</text><line x1="755.0" y1="80.0" x2="545.0" y2="80.0" class="rel"/><line x1="743.0" y1="80.0" x2="755.0" y2="87.0" class="cf"/><line x1="743.0" y1="80.0" x2="755.0" y2="80.0" class="cf"/><line x1="743.0" y1="80.0" x2="755.0" y2="73.0" class="cf"/><circle cx="736.0" cy="80.0" r="4.5" class="cf-o"/><line x1="552.0" y1="87.0" x2="552.0" y2="73.0" class="cf"/><circle cx="562.0" cy="80.0" r="4.5" class="cf-o"/><text x="650" y="74" class="rel-t">or a whole album</text><line x1="770.0" y1="251.4" x2="570.0" y2="283.8" class="rel"/><line x1="758.2" y1="253.3" x2="771.1" y2="258.3" class="cf"/><line x1="758.2" y1="253.3" x2="770.0" y2="251.4" class="cf"/><line x1="758.2" y1="253.3" x2="768.9" y2="244.4" class="cf"/><circle cx="751.2" cy="254.4" r="4.5" class="cf-o"/><line x1="581.8" y1="281.9" x2="568.9" y2="276.9" class="cf"/><line x1="581.8" y1="281.9" x2="570.0" y2="283.8" class="cf"/><line x1="581.8" y1="281.9" x2="571.1" y2="290.7" class="cf"/><circle cx="588.8" cy="280.7" r="4.5" class="cf-o"/><text x="670" y="262" class="rel-t">labels</text><line x1="770.0" y1="364.9" x2="570.0" y2="321.6" class="rel"/><line x1="758.3" y1="362.3" x2="768.5" y2="371.7" class="cf"/><line x1="758.3" y1="362.3" x2="770.0" y2="364.9" class="cf"/><line x1="758.3" y1="362.3" x2="771.5" y2="358.0" class="cf"/><circle cx="751.4" cy="360.8" r="4.5" class="cf-o"/><line x1="581.7" y1="324.2" x2="571.5" y2="314.8" class="cf"/><line x1="581.7" y1="324.2" x2="570.0" y2="321.6" class="cf"/><line x1="581.7" y1="324.2" x2="568.5" y2="328.5" class="cf"/><circle cx="588.6" cy="325.6" r="4.5" class="cf-o"/><text x="670" y="337" class="rel-t">recalls</text><line x1="165.8" y1="469.0" x2="376.4" y2="352.0" class="rel"/><line x1="175.3" y1="471.7" x2="168.5" y2="459.5" class="cf"/><circle cx="180.7" cy="460.7" r="4.5" class="cf-o"/><line x1="365.9" y1="357.8" x2="379.8" y2="358.1" class="cf"/><line x1="365.9" y1="357.8" x2="376.4" y2="352.0" class="cf"/><line x1="365.9" y1="357.8" x2="373.0" y2="345.9" class="cf"/><circle cx="359.8" cy="361.2" r="4.5" class="cf-o"/><text x="271" y="404" class="rel-t">imported from</text><line x1="279.1" y1="609.0" x2="437.9" y2="352.0" class="rel"/><line x1="288.8" y1="606.7" x2="276.9" y2="599.4" class="cf"/><circle cx="288.1" cy="594.5" r="4.5" class="cf-o"/><line x1="431.6" y1="362.2" x2="443.8" y2="355.7" class="cf"/><line x1="431.6" y1="362.2" x2="437.9" y2="352.0" class="cf"/><line x1="431.6" y1="362.2" x2="431.9" y2="348.3" class="cf"/><line x1="423.5" y1="361.9" x2="435.4" y2="369.3" class="cf"/><text x="359" y="474" class="rel-t">groups</text><line x1="470.0" y1="352.0" x2="470.0" y2="492.0" class="rel"/><line x1="463.0" y1="358.0" x2="477.0" y2="358.0" class="cf"/><line x1="463.0" y1="363.0" x2="477.0" y2="363.0" class="cf"/><line x1="470.0" y1="480.0" x2="463.0" y2="492.0" class="cf"/><line x1="470.0" y1="480.0" x2="470.0" y2="492.0" class="cf"/><line x1="470.0" y1="480.0" x2="477.0" y2="492.0" class="cf"/><circle cx="470.0" cy="473.0" r="4.5" class="cf-o"/><text x="470" y="416" class="rel-t">shows</text><line x1="470.0" y1="548.0" x2="470.0" y2="632.0" class="rel"/><line x1="470.0" y1="560.0" x2="477.0" y2="548.0" class="cf"/><line x1="470.0" y1="560.0" x2="470.0" y2="548.0" class="cf"/><line x1="470.0" y1="560.0" x2="463.0" y2="548.0" class="cf"/><circle cx="470.0" cy="567.0" r="4.5" class="cf-o"/><line x1="477.0" y1="625.0" x2="463.0" y2="625.0" class="cf"/><circle cx="470.0" cy="615.0" r="4.5" class="cf-o"/><text x="470" y="584" class="rel-t">belongs to</text><line x1="550.0" y1="660.0" x2="720.0" y2="660.0" class="rel"/><line x1="556.0" y1="667.0" x2="556.0" y2="653.0" class="cf"/><line x1="561.0" y1="667.0" x2="561.0" y2="653.0" class="cf"/><line x1="708.0" y1="660.0" x2="720.0" y2="667.0" class="cf"/><line x1="708.0" y1="660.0" x2="720.0" y2="660.0" class="cf"/><line x1="708.0" y1="660.0" x2="720.0" y2="653.0" class="cf"/><line x1="704.0" y1="653.0" x2="704.0" y2="667.0" class="cf"/><text x="635" y="654" class="rel-t">named by each user as</text><path d="M80,272.0 v-46 h60 v46" class="rel" fill="none"/><line x1="80.0" y1="260.0" x2="73.0" y2="272.0" class="cf"/><line x1="80.0" y1="260.0" x2="80.0" y2="272.0" class="cf"/><line x1="80.0" y1="260.0" x2="87.0" y2="272.0" class="cf"/><circle cx="80.0" cy="253.0" r="4.5" class="cf-o"/><line x1="140.0" y1="260.0" x2="133.0" y2="272.0" class="cf"/><line x1="140.0" y1="260.0" x2="140.0" y2="272.0" class="cf"/><line x1="140.0" y1="260.0" x2="147.0" y2="272.0" class="cf"/><circle cx="140.0" cy="253.0" r="4.5" class="cf-o"/><text x="110" y="218.0" class="rel-t">partners: shares their library with</text><rect x="35" y="272" width="150" height="56" rx="4" class="ent hub"/><line x1="35" y1="296" x2="185" y2="296" class="ent-rule"/><text x="110" y="289" class="t">User</text><text x="110" y="312" class="s">owns almost everything</text><rect x="370" y="248" width="200" height="104" rx="4" class="ent hub"/><line x1="370" y1="272" x2="570" y2="272" class="ent-rule"/><text x="470" y="265" class="t">Asset</text><text x="470" y="288" class="s">a photo or video</text><text x="470" y="303" class="s">status, visibility</text><text x="470" y="318" class="s">+ EXIF, files, a CLIP vector</text><rect x="395" y="55" width="150" height="50" rx="4" class="ent"/><line x1="395" y1="79" x2="545" y2="79" class="ent-rule"/><text x="470" y="72" class="t">Album</text><text x="470" y="95" class="s">owned by a user</text><rect x="755" y="55" width="150" height="50" rx="4" class="ent"/><line x1="755" y1="79" x2="905" y2="79" class="ent-rule"/><text x="830" y="72" class="t">Shared link</text><text x="830" y="95" class="s">owned by a user</text><rect x="770" y="209" width="140" height="62" rx="4" class="ent"/><line x1="770" y1="233" x2="910" y2="233" class="ent-rule"/><text x="840" y="226" class="t">Tag</text><text x="840" y="249" class="s">a tree</text><text x="840" y="264" class="s">owned by a user</text><rect x="770" y="355" width="140" height="50" rx="4" class="ent"/><line x1="770" y1="379" x2="910" y2="379" class="ent-rule"/><text x="840" y="372" class="t">Memory</text><text x="840" y="395" class="s">owned by a user</text><rect x="35" y="469" width="150" height="62" rx="4" class="ent"/><line x1="35" y1="493" x2="185" y2="493" class="ent-rule"/><text x="110" y="486" class="t">Library</text><text x="110" y="509" class="s">an external folder</text><text x="110" y="524" class="s">owned by a user</text><rect x="185" y="609" width="150" height="62" rx="4" class="ent"/><line x1="185" y1="633" x2="335" y2="633" class="ent-rule"/><text x="260" y="626" class="t">Stack</text><text x="260" y="649" class="s">versions of one shot</text><text x="260" y="664" class="s">owned by a user</text><rect x="395" y="492" width="150" height="56" rx="4" class="ent"/><line x1="395" y1="516" x2="545" y2="516" class="ent-rule"/><text x="470" y="509" class="t">Face</text><text x="470" y="532" class="s">a box + a vector</text><rect x="390" y="632" width="160" height="56" rx="4" class="ent"/><line x1="390" y1="656" x2="550" y2="656" class="ent-rule"/><text x="470" y="649" class="t">Person group</text><text x="470" y="672" class="s">one person, recognised</text><rect x="720" y="629" width="160" height="62" rx="4" class="ent"/><line x1="720" y1="653" x2="880" y2="653" class="ent-rule"/><text x="800" y="646" class="t">Person</text><text x="800" y="669" class="s">what each user calls them</text><text x="800" y="684" class="s">owned by a user</text></svg></div>
+      <figcaption>Crow's-foot notation: the fork means many, the bar means one, the circle means optional. 52 tables are behind these eleven entities. The 16 <code>_audit</code> tables are left out: they record deletions so that the phone's replica can be told about them.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul><li><b>User — Asset</b>, owns: <span class="cite">asset.table.ts:68</span></li><li><b>Album — Asset</b>, contains: <span class="cite">album-asset.table.ts:24, 27</span></li><li><b>Album — User</b>, shared with, by role: <span class="cite">album-user.table.ts:43, 51</span></li><li><b>Shared link — Asset</b>, exposes: <span class="cite">shared-link-asset.table.ts:7, 10</span></li><li><b>Shared link — Album</b>, or a whole album: <span class="cite">shared-link.table.ts:40</span></li><li><b>Tag — Asset</b>, labels: <span class="cite">tag-asset.table.ts:8, 11</span></li><li><b>Memory — Asset</b>, recalls: <span class="cite">memory-asset.table.ts:24, 27</span></li><li><b>Library — Asset</b>, imported from: <span class="cite">asset.table.ts:113</span></li><li><b>Stack — Asset</b>, groups: <span class="cite">asset.table.ts:125</span></li><li><b>Asset — Face</b>, shows: <span class="cite">asset-face.table.ts:40</span></li><li><b>Face — Person group</b>, belongs to: <span class="cite">asset-face.table.ts:48</span></li><li><b>Person group — Person</b>, named by each user as: <span class="cite">person.table.ts:43</span></li></ul><p>Every relationship is a foreign key in archdoc's facts. Which tables make up an entity, and the names of the relationships, are interpretation.</p></details>
+  </section>
+
+  <section id="life">
+    <span class="kicker">11 · Lifecycle</span>
+    <h2>What does an asset go through?</h2>
+    <div class="walk">
+      <p>Deleting is the interesting part. A deleted photo first goes to the trash, where it can be restored. Only when the trash is emptied, or the photo has sat there past the trash period, is it marked for deletion. A job then removes the row and the files. When the row goes, a database trigger records it, so every phone drops its copy at its next sync.</p>
+      <p>Two things are not states here. Processing runs alongside and is stamped in its own table. Visibility (timeline, archive, hidden, locked) is a second axis.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 980 300" class="diagram" role="img" aria-label="An asset starts active. Delete moves it to trashed; restore brings it back. Emptying the trash marks it deleted; a forced delete goes there directly. A deletion job removes the row and its files; trashed assets past the trash period are removed by a daily check. A trigger records the removal so phones drop their copy.">
+          <defs>
+            <marker id="lf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+          </defs>
+          <circle cx="40" cy="147" r="7" class="arrowhead"/>
+          <line x1="47" y1="147" x2="116" y2="147" class="ar" marker-end="url(#lf)"/>
+          <text x="82" y="139" class="lbl">upload</text>
+          <rect x="120" y="120" width="150" height="54" rx="27" class="own"/>
+          <text x="195" y="143" class="t">Active</text>
+          <text x="195" y="161" class="s">the default</text>
+          <rect x="420" y="120" width="150" height="54" rx="27" class="shared"/>
+          <text x="495" y="143" class="t">Trashed</text>
+          <text x="495" y="161" class="s">can be restored</text>
+          <rect x="720" y="40" width="150" height="54" rx="27" class="shared"/>
+          <text x="795" y="63" class="t">Deleted</text>
+          <text x="795" y="81" class="s">waiting for the job</text>
+          <rect x="720" y="200" width="150" height="54" rx="27" class="borrowed"/>
+          <text x="795" y="223" class="t">Gone</text>
+          <text x="795" y="241" class="s">row and files removed</text>
+          <line x1="270" y1="138" x2="416" y2="138" class="ar" marker-end="url(#lf)"/>
+          <text x="344" y="130" class="lbl">delete</text>
+          <line x1="420" y1="158" x2="274" y2="158" class="ar" marker-end="url(#lf)"/>
+          <text x="344" y="176" class="lbl">restore</text>
+          <line x1="570" y1="128" x2="716" y2="78" class="ar" marker-end="url(#lf)"/>
+          <text x="612" y="98" class="lbl" text-anchor="end">empty trash</text>
+          <polyline points="195,120 195,67 716,67" class="ar" marker-end="url(#lf)"/>
+          <text x="440" y="59" class="lbl">delete with force</text>
+          <line x1="570" y1="166" x2="716" y2="218" class="ar" marker-end="url(#lf)"/>
+          <text x="628" y="212" class="lbl" text-anchor="end">daily, past the trash period</text>
+          <line x1="795" y1="94" x2="795" y2="196" class="ar" marker-end="url(#lf)"/>
+          <text x="805" y="150" class="lbl" text-anchor="start">deletion job</text>
+          <text x="795" y="284" class="note" text-anchor="middle">a trigger writes asset_audit · phones drop their copy at the next sync</text>
+        </svg>
+      </div>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>The status and its default: <span class="cite">server/src/schema/tables/asset.table.ts:131</span>; its values <span class="cite">server/src/enum.ts:409</span></li>
+      <li>Delete, or delete with force: <span class="cite">asset.service.ts:366</span>; restore <span class="cite">trash.repository.ts:20</span>; empty trash <span class="cite">trash.repository.ts:32</span></li>
+      <li>The deletion job <span class="cite">asset.service.ts:290</span>; the daily check <span class="cite">asset.service.ts:273</span></li>
+      <li>The trigger: <span class="cite">asset.table.ts:25</span>, <span class="cite">schema/functions.ts:110</span></li>
+    </ul><p>archdoc reads the column; the enum's values, the assignments and the trigger are fact work.</p></details>
+  </section>
+
+    <section id="usage">
+    <span class="kicker">12 · How it is used</span>
+    <h2>How is Immich used, and what does each user see?</h2>
+    <div class="walk">
+      <p>Immich has four faces, each for a different kind of user. People see <b>screens</b>, in the web and mobile apps. Developers and other tools see <b>an API</b>; the apps are built on it too. Whoever runs the server has <b>admin commands</b>. And anyone with a folder of photos can use <b>a command-line client</b> that uploads them. The same server is behind all four, so each face below shows the same system from another side.</p>
+    </div>
+
+    <h3 class="face-h">On screens · the web and mobile apps</h3>
+    <div class="walk">
+      <p>The web app is a sidebar of places to look at your library. First come the main screens: Photos, Explore, Map, People, Sharing. Then the library itself: favourites, albums, tags, recently added, folders, utilities, archive, the locked folder and trash. Almost every screen is the same timeline, filtered. These are the ones that are more than that, with what each shows and where its data comes from.</p>
+    </div>
+    <div class="screens">
+      <article class="screen"><div class="bar"><i></i>/photos</div><div class="body">
+        <h4>Photos</h4><p>Everything you own, newest first, as a timeline you can scrub by month. Drop files anywhere to upload them.</p>
+        <dl><dt>Loads</dt><dd class="chip">GET /api/timeline/buckets, /bucket</dd><dt>Uploads</dt><dd class="chip">POST /api/assets</dd><dt>System</dt><dd class="sys">Browsing and editing · Upload and processing</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/explore</div><div class="body">
+        <h4>Explore</h4><p>The people Immich has recognised, and the places your photos were taken, as entry points into the library.</p>
+        <dl><dt>Loads</dt><dd class="chip">GET /api/search/explore, /api/people</dd><dt>System</dt><dd class="sys">Search · People and faces</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/search</div><div class="body">
+        <h4>Search</h4><p>Results for a description ("dog on the beach") or for filters such as place, date and camera.</p>
+        <dl><dt>Loads</dt><dd class="chip">POST /api/search/smart, /metadata</dd><dt>System</dt><dd class="sys">Search</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/map</div><div class="body">
+        <h4>Map</h4><p>Your photos as points where they were taken, on tiles from Immich's tile server.</p>
+        <dl><dt>Loads</dt><dd class="chip">GET /api/map/markers</dd><dt>System</dt><dd class="sys">Browsing and editing</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/people</div><div class="body">
+        <h4>People</h4><p>Everyone recognised in your photos. Open one to see their photos, name them, hide them, or merge two that are the same person.</p>
+        <dl><dt>Loads</dt><dd class="chip">GET /api/people</dd><dt>System</dt><dd class="sys">People and faces</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/sharing</div><div class="body">
+        <h4>Sharing</h4><p>Albums other people shared with you, and the partners whose libraries you can see.</p>
+        <dl><dt>Loads</dt><dd class="chip">GET /api/albums, /api/partners</dd><dt>System</dt><dd class="sys">Albums and sharing</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/utilities/duplicates</div><div class="body">
+        <h4>Duplicates</h4><p>Groups of near-identical photos, found by their vectors, for you to keep or remove.</p>
+        <dl><dt>Loads</dt><dd class="chip">GET /api/duplicates</dd><dt>System</dt><dd class="sys">Upload and processing</dd></dl></div></article>
+      <article class="screen"><div class="bar"><i></i>/trash</div><div class="body">
+        <h4>Trash</h4><p>The timeline again, showing only what you deleted, until it is emptied or ages out.</p>
+        <dl><dt>Loads</dt><dd class="chip">the timeline, trashed only</dd><dt>System</dt><dd class="sys">Trash and deletion</dd></dl></div></article>
+    </div>
+
+    <h3 class="face-h">Through its API · for developers and tools</h3>
+    <div class="walk">
+      <p>Everything the apps do goes through one REST API, described in one OpenAPI file. The web app, the mobile app and the CLI are all generated from it, and any other tool can use it the same way. It has 274 operations in the groups below; 22 more are deprecated.</p>
+      <p>A client proves who it is in one of three ways. A person signs in and gets a <b>session</b>. A tool uses an <b>API key</b> sent in a header, and the key carries only the permissions it was given: 242 of the operations each require a named permission. A guest opens a <b>shared link</b> by its key or slug and sees only what was shared.</p>
+    </div>
+    <div class="caps"><div class="capg"><h5>Your library <span>52</span></h5><p>Assets <span>26</span> · Timeline <span>2</span> · Stacks <span>7</span> · Trash <span>3</span> · Asset files <span>4</span> · Download <span>2</span> · Map <span>2</span> · Views <span>2</span> · Duplicates <span>4</span></p></div><div class="capg"><h5>Finding <span>32</span></h5><p>Search <span>10</span> · People <span>11</span> · Faces <span>4</span> · Cluster groups <span>7</span></p></div><div class="capg"><h5>Organising and sharing <span>48</span></h5><p>Albums <span>13</span> · Tags <span>9</span> · Memories <span>8</span> · Shared links <span>9</span> · Partners <span>5</span> · Activities <span>4</span></p></div><div class="capg"><h5>Automation <span>20</span></h5><p>Workflows <span>8</span> · Plugins <span>4</span> · Libraries <span>8</span></p></div><div class="capg"><h5>You and your sign-in <span>54</span></h5><p>Authentication <span>17</span> · Users <span>16</span> · API keys <span>7</span> · Sessions <span>6</span> · Notifications <span>6</span> · Config (user) <span>2</span></p></div><div class="capg"><h5>Apps <span>20</span></h5><p>Sync <span>4</span> · Config (public) <span>2</span> · Server <span>14</span></p></div><div class="capg"><h5>Running the server <span>48</span></h5><p>Users (admin) <span>11</span> · Maintenance (admin) <span>9</span> · Database Backups (admin) <span>5</span> · Queues <span>5</span> · Jobs <span>3</span> · System config <span>4</span> · System metadata <span>4</span> · Config (admin) <span>3</span> · Notifications (admin) <span>3</span> · Authentication (admin) <span>1</span></p></div></div>
+    <div class="walk">
+      <p>The usual order of calls is easiest to see in a real client. Here is how the CLI uploads a folder. It checks its key first (1, 2). It hashes every file on your machine (3) and asks the server which hashes it already has (4, 5), so a folder can be uploaded again and only new files cross the network (6, 7).</p>
+    </div>
+    <figure>
+      <div class="frame"><svg viewBox="0 0 880 480" class="diagram seq" role="img" aria-label="The CLI uploads a folder: it checks its key may upload, hashes every file, asks the API which are new, uploads only those, and files them into an album if asked."><defs><marker id="sq-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker><marker id="sq-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" class="openhead"/></marker></defs><rect x="370" y="280" width="490" height="96" class="frag"/><path d="M370,298 h38 l8,-8 v-10" class="frag-tab"/><text x="376" y="293" class="frag-kind">loop</text><text x="426" y="293" class="guard">[each new file, several at a time]</text><rect x="370" y="382" width="490" height="58" class="frag"/><path d="M370,400 h38 l8,-8 v-10" class="frag-tab"/><text x="376" y="395" class="frag-kind">opt</text><text x="426" y="395" class="guard">[--album]</text><line x1="90" y1="62" x2="90" y2="470" class="lifeline"/><rect x="18" y="18" width="144" height="44" rx="5" class="head"/><text x="90" y="37" class="t">Your folder</text><text x="90" y="53" class="s">photos on disk</text><line x1="440" y1="62" x2="440" y2="470" class="lifeline"/><rect x="368" y="18" width="144" height="44" rx="5" class="head"/><text x="440" y="37" class="t">immich CLI</text><text x="440" y="53" class="s">packages/cli</text><line x1="790" y1="62" x2="790" y2="470" class="lifeline"/><rect x="718" y="18" width="144" height="44" rx="5" class="head"/><text x="790" y="37" class="t">Immich API</text><text x="790" y="53" class="s">any server</text><line x1="443" y1="104" x2="787" y2="104" class="msg" marker-end="url(#sq-f)"/><text x="615" y="97" class="msg-t" text-anchor="middle">1. GET /api/api-keys/me: may this key upload?</text><line x1="787" y1="142" x2="443" y2="142" class="msg ret" marker-end="url(#sq-o)"/><text x="615" y="135" class="msg-t" text-anchor="middle">2. the key&#x27;s permissions</text><line x1="437" y1="180" x2="93" y2="180" class="msg" marker-end="url(#sq-f)"/><text x="265" y="173" class="msg-t" text-anchor="middle">3. walk the folder; hash each file (SHA-1)</text><line x1="443" y1="218" x2="787" y2="218" class="msg" marker-end="url(#sq-f)"/><text x="615" y="211" class="msg-t" text-anchor="middle">4. POST /api/assets/bulk-upload-check: these hashes</text><line x1="787" y1="256" x2="443" y2="256" class="msg ret" marker-end="url(#sq-o)"/><text x="615" y="249" class="msg-t" text-anchor="middle">5. which are new, which it already has</text><line x1="443" y1="320" x2="787" y2="320" class="msg" marker-end="url(#sq-f)"/><text x="615" y="313" class="msg-t" text-anchor="middle">6. POST /api/assets: the file</text><line x1="787" y1="358" x2="443" y2="358" class="msg ret" marker-end="url(#sq-o)"/><text x="615" y="351" class="msg-t" text-anchor="middle">7. created</text><line x1="443" y1="422" x2="787" y2="422" class="msg" marker-end="url(#sq-f)"/><text x="615" y="415" class="msg-t" text-anchor="middle">8. POST /api/albums; PUT /api/albums/:id/assets</text></svg></div>
+    </figure>
+
+    <h3 class="face-h">From the command line · two different tools</h3>
+    <div class="walk">
+      <p>Two command lines share the name. <code>immich-admin</code> lives inside the server's container, for whoever runs the server: it fixes what cannot be fixed from the web app, like a lost admin password or a library that moved on disk. <code>immich</code> is a separate client you install where your photos are; it only talks to the API, like any other tool.</p>
+    </div>
+    <div class="cmds">
+      <div>
+        <h4><code>immich-admin</code> <span>on the server · <code>docker exec -it immich_server immich-admin …</code></span></h4>
+        <table class="cmdt"><tbody>
+          <tr><td><code>reset-admin-password</code></td><td>Reset the admin password</td></tr>
+          <tr><td><code>grant-admin</code>, <code>revoke-admin</code></td><td>Grant or revoke admin privileges, by email</td></tr>
+          <tr><td><code>list-users</code></td><td>List Immich users</td></tr>
+          <tr><td><code>enable-</code> / <code>disable-password-login</code></td><td>Turn password sign-in on or off</td></tr>
+          <tr><td><code>enable-</code> / <code>disable-oauth-login</code></td><td>Turn OAuth sign-in on or off</td></tr>
+          <tr><td><code>enable-</code> / <code>disable-maintenance-mode</code></td><td>Put the server into maintenance mode, or take it out</td></tr>
+          <tr><td><code>change-media-location</code></td><td>Change database file paths to align with a new media location</td></tr>
+          <tr><td><code>schema-check</code></td><td>Verify database migrations and check for schema drift</td></tr>
+          <tr><td><code>version</code></td><td>Print Immich version</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <h4><code>immich</code> <span>on your machine · <code>packages/cli</code></span></h4>
+        <table class="cmdt"><tbody>
+          <tr><td><code>login</code></td><td>Log in using an API key</td></tr>
+          <tr><td><code>upload</code></td><td>Upload a folder: only new files, optionally into albums, optionally watching for more</td></tr>
+          <tr><td><code>server-info</code></td><td>Display server information</td></tr>
+          <tr><td><code>logout</code></td><td>Remove stored credentials</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <details><summary>Evidence</summary><ul>
+      <li>Screens: the sidebar <span class="cite">web/src/lib/components/shared-components/side-bar/UserSidebar.svelte:41-111</span>; Photos <span class="cite">web/src/lib/managers/timeline-manager/timeline-manager.svelte.ts</span>, upload <span class="cite">web/src/lib/utils/file-uploader.ts</span>; Explore <span class="cite">routes/(user)/explore/+page.ts:8</span>; People <span class="cite">routes/(user)/people/+page.ts</span>, rename, merge, reassign <span class="cite">server/src/controllers/person.controller.ts:105, 175, 190</span>; Sharing <span class="cite">routes/(user)/sharing/+page.ts</span>; Trash <span class="cite">routes/(user)/trash/…/+page.svelte:28</span></li>
+      <li>The API: <span class="cite">open-api/immich-openapi-specs.json</span>, its operations counted by tag; three security schemes, and the shared-link key and slug, <span class="cite">server/src/services/auth.service.ts:237-246</span>; the apps' SDK <span class="cite">web/package.json:29</span></li>
+      <li>The CLI's upload: key check <span class="cite">packages/cli/src/utils.ts:40-43</span>; the folder <span class="cite">packages/cli/src/commands/asset.ts:168</span>; hashes <span class="cite">:179</span>; the check <span class="cite">:235</span>; the upload <span class="cite">:432</span>; albums <span class="cite">:545, 583</span>; watching <span class="cite">:120</span></li>
+      <li>Commands: archdoc's own facts, each with its summary as the code states it; <code>immich-admin</code> <span class="cite">server/bin/immich-admin:3</span></li>
+    </ul><p>archdoc knows the pages, routes and commands. What a page loads, the API's grouping and its permissions, and the CLI's calls are read from the code and the OpenAPI file, but not yet extracted.</p></details>
+  </section>
+
+  <!-- ============================== One system ============================== -->
+  <div class="part"><span class="kicker">Part three</span><h2>One system in depth: People and faces</h2><p class="col">Any system from view 6 can be opened like this one. Its own parts are drawn in full; parts it borrows from other systems sit at its edge, dashed, under their owner's name.</p></div>
+
+  <section id="people">
+    <span class="kicker">13 · How the system works</span>
+    <h2>How do People and faces work?</h2>
+    <div class="walk">
+      <p>The system has two halves that meet in its tables. On the left is what you do: the people pages and the routes behind them, where you name, hide and merge people. In the middle is what Immich does on its own: a chain of three jobs that finds faces, recognises them and draws each person's thumbnail.</p>
+      <p>It starts outside itself. Face detection is queued by <i>Upload and processing</i> once a photo's thumbnail exists, and it reads that thumbnail's preview from the asset tables, which it borrows. Recognition happens in Postgres, not in machine learning. Machine learning only turns each face into a vector, and finding similar faces is a nearest-vector query.</p>
+    </div>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1000 490" class="diagram" role="img" aria-label="People and faces: people pages call the API's people routes, which read and change the system's own tables. Upload and processing queues face detection; detection reads the borrowed preview, asks machine learning to detect faces and stores them; it queues recognition, which finds nearest faces and creates groups and people; that queues the person thumbnail, which writes a face crop to file storage.">
+          <defs>
+            <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+          </defs>
+          <text x="30" y="34" class="lane">WHAT YOU DO</text>
+          <text x="30" y="214" class="lane">WHAT IMMICH DOES</text>
+
+          <rect x="30" y="50" width="200" height="86" rx="6" class="own"/>
+          <text x="130" y="76" class="t">People pages</text>
+          <text x="130" y="94" class="s">[web app]</text>
+          <text x="130" y="114" class="s">/people · /people/[id] · manage</text>
+          <rect x="290" y="50" width="230" height="86" rx="6" class="own"/>
+          <text x="405" y="76" class="t">People routes</text>
+          <text x="405" y="94" class="s">[API] 23 routes</text>
+          <text x="405" y="114" class="s">list, rename, hide, merge, reassign</text>
+
+          <rect x="30" y="250" width="200" height="86" rx="6" class="borrowed"/>
+          <text x="130" y="276" class="t">Upload and processing</text>
+          <text x="130" y="294" class="s">another system</text>
+          <text x="130" y="314" class="s">thumbnails done: queues this</text>
+
+          <rect x="290" y="226" width="230" height="56" rx="6" class="own"/>
+          <text x="405" y="250" class="t">Detect faces</text>
+          <text x="405" y="268" class="s">[job] AssetDetectFaces</text>
+          <rect x="290" y="316" width="230" height="56" rx="6" class="own"/>
+          <text x="405" y="340" class="t">Recognise faces</text>
+          <text x="405" y="358" class="s">[job] FacialRecognition</text>
+          <rect x="290" y="406" width="230" height="56" rx="6" class="own"/>
+          <text x="405" y="430" class="t">Person thumbnail</text>
+          <text x="405" y="448" class="s">[job] PersonGenerateThumbnail</text>
+
+          <rect x="590" y="108" width="170" height="58" rx="6" class="shared"/>
+          <text x="675" y="132" class="t">Machine learning</text>
+          <text x="675" y="150" class="s">the faces model</text>
+
+          <rect x="800" y="40" width="180" height="168" rx="6" class="own"/>
+          <text x="890" y="64" class="t">Its own data</text>
+          <text x="890" y="86" class="s">asset_face</text>
+          <text x="890" y="104" class="s">face_search (vectors)</text>
+          <text x="890" y="122" class="s">person_group</text>
+          <text x="890" y="140" class="s">person</text>
+          <text x="890" y="158" class="s">cluster_group</text>
+          <text x="890" y="186" class="s">[Postgres]</text>
+          <rect x="800" y="250" width="180" height="78" rx="6" class="borrowed"/>
+          <text x="890" y="274" class="t">Borrowed: Assets</text>
+          <text x="890" y="294" class="s">asset, asset_file</text>
+          <text x="890" y="312" class="s">(the preview)</text>
+          <rect x="800" y="396" width="180" height="66" rx="6" class="shared"/>
+          <text x="890" y="422" class="t">File storage</text>
+          <text x="890" y="442" class="s">person thumbnails</text>
+
+          <line x1="230" y1="93" x2="286" y2="93" class="ar" marker-end="url(#pf)"/>
+          <line x1="520" y1="85" x2="796" y2="85" class="ar" marker-end="url(#pf)"/>
+          <text x="660" y="77" class="lbl">reads, renames, merges</text>
+          <line x1="230" y1="285" x2="286" y2="262" class="ar" marker-end="url(#pf)"/>
+          <text x="258" y="300" class="lbl">queues</text>
+          <line x1="520" y1="234" x2="630" y2="170" class="ar" marker-end="url(#pf)"/>
+          <text x="566" y="196" class="lbl" text-anchor="end">detect</text>
+          <line x1="520" y1="226" x2="796" y2="180" class="ar" marker-end="url(#pf)"/>
+          <text x="700" y="218" class="lbl">stores faces, vectors</text>
+          <line x1="520" y1="268" x2="796" y2="286" class="ar" marker-end="url(#pf)"/>
+          <text x="660" y="268" class="lbl">reads the preview</text>
+          <line x1="405" y1="282" x2="405" y2="312" class="ar" marker-end="url(#pf)"/>
+          <text x="414" y="302" class="lbl" text-anchor="start">queues</text>
+          <polyline points="520,344 776,344 776,196 796,196" class="ar" marker-end="url(#pf)"/>
+          <text x="648" y="336" class="lbl">nearest faces; groups and people</text>
+          <line x1="405" y1="372" x2="405" y2="402" class="ar" marker-end="url(#pf)"/>
+          <text x="414" y="392" class="lbl" text-anchor="start">queues</text>
+          <line x1="520" y1="434" x2="796" y2="429" class="ar" marker-end="url(#pf)"/>
+          <text x="660" y="424" class="lbl">writes the face crop</text>
+          <text x="30" y="484" class="note">Shared plumbing it also reaches: the job queue, the websocket, crypto, system metadata.</text>
+        </svg>
+      </div>
+      <figcaption>Teal: the system's own parts. Dashed: what it borrows from another system. Plain: containers every system shares.</figcaption>
+    </figure>
+    <details><summary>Evidence</summary><ul>
+      <li>Pages: <code>/people</code>, <code>/people/[personId]</code>, <code>/people/manage</code>; 23 routes under <code>/api/people</code>, <code>/api/faces</code>, <code>/api/cluster-groups</code></li>
+      <li>Queued by Upload and processing: <span class="cite">server/src/services/job.service.ts:167-180</span></li>
+      <li>Detection: <span class="cite">person.service.ts:315-389</span>; recognition <span class="cite">:468-556</span>; thumbnail <span class="cite">media.service.ts:392</span></li>
+      <li>Its slice, traced from archdoc's flows: person, face, cluster-group, machine-learning, search, media, asset, user, and the plumbing listed under the figure.</li>
+    </ul></details>
+  </section>
+
+  <section id="face">
+    <span class="kicker">14 · Sequence · People and faces</span>
+    <h2>How does a face become a person?</h2>
+    <div class="walk">
+      <p>Detection is simple. The preview goes to machine learning, and each face comes back as a box and a vector (3, 4). Both are stored, and recognition is queued for each new face (5, 6).</p>
+      <p>Recognition is where the judgement is. A face is only trusted to start a person if enough similar faces exist. If there are not enough yet, it waits and is tried again after the others (9). Otherwise it joins the group of the nearest face that already has a person, or starts a new group (10, 11). A brand-new person also gets a thumbnail job (12, 13). Waiting like this keeps one blurry face from becoming a person of its own.</p>
+    </div>
+    <figure>
+      <div class="frame"><svg viewBox="0 0 980 704" class="diagram seq" role="img" aria-label="A face becomes a person: faces are detected in the preview and stored with their vectors; recognition looks for close faces, defers when there are too few, otherwise joins or creates a person group and this user&#x27;s person."><defs><marker id="sq-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker><marker id="sq-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" class="openhead"/></marker></defs><rect x="20" y="394" width="940" height="270" class="frag"/><path d="M20,412 h38 l8,-8 v-10" class="frag-tab"/><text x="26" y="407" class="frag-kind">alt</text><text x="76" y="407" class="guard">[not enough similar faces yet]</text><line x1="20" y1="464" x2="960" y2="464" class="frag-else"/><text x="28" y="478" class="guard">[enough: this face is a core face]</text><line x1="90" y1="62" x2="90" y2="694" class="lifeline"/><rect x="18" y="18" width="144" height="44" rx="5" class="head"/><text x="90" y="37" class="t">Valkey</text><text x="90" y="53" class="s">job queues</text><line x1="357" y1="62" x2="357" y2="694" class="lifeline"/><rect x="285" y="18" width="144" height="44" rx="5" class="head"/><text x="357" y="37" class="t">Job worker</text><text x="357" y="53" class="s">PersonService</text><line x1="623" y1="62" x2="623" y2="694" class="lifeline"/><rect x="551" y="18" width="144" height="44" rx="5" class="head"/><text x="623" y="37" class="t">Machine learning</text><text x="623" y="53" class="s">faces model</text><line x1="890" y1="62" x2="890" y2="694" class="lifeline"/><rect x="818" y="18" width="144" height="44" rx="5" class="head"/><text x="890" y="37" class="t">Postgres</text><text x="890" y="53" class="s">faces and people</text><line x1="93" y1="104" x2="354" y2="104" class="msg async" marker-end="url(#sq-o)"/><text x="223" y="97" class="msg-t" text-anchor="middle">1. AssetDetectFaces, after thumbnails</text><line x1="360" y1="142" x2="887" y2="142" class="msg" marker-end="url(#sq-f)"/><text x="369" y="135" class="msg-t" text-anchor="start">2. find the asset&#x27;s preview</text><line x1="360" y1="180" x2="620" y2="180" class="msg" marker-end="url(#sq-f)"/><text x="490" y="173" class="msg-t" text-anchor="middle">3. detect faces in the preview</text><line x1="620" y1="218" x2="360" y2="218" class="msg ret" marker-end="url(#sq-o)"/><text x="490" y="211" class="msg-t" text-anchor="middle">4. a box and a vector per face</text><line x1="360" y1="256" x2="887" y2="256" class="msg" marker-end="url(#sq-f)"/><text x="369" y="249" class="msg-t" text-anchor="start">5. store new faces and vectors</text><line x1="354" y1="294" x2="93" y2="294" class="msg async" marker-end="url(#sq-o)"/><text x="223" y="287" class="msg-t" text-anchor="middle">6. queue FacialRecognition for each new face</text><line x1="93" y1="332" x2="354" y2="332" class="msg async" marker-end="url(#sq-o)"/><text x="223" y="325" class="msg-t" text-anchor="middle">7. FacialRecognition</text><line x1="360" y1="370" x2="887" y2="370" class="msg" marker-end="url(#sq-f)"/><text x="369" y="363" class="msg-t" text-anchor="start">8. nearest faces within the distance limit</text><line x1="354" y1="434" x2="93" y2="434" class="msg async" marker-end="url(#sq-o)"/><text x="223" y="427" class="msg-t" text-anchor="middle">9. defer: try again after the others</text><line x1="360" y1="494" x2="887" y2="494" class="msg" marker-end="url(#sq-f)"/><text x="369" y="487" class="msg-t" text-anchor="start">10. nearest face that already has a person</text><line x1="360" y1="532" x2="887" y2="532" class="msg" marker-end="url(#sq-f)"/><text x="369" y="525" class="msg-t" text-anchor="start">11. create a person group, if none matched</text><line x1="360" y1="570" x2="887" y2="570" class="msg" marker-end="url(#sq-f)"/><text x="369" y="563" class="msg-t" text-anchor="start">12. create this user&#x27;s person, if new</text><line x1="354" y1="608" x2="93" y2="608" class="msg async" marker-end="url(#sq-o)"/><text x="223" y="601" class="msg-t" text-anchor="middle">13. queue PersonGenerateThumbnail</text><line x1="360" y1="646" x2="887" y2="646" class="msg" marker-end="url(#sq-f)"/><text x="369" y="639" class="msg-t" text-anchor="start">14. assign the face to the group</text></svg></div>
+    </figure>
+    <details><summary>Evidence</summary><ol>
+      <li>The job: <span class="cite">server/src/services/person.service.ts:315</span></li>
+      <li>The preview: <span class="cite">:323</span></li>
+      <li>Detection in machine learning: <span class="cite">:332</span></li>
+      <li>—</li>
+      <li>Stored: <span class="cite">:379</span></li>
+      <li>Queued: <span class="cite">:389</span></li>
+      <li>Recognition: <span class="cite">:468</span></li>
+      <li>Nearest faces: <span class="cite">:497</span></li>
+      <li>Deferred: <span class="cite">:518</span></li>
+      <li>Nearest with a person: <span class="cite">:524</span></li>
+      <li>New group: <span class="cite">:537</span></li>
+      <li>New person: <span class="cite">:547</span></li>
+      <li>Thumbnail queued: <span class="cite">:550</span></li>
+      <li>Assigned: <span class="cite">:556</span></li>
+    </ol></details>
+  </section>
+
+  <section id="why">
+    <span class="kicker">15 · Forces and decisions</span>
+    <h2>Why is it built this way?</h2>
+    <p class="col">The code shows what was decided. Why is reconstructed, and that reconstruction is interpretation.</p>
+    <div class="tablewrap">
+      <table class="forces">
+        <thead><tr><th>The force</th><th>The decision</th></tr></thead>
+        <tbody>
+          <tr><td>An upload must feel instant; understanding a photo is slow.</td><td>Record now, queue the rest (views 2, 7, 8).</td></tr>
+          <tr><td>Machine learning wants Python and its own hardware.</td><td>A separate, stateless service over HTTP that can run on another machine or be switched off.</td></tr>
+          <tr><td>Self-hosted on one box, with few moving parts.</td><td>Vectors in Postgres, not a search engine. One program for the API and the jobs.</td></tr>
+          <tr><td>Phones browse large libraries offline.</td><td>A replica on the phone, a sync stream with checkpoints, and audit tables for deletions.</td></tr>
+          <tr><td>One blurry face should not become a person.</td><td>Recognition waits for enough similar faces (view 14).</td></tr>
+          <tr><td>Three clients must keep up with one API.</td><td>The clients are generated from one OpenAPI spec.</td></tr>
+          <tr><td>Users want to automate what happens to their photos.</td><td>Workflows run WebAssembly plugins as jobs when an asset is added or tagged.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>Phase 0b of archdoc's <code>diagrams-proposal.md</code>, second round: the target picture, made by hand by Claude on 30 Oct 2026 from Immich's code at the survey's pinned commit <code>cbf5d83</code> and archdoc's <code>model.json</code> of 9 Oct. The sequences, the component diagram, the entity diagram, the systems map, its coverage and the API's groups were generated from those facts, and from Immich's OpenAPI file, by a script. Each sequence's evidence is numbered with its steps. The systems' purposes and entry points, and every sentence that explains, are interpretation.</p>
+  </footer>
+</main>

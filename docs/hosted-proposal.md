@@ -342,7 +342,9 @@ open until the platform plan takes it up.
 6. **First user: a solo developer one level above vibe coding.** Someone with some or good
    technical skills who did not write the code — they directed an AI that did. They can read a
    diagram, a route or a table name; they never formed the mental model, because they never typed
-   the code. Not a team, and not someone with no technical background.
+   the code. Not a team, and not someone with no technical background. *(Widened 2026-10-30: the
+   reader is anyone who wants to understand what an AI built — this case, and the developer who
+   knew every line and can no longer keep up. → `decisions.md`, `diagrams-proposal.md` §1.1)*
 7. **Readable before complete.** What archdoc shows must be understandable and easy to read. Today
    it gives the user so much that it overwhelms and is hard to read. For the first user, every
    screen and document answers one question in plain words first, and the full evidence sits one
