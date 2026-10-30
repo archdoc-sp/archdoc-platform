@@ -31,7 +31,8 @@ and pointed at Archify's diagrams as the bar; Claude wrote Immich up as an archi
 code (§4.6); the user's reaction and two framing rules followed (30 Oct, §1.2, §4.7); then two
 refinements — C4 offered, not nested, and diagrams for systems as well as the whole (§1.3, §3.6),
 tried on Immich (§4.8) — and a review by Gemini (§4.9); then the target picture, everything applied
-(§4.10); the user's questions on it (§4.11); and its second round (§4.12).
+(§4.10); the user's questions on it (§4.11); its second round (§4.12); and the reaction to that,
+with a new idea, answers made of views (§5.4), and Gemini's second review (§4.13).
 
 ---
 
@@ -744,6 +745,50 @@ one kept beside it in `docs/experiments/2026-10-30-immich-target/`. What changed
 - **A rendering defect in the page itself**, fixed: CSS `text-anchor` overrode the SVG attribute, so
   every left- or right-aligned label had been centred since round one.
 
+### 4.13 The reaction to round two, and Gemini's second review — 30 Oct
+
+**The user:** "I like what I'm seeing, this is really solving questions people will have when they
+can't catch up with what AI is doing." There is still room for improvement, so more testing comes
+first. **Phase 0c stays on hold.**
+
+**A new idea from the user:** the platform's search and questions feature could answer with a
+complete response built from these diagrams. "I think we have almost all things needed for that."
+→ §5.4.
+
+**Gemini reviewed the plan again** after §4.10–§4.12. What it adds:
+
+- **Fix the parser defects before 0c.** Taken, in part. The common-table-expression tables and the
+  barrel-file uses distort exactly what a model would be given in 0c: tables that do not exist, and
+  uses that are not real. They are fixed first (phase 0, "before 0c"). The missing Dart packages
+  matter less, and wait.
+- **A numeric rule for when an area becomes a band.** Tested on Immich, and it does not hold as
+  proposed. Gemini's rule was "used by more than 70% of the other areas, and uses none of them":
+  - *Accounts and access* is used by all ten other areas, but it uses three of them, so the rule
+    rejects it.
+  - Dropping the second condition is no better. *Library and media* is used by nine of ten, so it
+    would become a band too, when it is the centre of the domain.
+  - How concentrated the incoming uses are doesn't separate them either. Into Accounts, `auth` and
+    `user` take most of them (26 and 17 of 44); into Library, `asset` takes 13 of 17.
+
+  The difference is in meaning, not in numbers. Areas use Accounts to learn *who is calling*: 32 of
+  the 54 services import the caller's identity, `AuthDto`. They use Library for *what it holds*. So
+  the rule decides only who is a **candidate**: an area used by at least 70% of the others. Whether a
+  candidate is cross-cutting or the centre of the domain is a **classification** (§3.2) from a closed
+  list, remembered and correctable like any other claim. That answers Gemini's own worry that bands
+  would change from run to run. Without a model, nothing becomes a band; the heavy arrows are
+  simply drawn.
+- **Seeds for open questions**, recorded in §12:
+  - Surprises limited to architectural violations.
+  - Concepts kept per service, while systems span repositories.
+  - Systems overlap and never nest, linked by what one sets off in another.
+  - C4 and the deeper views as tabs on the same selection.
+  - §3.5 adopted, but only for queue and event hand-offs.
+- **Gates for 0c, as numbers.** Gemini cites "the quantitative criteria in Section 8", but §8 has
+  none; that was read in. It suggests: the same answer across three runs, under $0.50 a run, and
+  repairs succeeding more than 90% of the time. A good start, and set when 0c is planned. The cost
+  gate depends on whether the model reads code: §4.6 needed about forty file reads (§4.9).
+- **"Proceed directly to Phase 0c."** Not taken: the user holds it until more testing is done.
+
 ---
 
 ## 5. The views
@@ -808,6 +853,33 @@ Lenses that apply to any view rather than being one:
 
 Out of reach from code alone: **timelines and waterfalls**. A later evidence tier — OpenTelemetry
 traces, as AWS's topology uses — would bring them, and would confirm or contradict the static flows.
+
+### 5.4 Answers made of views — a future feature
+
+*Raised by the user, 30 Oct.* Search and Ask answer a question in prose today. Once the views
+exist, an answer can be built from them. The question picks what it is about, and the answer shows
+the views of exactly that:
+
+| The question | The answer shows |
+|---|---|
+| "How does a face become a person?" | The sequence, scoped to that flow |
+| "What touches the people tables?" | The system's slice: own, borrowed, plumbing |
+| "What happens if machine learning is down?" | The containers, with the arrows into ML picked out, and the sequence that waits on it |
+| "What is stored about a user?" | The entity diagram, cut down to User and what points at it |
+| "How would a script upload photos?" | The usage view's API face and the CLI's sequence |
+
+**Almost everything it needs already exists or is planned:**
+
+- Ask is built in the local app: facts chosen without a model, the cost said first, answers
+  remembered.
+- What the answer is about is a selection of entry points, components, tables or systems. That is
+  a claim of the kind §3.2 already checks.
+- The diagrams come from the same generators as the views, scoped to that selection. The systems
+  slice (§3.6) already works this way.
+- The prose follows `explain`'s rule: every sentence cites what it rests on.
+
+The answer opens in the right rail, where Ask's answers open now (`platform-surface.md` §4.3), and can
+be kept as a page. Coding agents get the same answers over MCP. → §7, Later.
 
 ---
 
@@ -878,7 +950,16 @@ order is the plan. Fact work and interpretation are listed separately so neither
   component level as areas, a C4 dynamic and a deployment diagram; systems up to full coverage, with
   coverage shown; and the usage view's other faces — the REST API as a client sees it, and the two
   command lines.
-- **0c — With a model.** On hold until the user's questions are settled (§4.11). The same through archdoc: once given only archdoc's facts
+- **More testing, by hand — next.** The user wants more testing before 0c (§4.13). The target
+  picture made for subjects unlike Immich:
+  - **spring-petclinic-microservices:** several services, Java and Spring, calls between services.
+    It tests the landscape and systems that span services.
+  - **A small subject** (`small-script` or `small-app`): no screens, a few files. It tests "no
+    matter the size", and the usage view for something without screens.
+- **Before 0c:** fix the engine defects that would distort what a model is given: common table
+  expressions read as tables, and barrel files counted as uses (§4.13; the engine's notes).
+- **0c — With a model.** On hold until the user's questions are settled and the testing is done
+  (§4.11, §4.13). The same through archdoc: once given only archdoc's facts
   (`model.json`), once allowed to read code (§9). Paid — the dry run and the cost are shown first,
   and nothing is sent without a yes. **Measure:** do the checks of §3.2 pass, and how often a first
   answer needs repair; ask three times and compare; the cost; a person's judgement against 0b.
@@ -980,6 +1061,8 @@ Order row 6.
 ### Later
 
 Hotspots and the guided tour — each reuses the claims of the phases above and adds no new kind.
+**Answers made of views** (§5.4): Ask's answer built from the views, scoped to what the question is
+about.
 
 ---
 
@@ -1047,19 +1130,25 @@ Hotspots and the guided tour — each reuses the claims of the phases above and 
 
 ## 12. Open questions
 
-1. **§3.5 — the model proposes, the parser proves.** Take it, or follow each pattern by rule?
+1. **§3.5 — the model proposes, the parser proves.** Take it, or follow each pattern by rule? Gemini
+   leans to taking it for queue and event hand-offs only (§4.13).
 2. **Which subjects** for phase 0c — one unlike Immich, and one small.
 3. **Surprises:** which ones a reader actually wants, before building detectors — a short list
-   asked of a few developers who use AI daily.
+   asked of a few developers who use AI daily. A seed from Gemini (§4.13): cycles between areas, a
+   table reached without its repository, a public route with no guard, a new call that leaves.
 4. **Concepts across repositories:** a system of several repositories (the System map) — do concepts
-   span them?
+   span them? Leaning (Gemini, §4.13): concepts stay within their service; systems span repositories.
 5. **The person's corrections:** in `rules.yaml` only, or also from the app (drag a table into a
    concept), written back to `rules.yaml`? Leans yes: the app already appends to it (§4.9).
 9. **C4 and the deeper views together or apart:** a container opening onto its sequences and
-   systems, or each family in its own section (§1.2). Decided once both exist and can be tried.
+   systems, or each family in its own section (§1.2). Decided once both exist and can be tried. One
+   option (Gemini): C4 leads, and a selected container or area offers its deeper views as tabs beside it.
 10. **What makes a good system:** how many a project has, how large one is, and whether systems nest.
     *Upload and processing* sets off *Search*'s indexing. Is that one system using another, or one
-    system inside another?
+    system inside another? Leaning (Gemini, §4.13): overlap, never nest. Systems are peers, linked by
+    what one sets off in another, and the systems map could draw those links.
+11. **Bands:** which areas are drawn as cross-cutting bands. §4.13 tried a numeric rule; it only finds
+    candidates, and the rest is a classification. Is 70% the right threshold for a candidate?
 6. **The user's view:** what it should be is not settled. The user is unsure, and it must work for a
    backend service or a script as well as an app with screens. Proposed in §4.11: *how the thing is
    used, as whoever uses it sees it*, its form chosen by the kinds of entry points. And how far the
