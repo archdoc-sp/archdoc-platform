@@ -1033,8 +1033,19 @@ order is the plan. Fact work and interpretation are listed separately so neither
     It tests the landscape and systems that span services.
   - **A small subject** (`small-script` or `small-app`): no screens, a few files. It tests "no
     matter the size", and the usage view for something without screens.
-- **Before 0c:** fix the engine defects that would distort what a model is given: common table
-  expressions read as tables, and barrel files counted as uses (§4.13; the engine's notes).
+- **Before 0c: the engine fixes. Done 30 Oct.** Both defects that would distort what a model is
+  given are fixed in the engine, tested, and logged in its `docs/decisions.md`:
+  - **Common table expressions are no longer tables.** A name `.with` declares is the CTE's,
+    except inside its own definition, where it still means the real table. Immich loses 16 queries
+    that named `cte`, `agg`, `mapping` and the like, and keeps every real read and write.
+  - **Registries no longer "use" what they list.** The defect was not barrel files, as first noted
+    (§4.12): Immich's four index files are registries, each an array of every class for NestJS to
+    wire. Their imports drew 133 of the server's 1,694 uses. Re-exporting indexes keep their edges,
+    because their importers do use what they re-export.
+
+  Every other subject reads identically before and after, and two runs give byte-identical output.
+  The figures in §4.8 and §4.12 were measured before the fixes; the plumbing counts there would come
+  out lower now.
 - **0c — With a model.** On hold until the user's questions are settled and the testing is done
   (§4.11, §4.13). The same through archdoc: once given only archdoc's facts
   (`model.json`), once allowed to read code (§9). Paid — the dry run and the cost are shown first,
