@@ -254,3 +254,12 @@ about twenty times cheaper. Proposed split: Haiku for mechanical work (placing n
 partitions), Sonnet for judgement (the thesis, the review, a large system's first grouping); Opus only
 if a measured task needs it. Phase 0c's verdict, go with changes, waits on the user.
 → `docs/diagrams-proposal.md` §4.15; `docs/experiments/2026-10-30-phase-0c/`
+
+**2026-10-31 — Go on the interpretation layer, at a cost of cents**
+The user accepted phase 0c's results, with a condition: "if our product spend tens of dolars on
+this is not sustainable we need to aim for spending cents". The decision is go, with §4.15's
+changes: groups and systems seeded by rule, identity kept, new facts placed among existing groups.
+It comes with a budget: a large repository's first read in cents, an update under a cent (targets
+proposed in §9). Phase 0d measures the cheap pipeline against the hand-made targets before phase 1
+builds it.
+→ `docs/diagrams-proposal.md` §4.15, §7 (0d), §9

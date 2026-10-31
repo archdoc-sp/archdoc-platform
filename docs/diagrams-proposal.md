@@ -933,10 +933,11 @@ repair did not fix that.
    steadier and judges better: the thesis, the review, the first grouping of a large system.
    Opus was not needed for anything measured here.
 
-**Verdict, proposed:** go, with the changes 2 and 3 make to phase 1. Keep identity and placement;
-seed groupings and systems by rule; let the model name, merge and judge. The with-code run is still
-untested. It is what can reach the point of view of item 4, and it decides the egress question of
-§9. Spent so far on phase 0c: $0.89.
+**Verdict: go, agreed 31 Oct,** with the changes 2 and 3 make to phase 1. Keep identity and
+placement; seed groupings and systems by rule; let the model name, merge and judge. The user added a
+condition: the same answers for cents, not dollars (§9). Phase 0d measures that. The with-code run is
+still untested. It is what can reach the point of view of item 4, and it decides the egress question
+of §9. Spent so far on phase 0c: $0.89.
 ---
 
 ## 5. The views
@@ -1123,7 +1124,16 @@ order is the plan. Fact work and interpretation are listed separately so neither
   answer needs repair; ask three times and compare; the cost; a person's judgement against 0b.
   **Also on** one subject unlike Immich — Supabase or spring-petclinic-microservices — and one
   small one, since the goal covers a simple script too (§1.1).
+- **0d — The same answers, for cents.** The user's condition on the go (31 Oct): "if our product
+  spend tens of dolars on this is not sustainable we need to aim for spending cents". 0c's harness
+  rebuilt as §9's cheap pipeline: groups and systems seeded by rule; Haiku over the full facts;
+  Sonnet over a summary of fixed size; mechanical fixes in code instead of a repair round; caching
+  only where calls share it. Then the with-code variant, its code picked by rule under a token
+  budget. **Measure** against the three hand-made targets (Immich, petclinic, the small script): the
+  checks, stability, agreement, a person's judgement of the thesis, and the cost against §9's
+  targets. Building it is free. Each paid round is shown as a dry run first, at roughly $0.10–$0.50.
 - **Ends with:** go or no-go on the interpretation layer, with numbers — recorded in `decisions.md`.
+  **Go recorded 31 Oct;** 0d's numbers set phase 1's budgets.
 
 ### Phase 1 — The interpretation layer
 
@@ -1232,6 +1242,7 @@ about.
 | **Stability** | The same question asked three times: how much of the grouping comes back the same (overlap of members per concept). Unstable concepts break keeping up (§3.4) |
 | **Against the rule** | Every interpreted view next to its fallback (§3.3): if a person cannot tell which is better, the model is not earning its cost |
 | **Comprehension** | `vision.md` D-14's test, reshaped for this reader: **catching up** — questions about an unfamiliar AI-built app, with today's views and with the interpreted ones; **keeping up** — after a commit, "what changed and does it matter?", against the diff alone and against a coding agent |
+| **Cost** | Per first read and per update, by subject size, against §9's targets; the dollar figure in every run's record, with where it went (input, cache, output) |
 | **Subjects** | Immich, Supabase, spring-petclinic-microservices, eShopOnWeb, the three small ones — the survey's pinned revisions |
 
 ---
@@ -1244,8 +1255,57 @@ about.
 - **Code, for some claims.** Patterns, reconstructed decisions, sensitivity and §3.5's proposed
   facts are far better with code. That is a **new egress class** — logged as such, consented to
   separately, never on by default — and on the hosted platform it waits on the security analysis.
-- **Cost.** Measured in phase 0, not guessed. Placement (§3.4) keeps steady-state runs near zero:
-  only what changed is asked about. Immich has cost $3.29 across eleven runs so far.
+- **Cost: cents, not dollars** (the user, 31 Oct): a product that spends dollars a run is not one
+  people will choose. Measured, not guessed. Immich cost $3.29 across eleven runs before phase 0c,
+  and 0c added $0.82 over four.
+
+  **Targets, proposed** (to be confirmed by 0d's measurements):
+
+  | Subject | First read | An update |
+  |---|---|---|
+  | Small: a script, a few files | under 1¢ | under 0.1¢ |
+  | Medium: petclinic's eleven services | under 2¢ | under 0.5¢ |
+  | Large: Immich | under 15¢ | under 1¢ |
+
+  **Where 0c's money went.** Sonnet on Immich, the $0.58 run:
+  - Writing the 98,000-token digest to the one-hour cache: $0.39. That is twice the plain price,
+    for a cache that one other call read.
+  - The output, mostly thinking, about 14,000 tokens at $10 a million: $0.15.
+  - The repair round, which sent the whole digest again.
+
+  The warm run, with no repair, cost $0.20. Haiku reads the same digest for under a cent.
+
+  **What brings it down.** The first three cost no quality:
+  1. **Cache only what several calls share.** A single call pays the plain price. That alone would
+     have taken $0.19 off the $0.58.
+  2. **Fix what is mechanical in code, not with a repair round:** a `table:` prefix, a container's
+     name for its id. A repair round sends everything again.
+  3. **Ask for ids, not prose that restates them;** low effort where the work is mechanical.
+  4. **Rules seed groups and systems** (§4.15, items 2 and 3). The model names and merges about
+     thirty groups instead of placing hundreds of ids. The output is smaller and steadier.
+  5. **Haiku reads everything; Sonnet reads a summary.** Haiku does the wide, mechanical work over
+     the full facts: 100,000 tokens cost it a cent. Sonnet gets a summary of fixed size, about
+     15,000–20,000 tokens whatever the repository's size, for the thesis, the systems' story and
+     the review.
+  6. **Facts before code.** Every fact the engine reads is one the model no longer needs code for:
+     §4.2's job chain, enum values, discovery calls. When code is needed, archdoc picks it by rule
+     under a token budget: entry handlers, hubs, the pipeline's jobs. There is no open-ended
+     exploration loop; §4.6 took forty reads.
+  7. **Pay once, then place** (§3.4). An update sends only the changed facts, to Haiku. Sonnet runs
+     again only when the structure moves past a threshold. A run with no change costs nothing
+     (phase 1).
+  8. **The Batch API halves the price** of a first read that can wait.
+
+  **Estimate, not measured,** for Immich's first read:
+
+  | Part | Cost |
+  |---|---|
+  | Haiku over the full facts | $0.01–$0.02 |
+  | Sonnet over the summary | $0.05–$0.08 |
+  | Code picked by rule | $0.03–$0.04 |
+  | **Total** | **$0.10–$0.15**, about half that through the Batch API |
+
+  An update: $0.001–$0.01.
 
 ---
 
