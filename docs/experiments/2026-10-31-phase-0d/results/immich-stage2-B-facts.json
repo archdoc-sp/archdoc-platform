@@ -1,0 +1,315 @@
+{
+ "stage": 2,
+ "subject": "immich",
+ "run": "B",
+ "mode": "facts",
+ "model": "claude-sonnet-5-5",
+ "served_by": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 11473,
+  "output_tokens": 1706,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.04001,
+ "input_chars": 26319,
+ "code": [],
+ "code_rule": null,
+ "answer": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server (immich-server) that web, mobile and CLI clients all call over HTTP. The server keeps state in PostgreSQL, runs heavy work through a Redis-backed job queue, and delegates face, embedding and OCR analysis to a separate Python machine-learning service. Its distinguishing shape is that a request writes rows and then fans out into chained background jobs, with most feature areas leaning on one large shared 'framework wiring and utilities' layer.",
+   "cites": [
+    "svc:immich-server",
+    "svc:database",
+    "svc:redis",
+    "svc:immich-machine-learning",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli",
+    "svc:immich-server>svc:immich-machine-learning"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading an asset",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload controller hands the file to the asset media service, which checks the caller's access and storage quota.",
+      "from": 1
+     },
+     {
+      "text": "It writes the asset row, its metadata and its file record, then the exif, audio, video and keyframe details.",
+      "from": 4
+     },
+     {
+      "text": "It queues a metadata-extraction job through the job repository, so heavy work happens off the request path.",
+      "from": 16
+     },
+     {
+      "text": "If the upload targets a shared link or album, it adds the asset there and notifies album members via websocket and a queued album-update mail job.",
+      "from": 22
+     },
+     {
+      "text": "Finally it updates the user's usage and lets the workflow service check for workflows triggered by new assets.",
+      "from": 35
+     }
+    ]
+   },
+   {
+    "title": "Deleting a user as admin",
+    "flow": "route:immich-server DELETE /api/admin/users/:id",
+    "steps": [
+     {
+      "text": "The admin controller asks the service to find the user, failing if missing.",
+      "from": 1
+     },
+     {
+      "text": "The user's owned albums are soft-deleted and the user record is updated.",
+      "from": 5
+     },
+     {
+      "text": "Telemetry is notified of the trashed user.",
+      "from": 11
+     },
+     {
+      "text": "A UserDelete job is queued; the actual cleanup happens later in background processing.",
+      "from": 12
+     }
+    ]
+   },
+   {
+    "title": "Running a job from the admin API",
+    "flow": "route:immich-server PUT /api/jobs/:name",
+    "steps": [
+     {
+      "text": "The job controller passes the command to the queue service, which checks whether the queue is already active.",
+      "from": 1
+     },
+     {
+      "text": "Depending on the job name, it queues a 'QueueAll' job such as video encoding, smart search, thumbnails, face detection, library scan or OCR.",
+      "from": 6
+     },
+     {
+      "text": "The same endpoint can pause, resume, empty or clear a queue.",
+      "from": 21
+     },
+     {
+      "text": "It can also report the queue's counts and paused state.",
+      "from": 26
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "The 'framework wiring and shared utilities' area is imported by every other area and also imports back from assets, administration, users and albums. That is a two-way dependency, so it works as a hub rather than a clean base layer.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base"
+    ]
+   },
+   {
+    "text": "Controllers, services, repositories and schema are all grouped into one area. The layering is not visible at area level, so the discipline between them can't be judged from these facts.",
+    "kind": "question",
+    "cites": [
+     "cmp:immich-server/controllers",
+     "cmp:immich-server/services",
+     "cmp:immich-server/repositories",
+     "cmp:immich-server/schema"
+    ]
+   },
+   {
+    "text": "Background work is chained: QueueAll jobs fan out to per-item jobs, which in turn queue FileDelete, SendMail and others. This scales well, but the full consequence of one action is spread over many jobs and is hard to trace.",
+    "kind": "observation",
+    "cites": [
+     "AssetDetectFacesQueueAll",
+     "LibraryScanQueueAll",
+     "AssetDelete"
+    ]
+   },
+   {
+    "text": "An upload does a lot synchronously in one service call: writes across many tables, shared-link and album updates, notifications, usage and workflow triggers. It is not shown whether this runs in a transaction, so partial failure behaviour is unknown.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/assets"
+    ]
+   },
+   {
+    "text": "The server depends on a Python ML service reached over HTTP, which downloads models from Hugging Face. Face detection, smart search and OCR depend on that service being available and on its model downloads.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-server>svc:immich-machine-learning",
+     "svc:immich-machine-learning>ext:hugging-face-hub",
+     "route:immich-machine-learning POST /predict"
+    ]
+   },
+   {
+    "text": "The server is configured to reach several immich.cloud endpoints (tiles and version checks). Installs therefore have outbound dependencies on project-run services unless this is disabled.",
+    "kind": "observation",
+    "cites": [
+     "ext:tiles.immich.cloud",
+     "ext:version.immich.cloud",
+     "ext:version.dev.immich.cloud"
+    ]
+   },
+   {
+    "text": "The system groupings overlap heavily: the same upload route appears under the API server, web app and CLI. They are views of the same single backend, not separate services.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "svc:immich-server"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server (immich-server) that web, mobile and CLI clients all call over HTTP. The server keeps state in PostgreSQL, runs heavy work through a Redis-backed job queue, and delegates face, embedding and OCR analysis to a separate Python machine-learning service. Its distinguishing shape is that a request writes rows and then fans out into chained background jobs, with most feature areas leaning on one large shared 'framework wiring and utilities' layer.",
+   "cites": [
+    "svc:immich-server",
+    "svc:database",
+    "svc:redis",
+    "svc:immich-machine-learning",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli",
+    "svc:immich-server>svc:immich-machine-learning"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading an asset",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload controller hands the file to the asset media service, which checks the caller's access and storage quota.",
+      "from": 1
+     },
+     {
+      "text": "It writes the asset row, its metadata and its file record, then the exif, audio, video and keyframe details.",
+      "from": 4
+     },
+     {
+      "text": "It queues a metadata-extraction job through the job repository, so heavy work happens off the request path.",
+      "from": 16
+     },
+     {
+      "text": "If the upload targets a shared link or album, it adds the asset there and notifies album members via websocket and a queued album-update mail job.",
+      "from": 22
+     },
+     {
+      "text": "Finally it updates the user's usage and lets the workflow service check for workflows triggered by new assets.",
+      "from": 35
+     }
+    ]
+   },
+   {
+    "title": "Deleting a user as admin",
+    "flow": "route:immich-server DELETE /api/admin/users/:id",
+    "steps": [
+     {
+      "text": "The admin controller asks the service to find the user, failing if missing.",
+      "from": 1
+     },
+     {
+      "text": "The user's owned albums are soft-deleted and the user record is updated.",
+      "from": 5
+     },
+     {
+      "text": "Telemetry is notified of the trashed user.",
+      "from": 11
+     },
+     {
+      "text": "A UserDelete job is queued; the actual cleanup happens later in background processing.",
+      "from": 12
+     }
+    ]
+   },
+   {
+    "title": "Running a job from the admin API",
+    "flow": "route:immich-server PUT /api/jobs/:name",
+    "steps": [
+     {
+      "text": "The job controller passes the command to the queue service, which checks whether the queue is already active.",
+      "from": 1
+     },
+     {
+      "text": "Depending on the job name, it queues a 'QueueAll' job such as video encoding, smart search, thumbnails, face detection, library scan or OCR.",
+      "from": 6
+     },
+     {
+      "text": "The same endpoint can pause, resume, empty or clear a queue.",
+      "from": 21
+     },
+     {
+      "text": "It can also report the queue's counts and paused state.",
+      "from": 26
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "The 'framework wiring and shared utilities' area is imported by every other area and also imports back from assets, administration, users and albums. That is a two-way dependency, so it works as a hub rather than a clean base layer.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base"
+    ]
+   },
+   {
+    "text": "Controllers, services, repositories and schema are all grouped into one area. The layering is not visible at area level, so the discipline between them can't be judged from these facts.",
+    "kind": "question",
+    "cites": [
+     "cmp:immich-server/controllers",
+     "cmp:immich-server/services",
+     "cmp:immich-server/repositories",
+     "cmp:immich-server/schema"
+    ]
+   },
+   {
+    "text": "An upload does a lot synchronously in one service call: writes across many tables, shared-link and album updates, notifications, usage and workflow triggers. It is not shown whether this runs in a transaction, so partial failure behaviour is unknown.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/assets"
+    ]
+   },
+   {
+    "text": "The server depends on a Python ML service reached over HTTP, which downloads models from Hugging Face. Face detection, smart search and OCR depend on that service being available and on its model downloads.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-server>svc:immich-machine-learning",
+     "svc:immich-machine-learning>ext:hugging-face-hub",
+     "route:immich-machine-learning POST /predict"
+    ]
+   },
+   {
+    "text": "The server is configured to reach several immich.cloud endpoints (tiles and version checks). Installs therefore have outbound dependencies on project-run services unless this is disabled.",
+    "kind": "observation",
+    "cites": [
+     "ext:tiles.immich.cloud",
+     "ext:version.immich.cloud",
+     "ext:version.dev.immich.cloud"
+    ]
+   },
+   {
+    "text": "The system groupings overlap heavily: the same upload route appears under the API server, web app and CLI. They are views of the same single backend, not separate services.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "svc:immich-server"
+    ]
+   }
+  ]
+ },
+ "fixes": {
+  "review: unresolved citation dropped": 3,
+  "review: point dropped, nothing it cites resolves": 1
+ },
+ "usable": true
+}

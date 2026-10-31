@@ -263,3 +263,12 @@ It comes with a budget: a large repository's first read in cents, an update unde
 proposed in §9). Phase 0d measures the cheap pipeline against the hand-made targets before phase 1
 builds it.
 → `docs/diagrams-proposal.md` §4.15, §7 (0d), §9
+
+**2026-10-31 — Phase 0d: a large repository's first read for 5–9¢**
+The cheap pipeline was measured on Immich, petclinic and small-script: thirteen calls, $0.316. Rules
+seed the groupings, Haiku names and merges the seeds, Sonnet writes the thesis and review from a
+summary, and the variant adds code picked by rule. Immich's first read cost 5¢ from facts and 8–9¢
+with code, against 20–58¢ in 0c, with steadier groupings, every entry point placed, and no repair
+round. With code, the thesis reached the pipeline point of view. Small subjects meet a floor of about
+1¢. Proposed, waiting on the user: this is phase 1's design.
+→ `docs/diagrams-proposal.md` §4.16, §9; `docs/experiments/2026-10-31-phase-0d/`

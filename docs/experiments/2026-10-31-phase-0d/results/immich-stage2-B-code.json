@@ -1,0 +1,614 @@
+{
+ "stage": 2,
+ "subject": "immich",
+ "run": "B",
+ "mode": "code",
+ "model": "claude-sonnet-5-5",
+ "served_by": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 27431,
+  "output_tokens": 1843,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.07329,
+ "input_chars": 64456,
+ "code": [
+  [
+   "server/src/services/library.service.ts",
+   52,
+   63
+  ],
+  [
+   "server/src/services/library.service.ts",
+   106,
+   128
+  ],
+  [
+   "server/src/services/library.service.ts",
+   217,
+   228
+  ],
+  [
+   "server/src/services/library.service.ts",
+   377,
+   388
+  ],
+  [
+   "server/src/services/library.service.ts",
+   416,
+   440
+  ],
+  [
+   "server/src/services/library.service.ts",
+   447,
+   466
+  ],
+  [
+   "server/src/services/library.service.ts",
+   651,
+   662
+  ],
+  [
+   "server/src/services/library.service.ts",
+   729,
+   740
+  ],
+  [
+   "server/src/services/integrity.service.ts",
+   76,
+   108
+  ],
+  [
+   "server/src/services/integrity.service.ts",
+   197,
+   208
+  ],
+  [
+   "server/src/services/integrity.service.ts",
+   246,
+   257
+  ],
+  [
+   "server/src/services/integrity.service.ts",
+   334,
+   345
+  ],
+  [
+   "server/src/services/integrity.service.ts",
+   361,
+   372
+  ],
+  [
+   "server/src/services/integrity.service.ts",
+   446,
+   457
+  ],
+  [
+   "server/src/services/integrity.service.ts",
+   652,
+   663
+  ],
+  [
+   "server/src/services/job.service.ts",
+   74,
+   85
+  ],
+  [
+   "server/src/services/job.service.ts",
+   99,
+   124
+  ],
+  [
+   "server/src/services/job.service.ts",
+   180,
+   191
+  ],
+  [
+   "server/src/services/job.service.ts",
+   245,
+   256
+  ],
+  [
+   "server/src/services/media.service.ts",
+   79,
+   90
+  ],
+  [
+   "server/src/services/media.service.ts",
+   98,
+   109
+  ],
+  [
+   "server/src/services/media.service.ts",
+   113,
+   130
+  ],
+  [
+   "server/src/services/media.service.ts",
+   531,
+   542
+  ],
+  [
+   "server/src/services/metadata.service.ts",
+   214,
+   225
+  ],
+  [
+   "server/src/services/metadata.service.ts",
+   408,
+   419
+  ],
+  [
+   "server/src/services/metadata.service.ts",
+   777,
+   788
+  ],
+  [
+   "server/src/services/metadata.service.ts",
+   793,
+   804
+  ],
+  [
+   "server/src/services/metadata.service.ts",
+   962,
+   973
+  ],
+  [
+   "server/src/services/notification.service.ts",
+   140,
+   151
+  ],
+  [
+   "server/src/services/notification.service.ts",
+   219,
+   230
+  ],
+  [
+   "server/src/services/notification.service.ts",
+   304,
+   315
+  ],
+  [
+   "server/src/services/notification.service.ts",
+   353,
+   364
+  ],
+  [
+   "server/src/services/notification.service.ts",
+   409,
+   420
+  ],
+  [
+   "server/src/services/person.service.ts",
+   149,
+   160
+  ],
+  [
+   "server/src/services/person.service.ts",
+   295,
+   306
+  ],
+  [
+   "server/src/services/person.service.ts",
+   450,
+   461
+  ],
+  [
+   "server/src/services/person.service.ts",
+   541,
+   552
+  ],
+  [
+   "server/src/services/asset.service.ts",
+   274,
+   285
+  ],
+  [
+   "server/src/services/asset.service.ts",
+   325,
+   336
+  ],
+  [
+   "server/src/services/asset.service.ts",
+   469,
+   480
+  ],
+  [
+   "server/src/services/asset-media.service.ts",
+   114,
+   125
+  ],
+  [
+   "server/src/services/asset-media.service.ts",
+   190,
+   201
+  ],
+  [
+   "server/src/services/version.service.ts",
+   65,
+   76
+  ],
+  [
+   "server/src/services/version.service.ts",
+   87,
+   98
+  ],
+  [
+   "server/src/services/database-backup.service.ts",
+   65,
+   76
+  ],
+  [
+   "server/src/services/duplicate.service.ts",
+   302,
+   313
+  ],
+  [
+   "server/src/services/queue.service.ts",
+   287,
+   297
+  ],
+  [
+   "server/src/services/storage-template.service.ts",
+   130,
+   141
+  ],
+  [
+   "server/src/services/trash.service.ts",
+   44,
+   55
+  ],
+  [
+   "server/src/services/user.service.ts",
+   119,
+   130
+  ],
+  [
+   "server/src/services/workflow-execution.service.ts",
+   320,
+   331
+  ],
+  [
+   "server/src/services/queue.service.ts",
+   189,
+   248
+  ],
+  [
+   "server/src/services/asset.service.ts",
+   172,
+   183
+  ],
+  [
+   "server/src/services/asset.service.ts",
+   262,
+   286
+  ],
+  [
+   "server/src/services/asset.service.ts",
+   326,
+   337
+  ],
+  [
+   "server/src/services/asset.service.ts",
+   347,
+   358
+  ],
+  [
+   "server/src/services/asset.service.ts",
+   448,
+   474
+  ],
+  [
+   "server/src/services/person.service.ts",
+   220,
+   231
+  ]
+ ],
+ "code_rule": "hand-offs archdoc did not follow (this.jobRepository.queue, this.jobRepository.queueAll), hand-offs it followed, then the busiest handlers",
+ "answer": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server (immich-server) that web, mobile and CLI clients call over HTTP, backed by PostgreSQL and Redis/Valkey, with a separate Python FastAPI service for machine learning. The server is a large modular monolith in which the HTTP API is thin and most real work is pushed onto a job queue. Jobs fan out into follow-up jobs, such as queue-all jobs spawning per-asset jobs, so the system behaves like a pipeline driven by queue hand-offs.",
+   "cites": [
+    "svc:immich-server",
+    "svc:immich-machine-learning",
+    "svc:database",
+    "svc:redis",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli",
+    "svc:immich-server>svc:immich-machine-learning",
+    "server/src/services/job.service.ts:104-124"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading an asset",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload controller hands the file to AssetMediaService, which checks the user's access and storage quota.",
+      "from": 1
+     },
+     {
+      "text": "It writes the asset row, then its metadata, file record and EXIF/audio/video/keyframe rows.",
+      "from": 4
+     },
+     {
+      "text": "It queues an AssetExtractMetadata job so heavy processing runs in the background rather than in the request.",
+      "from": 16
+     },
+     {
+      "text": "If the upload came through a shared link, it adds the asset to the link and album, then fires an album-update notification that sends a websocket message and queues a delayed email job.",
+      "from": 22
+     },
+     {
+      "text": "It updates the user's usage and triggers any matching workflows.",
+      "from": 35
+     }
+    ]
+   },
+   {
+    "title": "Admin deletes a user",
+    "flow": "route:immich-server DELETE /api/admin/users/:id",
+    "steps": [
+     {
+      "text": "The admin controller calls UserAdminService.delete, which loads the user or fails.",
+      "from": 1
+     },
+     {
+      "text": "It soft-deletes the user's albums and marks the user as deleted.",
+      "from": 5
+     },
+     {
+      "text": "It records telemetry for the trashing.",
+      "from": 11
+     },
+     {
+      "text": "It queues a UserDelete job, so the actual cleanup happens later in the background.",
+      "from": 12
+     }
+    ]
+   },
+   {
+    "title": "Running a job queue from the admin API",
+    "flow": "route:immich-server PUT /api/jobs/:name",
+    "steps": [
+     {
+      "text": "JobController passes the command to QueueService, which checks the queue isn't already running.",
+      "from": 1
+     },
+     {
+      "text": "Depending on the queue name, it enqueues a matching queue-all job (thumbnails, face detection, video encoding, library scan, OCR, backup and so on).",
+      "from": 6
+     },
+     {
+      "text": "Those queue-all jobs later stream the assets in batches and queue one job per asset.",
+      "from": 8
+     },
+     {
+      "text": "The same service also handles pause, resume, empty, clear and status queries.",
+      "from": 21
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "Job chaining is spread across many services: each calls jobRepository.queue or queueAll directly, and JobService.onDone adds a central switch for follow-ups. The pipeline's overall shape is not declared in one place, so tracing it means reading several files.",
+    "kind": "observation",
+    "cites": [
+     "server/src/services/job.service.ts:104-124",
+     "server/src/services/library.service.ts:447-466",
+     "server/src/services/media.service.ts:534-542"
+    ]
+   },
+   {
+    "text": "The 'Framework wiring and shared utilities' area is a hub that nearly every other area imports. It also imports back from assets, administration, users and albums, so layering is not strict and changes there have wide reach.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base",
+     "cmp:immich-server/middleware"
+    ]
+   },
+   {
+    "text": "The upload request does a lot synchronously: access and quota checks, writes to about ten tables, shared-link and album handling, notifications and workflow triggers. Only metadata extraction and later steps are deferred.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets"
+    ]
+   },
+   {
+    "text": "Library scans and integrity checks use cron jobs guarded by a database lock, so only one instance schedules them. Whether multiple server instances are meant to be supported is not clear from the facts.",
+    "kind": "question",
+    "cites": [
+     "server/src/services/library.service.ts:52-63",
+     "server/src/services/integrity.service.ts:76-108",
+     "server/src/services/database-backup.service.ts:65-76"
+    ]
+   },
+   {
+    "text": "Batch queue-all jobs stream records and enqueue one job per record. The cost of this fan-out on large libraries, and whether the queue has backpressure, cannot be judged from the facts.",
+    "kind": "question",
+    "cites": [
+     "server/src/services/media.service.ts:534-542",
+     "server/src/services/metadata.service.ts:217-225",
+     "server/src/services/person.service.ts:302-306"
+    ]
+   },
+   {
+    "text": "The ML service is a separate Python container that downloads models from Hugging Face Hub, and the server calls it for faces, embeddings and OCR. This keeps the runtimes isolated, but the server depends on it for the search and face pipelines.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-machine-learning",
+     "svc:immich-machine-learning>ext:hugging-face-hub",
+     "route:immich-machine-learning POST /predict"
+    ]
+   },
+   {
+    "text": "Email goes through the queue: notification events queue a SendMail job rather than sending inline, and album-update emails are delayed and de-duplicated by removing the earlier job first.",
+    "kind": "observation",
+    "cites": [
+     "server/src/services/notification.service.ts:219-230",
+     "server/src/services/notification.service.ts:312-315"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server (immich-server) that web, mobile and CLI clients call over HTTP, backed by PostgreSQL and Redis/Valkey, with a separate Python FastAPI service for machine learning. The server is a large modular monolith in which the HTTP API is thin and most real work is pushed onto a job queue. Jobs fan out into follow-up jobs, such as queue-all jobs spawning per-asset jobs, so the system behaves like a pipeline driven by queue hand-offs.",
+   "cites": [
+    "svc:immich-server",
+    "svc:immich-machine-learning",
+    "svc:database",
+    "svc:redis",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli",
+    "svc:immich-server>svc:immich-machine-learning",
+    "server/src/services/job.service.ts:104-124"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading an asset",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload controller hands the file to AssetMediaService, which checks the user's access and storage quota.",
+      "from": 1
+     },
+     {
+      "text": "It writes the asset row, then its metadata, file record and EXIF/audio/video/keyframe rows.",
+      "from": 4
+     },
+     {
+      "text": "It queues an AssetExtractMetadata job so heavy processing runs in the background rather than in the request.",
+      "from": 16
+     },
+     {
+      "text": "If the upload came through a shared link, it adds the asset to the link and album, then fires an album-update notification that sends a websocket message and queues a delayed email job.",
+      "from": 22
+     },
+     {
+      "text": "It updates the user's usage and triggers any matching workflows.",
+      "from": 35
+     }
+    ]
+   },
+   {
+    "title": "Admin deletes a user",
+    "flow": "route:immich-server DELETE /api/admin/users/:id",
+    "steps": [
+     {
+      "text": "The admin controller calls UserAdminService.delete, which loads the user or fails.",
+      "from": 1
+     },
+     {
+      "text": "It soft-deletes the user's albums and marks the user as deleted.",
+      "from": 5
+     },
+     {
+      "text": "It records telemetry for the trashing.",
+      "from": 11
+     },
+     {
+      "text": "It queues a UserDelete job, so the actual cleanup happens later in the background.",
+      "from": 12
+     }
+    ]
+   },
+   {
+    "title": "Running a job queue from the admin API",
+    "flow": "route:immich-server PUT /api/jobs/:name",
+    "steps": [
+     {
+      "text": "JobController passes the command to QueueService, which checks the queue isn't already running.",
+      "from": 1
+     },
+     {
+      "text": "Depending on the queue name, it enqueues a matching queue-all job (thumbnails, face detection, video encoding, library scan, OCR, backup and so on).",
+      "from": 6
+     },
+     {
+      "text": "Those queue-all jobs later stream the assets in batches and queue one job per asset.",
+      "from": 8
+     },
+     {
+      "text": "The same service also handles pause, resume, empty, clear and status queries.",
+      "from": 21
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "Job chaining is spread across many services: each calls jobRepository.queue or queueAll directly, and JobService.onDone adds a central switch for follow-ups. The pipeline's overall shape is not declared in one place, so tracing it means reading several files.",
+    "kind": "observation",
+    "cites": [
+     "server/src/services/job.service.ts:104-124",
+     "server/src/services/library.service.ts:447-466",
+     "server/src/services/media.service.ts:534-542"
+    ]
+   },
+   {
+    "text": "The 'Framework wiring and shared utilities' area is a hub that nearly every other area imports. It also imports back from assets, administration, users and albums, so layering is not strict and changes there have wide reach.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base",
+     "cmp:immich-server/middleware"
+    ]
+   },
+   {
+    "text": "The upload request does a lot synchronously: access and quota checks, writes to about ten tables, shared-link and album handling, notifications and workflow triggers. Only metadata extraction and later steps are deferred.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets"
+    ]
+   },
+   {
+    "text": "Library scans and integrity checks use cron jobs guarded by a database lock, so only one instance schedules them. Whether multiple server instances are meant to be supported is not clear from the facts.",
+    "kind": "question",
+    "cites": [
+     "server/src/services/library.service.ts:52-63",
+     "server/src/services/integrity.service.ts:76-108",
+     "server/src/services/database-backup.service.ts:65-76"
+    ]
+   },
+   {
+    "text": "Batch queue-all jobs stream records and enqueue one job per record. The cost of this fan-out on large libraries, and whether the queue has backpressure, cannot be judged from the facts.",
+    "kind": "question",
+    "cites": [
+     "server/src/services/media.service.ts:534-542",
+     "server/src/services/metadata.service.ts:217-225",
+     "server/src/services/person.service.ts:302-306"
+    ]
+   },
+   {
+    "text": "The ML service is a separate Python container that downloads models from Hugging Face Hub, and the server calls it for faces, embeddings and OCR. This keeps the runtimes isolated, but the server depends on it for the search and face pipelines.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-machine-learning",
+     "svc:immich-machine-learning>ext:hugging-face-hub",
+     "route:immich-machine-learning POST /predict"
+    ]
+   },
+   {
+    "text": "Email goes through the queue: notification events queue a SendMail job rather than sending inline, and album-update emails are delayed and de-duplicated by removing the earlier job first.",
+    "kind": "observation",
+    "cites": [
+     "server/src/services/notification.service.ts:219-230",
+     "server/src/services/notification.service.ts:312-315"
+    ]
+   }
+  ]
+ },
+ "fixes": {},
+ "usable": true
+}

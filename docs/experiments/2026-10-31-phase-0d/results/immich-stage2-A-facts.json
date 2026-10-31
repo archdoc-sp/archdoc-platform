@@ -1,0 +1,339 @@
+{
+ "stage": 2,
+ "subject": "immich",
+ "run": "A",
+ "mode": "facts",
+ "model": "claude-sonnet-5-5",
+ "served_by": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 13338,
+  "output_tokens": 1738,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.04406,
+ "input_chars": 31241,
+ "code": [],
+ "code_rule": null,
+ "answer": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server (immich-server) that every client (web, mobile, CLI) calls over an API. The server keeps state in PostgreSQL and uses Redis-backed queues for heavy work, and it delegates machine-learning inference to a separate Python FastAPI service. The server is organised by feature, with many small modules that all lean on a shared core layer. Most work happens asynchronously as chains of background jobs.",
+   "cites": [
+    "svc:immich-server",
+    "svc:database",
+    "svc:redis",
+    "svc:immich-machine-learning",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli",
+    "svc:immich-server>svc:immich-machine-learning"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading a photo",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload endpoint hands the file to the asset media service, which checks the user's access and storage quota.",
+      "from": 1
+     },
+     {
+      "text": "It creates the asset record, then writes its metadata and file rows, and the EXIF and audio/video/keyframe details.",
+      "from": 4
+     },
+     {
+      "text": "It queues the AssetExtractMetadata job so the heavy processing happens in the background.",
+      "from": 16
+     },
+     {
+      "text": "If the upload is tied to a shared link or album, it adds the asset there and triggers an album-update notification, which pushes over websocket and queues an email job.",
+      "from": 22
+     },
+     {
+      "text": "It updates the user's usage and lets the workflow service check whether any workflow triggers on the new asset.",
+      "from": 35
+     }
+    ]
+   },
+   {
+    "title": "An admin runs a job from the console",
+    "flow": "route:immich-server PUT /api/jobs/:name",
+    "steps": [
+     {
+      "text": "The job controller passes the command to the queue service.",
+      "from": 1
+     },
+     {
+      "text": "The queue service checks that the queue is not already active and notifies telemetry.",
+      "from": 3
+     },
+     {
+      "text": "It enqueues the matching 'queue all' job, such as video encoding, thumbnails, face detection, smart search, library scan, OCR or database backup.",
+      "from": 8
+     },
+     {
+      "text": "Other commands pause, resume, empty or clear the queue, or report its counts.",
+      "from": 21
+     }
+    ]
+   },
+   {
+    "title": "Signing in through OpenID Connect",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The OAuth controller passes the callback to the auth service, which reads the config, state cookie and code verifier.",
+      "from": 1
+     },
+     {
+      "text": "It fetches the user's profile from the identity provider through the OAuth repository.",
+      "from": 6
+     },
+     {
+      "text": "It looks the user up by OAuth id or email and updates the record.",
+      "from": 9
+     },
+     {
+      "text": "If no user exists, it creates one: hashing a password, creating a cluster group, writing the user, and reporting telemetry.",
+      "from": 16
+     },
+     {
+      "text": "It syncs the profile picture, fetching it from a runtime address and queuing a file delete for the old one.",
+      "from": 26
+     },
+     {
+      "text": "It creates a session with a random token stored as a hash and returns the login response.",
+      "from": 34
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "Almost every area imports the core wiring layer (Assets and media alone 196 times), and core imports back into Server administration, Assets and Background jobs. Core is a hub with cycles, not a clean base layer.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base"
+    ]
+   },
+   {
+    "text": "Background work is long chains of queued jobs (QueueAll -> per-item job -> FileDelete and so on). This scales well but makes failures and ordering hard to follow from the code alone.",
+    "kind": "observation",
+    "cites": [
+     "svc:redis",
+     "svc:immich-server>svc:redis"
+    ]
+   },
+   {
+    "text": "A single upload handler touches many tables, queues a job, notifies, updates usage and triggers workflows in one call. It is a wide fan-out and a likely place for partial failure.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "table:asset",
+     "table:asset_exif",
+     "table:shared_link_asset"
+    ]
+   },
+   {
+    "text": "Sign-in via OAuth also creates a cluster group, linking accounts to the people/faces model. The reason for this coupling is not evident from the facts.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/oauth/callback",
+     "table:cluster_group"
+    ]
+   },
+   {
+    "text": "The server depends on several Immich-hosted external endpoints (tiles, version checks) and Hugging Face for model downloads. These are runtime dependencies for a self-hosted product.",
+    "kind": "observation",
+    "cites": [
+     "ext:tiles.immich.cloud",
+     "ext:version.immich.cloud",
+     "ext:version.dev.immich.cloud",
+     "ext:hugging-face-hub"
+    ]
+   },
+   {
+    "text": "The same job endpoints appear under both Background processing and Administration console, so system boundaries overlap.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server PUT /api/jobs/:name",
+     "route:immich-server POST /api/jobs"
+    ]
+   },
+   {
+    "text": "Many tables have companion audit tables, and a sync stream with session checkpoints exists. How consistently they are kept in step with writes cannot be settled from these facts.",
+    "kind": "question",
+    "cites": [
+     "table:asset_audit",
+     "table:session_sync_checkpoint",
+     "route:immich-server POST /api/sync/stream"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server (immich-server) that every client (web, mobile, CLI) calls over an API. The server keeps state in PostgreSQL and uses Redis-backed queues for heavy work, and it delegates machine-learning inference to a separate Python FastAPI service. The server is organised by feature, with many small modules that all lean on a shared core layer. Most work happens asynchronously as chains of background jobs.",
+   "cites": [
+    "svc:immich-server",
+    "svc:database",
+    "svc:redis",
+    "svc:immich-machine-learning",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli",
+    "svc:immich-server>svc:immich-machine-learning"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading a photo",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload endpoint hands the file to the asset media service, which checks the user's access and storage quota.",
+      "from": 1
+     },
+     {
+      "text": "It creates the asset record, then writes its metadata and file rows, and the EXIF and audio/video/keyframe details.",
+      "from": 4
+     },
+     {
+      "text": "It queues the AssetExtractMetadata job so the heavy processing happens in the background.",
+      "from": 16
+     },
+     {
+      "text": "If the upload is tied to a shared link or album, it adds the asset there and triggers an album-update notification, which pushes over websocket and queues an email job.",
+      "from": 22
+     },
+     {
+      "text": "It updates the user's usage and lets the workflow service check whether any workflow triggers on the new asset.",
+      "from": 35
+     }
+    ]
+   },
+   {
+    "title": "An admin runs a job from the console",
+    "flow": "route:immich-server PUT /api/jobs/:name",
+    "steps": [
+     {
+      "text": "The job controller passes the command to the queue service.",
+      "from": 1
+     },
+     {
+      "text": "The queue service checks that the queue is not already active and notifies telemetry.",
+      "from": 3
+     },
+     {
+      "text": "It enqueues the matching 'queue all' job, such as video encoding, thumbnails, face detection, smart search, library scan, OCR or database backup.",
+      "from": 8
+     },
+     {
+      "text": "Other commands pause, resume, empty or clear the queue, or report its counts.",
+      "from": 21
+     }
+    ]
+   },
+   {
+    "title": "Signing in through OpenID Connect",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The OAuth controller passes the callback to the auth service, which reads the config, state cookie and code verifier.",
+      "from": 1
+     },
+     {
+      "text": "It fetches the user's profile from the identity provider through the OAuth repository.",
+      "from": 6
+     },
+     {
+      "text": "It looks the user up by OAuth id or email and updates the record.",
+      "from": 9
+     },
+     {
+      "text": "If no user exists, it creates one: hashing a password, creating a cluster group, writing the user, and reporting telemetry.",
+      "from": 16
+     },
+     {
+      "text": "It syncs the profile picture, fetching it from a runtime address and queuing a file delete for the old one.",
+      "from": 26
+     },
+     {
+      "text": "It creates a session with a random token stored as a hash and returns the login response.",
+      "from": 34
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "Almost every area imports the core wiring layer (Assets and media alone 196 times), and core imports back into Server administration, Assets and Background jobs. Core is a hub with cycles, not a clean base layer.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base"
+    ]
+   },
+   {
+    "text": "Background work is long chains of queued jobs (QueueAll -> per-item job -> FileDelete and so on). This scales well but makes failures and ordering hard to follow from the code alone.",
+    "kind": "observation",
+    "cites": [
+     "svc:redis",
+     "svc:immich-server>svc:redis"
+    ]
+   },
+   {
+    "text": "A single upload handler touches many tables, queues a job, notifies, updates usage and triggers workflows in one call. It is a wide fan-out and a likely place for partial failure.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "table:asset",
+     "table:asset_exif",
+     "table:shared_link_asset"
+    ]
+   },
+   {
+    "text": "Sign-in via OAuth also creates a cluster group, linking accounts to the people/faces model. The reason for this coupling is not evident from the facts.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/oauth/callback",
+     "table:cluster_group"
+    ]
+   },
+   {
+    "text": "The server depends on several Immich-hosted external endpoints (tiles, version checks) and Hugging Face for model downloads. These are runtime dependencies for a self-hosted product.",
+    "kind": "observation",
+    "cites": [
+     "ext:tiles.immich.cloud",
+     "ext:version.immich.cloud",
+     "ext:version.dev.immich.cloud",
+     "ext:hugging-face-hub"
+    ]
+   },
+   {
+    "text": "The same job endpoints appear under both Background processing and Administration console, so system boundaries overlap.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server PUT /api/jobs/:name",
+     "route:immich-server POST /api/jobs"
+    ]
+   },
+   {
+    "text": "Many tables have companion audit tables, and a sync stream with session checkpoints exists. How consistently they are kept in step with writes cannot be settled from these facts.",
+    "kind": "question",
+    "cites": [
+     "table:asset_audit",
+     "table:session_sync_checkpoint",
+     "route:immich-server POST /api/sync/stream"
+    ]
+   }
+  ]
+ },
+ "fixes": {},
+ "usable": true
+}

@@ -17,7 +17,7 @@
 | §1 | The problem, who it is for, and what the diagrams are — C4 at the core |
 | §2 | What Archify and AWS do, and the gap they leave |
 | §3 | The idea: facts, then interpretation, both checkable |
-| §4 | Tried by hand on Immich — the pieces, the whole as an architect would write it, what the user said, systems traced, Gemini's review, and the target picture |
+| §4 | Tried by hand on Immich — the pieces, the whole as an architect would write it, what the user said, systems traced, Gemini's review, and the target picture; then asked of models, in phases 0c and 0d |
 | §5–§6 | The views, in the order this reader needs them |
 | §7 | The plan, phase by phase |
 | §8–§10 | How we know it works, what it sends and costs, the risks |
@@ -33,8 +33,8 @@ refinements — C4 offered, not nested, and diagrams for systems as well as the 
 tried on Immich (§4.8) — and a review by Gemini (§4.9); then the target picture, everything applied
 (§4.10); the user's questions on it (§4.11); its second round (§4.12); and the reaction to that,
 with a new idea, answers made of views (§5.4), and Gemini's second review (§4.13); then two more
-subjects, a 21-line script and eleven services (§4.14); and phase 0c, facts only, on the cheaper
-models (§4.15).
+subjects, a 21-line script and eleven services (§4.14); phase 0c, facts only, on the cheaper
+models (§4.15); and phase 0d, the same answers for cents (§4.16).
 
 ---
 
@@ -938,6 +938,89 @@ placement; seed groupings and systems by rule; let the model name, merge and jud
 condition: the same answers for cents, not dollars (§9). Phase 0d measures that. The with-code run is
 still untested. It is what can reach the point of view of item 4, and it decides the egress question
 of §9. Spent so far on phase 0c: $0.89.
+### 4.16 Phase 0d: the same answers, for cents — 31 Oct
+
+The user's condition on the go: the same answers for cents, not dollars (§9). The harness of 0c was
+rebuilt the way §9 says brings the cost down (`docs/experiments/2026-10-31-phase-0d/`):
+
+- **Rules seed the groupings.** A table and its audit table make one seed. Each component of the
+  largest container is a seed. Entry points are seeded by first path segment (routes, pages), by
+  handling class (jobs) and by file (commands). Immich has 52 table seeds, 75 component seeds and 114
+  entry-point seeds for its 442 entry points.
+- **Stage 1, Haiku:** names and merges the seeds into concepts, areas and systems. It never splits a
+  seed, so the partitions hold by construction.
+- **Stage 2, Sonnet:** writes the thesis, up to three scenarios and the review from a summary of
+  stage 1's groups. The summary gives what each system's flows reach, which jobs queue which, the most
+  used components, and four flows step by step. Review points are an observation or a question;
+  "proven" is no longer the model's to say (§4.15, item 6).
+- **The code variant:** stage 2 also gets code archdoc picks by rule, under a budget of characters.
+  First comes the code where archdoc's facts stop. The rule learns the call that hands work on, at
+  the sites archdoc followed (in Immich, `this.jobRepository.queue`), and shows where the same call
+  appears unfollowed. Then come the hand-offs it followed, then the handler of each large system's
+  widest flow. On Immich that is 60 snippets, 30,000 characters.
+- **No caching and no repair round.** Each call is sent once. What is mechanical is fixed in code and
+  recorded: an id normalised, a citation that does not resolve dropped, a group the model left out
+  placed by the rule.
+
+**Thirteen calls, $0.316 in all.** A first read is stage 1 plus stage 2:
+
+| A first read | 0c, one Sonnet call | 0d, facts | 0d, with code | Target (§9) |
+|---|---|---|---|---|
+| Immich | $0.20–$0.58 | $0.046–$0.053 | $0.080–$0.088 | under $0.15 |
+| petclinic | $0.02–$0.05 | $0.020 | $0.025 | under $0.02 |
+| small-script | not run | $0.008 | $0.011 | under $0.01 |
+
+| Immich, stage 1 | 0c Haiku | 0c Sonnet | 0d, Haiku over seeds |
+|---|---|---|---|
+| Entry points placed in a system | 71–74 of 442 | 94–109 of 442 | all 442 (114 of 114 seeds) |
+| The same twice: concepts / areas / systems | 0.27 / 0.26 / 0.41 | 0.65 / n.a. / 0.46 | 0.63 / 0.45 / 0.43 |
+| Against the hand-made answers: concepts | 0.41–0.66 | 0.62–0.79 | 0.57–0.71 |
+| Against the hand-made answers: systems | 0.15–0.19 | 0.18 | 0.22–0.48 |
+| Against the hand-made answers: areas | 0.26–0.29 | 0.23 | 0.31–0.41 |
+
+**What it shows:**
+
+1. **A large repository's first read costs cents.** Immich costs 5¢ from facts and 8–9¢ with code:
+   four to seven times less than 0c's Sonnet run, with better answers. Sonnet reads 11,000–29,000
+   tokens instead of 98,000 and writes about 2,000 instead of 14,000. Haiku's stage costs under a cent.
+2. **Small subjects meet a floor: Sonnet's answer itself.** About a thousand tokens of answer is
+   about 1¢. With code, petclinic ($0.025) and the small script ($0.011) missed their targets by
+   fractions of a cent. Either Haiku writes stage 2 for small subjects, which is untested, or the
+   targets for small and medium are a few cents.
+3. **Seeds fix coverage and steady the groupings.** Every entry point is in a system. Concepts came
+   back the same at 0.63 (0c's Haiku: 0.27) and areas at 0.45 (0.26). Agreement with the hand-made
+   answers rose on every count. Haiku over seeds matches 0c's Sonnet on concepts and beats it on
+   systems and areas, for under a cent.
+4. **Systems still vary.** Run A drew fifteen systems by purpose. Run B drew seven, by container:
+   "Web app", "Photo API server". Both put every job into one "Background processing". The next
+   rule: seeds that already span kinds. Routes and jobs would be seeded by the component that handles
+   them, and pages joined to the routes they name, so a system cannot be drawn by container. A check
+   would flag a system drawn from one container when others serve its purpose.
+5. **Code picked by rule reaches the architect's point of view.** Both code runs on Immich got
+   there: "a chain of small queue-driven stages does the processing", and "behaves like a pipeline
+   driven by queue hand-offs". The review found:
+   - the central follow-up switch in `job.service.ts`;
+   - cron jobs guarded by a database lock, which matters once there are several servers;
+   - e-mail queued and de-duplicated.
+
+   On the small script, code turned "the facts show no internal structure" into a concrete review:
+   no timeout, no input validation, a base currency never stated. Every code citation resolved.
+6. **Facts alone improved too.** The job chain, which jobs queue which, comes from the jobs' own flows.
+   Shown as its own section, it moved the facts-only thesis to "fans out into chained background
+   jobs". Every fact the engine adds is code the model does not need: following `onDone` (§4.2) would
+   put the pipeline itself in the facts.
+7. **No repair round was needed.** In thirteen calls, everything was fixed in code: three citations
+   dropped, one review point with them, seven area ids invented for petclinic, which has no areas, and
+   two scenarios asked of a script with no flow.
+8. **What leaves is known before it is sent.** The code variant records the exact files and lines
+   sent. The dry run can list them, which gives §9's code egress class something concrete to consent
+   to.
+
+**Proposed:** this pipeline is phase 1's design. Rules seed, Haiku names and merges, Sonnet judges
+over a summary, and code is picked by rule under a budget. Still open: seeds that span kinds (item 4);
+Haiku for stage 2 on small subjects (item 2); consent for sending code; and the cost of an update,
+which placement is meant to keep near zero and which is not measured yet.
+
 ---
 
 ## 5. The views
@@ -1124,7 +1207,8 @@ order is the plan. Fact work and interpretation are listed separately so neither
   answer needs repair; ask three times and compare; the cost; a person's judgement against 0b.
   **Also on** one subject unlike Immich — Supabase or spring-petclinic-microservices — and one
   small one, since the goal covers a simple script too (§1.1).
-- **0d — The same answers, for cents.** The user's condition on the go (31 Oct): "if our product
+- **0d — The same answers, for cents. Done 31 Oct** (§4.16): Immich's first read for 5¢ from facts
+  and 8–9¢ with code; thirteen calls, $0.316. The user's condition on the go (31 Oct): "if our product
   spend tens of dolars on this is not sustainable we need to aim for spending cents". 0c's harness
   rebuilt as §9's cheap pipeline: groups and systems seeded by rule; Haiku over the full facts;
   Sonnet over a summary of fixed size; mechanical fixes in code instead of a repair round; caching
@@ -1256,16 +1340,16 @@ about.
   facts are far better with code. That is a **new egress class** — logged as such, consented to
   separately, never on by default — and on the hosted platform it waits on the security analysis.
 - **Cost: cents, not dollars** (the user, 31 Oct): a product that spends dollars a run is not one
-  people will choose. Measured, not guessed. Immich cost $3.29 across eleven runs before phase 0c,
-  and 0c added $0.82 over four.
+  people will choose. Measured, not guessed. Immich cost $3.29 across eleven runs before phase 0c;
+  0c added $0.82 over four, and 0d $0.25 over six calls.
 
-  **Targets, proposed** (to be confirmed by 0d's measurements):
+  **Targets, proposed**, with phase 0d's measurements (§4.16). The update column is not measured yet:
 
-  | Subject | First read | An update |
-  |---|---|---|
-  | Small: a script, a few files | under 1¢ | under 0.1¢ |
-  | Medium: petclinic's eleven services | under 2¢ | under 0.5¢ |
-  | Large: Immich | under 15¢ | under 1¢ |
+  | Subject | First read | Measured, facts / with code | An update |
+  |---|---|---|---|
+  | Small: a script, a few files | under 1¢ | 0.8¢ / 1.1¢ | under 0.1¢ |
+  | Medium: petclinic's eleven services | under 2¢ | 2.0¢ / 2.5¢ | under 0.5¢ |
+  | Large: Immich | under 15¢ | 4.6–5.3¢ / 8.0–8.8¢ | under 1¢ |
 
   **Where 0c's money went.** Sonnet on Immich, the $0.58 run:
   - Writing the 98,000-token digest to the one-hour cache: $0.39. That is twice the plain price,
@@ -1296,7 +1380,7 @@ about.
      (phase 1).
   8. **The Batch API halves the price** of a first read that can wait.
 
-  **Estimate, not measured,** for Immich's first read:
+  **The estimate made before phase 0d**, for Immich's first read. Measured: 8–9¢ with code (§4.16):
 
   | Part | Cost |
   |---|---|
