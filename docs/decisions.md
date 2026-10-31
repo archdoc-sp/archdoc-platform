@@ -244,3 +244,13 @@ documentation, asked for more description around each diagram, and found the con
 read. Evidence stays as the app already shows it: the citation one step behind, the truth-state
 legend. The interpretation layer itself is decided after the model experiment (proposal phase 0c).
 → `docs/diagrams-proposal.md` §3, §4.6, §4.7; `docs/experiments/2026-10-29-immich-architect/`
+
+**2026-10-30 — The interpretation runs on the cheaper tiers, not Opus**
+The user's call: the step that writes concepts, systems and the review runs on every update, so its
+cost has to be measured, not assumed. Phase 0c ran Claude Sonnet 5.5 and Claude Haiku 5.5 side by side
+on archdoc's facts alone: one Immich run cost $0.008–$0.034 on Haiku and $0.20–$0.58 on Sonnet; seven
+of eight answers passed the checks after one repair; Sonnet was steadier and judged better, Haiku is
+about twenty times cheaper. Proposed split: Haiku for mechanical work (placing new facts, small
+partitions), Sonnet for judgement (the thesis, the review, a large system's first grouping); Opus only
+if a measured task needs it. Phase 0c's verdict, go with changes, waits on the user.
+→ `docs/diagrams-proposal.md` §4.15; `docs/experiments/2026-10-30-phase-0c/`

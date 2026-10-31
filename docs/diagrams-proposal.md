@@ -33,7 +33,8 @@ refinements — C4 offered, not nested, and diagrams for systems as well as the 
 tried on Immich (§4.8) — and a review by Gemini (§4.9); then the target picture, everything applied
 (§4.10); the user's questions on it (§4.11); its second round (§4.12); and the reaction to that,
 with a new idea, answers made of views (§5.4), and Gemini's second review (§4.13); then two more
-subjects, a 21-line script and eleven services (§4.14).
+subjects, a 21-line script and eleven services (§4.14); and phase 0c, facts only, on the cheaper
+models (§4.15).
 
 ---
 
@@ -867,6 +868,75 @@ The target picture made by hand for two subjects unlike Immich, kept in
 fact work, the branch around the call. Naming the condition in words is interpretation. → the
 engine's notes; §12, question 12.
 
+
+### 4.15 Phase 0c: the interpretation, asked of a model — 30 Oct
+
+The user's call, before anything was sent: not Opus. This step runs on every update, so it has to
+be cheap, and its cost should be measured, not assumed. The two cheaper tiers were run side by side
+(`docs/experiments/2026-10-30-phase-0c/`):
+
+- **Models:** Claude Sonnet 5.5 at medium effort, and Claude Haiku 5.5.
+- **Input:** archdoc's facts only, built with the fixed engine and written nowhere. That is names,
+  routes with their summaries, tables, flows, and the twelve widest flows step by step. Never code.
+- **Subjects:** Immich and spring-petclinic-microservices, two runs each.
+- **Checking:** every answer checked by `checks.py`, with one repair round carrying the checker's
+  findings.
+- **Cost:** eight runs, **$0.89**.
+
+| | Haiku 5.5 | Sonnet 5.5 |
+|---|---|---|
+| Cost of one Immich run | $0.008–$0.034 | $0.20–$0.58 |
+| Cost of one petclinic run | $0.006 | $0.02–$0.05 |
+| Checks pass on the first try | 1 of 4 | 2 of 4 |
+| Checks pass after one repair | 4 of 4 | 3 of 4 |
+| Same answer twice, Immich: systems / concepts / areas | 0.41 / 0.27 / 0.26 | 0.46 / 0.65 / — |
+| Same answer twice, petclinic | 1.0 on all three | 1.0 on all three |
+| Agreement with the hand-made concepts (Immich, 52 tables) | 0.66 / 0.41 | 0.79 / 0.62 |
+
+Agreement and stability are the share of pairs grouped together in one answer that the other also
+groups together; 1.0 is the same grouping. Sonnet's second Immich run named the container
+`immich-server` where its id is `svc:immich-server`, so its areas could not be compared, and the
+repair did not fix that.
+
+**What it shows:**
+
+1. **The checks and one repair work.** Five of eight first answers failed, nearly all on format:
+   `table:owners` for `owners`, a container's name for its id, a scenario on a flow whose steps were
+   not given. After one repair, seven of eight passed. The repair round belongs in the product.
+2. **Small systems are stable; large ones are not, in one shot.** Petclinic came out the same
+   twice on both models. Immich did not: Haiku grouped its tables almost differently each time
+   (0.27). §3.4 is confirmed. For a system of Immich's size, concepts and areas must be kept and
+   new facts placed among them, not regrouped on each run. A rule can seed the first grouping, such
+   as table-name prefixes, and the model names and merges it, which narrows what can vary.
+3. **Systems cannot be chosen by listing entry points.** The models assigned 71 to 109 of
+   Immich's 442 entry points; nobody lists four hundred ids. §3.6's candidates by rule must come
+   first: entry points grouped by path prefix and handling component. The model then names, merges
+   and splits groups, never individual ids.
+4. **Facts alone give a sound inventory, not an architect's point of view.** All four theses say
+   "a monorepo built around one NestJS server". None reaches "an ingestion pipeline with a gallery on
+   top", because the job chain that shows the pipeline is not in the facts (§4.2), and the models did
+   not read code. The concepts were close to the hand-made ones: Sonnet 0.79.
+5. **The reviews are useful from facts alone, Sonnet's especially:**
+   - `BaseService` couples everything.
+   - Maintenance mode duplicates routes.
+   - The mobile app appears to be mid-migration to a new data layer (`drift-album` beside
+     `album`). This is true, and the hand-made pages missed it.
+   - PUT and PATCH duplicate the same operations.
+   - The audit tables back the sync stream.
+
+   Haiku found petclinic's cross-database `pet_id` on its own.
+6. **"Proven" is not checked.** Sonnet marked the audit-tables point "proven", but it was an
+   inference. The checker verifies that a citation resolves, not that the facts cited establish the
+   claim. The label needs a rule of its own, or should be left out of what the model decides.
+7. **The tiers split by job.** Haiku is about twenty times cheaper and good enough for what is
+   mechanical: partitions of small sets, placing a new fact among existing concepts. Sonnet is
+   steadier and judges better: the thesis, the review, the first grouping of a large system.
+   Opus was not needed for anything measured here.
+
+**Verdict, proposed:** go, with the changes 2 and 3 make to phase 1. Keep identity and placement;
+seed groupings and systems by rule; let the model name, merge and judge. The with-code run is still
+untested. It is what can reach the point of view of item 4, and it decides the egress question of
+§9. Spent so far on phase 0c: $0.89.
 ---
 
 ## 5. The views
@@ -1046,8 +1116,8 @@ order is the plan. Fact work and interpretation are listed separately so neither
   Every other subject reads identically before and after, and two runs give byte-identical output.
   The figures in §4.8 and §4.12 were measured before the fixes; the plumbing counts there would come
   out lower now.
-- **0c — With a model.** On hold until the user's questions are settled and the testing is done
-  (§4.11, §4.13). The same through archdoc: once given only archdoc's facts
+- **0c — With a model. Facts only, done 30 Oct** (§4.15): Sonnet 5.5 and Haiku 5.5, not Opus;
+  Immich and petclinic, two runs each; $0.89. The with-code run is still to do. The same through archdoc: once given only archdoc's facts
   (`model.json`), once allowed to read code (§9). Paid — the dry run and the cost are shown first,
   and nothing is sent without a yes. **Measure:** do the checks of §3.2 pass, and how often a first
   answer needs repair; ask three times and compare; the cost; a person's judgement against 0b.
