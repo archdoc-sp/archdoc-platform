@@ -1254,7 +1254,27 @@ the model had to assemble the path itself and had no ids to cite. Two free fixes
   Beside each job are the entry points that set it off: the upload starts the chain at metadata
   extraction. This adds about 700 tokens.
 
-Whether the trees move the thesis is not measured: one more stage-2 call, about 4.6¢.
+**With the trees, the facts-only read reached the shape (run T, $0.0458, no fixes needed).**
+
+- **The thesis:** "Most behaviour is a thin controller-to-service-to-repository path that writes tables and
+  then queues background jobs. Upload, thumbnails, faces, OCR, search and notifications are chains of those
+  queued jobs."
+- **A review point on the pipeline, cited to the jobs:** "a long chain of jobs, from library sync through
+  sidecar, metadata, thumbnails, faces and recognition. A failure partway leaves an asset half processed. The
+  facts do not show how retries or partial failure are handled."
+
+This is close to what the runs with code said in round 1 ("a chain of small queue-driven stages does the
+processing"), for 5¢ instead of 8–9¢: the engine's facts replaced the code that had shown it. It rests on
+one call each way, so how much it varies between runs is not measured.
+
+Two things this showed:
+
+- **The upload scenario still ends at the first queued job:** "so heavy processing happens in the
+  background". A scenario is told from one flow's steps, and the chain is not in them. The scenario could
+  be given the chain its flow sets off.
+- **A review point was spent on archdoc's own grouping:** "admin user routes appear in two systems". Round
+  1 had points like it. Stage 2 could be told that the groupings are archdoc's, not the code's, and are
+  not to be reviewed.
 
 ---
 

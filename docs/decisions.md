@@ -315,3 +315,11 @@ dropped. Two free fixes followed, not yet measured. The fixes now turn a job's n
 the point survives. The summary now draws the deepest chains of jobs as trees with ids, each job
 with the entry points that start it. Measuring them is one more call, about 4.6¢.
 → `docs/diagrams-proposal.md` §4.19; `docs/experiments/2026-11-01-phase-0d-round-4/`
+
+**2026-11-01 — With the chain drawn as trees, the facts-only read reaches the pipeline**
+A second stage-2 call on Immich ($0.0458), with the deepest chains of jobs drawn as trees in the
+summary. The thesis says requests write tables and queue jobs, and that upload, thumbnails, faces,
+OCR and search are chains of queued jobs. A review point on the pipeline is cited to the jobs, with
+no fix needed. That is close to round 1's runs with code, for 5¢ instead of 8–9¢. One call each, so
+the variation is not measured.
+→ `docs/diagrams-proposal.md` §4.19; `docs/experiments/2026-11-01-phase-0d-round-4/`
