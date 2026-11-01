@@ -165,6 +165,8 @@ local tool (done); `archdoc mcp` and a skill for coding agents; a GitHub Action;
 path's last gap; then publishing — sign-in and who may see. "Connect and we read it" (§8 as planned
 22 Oct) and self-hosting are parked until someone needs them. Going online is out of scope.
 → `docs/platform-plan.md` §8, to be rewritten for publishing; `PROGRESS.md`
+*1 Nov: the user lists "fully hosted private" among the offerings again, beside CI; to confirm
+(`docs/platform-plan.md` §9.5).*
 
 **2026-10-23 — A public repository gone from GitHub is hidden, then deleted**
 Each public repository kept here is asked about once a day, unauthenticated, in hourly batches under
@@ -340,3 +342,11 @@ longer drawn by container or by kind, and areas are seeded. The engine follows c
 and the job chain. What is left is listed and parked, not scheduled: archdoc's own grouping in
 review points, variation between runs, the cost of an update, and the rest of §4.20.
 → `docs/diagrams-proposal.md` §4.20
+
+**2026-11-01 — Four ways archdoc is offered: local, CI, hosted public, hosted private**
+The user's plan, for planning only. First, local: the CLI, the web app and MCP, as now. Second, CI:
+the Action sends what it generates and the platform makes the documentation. Third, hosted public.
+Fourth, fully hosted private. One engine, one app and one platform pipeline serve all four; the
+interpretation runs on the platform from facts for CI. Hosted private, fully, comes back from 23
+Oct's parking, to be confirmed.
+→ `docs/platform-plan.md` §9
