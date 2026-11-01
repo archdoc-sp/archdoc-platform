@@ -35,7 +35,8 @@ tried on Immich (§4.8) — and a review by Gemini (§4.9); then the target pict
 with a new idea, answers made of views (§5.4), and Gemini's second review (§4.13); then two more
 subjects, a 21-line script and eleven services (§4.14); phase 0c, facts only, on the cheaper
 models (§4.15); phase 0d, the same answers for cents (§4.16); its second round, systems that span
-kinds (§4.17); and its third, the engine's new facts and seeds for areas (§4.18).
+kinds (§4.17); its third, the engine's new facts and seeds for areas (§4.18); and the job chain in
+the facts (§4.19).
 
 ---
 
@@ -404,7 +405,8 @@ learning), OCR (machine learning) and, for a video, encoding. That pipeline is t
 archdoc has each job's own flow (SmartSearch reaches `MachineLearningRepository.encodeImage` and
 writes `smart_search`), but **not the chain**: it is in `JobService.onDone`
 (`server/src/services/job.service.ts:103`), a `switch` on the finished job's name that queues the
-next. No flow reaches it. The key scenario is six disconnected flows that nobody joins.
+next. No flow reaches it. The key scenario is six disconnected flows that nobody joins. **Done 1 Nov
+(§4.19):** the engine follows the switch, and the chain is in the facts.
 
 **What this shows.** Some conceptual views need **fact work first**, not only interpretation. The
 model must not be allowed to draw the chain from what it believes Immich does; either the fact
@@ -1010,7 +1012,7 @@ rebuilt the way §9 says brings the cost down (`docs/experiments/2026-10-31-phas
 6. **Facts alone improved too.** The job chain, which jobs queue which, comes from the jobs' own flows.
    Shown as its own section, it moved the facts-only thesis to "fans out into chained background
    jobs". Every fact the engine adds is code the model does not need: following `onDone` (§4.2) would
-   put the pipeline itself in the facts.
+   put the pipeline itself in the facts. **Done 1 Nov (§4.19).**
 7. **No repair round was needed.** In thirteen calls, everything was fixed in code: three citations
    dropped, one review point with them, seven area ids invented for petclinic, which has no areas, and
    two scenarios asked of a script with no flow.
@@ -1195,8 +1197,46 @@ merging the area seeds. Projection stays an option: free and the steadiest, for 
 areas to match the systems exactly. Still open:
 
 - what a flag does (§4.17);
-- `onDone`, the job chain (§4.2);
+- `onDone`, the job chain (§4.2). **Done 1 Nov (§4.19).**
 - the commands of the CLI package (`packages/cli`), which a builder declares with no method to follow.
+
+### 4.19 The job chain in the facts — 1 Nov
+
+The user asked for it after §4.18, once it was explained. The pipeline after an upload was missing
+from the facts, so only the runs that sent code saw it (§4.16, items 5 and 6). The engine changed in
+three ways (`../archdoc`, commit `b1ecca4`, on develop, not pushed):
+
+- **The switch:** a job queued in a `switch` case now records the case. The job that case is for ends
+  its flow with that step, matched by name and cited at the queue. For example, `onDone`'s case for
+  thumbnails queues faces, smart search, OCR and video encoding.
+- **Hand-offs past the cut:** the metadata job does about forty steps of work before its last line
+  emits the event that queues the file move, so its flow used to be cut before that line. A cut flow
+  now keeps what its handler hands on: the jobs it queues, and the events it emits along with what
+  their listeners queue.
+- **Self-calls that lead nowhere:** a call a class makes on itself is now kept only if it leads
+  somewhere, as a plain function's already was. Half of the metadata flow had been `MediaRepository`
+  calling its own number parsers.
+
+Immich now has the pipeline in its facts, each link at a line:
+
+> upload → metadata extraction → file move → thumbnails → faces (→ face recognition), video encoding
+> (→ file deletion), OCR, smart search (→ duplicate detection)
+
+Across Immich's 408 flows:
+
+- 492 fewer steps;
+- cut flows fell from 69 to 44;
+- no flow lost a table or job it reached, and 18 more are reached.
+
+Elsewhere, eShopOnWeb's eight one-arrow flows are gone: each was an endpoint calling its own
+`HandleAsync`. Petclinic loses a validation helper. Immich's sync stream is still cut by depth.
+
+**Not read: the switch's conditions.** Thumbnails follow the file move only for an upload or a copy,
+and duplicate detection follows smart search only after an upload. Conditional edges are an open
+engine item (found on petclinic, the engine's `.claude/NOTES.md`).
+
+**Not measured yet: what the facts-only read says now.** One stage-2 call on Immich, about 4¢, would
+show whether the thesis reaches the pipeline view without code.
 
 ---
 
@@ -1442,7 +1482,7 @@ Order row 2.
 
 - **Fact work:** follow dispatch by name — a queue or event chosen in a branch on a name, as
   `JobService.onDone` (§4.2) — by rule, or by §3.5 if it is agreed; a longer reach for flows that a
-  scenario chains.
+  scenario chains. **The switch on a job's name is done (1 Nov, §4.19),** with what a cut flow hands on.
 - **Interpretation:** selection of the key scenarios; abstraction of each to 6–12 steps; fallbacks
   and async segments named.
 - **Drawing:** the Flows screen as planned on 9 Oct, opening on the key scenarios — Simple and Every

@@ -299,3 +299,11 @@ Three paid runs on Immich ($0.022): no system drawn by container or kind; areas 
 hand-made answer at 0.41–0.56 (was 0.29–0.41) and repeat at 0.45–0.73 (was 0.33–0.43). Areas
 projected from systems are steadier but further from it, and stay an option.
 → `docs/diagrams-proposal.md` §4.18; `docs/experiments/2026-11-01-phase-0d-round-3/`; engine `docs/decisions.md`, 1 Nov
+
+**2026-11-01 — The job chain is in the facts**
+The engine (`b1ecca4`) now follows a switch on a job's name that queues the next job, keeps what a
+cut flow hands on, and drops a class's calls on itself that lead nowhere. Immich's pipeline, from
+upload through metadata, file move and thumbnails to faces, OCR, smart search and duplicates, is
+now cited at its lines instead of seen only by runs that send code. Whether the facts-only read now
+reaches the pipeline view is not measured (one stage-2 call, about 4¢).
+→ `docs/diagrams-proposal.md` §4.19; engine `docs/decisions.md`, 1 Nov
