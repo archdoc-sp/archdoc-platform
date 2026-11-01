@@ -36,7 +36,7 @@ with a new idea, answers made of views (§5.4), and Gemini's second review (§4.
 subjects, a 21-line script and eleven services (§4.14); phase 0c, facts only, on the cheaper
 models (§4.15); phase 0d, the same answers for cents (§4.16); its second round, systems that span
 kinds (§4.17); its third, the engine's new facts and seeds for areas (§4.18); and the job chain in
-the facts (§4.19).
+the facts (§4.19); and where phase 0d stopped (§4.20).
 
 ---
 
@@ -1294,6 +1294,36 @@ Two things this showed:
 
   The second could drop a real point about those routes.
 
+### 4.20 Where phase 0d stopped — 1 Nov
+
+The user stopped the testing here: "we are just doing test after test". Four rounds cost $0.549 in all:
+$0.316, $0.070, $0.022 and $0.141.
+
+**Where it stands, on Immich:**
+
+- **Cost:** a first read from facts costs about 5¢: stage 1 about 0.8¢, stage 2 about 4.6–5¢. Phase 0c's
+  single Sonnet call cost 20–58¢.
+- **The facts-only read now reaches the architect's view without code.** Requests do the quick work and
+  hand the rest to chains of background jobs. The upload scenario runs from the request to duplicate
+  detection, and the review finds couplings in that chain.
+- **Systems** are no longer drawn by container or by kind, and agree with the hand-made answer at
+  0.58–0.61.
+- **Areas** are seeded and agree at 0.41–0.56.
+- **The engine** follows commands, the routes a page calls, and the job chain (`b47360b`, `b1ecca4`; on
+  develop, not pushed).
+
+**Left open, and not to be tested further for now:**
+
+- review points on archdoc's own grouping; the remedy to try first is naming a shared seed under one
+  system (§4.19);
+- how much stage 2 varies between runs, since each of round 4's changes rests on one call;
+- the cost of an update, which placement is meant to keep near zero;
+- small subjects' floor of about 1¢;
+- consent for sending code;
+- what a flag does;
+- the commands of the CLI package;
+- conditional edges.
+
 ---
 
 ## 5. The views
@@ -1492,7 +1522,9 @@ order is the plan. Fact work and interpretation are listed separately so neither
 - **Ends with:** go or no-go on the interpretation layer, with numbers — recorded in `decisions.md`.
   **Go recorded 31 Oct;** 0d's numbers set phase 1's budgets. **1 Nov:** the user agreed that 0d's
   pipeline is phase 1's design. Its second round joined seeds across kinds, and systems held (§4.17).
-  Its third put the engine's new command and page flows in the seeds, and seeded areas (§4.18).
+  Its third put the engine's new command and page flows in the seeds, and seeded areas (§4.18). The
+  job chain then entered the facts, and the facts-only read reached the pipeline view (§4.19). **Testing
+  stopped 1 Nov at the user's call (§4.20).**
 
 ### Phase 1 — The interpretation layer
 

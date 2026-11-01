@@ -332,3 +332,11 @@ thumbnails tied to the storage-template step. Telling stage 2 not to review arch
 did not hold: a point on routes in two systems came back. The cause is stage 1 placing a seed in
 two systems; the remedies are open.
 → `docs/diagrams-proposal.md` §4.19; `docs/experiments/2026-11-01-phase-0d-round-4/`
+
+**2026-11-01 — Phase 0d's testing stops here**
+The user's call: "we are just doing test after test". Four rounds cost $0.549 in all. Immich's first
+read costs about 5¢ from facts, and now reaches the pipeline view without code. Systems are no
+longer drawn by container or by kind, and areas are seeded. The engine follows commands, page calls
+and the job chain. What is left is listed and parked, not scheduled: archdoc's own grouping in
+review points, variation between runs, the cost of an update, and the rest of §4.20.
+→ `docs/diagrams-proposal.md` §4.20
