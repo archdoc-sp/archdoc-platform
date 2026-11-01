@@ -73,10 +73,12 @@ archdoc's grouping of them into concepts, areas and systems. Write:
 - thesis: two to four sentences: what the system is and how it is organised: its shape, its main path, what \
 sets it apart. The point of view an architect opens with, not an inventory. Cite the facts that show it.
 - scenarios: up to 3 key scenarios, from the flows given step by step. Tell each in 3 to 8 steps in plain \
-words. Each step names the flow step number it starts at: the first starts at 1, each later one after the one \
-before.
-- review: 3 to 8 points an architect would raise: risks, couplings, inconsistencies, decisions worth knowing. \
-Kind "observation" when the facts show it, "question" when they cannot settle it. Cite what each rests on.
+words, through what happens later in the background where the flow sets that off. Each step names the flow step \
+number it starts at: the first starts at 1, each later one after the one before.
+- review: 3 to 8 points an architect would raise about the code: risks, couplings, inconsistencies, decisions \
+worth knowing. Kind "observation" when the facts show it, "question" when they cannot settle it. Cite what each \
+rests on. The concepts, areas and systems are archdoc's grouping, not the code's: use them to explain, never \
+review them.
 
 Cite facts by their exact id, without the brackets. Write plainly. Leave out what the facts do not support."""
 
@@ -379,7 +381,36 @@ def summary(m, sd, s1):
         out.append(f"### steps of {eid}" + (f" (first {MAX_STEPS} of {len(f['steps'])})" if len(f["steps"]) > MAX_STEPS else ""))
         for i, s in enumerate(steps, 1):
             out.append(f"{i}. {'  ' * s.get('depth', 0)}{names.get(s['from'], s['from'])} -> {names.get(s['to'], s['to'])}: {s['call']}")
+        later = background(m, sd, eid)
+        if later:
+            out.append("then later, in the background (what its queued jobs queue, from their own flows):")
+            out += [f"{len(steps) + i}. {line}" for i, line in enumerate(later, 1)]
+            steps_of[eid] += len(later)
     return "\n".join(out), steps_of
+
+
+LATER = 20  # background steps a stepped flow is given at most
+
+
+def background(m, sd, eid):
+    """What a flow sets off later: each job it queues, then what that job queues, from the jobs' own flows,
+    in the order a reader would follow them; sweeps left out, each job once."""
+    jid = {e["path"]: e["id"] for e in m.get("entries", []) if e["kind"] == "job"}
+    out, seen = [], set()
+
+    def walk(j, depth):
+        for k in sd["chain"].get(j, []):
+            if k in seen or k.endswith(SWEEP) or len(out) == LATER:
+                continue
+            seen.add(k)
+            out.append(f"{'  ' * depth}[{jid.get(j, j)}] -> [{jid.get(k, k)}]: queues")
+            walk(k, depth + 1)
+
+    for j in sorted(sd["reach"].get(eid, {}).get("jobs", ())):
+        seen.add(j)
+    for j in sorted(sd["reach"].get(eid, {}).get("jobs", ())):
+        walk(j, 0)
+    return out
 
 
 PATHS = 3  # job trees drawn whole: the deepest

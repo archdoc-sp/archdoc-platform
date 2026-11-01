@@ -2,16 +2,17 @@
 
 `../../diagrams-proposal.md` §4.19. The engine (`../archdoc`, commit `b1ecca4`) now puts Immich's processing
 pipeline in the facts. This round asks whether the facts-only read, stage 2 without code, now reaches the
-pipeline view. It took two stage-2 calls on Immich, $0.0913 in all. Both reused round 3's stage-1 run A, because
+pipeline view. It took three stage-2 calls on Immich, $0.141 in all. All reused round 3's stage-1 run A, because
 the seeds built from the new model are identical (`../2026-11-01-phase-0d-round-3/results/immich-stage1-A.json`).
-The second call, run T, came after the summary changed.
+Runs T and S each came after a change to the summary.
 
 | File | What it is |
 |---|---|
 | `seeds.py` | Round 3's, unchanged |
-| `run0d.py` | Round 3's, with two changes made after the first call and used by the second. `fix2` turns a job's bare name into its id. `chains` adds the deepest chains of jobs to the summary, as trees with ids, each job with the entry points that set it off |
+| `run0d.py` | Round 3's, with four changes, each made after a call. For run T: `fix2` turns a job's bare name into its id, and `chains` adds the deepest chains of jobs to the summary, as trees with ids, each job with the entry points that set it off. For run S: `background` continues each stepped flow with what its queued jobs queue, numbered on, so a scenario can follow it; and the stage-2 prompt says the groupings are archdoc's, not to be reviewed |
 | `results/immich-stage2-A-facts.json` | The first call, with the chain as a flat list. `refixed` holds `fix2` run again on the same answer, free, with the bare-name fix |
 | `results/immich-stage2-T-facts.json` | The second call, with the trees in the summary |
+| `results/immich-stage2-S-facts.json` | The third call, with the background steps and the prompt change |
 
 **What it showed:**
 
@@ -34,6 +35,17 @@ trees are meant to fix that.
   sync through sidecar, metadata, thumbnails, faces and recognition. A failure partway leaves an asset half
   processed."
 
+**With the background steps and the prompt change (run S):**
+
+- **The upload scenario follows the chain.** "In the background, metadata extraction leads to storage-template
+  migration, then thumbnail generation. Thumbnail generation fans out into face detection (then facial
+  recognition and person thumbnails), video encoding, OCR and smart search, which in turn queues duplicate
+  detection."
+- **The thesis is sharper:** "Requests do the quick work and hand the rest to chains of background jobs, such
+  as metadata, thumbnails, faces, OCR, smart search and duplicates."
+- **A new architect's point:** thumbnails, and everything after them, are tied to the storage-template step.
+- **The prompt change did not hold.** A point was still spent on routes that appear in two systems.
+
 One call each, so variation between runs is not measured.
 
 **To run again:**
@@ -41,5 +53,6 @@ One call each, so variation between runs is not measured.
 1. Write the model with phase 0c's `readmodel.go`, built against the engine at `b1ecca4`, into this folder
    as `model-immich.json`.
 2. Copy round 3's `results/immich-stage1-A.json` into `results/`.
-3. Copy it again as `results/immich-stage1-T.json`, then run
-   `run0d.py stage2 --subject immich --run T --mode facts --cap 0.12`. The summary includes the trees.
+3. Copy it again as `results/immich-stage1-S.json`, then run
+   `run0d.py stage2 --subject immich --run S --mode facts --cap 0.16`. The summary has all four changes; runs A
+   and T were made before them, as described above.

@@ -323,3 +323,12 @@ OCR and search are chains of queued jobs. A review point on the pipeline is cite
 no fix needed. That is close to round 1's runs with code, for 5¢ instead of 8–9¢. One call each, so
 the variation is not measured.
 → `docs/diagrams-proposal.md` §4.19; `docs/experiments/2026-11-01-phase-0d-round-4/`
+
+**2026-11-01 — Scenarios follow what a flow sets off in the background**
+A third stage-2 call on Immich ($0.0497): each stepped flow continues, numbered on, with what its
+queued jobs queue. The upload scenario now runs from the request to duplicate detection, the
+thesis says requests do the quick work and hand the rest to chains of jobs, and the review found
+thumbnails tied to the storage-template step. Telling stage 2 not to review archdoc's own grouping
+did not hold: a point on routes in two systems came back. The cause is stage 1 placing a seed in
+two systems; the remedies are open.
+→ `docs/diagrams-proposal.md` §4.19; `docs/experiments/2026-11-01-phase-0d-round-4/`

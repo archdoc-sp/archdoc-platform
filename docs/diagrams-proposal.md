@@ -1276,6 +1276,24 @@ Two things this showed:
   1 had points like it. Stage 2 could be told that the groupings are archdoc's, not the code's, and are
   not to be reviewed.
 
+**Both fixes, tried (run S, $0.0497, no fixes needed).**
+
+- **Background steps worked.** Each stepped flow now continues, numbered on, with what its queued jobs
+  queue. The upload scenario follows the chain to the end: "metadata extraction leads to storage-template
+  migration, then thumbnail generation. Thumbnail generation fans out into face detection (then facial
+  recognition and person thumbnails), video encoding, OCR and smart search, which in turn queues duplicate
+  detection".
+  - The thesis sharpened: "Requests do the quick work and hand the rest to chains of background jobs".
+  - The review gained an architect's point: thumbnails, and everything after them, are tied to the
+    storage-template step.
+- **The instruction not to review archdoc's grouping did not hold.** The point on routes in two systems
+  came back. The cause is stage 1, which may place a seed in two systems, and the summary shows that
+  plainly. Two ways out, neither tried:
+  - the summary names a shared seed under one system, with "also serves" beside it;
+  - the fixes drop a review point that rests only on entry points placed in several systems.
+
+  The second could drop a real point about those routes.
+
 ---
 
 ## 5. The views
