@@ -840,3 +840,115 @@ started by `task webhooks`. The App's settings can redeliver any delivery, for t
 7. **Retention:** 30 days read-only after a repository is removed; at once when an account is deleted.
 8. **Update from the app:** on the platform once B3–B5 hold — or it stays off. Locally it is on
    (decisions, 23 Oct).
+
+---
+
+## 9. The interpretation on the platform — planning, from 1 Nov
+
+> Started 2026-11-01, after phase 0d stopped (`diagrams-proposal.md` §4.20). The user: "our next move
+> should be planning how this affects the current platform, what we need to implement". A draft: what
+> changes, where it lands, and the decisions that shape it. Nothing here is agreed until §9.4 is
+> answered.
+
+### 9.1 What changed
+
+- **Facts, in the engine (done):**
+  - commands are followed;
+  - a page calls the routes its generated client names;
+  - the job chain is read;
+  - self-calls that lead nowhere are dropped.
+
+  Engine `b47360b` and `b1ecca4`, on develop. The platform's pin (`go.mod`) does not have them yet.
+- **The interpretation, designed and measured (not built):** a paid step after the facts.
+  - Rules seed the groupings.
+  - Haiku names and merges the seeds into concepts, areas and systems.
+  - Sonnet writes the thesis, the key scenarios and the review from a summary.
+  - Code, picked by rule, is optional.
+
+  A large repository's first read costs about 5¢ from facts; a small one about 1¢. An update should
+  cost under a cent through placement, which is not measured (`diagrams-proposal.md` §4.16–§4.20).
+- **New views, designed (not built):**
+  - the thesis on the Overview;
+  - areas on the Map;
+  - systems and their map;
+  - key scenarios as sequences;
+  - the review;
+  - the four marks: proven, derived, interpreted, unresolved.
+
+  They are the shared app's (`diagrams-proposal.md` §6.2), so every place gets them: local,
+  published and hosted.
+
+### 9.2 What the platform does today
+
+- **Public paste:** paste a public GitHub link, and a locked-down worker clones it, runs the engine
+  as a child process, and stores the model (JSONB) and the site (object storage).
+  - The shared app shows the result through the hosted adapter, with versions per branch, tag or
+    commit.
+  - No accounts.
+  - **No AI.** The worker reaches GitHub only, through the egress proxy, and `internal/egress`
+    refuses to start otherwise. Label and explain are off, and Update with AI stays off until the
+    security analysis (decisions, 23 Oct).
+- **Private repositories, by publishing from the owner's CI** (decisions, 23 Oct). The Action is
+  built; publishing to the platform (sign-in, who may see) is planned and not built.
+- **Nothing is online.**
+
+### 9.3 Where it lands
+
+| Area | What the interpretation needs | Repository |
+|---|---|---|
+| **The engine's API** | A paid step like explain: options with a model per stage and a Consent; `DryRun` covering it; the claims in the model beside `Explanations`; the previous version's claims taken in, so a new fact is placed rather than everything regrouped | `archdoc` |
+| **The app** | The views of §9.1, with every interpreted shape opening to its facts; `platform-surface.md` §4 amended to say where each lives | `archdoc` |
+| **The worker** | An Anthropic key handed to the engine's process; the egress proxy and `internal/egress` allowing the API's host, and only when the step is on; progress for the extra step ("Explaining…"). A failure of the model never fails the run: the facts are shown, and the interpretation is marked missing | `archdoc-platform` |
+| **Memory across versions** | Each line's latest claims kept and handed to the next run. Without it every run regroups from scratch: concepts drift between versions, and every update pays a first read | `archdoc-platform` |
+| **Data** | The claims inside the model's JSONB (no migration); a record per run of the tokens and cost each stage spent, for a budget and for knowing what it costs (one migration) | `archdoc-platform` |
+| **Spending** | A hard daily budget; a limit per address on reads that cost; a public repository's interpretation paid once per commit and shared by everyone who pastes it; failures classified as §7 already lists (a provider outage retried, a refused key final and free) | `archdoc-platform` |
+| **Publishing from CI** | The Action runs the interpretation with the owner's key, and the published model carries it; the publish API accepts it as part of the model | `archdoc`, `archdoc-platform` |
+| **Operations** | Spend per day watched and alerted on; the budget's state visible in River's view or an admin page | `archdoc-platform` |
+
+### 9.4 Decisions that shape it — the user's
+
+1. **AI on the public paste.** Hosted question 3 left it open, at a time when a run cost dollars.
+   - **(a)** Every public repository gets the interpretation, paid by us. It is paid once per commit,
+     placed on updates, under a hard daily budget; past the budget, facts only, marked.
+   - **(b)** Facts only on the public paste. The interpretation only where its owner runs it: locally,
+     or in CI with their key.
+   - **(c)** A short list of repositories first, a gallery, before (a).
+
+   *Leaning (a):* a public page without the explanation shows the index the reader found hard to
+   read, and at about 5¢ for a large first read a small budget covers a lot. Pricing (question 8) is
+   untouched by it.
+2. **Where the pipeline lives.**
+   - **(a)** In the engine's `internal/semantic`, public under the FSL, beside explain. One
+     implementation for local, CI and hosted; hard rule 3 holds as it is.
+   - **(b)** A platform service over the published facts: closed, our key, metered. Local and CI users
+     would need the platform to get it.
+
+   *Leaning (a):* local first and "verifiable, wherever it runs" (hosted §8.3), and the FSL already
+   forbids a competing service.
+3. **Code on the hosted path.** The facts-only read reached the pipeline view (§4.19), and the code
+   variant is a new egress class.
+   - *Leaning:* facts only on the platform to start.
+   - The code variant stays local and in CI, by consent, and comes to the platform after the security
+     analysis (§8.6), if at all.
+4. **When it runs on the platform:**
+   - with every run where it is on;
+   - or only when someone first opens the explanation, then kept.
+
+   The second spends nothing on repositories nobody reads, and makes the first reader wait for it.
+5. **Where the memory lives:** in the platform's database, per line, handed to the engine; or as a
+   file the engine writes and the platform stores beside the model. Locally it is `.archdoc/`, as
+   explanations are.
+
+### 9.5 A first order of work — provisional, until §9.4 is answered
+
+1. **Bump the platform's engine pin** to `b1ecca4`. Free, and independent of the rest: hosted runs
+   then show the new flows (commands, page calls, the job chain).
+2. **The engine, locally:** the interpretation as a paid step with its dry run, consent, claims in the
+   model, memory, and the facts-only fallback when it is off — `archdoc generate --interpret`, and
+   Update with AI.
+3. **The app, locally:** the views of §9.1 on Immich, petclinic and the small script.
+4. **The platform:** the worker runs it under the budget — key, egress, usage records, progress,
+   failure policy, memory.
+5. **Publishing from CI** carries it: the Action with the owner's key.
+
+Steps 2 and 3 do not wait on decision 1. Step 4 does.
