@@ -1,0 +1,25 @@
+The seeds alone, no model: count, purity against the hand-made systems, and the seeds as systems against them
+  round 1: 114 entry seeds (0 joined across kinds or segments), purity 0.965, as systems 0.28
+  round 2: 79 entry seeds (27 joined across kinds or segments), purity 0.942, as systems 0.35
+
+Each stage-1 call
+  run A: $0.0091  in 19611 out 14211  14 systems  fixes none  flagged ['Server command-line tools: 9 of 9 command seeds of immich-server']
+  run B: $0.0091  in 19604 out 14182  20 systems  fixes none  flagged ['Command-line administration: 6 of 9 command seeds of immich-server']
+  run C: $0.0085  in 19602 out 13167  12 systems  fixes none  flagged none  (the first check also flagged ['Accounts and sign-in: 5 of 9 command seeds of immich-server'])
+  round 1: 15 and 7; run B drew 'Web app' and 'Photo API server', both runs one 'Background processing'
+
+Stage 1, the same model run three times (round 1: systems 0.43, concepts 0.63, areas 0.45 (runs A and B))
+  A and B: systems 0.62  concepts 0.7 over 68 tables  areas 0.43 over 75 components
+  A and C: systems 0.73  concepts 0.81 over 68 tables  areas 0.33 over 75 components
+  B and C: systems 0.54  concepts 0.62 over 68 tables  areas 0.38 over 75 components
+
+Stage 1 against the hand-made answers
+  run A: systems 0.56  concepts 0.72  areas 0.29
+  run B: systems 0.55  concepts 0.52  areas 0.32
+  run C: systems 0.57  concepts 0.57  areas 0.41
+  round 1, run A: systems 0.48, concepts 0.71, areas 0.31
+  round 1, run B: systems 0.22, concepts 0.57, areas 0.41
+
+A first read from facts (stage 1 run A plus stage 2): $0.053; stage 2 usable True, fixes none (round 1: $0.046–$0.053)
+
+Spent in round 2: $0.070

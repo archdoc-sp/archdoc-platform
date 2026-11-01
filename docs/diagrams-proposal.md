@@ -34,7 +34,8 @@ tried on Immich (§4.8) — and a review by Gemini (§4.9); then the target pict
 (§4.10); the user's questions on it (§4.11); its second round (§4.12); and the reaction to that,
 with a new idea, answers made of views (§5.4), and Gemini's second review (§4.13); then two more
 subjects, a 21-line script and eleven services (§4.14); phase 0c, facts only, on the cheaper
-models (§4.15); and phase 0d, the same answers for cents (§4.16).
+models (§4.15); phase 0d, the same answers for cents (§4.16); and its second round, systems that
+span kinds (§4.17).
 
 ---
 
@@ -995,7 +996,8 @@ rebuilt the way §9 says brings the cost down (`docs/experiments/2026-10-31-phas
    "Web app", "Photo API server". Both put every job into one "Background processing". The next
    rule: seeds that already span kinds. Routes and jobs would be seeded by the component that handles
    them, and pages joined to the routes they name, so a system cannot be drawn by container. A check
-   would flag a system drawn from one container when others serve its purpose.
+   would flag a system drawn from one container when others serve its purpose. **Done 1 Nov (§4.17):**
+   no system drawn by container in three runs.
 5. **Code picked by rule reaches the architect's point of view.** Both code runs on Immich got
    there: "a chain of small queue-driven stages does the processing", and "behaves like a pipeline
    driven by queue hand-offs". The review found:
@@ -1017,9 +1019,89 @@ rebuilt the way §9 says brings the cost down (`docs/experiments/2026-10-31-phas
    to.
 
 **Agreed 1 Nov: this pipeline is phase 1's design.** Rules seed, Haiku names and merges, Sonnet judges
-over a summary, and code is picked by rule under a budget. Still open: seeds that span kinds (item 4);
+over a summary, and code is picked by rule under a budget. Still open: seeds that span kinds (item 4,
+done 1 Nov in §4.17);
 Haiku for stage 2 on small subjects (item 2); consent for sending code; and the cost of an update,
 which placement is meant to keep near zero and which is not measured yet.
+
+### 4.17 Phase 0d, round 2: systems that span kinds — 1 Nov
+
+The user agreed that 0d's pipeline is phase 1's design, and asked for §4.16's item 4 next: systems drawn by
+container. One small paid round ran on Immich: four calls, $0.070
+(`docs/experiments/2026-11-01-phase-0d-round-2/`). It made three changes and kept the rest of round 1:
+
+- **Seeds that span kinds.** Entry-point seeds are joined by two rules:
+  - **Routes and jobs** handled by the same component become one seed. This is proven: the component holds
+    their handlers.
+    - A role keeps routes apart: `/admin/users` stays apart from `/users`.
+    - Jobs join the routes without a role.
+    - Nothing joins through a layer, a component with four or more seeds of one kind. So a `controllers`
+      folder cannot fold every route into one seed.
+  - **Pages** join the routes that name the same resource: `/albums` with `/api/albums`, `/memory` with
+    `/api/memories`. This applies only where the pages' container is proven to call the routes' container's
+    API. It is derived, by name: archdoc does not yet trace a page to the routes it calls.
+  - **Commands** stay by file. Their folder says little about their purpose, and the model cannot split a
+    seed.
+
+  Immich goes from 114 entry seeds to 79. Of its 55 pages, 30 now share a seed with routes, and so do 44
+  of its 66 jobs.
+- **One sentence in stage 1's prompt:** name a system for what it is for, never for where it runs or how
+  it starts.
+- **A check, which flags and changes nothing:** it flags a system that holds half or more of a
+  container's entry seeds. It also flags a system made of one kind that holds half or more of that kind's
+  seeds. Either applies only when that half is eight seeds or more.
+
+| Immich, stage 1 | Round 1, two runs | Round 2, three runs |
+|---|---|---|
+| Entry-point seeds | 114 | 79 |
+| The seeds' purity against the hand-made systems | 0.965 | 0.942 |
+| The seeds alone, as systems, against the hand-made ones | 0.28 | 0.35 |
+| The same twice: systems | 0.43 | 0.54–0.73 |
+| The same twice: concepts / areas (their seeds unchanged) | 0.63 / 0.45 | 0.62–0.81 / 0.33–0.43 |
+| Against the hand-made answers: systems | 0.22–0.48 | 0.55–0.57 |
+| Systems drawn by container | two, in run B | none |
+| A first read from facts | $0.046–$0.053 | $0.053 |
+
+**What it shows:**
+
+1. **Systems hold.** No run drew one by container. The jobs went into the systems they serve: faces with
+   people, the trash jobs with the trash routes, library scans with libraries. Agreement with the
+   hand-made answer is about the same in all three runs (0.55–0.57); in round 1 it ranged from 0.22 to
+   0.48. Part of the gain comes from the seeds themselves, which are fewer and larger: the seeds alone
+   rose from 0.28 to 0.35. The model adds the rest.
+2. **The joins rarely disagree with the hand-made answer.** Purity fell from 0.965 to 0.942.
+   - The first version of the rule, without roles, fell to 0.901. It joined `/admin/users` with `/users`,
+     which the hand-made answer keeps apart: one belongs to the administrator, the other to the user.
+   - With roles, what stays mixed is mostly upkeep jobs joined to their component's routes, such as the
+     integrity checks with `/admin/integrity`. An architect might group those the same way.
+3. **The check catches the one kind still drawn as a system: the command line.** Two of three runs made
+   the server's commands one system ("Server command-line tools"). archdoc traces no flow from a command,
+   so nothing joins a command to what it serves.
+   - As first written, the check also flagged "Accounts and sign-in", which holds five commands among its
+     routes and pages: a grouping by purpose. After the run, the check was narrowed to systems made of
+     one kind, and the flags were recomputed from the saved answers.
+   - The fix belongs in the engine. If it traced commands' flows as it traces routes and jobs, commands
+     would join by component, like jobs.
+4. **The reader's answer improved with it.** Both of round 1's stage-2 answers spent a review point on
+   the systems overlapping: "the same upload route appears under the API server, web app and CLI". That
+   was a symptom of systems drawn by container, and the point is gone. In its place are two findings:
+   - the OAuth callback fetches a profile picture from an address computed at run time, which is worth
+     checking for server-side request forgery;
+   - the cluster-group feature crosses sign-in, albums and faces.
+
+   The cost is the same as round 1's: 4.4¢.
+5. **Areas are now the weakest grouping.** This round did not touch them. They came back the same at
+   0.33–0.43, and agree with the hand-made answer at 0.29–0.41. Concepts vary as before (0.62–0.81).
+
+**Proposed:** the joined seeds and the check become phase 1's rules. Still open:
+
+- **Engine work:** trace commands' flows. Trace a page to the routes it calls through the generated
+  client, which would turn the join by name into a proven one.
+- **Areas:** a rule for their seeds.
+- **What a flag does in phase 1:** a mark on the system, or one repair by Haiku for under a cent.
+
+Petclinic was not run again. Its seeds changed too, from 8 to 5, because one service's routes joined
+through its web component; its systems were already steady at 0.98.
 
 ---
 
@@ -1218,7 +1300,7 @@ order is the plan. Fact work and interpretation are listed separately so neither
   targets. Building it is free. Each paid round is shown as a dry run first, at roughly $0.10–$0.50.
 - **Ends with:** go or no-go on the interpretation layer, with numbers — recorded in `decisions.md`.
   **Go recorded 31 Oct;** 0d's numbers set phase 1's budgets. **1 Nov:** the user agreed that 0d's
-  pipeline is phase 1's design.
+  pipeline is phase 1's design. Its second round joined seeds across kinds, and systems held (§4.17).
 
 ### Phase 1 — The interpretation layer
 
@@ -1235,6 +1317,11 @@ The engine's foundation; no new view yet.
 - **Corrections in `rules.yaml`**: rename, move, merge, split a concept.
 - **The fallbacks** of §3.3.
 - **The four marks** (§3.1) in the app's truth-state legend and in the documents.
+- **The pipeline of phase 0d** (§4.16, §4.17), agreed 1 Nov: seeds by rule, joined across kinds; Haiku
+  names and merges; Sonnet judges over a summary; code picked by rule; the check against systems drawn by
+  container or kind.
+- **Fact work** that the seeds need (§4.17): flows traced from commands, as from routes and jobs; a page
+  traced to the routes it calls through a generated client, so the join by name becomes proven.
 - **Ends with:** one claim kind end to end on Immich — asked, checked, remembered, corrected by a
   rule, drawn — and the same view with no model.
 

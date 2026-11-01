@@ -280,3 +280,12 @@ scenarios and review from a summary. Code is picked by rule under a budget. Mech
 fixed in code, not by a repair round. Next: seeds that span kinds, so systems stop being drawn by
 container, measured in one small paid round.
 → `docs/diagrams-proposal.md` §4.16
+
+**2026-11-01 — Systems from seeds that span kinds: proposed for phase 1**
+One paid round on Immich: four calls, $0.070. Entry-point seeds now join routes and jobs handled by
+the same component, and pages with the routes that name the same resource. A role keeps routes apart,
+and nothing joins through a layer. A check flags a system drawn by container or by kind. No run drew a
+system by container. Systems came back the same at 0.54–0.73 (was 0.43) and agree with the hand-made
+answer at 0.55–0.57 (was 0.22–0.48), for the same 5¢. Left: commands, which archdoc does not trace yet,
+still form one system in two of three runs; areas are the weakest grouping.
+→ `docs/diagrams-proposal.md` §4.17; `docs/experiments/2026-11-01-phase-0d-round-2/`
