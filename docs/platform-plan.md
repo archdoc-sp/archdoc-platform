@@ -843,112 +843,110 @@ started by `task webhooks`. The App's settings can redeliver any delivery, for t
 
 ---
 
-## 9. The interpretation on the platform — planning, from 1 Nov
+## 9. What we will build — four ways archdoc is offered (planning, from 1 Nov)
 
-> Started 2026-11-01, after phase 0d stopped (`diagrams-proposal.md` §4.20). The user: "our next move
-> should be planning how this affects the current platform, what we need to implement". A draft: what
-> changes, where it lands, and the decisions that shape it. Nothing here is agreed until §9.4 is
-> answered.
+> Started 2026-11-01, after phase 0d stopped (`diagrams-proposal.md` §4.20). The user: "we are just planning
+> now, we need to have a clear view of what we will build". Planning only: nothing here is built, and
+> §9.5 is the user's to answer.
 
-### 9.1 What changed
+### 9.1 The four offerings
 
-- **Facts, in the engine (done):**
-  - commands are followed;
-  - a page calls the routes its generated client names;
-  - the job chain is read;
-  - self-calls that lead nowhere are dropped.
+The user's list, 1 Nov:
 
-  Engine `b47360b` and `b1ecca4`, on develop. The platform's pin (`go.mod`) does not have them yet.
-- **The interpretation, designed and measured (not built):** a paid step after the facts.
-  - Rules seed the groupings.
-  - Haiku names and merges the seeds into concepts, areas and systems.
-  - Sonnet writes the thesis, the key scenarios and the review from a summary.
-  - Code, picked by rule, is optional.
+1. **Local:** the CLI, the web app and MCP, as now. MCP may change a bit; locally it keeps working.
+2. **CI:** the Action generates what is needed, sends it to the platform, and the platform makes the
+   documentation.
+3. **Hosted, public:** paste a public repository's link.
+4. **Hosted, private, fully:** an organisation connects its private repositories, and the platform
+   reads them.
 
-  A large repository's first read costs about 5¢ from facts; a small one about 1¢. An update should
-  cost under a cent through placement, which is not measured (`diagrams-proposal.md` §4.16–§4.20).
-- **New views, designed (not built):**
-  - the thesis on the Overview;
-  - areas on the Map;
-  - systems and their map;
-  - key scenarios as sequences;
-  - the review;
-  - the four marks: proven, derived, interpreted, unresolved.
+| | Local | CI | Hosted public | Hosted private |
+|---|---|---|---|---|
+| **Who** | One developer, on their machine | A team, from their repository's CI | Anyone, from a link | An organisation's members |
+| **Where the code is read** | Their machine | Their CI runner | Our worker: a clone, deleted after | Our worker: a clone of private code, deleted after |
+| **What reaches the platform** | Nothing | The facts: the model the engine wrote. Never the code | The clone, for the run | The clone, for the run |
+| **Where the documentation is made** | Their machine | The platform, from the facts | The platform | The platform |
+| **The interpretation (AI)** | Their machine, their key | The platform, from the facts | The platform | The platform |
+| **Who sees it** | Them | Whoever the repository's owner allows | Everyone | The organisation |
+| **Today** | Built, without the interpretation | The Action is built (PR comment, docs check, site); sending to the platform is not | Built in development, without AI; nothing online | Parked 23 Oct; nothing built |
 
-  They are the shared app's (`diagrams-proposal.md` §6.2), so every place gets them: local,
-  published and hosted.
+**Two of these change recorded decisions:**
 
-### 9.2 What the platform does today
+- **Hosted private, fully, comes back.** On 23 Oct "connect and we read it" was parked: private
+  repositories were to be *published* from the owner's CI, so no stranger's code is held here. The CI
+  offering keeps that path; offering 4 adds the other one back. §8 (the GitHub App, sandboxing, the
+  security analysis, retention) becomes its plan again.
+- **The CI path makes the documentation on the platform,** not in CI: the Action sends the facts. The
+  interpretation therefore runs here, over facts only. That fits round 4: the facts-only read reached
+  the pipeline view without code (`diagrams-proposal.md` §4.19).
 
-- **Public paste:** paste a public GitHub link, and a locked-down worker clones it, runs the engine
-  as a child process, and stores the model (JSONB) and the site (object storage).
-  - The shared app shows the result through the hosted adapter, with versions per branch, tag or
-    commit.
-  - No accounts.
-  - **No AI.** The worker reaches GitHub only, through the egress proxy, and `internal/egress`
-    refuses to start otherwise. Label and explain are off, and Update with AI stays off until the
-    security analysis (decisions, 23 Oct).
-- **Private repositories, by publishing from the owner's CI** (decisions, 23 Oct). The Action is
-  built; publishing to the platform (sign-in, who may see) is planned and not built.
-- **Nothing is online.**
+### 9.2 One engine, one app, one platform pipeline
 
-### 9.3 Where it lands
+The four differ in where the code is read and who sees the result. Everything else is built once.
 
-| Area | What the interpretation needs | Repository |
+- **The engine** reads the facts and runs the interpretation, in every offering.
+  - Locally it runs on a checkout, with the user's key.
+  - On the platform it runs on a checkout (offerings 3 and 4) or on an uploaded model (offering 2),
+    with our key.
+  - So the interpretation is the engine's (`internal/semantic`, public under the FSL, beside explain),
+    and it must work from a model alone, not only inside `Generate`.
+- **The shared app** shows the result everywhere, through its adapters: local, published and hosted.
+  The new views (§9.3) are built there once.
+- **The platform has one pipeline for offerings 2, 3 and 4:** a model in, then the interpretation,
+  then the documents and the site, then storage. Only the way in differs (an upload or a clone) and the
+  access rule (an owner's setting, everyone, or an organisation).
+
+### 9.3 What we will build
+
+**The engine** (`archdoc`, public), needed by all four:
+
+| What | Why | State |
 |---|---|---|
-| **The engine's API** | A paid step like explain: options with a model per stage and a Consent; `DryRun` covering it; the claims in the model beside `Explanations`; the previous version's claims taken in, so a new fact is placed rather than everything regrouped | `archdoc` |
-| **The app** | The views of §9.1, with every interpreted shape opening to its facts; `platform-surface.md` §4 amended to say where each lives | `archdoc` |
-| **The worker** | An Anthropic key handed to the engine's process; the egress proxy and `internal/egress` allowing the API's host, and only when the step is on; progress for the extra step ("Explaining…"). A failure of the model never fails the run: the facts are shown, and the interpretation is marked missing | `archdoc-platform` |
-| **Memory across versions** | Each line's latest claims kept and handed to the next run. Without it every run regroups from scratch: concepts drift between versions, and every update pays a first read | `archdoc-platform` |
-| **Data** | The claims inside the model's JSONB (no migration); a record per run of the tokens and cost each stage spent, for a budget and for knowing what it costs (one migration) | `archdoc-platform` |
-| **Spending** | A hard daily budget; a limit per address on reads that cost; a public repository's interpretation paid once per commit and shared by everyone who pastes it; failures classified as §7 already lists (a provider outage retried, a refused key final and free) | `archdoc-platform` |
-| **Publishing from CI** | The Action runs the interpretation with the owner's key, and the published model carries it; the publish API accepts it as part of the model | `archdoc`, `archdoc-platform` |
-| **Operations** | Spend per day watched and alerted on; the budget's state visible in River's view or an admin page | `archdoc-platform` |
+| Facts: commands, page calls, the job chain | The interpretation's inputs | Done (`b47360b`, `b1ecca4`) |
+| The interpretation as a paid step: seeds by rule; Haiku names and merges; Sonnet writes the thesis, scenarios and review; a dry run and consent; the claims in the model; the four marks | The explanation itself (`diagrams-proposal.md` §4.16–§4.20) | Designed and measured; not built |
+| Memory: the previous version's claims taken in, new facts placed among them | Stable concepts between versions; an update under a cent | Designed; not built or measured |
+| Entry points that work on a model alone: interpret, write the documents, build the site | Offering 2: the platform has the facts, not the repository. `BuildSite` today reads a repository folder | Not built |
+| The new views in the shared app: the thesis, areas, systems and their map, key scenarios, the review, the marks | What the reader sees (`diagrams-proposal.md` §6.2) | Designed; not built |
+| MCP answers in concepts and scenarios ("what is *People and faces*, and what does a change to it touch?") | Offering 1: coding agents ask in the reader's terms | Not built |
+| The Action sends its model to the platform | Offering 2 | Not built |
 
-### 9.4 Decisions that shape it — the user's
+**The platform** (`archdoc-platform`, closed):
 
-1. **AI on the public paste.** Hosted question 3 left it open, at a time when a run cost dollars.
-   - **(a)** Every public repository gets the interpretation, paid by us. It is paid once per commit,
-     placed on updates, under a hard daily budget; past the budget, facts only, marked.
-   - **(b)** Facts only on the public paste. The interpretation only where its owner runs it: locally,
-     or in CI with their key.
-   - **(c)** A short list of repositories first, a gallery, before (a).
+| What | For | Notes |
+|---|---|---|
+| The interpretation step in the worker: our key handed to the engine, the egress proxy opened to Anthropic's API only while the step runs, progress ("Explaining…"); a failed model call never fails the run | 2, 3, 4 | `internal/egress` checks the lockdown today and refuses to start otherwise |
+| Memory per line: the latest claims kept and handed to the next run | 2, 3, 4 | Without it, every update pays a first read and concepts drift |
+| Spending: usage recorded per run (one migration); a hard daily budget; a public repository's interpretation paid once per commit and shared; failures classified (§7) | 2, 3, 4 | Who pays in 2 and 4 is pricing (§9.5) |
+| The upload: an authenticated endpoint the Action posts its model to, checked as untrusted input (shape, size), then the shared pipeline | 2 | GitHub Actions' OIDC token can prove which repository is sending |
+| Accounts: sign-in, organisations, who may see | 2 (an owner's settings), 4 | Planned in §8.3–§8.4; GitHub sign-in, no repository scopes |
+| The GitHub App, private clones in a sandbox, encryption at rest, retention and deletion, the security analysis | 4 | §8 as planned 22 Oct, parked 23 Oct, now back |
+| Billing | 2, 4 | §7 (Stripe); pricing open |
 
-   *Leaning (a):* a public page without the explanation shows the index the reader found hard to
-   read, and at about 5¢ for a large first read a small budget covers a lot. Pricing (question 8) is
-   untouched by it.
-2. **Where the pipeline lives.**
-   - **(a)** In the engine's `internal/semantic`, public under the FSL, beside explain. One
-     implementation for local, CI and hosted; hard rule 3 holds as it is.
-   - **(b)** A platform service over the published facts: closed, our key, metered. Local and CI users
-     would need the platform to get it.
+### 9.4 How the pieces depend on each other
 
-   *Leaning (a):* local first and "verifiable, wherever it runs" (hosted §8.3), and the FSL already
-   forbids a competing service.
-3. **Code on the hosted path.** The facts-only read reached the pipeline view (§4.19), and the code
-   variant is a new egress class.
-   - *Leaning:* facts only on the platform to start.
-   - The code variant stays local and in CI, by consent, and comes to the platform after the security
-     analysis (§8.6), if at all.
-4. **When it runs on the platform:**
-   - with every run where it is on;
-   - or only when someone first opens the explanation, then kept.
+- **The engine's interpretation and its views** come first: every offering needs them, and locally
+  they need nothing from the platform.
+- **The platform's interpretation step** needs the engine's, and is the first platform piece. It is
+  common to 2, 3 and 4, and on its own it already serves offering 3.
+- **The upload (offering 2)** needs entry points that work on a model alone, and accounts.
+- **Hosted private (offering 4)** needs accounts, the GitHub App and the security analysis: the
+  largest piece, and the one holding strangers' code.
 
-   The second spends nothing on repositories nobody reads, and makes the first reader wait for it.
-5. **Where the memory lives:** in the platform's database, per line, handed to the engine; or as a
-   file the engine writes and the platform stores beside the model. Locally it is `.archdoc/`, as
-   explanations are.
+### 9.5 Decisions — the user's
 
-### 9.5 A first order of work — provisional, until §9.4 is answered
-
-1. **Bump the platform's engine pin** to `b1ecca4`. Free, and independent of the rest: hosted runs
-   then show the new flows (commands, page calls, the job chain).
-2. **The engine, locally:** the interpretation as a paid step with its dry run, consent, claims in the
-   model, memory, and the facts-only fallback when it is off — `archdoc generate --interpret`, and
-   Update with AI.
-3. **The app, locally:** the views of §9.1 on Immich, petclinic and the small script.
-4. **The platform:** the worker runs it under the budget — key, egress, usage records, progress,
-   failure policy, memory.
-5. **Publishing from CI** carries it: the Action with the owner's key.
-
-Steps 2 and 3 do not wait on decision 1. Step 4 does.
+1. **Hosted private, fully:** confirm that it comes back, which reverses part of 23 Oct. Also confirm
+   that "fully" means the platform reads the private repository (the GitHub App), beside CI publishing
+   for those who prefer it.
+2. **What the Action sends:** the model alone (the engine then needs model-only entry points), or the
+   engine's whole output folder (the platform builds from that, as it does today). *Leaning the
+   model:* smaller, one shape to check, and documents always made by the platform's engine version.
+3. **AI on the hosted public path:** every public repository under a daily budget; facts only; or a
+   gallery first. *Leaning every repository under a budget:* about 5¢ for a large first read.
+4. **Who pays for the AI** on CI and hosted private: in the plan's price, or the customer's key held
+   as a secret. This is part of pricing (hosted-proposal question 8).
+5. **Code on the hosted path:** *leaning facts only on the platform.* The code variant stays local, by
+   consent.
+6. **The order of the four.** A proposal, following §9.4: local, then hosted public, then CI, then
+   hosted private.
+7. **What changes in MCP:** concepts and scenarios in its answers. Also, whether a hosted MCP is wanted
+   for repositories on the platform.
