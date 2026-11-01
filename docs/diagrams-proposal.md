@@ -1235,8 +1235,26 @@ Elsewhere, eShopOnWeb's eight one-arrow flows are gone: each was an endpoint cal
 and duplicate detection follows smart search only after an upload. Conditional edges are an open
 engine item (found on petclinic, the engine's `.claude/NOTES.md`).
 
-**Not measured yet: what the facts-only read says now.** One stage-2 call on Immich, about 4¢, would
-show whether the thesis reaches the pipeline view without code.
+**The facts-only read, asked again (round 4, $0.0455,
+`docs/experiments/2026-11-01-phase-0d-round-4/`).** The call reused round 3's stage-1 groups, because
+the seeds were unchanged.
+
+- **The thesis did not move:** "most heavy work runs as chained background jobs", about what it said
+  before.
+- **The model saw the pipeline.** It wrote a review point: "thumbnails queue face detection, video
+  encoding, OCR and smart search, and metadata extraction leads back to thumbnails". But it cited bare
+  job names, which are not ids, so the fixes dropped the point.
+
+**The summary hid what the facts hold.** It gave the chain as a flat list of 38 lines without ids, so
+the model had to assemble the path itself and had no ids to cite. Two free fixes, made after the call:
+
+- **Bare names fixed in code:** the fixes turn a job's bare name into its id. On the same answer, the
+  point now survives, cited to the three jobs.
+- **The chain drawn as trees:** the summary shows the deepest chains of jobs, each drawn once with ids.
+  Beside each job are the entry points that set it off: the upload starts the chain at metadata
+  extraction. This adds about 700 tokens.
+
+Whether the trees move the thesis is not measured: one more stage-2 call, about 4.6¢.
 
 ---
 

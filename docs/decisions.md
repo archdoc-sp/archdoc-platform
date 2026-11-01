@@ -307,3 +307,11 @@ upload through metadata, file move and thumbnails to faces, OCR, smart search an
 now cited at its lines instead of seen only by runs that send code. Whether the facts-only read now
 reaches the pipeline view is not measured (one stage-2 call, about 4¢).
 → `docs/diagrams-proposal.md` §4.19; engine `docs/decisions.md`, 1 Nov
+
+**2026-11-01 — The facts-only read sees the chain; the summary hid it**
+One stage-2 call on Immich ($0.0455) with the job chain in the facts. The thesis did not reach the
+pipeline view, but the model saw the chain: its review point on it cited bare job names and was
+dropped. Two free fixes followed, not yet measured. The fixes now turn a job's name into its id, and
+the point survives. The summary now draws the deepest chains of jobs as trees with ids, each job
+with the entry points that start it. Measuring them is one more call, about 4.6¢.
+→ `docs/diagrams-proposal.md` §4.19; `docs/experiments/2026-11-01-phase-0d-round-4/`
