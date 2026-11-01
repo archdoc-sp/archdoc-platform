@@ -289,3 +289,13 @@ system by container. Systems came back the same at 0.54–0.73 (was 0.43) and ag
 answer at 0.55–0.57 (was 0.22–0.48), for the same 5¢. Left: commands, which archdoc does not trace yet,
 still form one system in two of three runs; areas are the weakest grouping.
 → `docs/diagrams-proposal.md` §4.17; `docs/experiments/2026-11-01-phase-0d-round-2/`
+
+**2026-11-01 — Commands and pages traced; areas seeded: proposed for phase 1**
+The engine (`b47360b`) now follows a command a class runs, and gives a page a flow to the routes it
+calls through a generated client, matched by `operationId`. In the seeds, commands join the one
+component their flow reaches, and pages join by their calls only where no name does: one incidental
+call says what a page depends on, not what it is for. Areas are seeded, the plumbing as one seed.
+Three paid runs on Immich ($0.022): no system drawn by container or kind; areas agree with the
+hand-made answer at 0.41–0.56 (was 0.29–0.41) and repeat at 0.45–0.73 (was 0.33–0.43). Areas
+projected from systems are steadier but further from it, and stay an option.
+→ `docs/diagrams-proposal.md` §4.18; `docs/experiments/2026-11-01-phase-0d-round-3/`; engine `docs/decisions.md`, 1 Nov

@@ -34,8 +34,8 @@ tried on Immich (§4.8) — and a review by Gemini (§4.9); then the target pict
 (§4.10); the user's questions on it (§4.11); its second round (§4.12); and the reaction to that,
 with a new idea, answers made of views (§5.4), and Gemini's second review (§4.13); then two more
 subjects, a 21-line script and eleven services (§4.14); phase 0c, facts only, on the cheaper
-models (§4.15); phase 0d, the same answers for cents (§4.16); and its second round, systems that
-span kinds (§4.17).
+models (§4.15); phase 0d, the same answers for cents (§4.16); its second round, systems that span
+kinds (§4.17); and its third, the engine's new facts and seeds for areas (§4.18).
 
 ---
 
@@ -1096,12 +1096,107 @@ container. One small paid round ran on Immich: four calls, $0.070
 **Proposed:** the joined seeds and the check become phase 1's rules. Still open:
 
 - **Engine work:** trace commands' flows. Trace a page to the routes it calls through the generated
-  client, which would turn the join by name into a proven one.
-- **Areas:** a rule for their seeds.
+  client, which would turn the join by name into a proven one. **Done 1 Nov (§4.18).**
+- **Areas:** a rule for their seeds. **Done 1 Nov (§4.18).**
 - **What a flag does in phase 1:** a mark on the system, or one repair by Haiku for under a cent.
 
 Petclinic was not run again. Its seeds changed too, from 8 to 5, because one service's routes joined
 through its web component; its systems were already steady at 0.98.
+
+### 4.18 Phase 0d, round 3: the engine's new facts, and seeds for areas — 1 Nov
+
+The user asked for both of §4.17's next steps: the engine work, and a rule for areas. One paid round
+ran on Immich: three stage-1 calls, $0.022 (`docs/experiments/2026-11-01-phase-0d-round-3/`).
+
+**The engine** (`../archdoc`, commit `b47360b`, on develop, not pushed). No other subject changed.
+
+- **Commands:** a command a class runs is now followed from its run method, as a route is from its
+  handler. Immich's 13 server commands now reach the tables they change, through `CliService`.
+- **Pages:** a page's flow is now the routes it calls through a generated client.
+  - The chain: the client names each function after an operation's `operationId`, and the operation is
+    a route the server declares.
+  - Each step cites the call. Where the call is not inside a function, it cites the import, and names
+    the operation's line either way.
+  - Only a page's own files are read; the components it uses are shared between pages.
+  - Immich: 31 of 55 pages, through `@immich/sdk`.
+
+**What a page calls is not always what it is for.** Most of the calls confirm the joins by name:
+albums, people, search, tags, workflows, queues and auth. But a page that makes one call often makes
+it for something incidental:
+
+- `/locked` calls an auth route;
+- `/partners` calls a users route;
+- `/` calls the backup routes.
+
+The hand-made answer files all three elsewhere. Since the model cannot split a seed, calls join a
+page only where nothing else does. A page with no name match joins the routes it calls when all of
+two or more calls go to one seed; on Immich that is only `/admin/system-settings` with
+`system-config`. Everything else a page calls goes to the model as a fact: "its pages also call
+routes of e34, e20, e37".
+
+**The seeds:**
+
+- **Commands** join a component when exactly one handles routes or jobs, counting the command's own
+  component and those its flow reaches. An operator runs them, so they join the administrators' routes
+  where there are any.
+  - `grant-admin`, `revoke-admin` and `list-users` join `/admin/users`; `version` joins the version
+    check.
+  - The other commands reach two or more such components and stay by file; the model sees what they
+    reach.
+- **Area seeds:**
+  - The plumbing is one seed. It holds the parts that handle no entry point and that either a quarter
+    of the others use or use a quarter of the others: the engine's shared and wiring parts (F-10). It
+    also holds parts nothing uses, which are where a process starts.
+  - Parts whose entry points are in one seed join: `asset` and `video-stream`.
+  - A part with no entry point that only one seed uses joins that seed: `hls` into `asset`, and five
+    parts into the plumbing.
+
+  Immich's 75 components make 60 seeds. The plumbing seed holds 14, all plumbing in the hand-made
+  answer too except one: `access`, a permission checker it files under accounts.
+
+| Immich, stage 1 | Round 2 | Round 3 |
+|---|---|---|
+| Entry-point seeds; their purity against the hand-made systems | 79; 0.942 | 75; 0.942 |
+| Systems drawn by container or kind | the command line, in two of three runs | none |
+| The same twice: systems | 0.54–0.73 | 0.53–0.70 |
+| Against the hand-made answers: systems | 0.55–0.57 | 0.58–0.61 |
+| The same twice: areas | 0.33–0.43 | 0.45–0.73 |
+| Against the hand-made answers: areas | 0.29–0.41 | 0.41–0.56 |
+| Concepts: the same twice / against the hand-made answers (seeds unchanged) | 0.62–0.81 / 0.52–0.72 | 0.60–0.72 / 0.59–0.77 |
+| Stage 1's cost | 0.9¢ | 0.7–0.8¢ |
+
+**What it shows:**
+
+1. **No system is drawn by container or by kind.** The command line, the one kind left in round 2,
+   is gone from all three runs. Three commands are joined by their flows, and the model places the
+   rest by what their flows reach. Systems also agree with the hand-made answer a little more
+   (0.58–0.61).
+2. **Areas improved the most.** Agreement with the hand-made answer rose from 0.29–0.41 to 0.41–0.56,
+   and the areas came back the same at 0.45–0.73 instead of 0.33–0.43. Part of the gain comes from the
+   seeds themselves: runs used to scatter the plumbing across "framework wiring", "accounts" and
+   "server administration", and now it is one seed.
+3. **Areas projected from systems are steadier, but further from the hand-made answer.** Projection
+   uses no model: a part goes to the system that holds most of its entry points, and a part with none
+   goes where its users went.
+   - These areas come back the same at 0.68–0.77, but agree with the hand-made answer only at
+     0.34–0.37.
+   - The reason: systems split what the hand-made answer keeps as one area ("Library and media" holds
+     upload, browsing and trash), and give 13–18 areas instead of 6–12.
+   - On round 2's answers, before the area seeds, projection had been steadier and about as close to
+     the hand-made answer (0.37–0.39, against the model's 0.29–0.41).
+   - It depends on the code being organised by feature. In 94–96% of Immich's parts with entry
+     points, one system holds most of them. In a container organised by layer that share should be
+     low, and projection would not apply.
+4. **Stage 1 got cheaper:** 0.7–0.8¢ a run, from 0.9¢, because the seeds leave the model less to
+   write.
+
+**Proposed:** the command and page joins and the area seeds become phase 1's rules, with the model
+merging the area seeds. Projection stays an option: free and the steadiest, for a reader who wants
+areas to match the systems exactly. Still open:
+
+- what a flag does (§4.17);
+- `onDone`, the job chain (§4.2);
+- the commands of the CLI package (`packages/cli`), which a builder declares with no method to follow.
 
 ---
 
@@ -1301,6 +1396,7 @@ order is the plan. Fact work and interpretation are listed separately so neither
 - **Ends with:** go or no-go on the interpretation layer, with numbers — recorded in `decisions.md`.
   **Go recorded 31 Oct;** 0d's numbers set phase 1's budgets. **1 Nov:** the user agreed that 0d's
   pipeline is phase 1's design. Its second round joined seeds across kinds, and systems held (§4.17).
+  Its third put the engine's new command and page flows in the seeds, and seeded areas (§4.18).
 
 ### Phase 1 — The interpretation layer
 
@@ -1321,7 +1417,10 @@ The engine's foundation; no new view yet.
   names and merges; Sonnet judges over a summary; code picked by rule; the check against systems drawn by
   container or kind.
 - **Fact work** that the seeds need (§4.17): flows traced from commands, as from routes and jobs; a page
-  traced to the routes it calls through a generated client, so the join by name becomes proven.
+  traced to the routes it calls through a generated client, so the join by name becomes proven. **Done
+  1 Nov** in the engine, `b47360b` (§4.18).
+- **The seeds of §4.18:** commands and pages joined by their flows; areas seeded, the plumbing as one
+  seed.
 - **Ends with:** one claim kind end to end on Immich — asked, checked, remembered, corrected by a
   rule, drawn — and the same view with no model.
 
