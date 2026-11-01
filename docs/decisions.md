@@ -272,3 +272,11 @@ with code, against 20–58¢ in 0c, with steadier groupings, every entry point p
 round. With code, the thesis reached the pipeline point of view. Small subjects meet a floor of about
 1¢. Proposed, waiting on the user: this is phase 1's design.
 → `docs/diagrams-proposal.md` §4.16, §9; `docs/experiments/2026-10-31-phase-0d/`
+
+**2026-11-01 — Phase 0d's pipeline is phase 1's design**
+The user agreed ("that sounds good proceed"). Phase 1 builds the interpretation in two stages. Rules
+seed the groupings. Haiku names and merges the seeds, never splitting one. Sonnet writes the thesis,
+scenarios and review from a summary. Code is picked by rule under a budget. Mechanical mistakes are
+fixed in code, not by a repair round. Next: seeds that span kinds, so systems stop being drawn by
+container, measured in one small paid round.
+→ `docs/diagrams-proposal.md` §4.16

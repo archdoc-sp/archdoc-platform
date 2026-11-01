@@ -1016,7 +1016,7 @@ rebuilt the way §9 says brings the cost down (`docs/experiments/2026-10-31-phas
    sent. The dry run can list them, which gives §9's code egress class something concrete to consent
    to.
 
-**Proposed:** this pipeline is phase 1's design. Rules seed, Haiku names and merges, Sonnet judges
+**Agreed 1 Nov: this pipeline is phase 1's design.** Rules seed, Haiku names and merges, Sonnet judges
 over a summary, and code is picked by rule under a budget. Still open: seeds that span kinds (item 4);
 Haiku for stage 2 on small subjects (item 2); consent for sending code; and the cost of an update,
 which placement is meant to keep near zero and which is not measured yet.
@@ -1217,7 +1217,8 @@ order is the plan. Fact work and interpretation are listed separately so neither
   checks, stability, agreement, a person's judgement of the thesis, and the cost against §9's
   targets. Building it is free. Each paid round is shown as a dry run first, at roughly $0.10–$0.50.
 - **Ends with:** go or no-go on the interpretation layer, with numbers — recorded in `decisions.md`.
-  **Go recorded 31 Oct;** 0d's numbers set phase 1's budgets.
+  **Go recorded 31 Oct;** 0d's numbers set phase 1's budgets. **1 Nov:** the user agreed that 0d's
+  pipeline is phase 1's design.
 
 ### Phase 1 — The interpretation layer
 
