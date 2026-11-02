@@ -107,7 +107,7 @@ view's title is the question it answers.
 | Areas | **Areas**, the readable level of C4's components | "What is the server made of?" |
 | Bands (cross-cutting areas) | **Used everywhere** | — |
 | Key scenarios | **Scenarios** (the draft first said *Key flows*) | "What happens when you upload a photo?" |
-| Domain model, concepts | **What it holds**; each concept by its own name (Asset, Person) | "What does Immich hold?" |
+| Domain model, concepts | **What it stores** (the app's existing name; first proposed as *What it holds*); each concept by its own name (Asset, Person) | "What does Immich store?" |
 | Lifecycle | **Lifecycles** | "What does an asset go through?" |
 | The user's view | **How it's used**, with its faces: **Screens**, **API**, **Command line**, **Running it** (a script), **Library** | "How is it used, and what does each user see?" |
 | Data flow | **How data moves** | "How does the data move through it?" |
@@ -177,7 +177,7 @@ entries that already ask their questions:
 | Entry | Plain question | With the new views |
 |---|---|---|
 | **Overview** | What is this? | The thesis; the containers with a point of view; the features as tiles, with coverage; the review's first points, linked to the Review |
-| **Map** | How is it put together? | **C4, all of it**, each diagram titled and keyed: landscape (system level), context, containers, components by area then one area's components, deployment. A scenario can be shown on the containers, numbered: the dynamic diagram. And the data: **What it holds**, with each concept's **Lifecycle** and **How data moves** (moved here from What it does, 2 Nov: data is part of how it is put together) |
+| **Map** | How is it put together? | **C4, all of it**, each diagram titled and keyed: landscape (system level), context, containers, components by area then one area's components, deployment. A scenario can be shown on the containers, numbered: the dynamic diagram. And the data: **What it stores**, with each concept's **Lifecycle** and **How data moves** (moved here from What it does, 2 Nov: data is part of how it is put together) |
 | **What it does** | What can it do, and how does each thing work? | **Features**, each opening onto how it works: its parts, its scenarios, what it holds, its screens. Then **Scenarios**, **How it's used**, and every flow last |
 | **What changed** | What just changed? | Told in features and areas, with **Surprises** first (later) |
 | **Reference** | Where is the complete detail? | Unchanged: the facts, complete. The documents (arc42) filled from the new views |
@@ -200,7 +200,10 @@ small script's page did.
 2. **Revise the app's spec:** `../archdoc/docs/platform-surface.md`, revision 7. That means the
    words of §4.7, where every view goes (§4.4), each view's content, and what it needs from the data
    (§8). The spec is public. Nothing here is confidential, but the costs and the plan stay on this
-   side.
+   side. *Done 2 Nov: revision 7, §16 there (engine `0a4d019`). It adds three rules (23–25), the words,
+   §6.7–§6.10, components 6.22–6.26, the data, round 7's brief, open questions 10–14, and Immich's real
+   content. It found the app's existing plain names, so *What it holds* is **What it stores** there:
+   the app's word, and one vocabulary.*
 3. **A design round in Claude Design,** briefed as `platform-surface.md` §9 briefed the earlier ones.
    The content is real and already exists: the prototype pages for Immich, petclinic's microservices
    and the small script hold every view, drawn by hand. *Leaning, in this order:*
@@ -208,7 +211,7 @@ small script's page did.
    2. the Map at C4's standard, with its key and areas;
    3. a feature in depth (*People and faces*);
    4. scenarios as sequences;
-   5. What it holds;
+   5. What it stores;
    6. How it's used, its four faces;
    7. the Review;
    8. deployment, dynamic, lifecycle and data flow;

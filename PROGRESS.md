@@ -34,8 +34,9 @@ platform pipeline (`docs/platform-plan.md` §9). They are local, CI, hosted publ
 Nothing of it is built yet.
 
 **Then, the same day: the design and naming come first.** They cover the new views, and C4 at industry
-standard. The user's eight decisions were taken the same day (`docs/views-design.md` §6). Next: the app's spec,
-revision 7 (`../archdoc/docs/platform-surface.md`), then a design round in Claude Design, before S3.
+standard. The user's eight decisions were taken the same day (`docs/views-design.md` §6), and the app's spec
+took them as revision 7 (`../archdoc/docs/platform-surface.md` §16; engine `0a4d019`). Next: round 7
+in Claude Design, from §9 there, before S3.
 
 Nothing since 23 Oct is pushed, in either repository: the user's call, "dont push things yet".
 
