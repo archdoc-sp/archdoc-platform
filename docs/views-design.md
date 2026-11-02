@@ -1,6 +1,7 @@
 # The views that explain — design and naming
 
-> **A draft to think with, started 2026-11-02.** The user: "the engine and the generation is tested, not
+> **Decided 2026-11-02** (§6): all eight as suggested, and decision 6 with a Classic C4 switch. Started the same
+> day as a draft to think with. The user: "the engine and the generation is tested, not
 > fully tested but enough to give us the idea how it will work. now i think the better next step is the
 > design and naming the new functionalities, the c4 high quality industry standards, and all the new
 > diagrams and capabilities we tested on the prototype. we need to think about that".
@@ -72,7 +73,7 @@ view's title is the question it answers.
    means archdoc's system level: several repositories read together, the System map (`platform-surface.md` §4.6).
    And it means the purpose slices of §1.3, such as *People and faces*. The third needs another word on
    screen.
-   - **Leaning *Features*.** It is what a developer who built with AI says: "the face recognition
+   - **Decided: *Features*.** It is what a developer who built with AI says: "the face recognition
      feature". It is also already the app's word. *What it does* lists features today, each a
      sentence from its routes (`platform-surface.md` §6.6). With the interpretation, those become the
      purpose slices; without it, they stay as they are. One idea, a thing the program does, at two
@@ -83,12 +84,12 @@ view's title is the question it answers.
    - The app's legend has Proven, Written by AI, Couldn't be resolved and Not read.
    - *Derived* has no word on screen. It means worked out by a rule from proven facts, with no model:
      an arrow between two areas counted from their components' uses, or coverage.
-   - **Leaning: no fifth mark.** A derived claim takes the weakest mark of what it rests on. An arrow
+   - **Decided: no fifth mark.** A derived claim takes the weakest mark of what it rests on. An arrow
      between two areas the model named is Written by AI. A count over proven facts is Proven. Either
      way, its citation opens onto what it was worked out from.
 3. **Scenario and flow.** The app says *flow* for the proven sequence from one entry point. A key
    scenario is chosen and abstracted to 6–12 steps, and crosses into background jobs.
-   - ~~Leaning *Key flows*~~ — **leaning *Scenarios*, since 2 Nov's closer look (§6, decision 3).** Round
+   - ~~Leaning *Key flows*~~ — **decided: *Scenarios*, after 2 Nov's closer look (§6, decision 3).** Round
      4's upload story joins the route's flow with 11 job flows. It is not one flow chosen, so it is a
      second idea, and it needs a second word. *Scenarios* is also arc42's and the 4+1 model's word.
 4. **The review and Surprises** (§12 q13). Surprises are what one change brought. The review is
@@ -159,17 +160,18 @@ The C4 model prescribes no notation, only rules. Its notation page and diagram r
 - **The point of view on containers.** The prototype's *now* and *later* lanes are boundaries, named
   and explained in the key. The elements and arrows stay standard C4, so it still reads as C4.
 
-**The notation (§12 q8).** *Leaning:* archdoc's own drawing, following the rules above, in the
-app's design system: teal for data stores, magenta only for links and selection, ochre only for
-couldn't be resolved. Plus exports in Structurizr DSL and C4-PlantUML, for teams that keep their
-diagrams in those tools. C4's blue and grey boxes are a habit, not a rule.
+**The notation (§12 q8).** *Decided:* archdoc's own drawing by default, following the rules above in
+the app's design system: teal for data stores, magenta only for links and selection, ochre only for
+couldn't be resolved. A **Classic C4** switch shows C4's usual blue and grey when needed (§6, decision
+6). Plus exports in Structurizr DSL and C4-PlantUML, for teams that keep their diagrams in those
+tools.
 
 ---
 
 ## 4. Where they live
 
 The app's menu today is Overview, What changed, Did it build what I asked?, Map, What it does and
-Reference (`platform-surface.md` §4.3). *Leaning: no new menu entry.* The new views fill the
+Reference (`platform-surface.md` §4.3). *Decided: no new menu entry.* The new views fill the
 entries that already ask their questions:
 
 | Entry | Plain question | With the new views |
@@ -179,9 +181,9 @@ entries that already ask their questions:
 | **What it does** | What can it do, and how does each thing work? | **Features**, each opening onto how it works: its parts, its scenarios, what it holds, its screens. Then **Scenarios**, **How it's used**, and every flow last |
 | **What changed** | What just changed? | Told in features and areas, with **Surprises** first (later) |
 | **Reference** | Where is the complete detail? | Unchanged: the facts, complete. The documents (arc42) filled from the new views |
-| **Review** | — | Reached from the Overview. Or a menu entry of its own: §6, decision 4 |
+| **Review** | — | Reached from the Overview, and each point shown where it applies (§6, decision 4) |
 
-**C4 and the deeper views together (§12 q9).** *Leaning:* C4 in the Map and the deeper views in
+**C4 and the deeper views together (§12 q9).** *Decided with decision 5:* C4 in the Map and the deeper views in
 What it does, joined through the right rail. Selecting a container or an area on the Map shows, in
 the rail, the features that use it and the scenarios that pass through it. This is "deeper in
 understanding, not inside in navigation" (§1.2): reached from C4, not hidden inside its boxes.
@@ -194,7 +196,7 @@ small script's page did.
 
 ## 5. How we get to a design
 
-1. **Settle the names and the placement** (§6).
+1. **Settle the names and the placement** (§6). *Done 2 Nov.*
 2. **Revise the app's spec:** `../archdoc/docs/platform-surface.md`, revision 7. That means the
    words of §4.7, where every view goes (§4.4), each view's content, and what it needs from the data
    (§8). The spec is public. Nothing here is confidential, but the costs and the plan stay on this
@@ -218,7 +220,7 @@ small script's page did.
 
 ## 6. For the user to decide
 
-Asked 2 Nov for more on each, so as to decide. The same eight, with mockups and a place to pick:
+**Decided 2 Nov: all eight as suggested; decision 6 with a switch.** Asked first for more on each, so as to decide. The same eight, with mockups and a place to pick:
 `views-design-decisions.html` beside this file, published as https://claude.ai/artifact/NThEKo3xGJMj23NfDeALvo
 (private).
 
@@ -230,7 +232,7 @@ libraries, Background processing, Notifications, Backups and integrity, Video pl
 Server administration commands, App setup, Uploads and sync. "System" already means C4's whole and the
 group of repositories.
 
-- **A, *Features* — suggested.**
+- **A, *Features* — decided.**
   - It is the word of someone who builds with AI.
   - The app already lists features under What it does, from routes; these replace them, so nothing is
     renamed. Plans read naturally against it too.
@@ -252,7 +254,7 @@ group of repositories.
 Example: *Photo library* imports the shared platform 262 times. The two areas are the AI's; the 262 is
 counted from proven imports.
 
-- **A, the weakest mark of what it rests on — suggested.**
+- **A, the weakest mark of what it rests on — decided.**
   - Four marks stay, and a claim never shows more certainty than it has. That arrow is Written by
     AI; "the server has 304 routes" stays Proven.
   - *Cost:* it understates an exact count. The citation shows it.
@@ -268,7 +270,7 @@ Round 4's *Uploading a photo* tells about 50 steps of the route's flow and 11 jo
 - **A, *Key flows*.**
   - One word family.
   - *Cost:* it is not one flow, so "the upload flow" and "the upload key flow" would differ.
-- **B, *Scenarios* — suggested, changed from the first draft.**
+- **B, *Scenarios* — decided** (changed from the first draft's leaning).
   - A different word for a different thing.
   - arc42's runtime view and the 4+1 model use it, and archdoc writes arc42.
   - *Cost:* one more word, softened by each title being a plain question.
@@ -278,7 +280,7 @@ Round 4's *Uploading a photo* tells about 50 steps of the route's flow and 11 jo
 Eight points on Immich, for instance the eight-level job chain whose failures are hard to follow, and
 the wide synchronous upload. It is distinct from Surprises, which belong to one change.
 
-- **A, on the Overview, and where each point applies — suggested.**
+- **A, on the Overview, and where each point applies — decided.**
   - The first three points are on the Overview, and the whole review is one page under it.
   - Each point also shows on its feature's page, and beside its box on the Map.
   - *Cost:* a fuller Overview, within its density budget.
@@ -288,7 +290,7 @@ the wide synchronous upload. It is distinct from Surprises, which belong to one 
 
 ### Decision 5 — the menu
 
-- **A, six entries, filled — suggested.**
+- **A, six entries, filled — decided.**
   - Map holds C4 and the data. What it does holds Features, Scenarios, How it's used and every flow.
   - The questions stay; the answers improve.
   - *Cost:* two entries gain a second row of choices.
@@ -301,7 +303,7 @@ the wide synchronous upload. It is distinct from Surprises, which belong to one 
 
 The same Immich container diagram, drawn both ways on the page. Both meet C4's rules.
 
-- **A, archdoc's style, with Structurizr and PlantUML exports — suggested.**
+- **A, archdoc's style, with Structurizr and PlantUML exports — decided, with a switch (below).**
   - The marks look the same on diagrams as in the app.
   - C4's recognisable cues are kept: the person shape, a cylinder for data, a dashed boundary, grey
     outside, blue-grey inside.
@@ -310,6 +312,22 @@ The same Immich container diagram, drawn both ways on the page. Both meet C4's r
   - Recognised at once, and the prototype used it.
   - *Cost:* strong fills hide the marks, and the diagrams look like another product.
 - **Either way, C4's checklist becomes a test in CI.**
+- **The user's addition, 2 Nov:** "can we have both, like an option to visualize it Structurizr's style
+  when is needed but in general show the archdoc style". Taken:
+  - **archdoc's style is the default** everywhere: the app, the published site, the documents written
+    to disk.
+  - **Classic C4 is a switch** on the Map's C4 diagrams, and an option when a diagram is exported as
+    SVG or PNG. It is for presenting to people used to C4's usual pictures, or pasting into documents
+    that already use them.
+  - **One diagram, two looks.** The same description, layout and rules; only colours and shapes
+    change, as the decision page draws it.
+  - **The marks survive the switch.** Written by AI becomes a small tag on the box; Couldn't be
+    resolved keeps its ochre. The key lists both in either look.
+  - **The choice is the viewer's,** remembered for them, not stored with the repository. Whether a team
+    can make Classic C4 the default for its generated files is for revision 7.
+  - **Named *Classic C4* on screen,** not after Structurizr, which is a product; the blue and grey are
+    C4's common habit. The Structurizr DSL and PlantUML exports stay, drawn by those tools in their own
+    style.
 
 ### Decision 7 — what How it's used covers
 
@@ -322,7 +340,7 @@ The same Immich container diagram, drawn both ways on the page. Both meet C4's r
 | Library | An exported API | — | — | — |
 | Background | Scheduled or queued jobs | Nightly jobs | — | — |
 
-- **A, every kind of user — suggested.**
+- **A, every kind of user — decided.**
   - Any project gets a view, and Immich shows its four faces.
   - Build it in the order the facts support: Screens (page-to-route links, 1 Nov), API, Command line
     (commands followed), Running it. Library and Background come later.
@@ -334,7 +352,7 @@ The same Immich container diagram, drawn both ways on the page. Both meet C4's r
 
 ### Decision 8 — who writes the text around a diagram
 
-- **A, both: the template says what, the model says why — suggested.**
+- **A, both: the template says what, the model says why — decided.**
   - There is always a walkthrough, even with AI off or when a call fails.
   - The facts part is free and exact. The model adds judgement ("nothing waits on machine learning: an
     upload succeeds even when it is down"), marked.

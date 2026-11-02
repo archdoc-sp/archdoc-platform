@@ -367,3 +367,11 @@ it. A draft lays out what there is to design, the names (with four collisions: "
 scenario and flow, review and Surprises), C4's rules as a test, and where each view lives. It ends in
 a revision of the app's spec and a design round. §9.6's slice follows, S3 drawing on it.
 → `docs/views-design.md`
+
+**2026-11-02 — The views' names and placement**
+All eight as suggested. *Features* for the purpose slices; *Scenarios* for the chosen stories; a claim
+worked out by a rule takes the weakest mark of what it rests on, so no fifth mark. The Review on the
+Overview and where each point applies; six menu entries, filled. How it's used covers every kind of
+user; walkthroughs are a template plus marked AI text. C4 in archdoc's style with exports, and, the
+user's addition, a Classic C4 switch for C4's usual blue and grey when needed.
+→ `docs/views-design.md` §6
