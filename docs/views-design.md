@@ -205,6 +205,7 @@ small script's page did.
    content. It found the app's existing plain names, so *What it holds* is **What it stores** there:
    the app's word, and one vocabulary.*
 3. **A design round in Claude Design,** briefed as `platform-surface.md` §9 briefed the earlier ones.
+   *The prompt to start it: `docs/design-round-7-prompt.md` (2 Nov).*
    The content is real and already exists: the prototype pages for Immich, petclinic's microservices
    and the small script hold every view, drawn by hand. *Leaning, in this order:*
    1. the Overview with the thesis and the containers;
