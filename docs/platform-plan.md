@@ -847,7 +847,8 @@ started by `task webhooks`. The App's settings can redeliver any delivery, for t
 
 > Started 2026-11-01, after phase 0d stopped (`diagrams-proposal.md` §4.20). The user: "we are just planning
 > now, we need to have a clear view of what we will build". Planning only: nothing here is built, and
-> §9.5 is the user's to answer.
+> §9.5 is the user's to answer. **2 Nov:** the first to build is chosen, hosted public in the Dev
+> Container, and broken into a slice of four steps (§9.6). Nothing is built yet.
 
 ### 9.1 The four offerings
 
@@ -945,8 +946,101 @@ The four differ in where the code is read and who sees the result. Everything el
 4. **Who pays for the AI** on CI and hosted private: in the plan's price, or the customer's key held
    as a secret. This is part of pricing (hosted-proposal question 8).
 5. **Code on the hosted path:** *leaning facts only on the platform.* The code variant stays local, by
-   consent.
+   consent. *2 Nov: the first slice is facts only (§9.6); whether code is ever sent on the hosted
+   path stays open.*
 6. **The order of the four.** A proposal, following §9.4: local, then hosted public, then CI, then
-   hosted private.
+   hosted private. *Answered 2 Nov: hosted public first, in the Dev Container (§9.6). The next is
+   chosen after its validation.*
 7. **What changes in MCP:** concepts and scenarios in its answers. Also, whether a hosted MCP is wanted
    for repositories on the platform.
+
+### 9.6 The first to build: hosted public, in the Dev Container (decided 2 Nov)
+
+**How it was chosen.** The user, 2 Nov: "lets choose one first to focus on, as mentioned before the
+platform will have almost the same features online or local so we can work like that, even tho we will
+have several ways of usage".
+
+- **Proposed first: local.** Everything it needs is shared by the other three: the interpretation in
+  the engine, the new views in the shared app, memory, MCP in concepts. It needs nothing from the
+  platform and runs on the user's own key. A wrong explanation is seen only by whoever paid for it. And
+  it upgrades something that already works.
+- **The user turned it around:** "lets do that the other way around, what if we start with the hosted
+  public version, i want to validate first the generation capabilities without getting into complex
+  cli, ci, mcps. i would say we work on the private version but im not sure yet how we will work with
+  private repos code, so thats why im proposing starting the implementation on the public version".
+  Agreed; the user said yes.
+
+**Why it holds:**
+
+- **The path already runs end to end in the Dev Container:** a pasted link, the clone, the engine, the
+  site in storage, the shared app through its hosted adapter. The interpretation has one place to go:
+  after the engine reads and before the run is stored (`internal/generate`). That code calls the
+  engine as a library, so no CLI flag, consent prompt or MCP stands in the way.
+- **It is the platform's pipeline,** the one CI and hosted private reuse (§9.2). Local reuses the
+  engine's step and the views.
+- **Nothing goes online.** The platform stays in the Dev Container, as directed 22 Oct.
+- **How private code is handled can wait** for the user to decide, without blocking anything here.
+
+**What it adds that local would not:**
+
+1. **Our key in the worker.** In development it is the user's key, from the container's environment.
+   It is never committed, and `.env.example` names it.
+2. **The lockdown opened to Anthropic.** The proxy allows GitHub alone (`deploy/proxy/allowed`), and
+   the worker refuses to start unless that holds (`internal/egress`). Both change: Anthropic's API is
+   allowed, and everything else is still refused.
+3. **A cap per run instead of consent.** Nobody is there to agree to a cost. A run whose estimate is
+   above the cap is not sent, and what each run cost is recorded. A daily budget waits until the
+   platform is online.
+4. **A failed model call never fails the run.** The documentation from facts is still made, and the
+   run says the explanation is missing and why.
+
+**Three rules for the step, so the other offerings reuse it unchanged:**
+
+1. **It reads the model only, never the clone.** The CI upload (offering 2) hands it a model. Facts
+   only is also all that CI and hosted private allow.
+2. **Its result is a file beside the model,** stored as the model is. Memory, later, is that file
+   handed back to the next run.
+3. **It reports what it cost:** by model, and by input and output. The platform's budget and billing
+   read that.
+
+**The slice, in four steps:**
+
+| # | Step | Where | What it is | Done when |
+|---|---|---|---|---|
+| S1 | The interpretation, in the engine | `archdoc`: `internal/semantic` and the public API | Phase 0d's pipeline as round 4 left it (run S), rewritten in Go beside explain, reusing its client, recorder and prices. Seeds by rule; stage 1, Haiku names and merges; stage 2, Sonnet writes the thesis, the key scenarios and the review, from facts only. Every claim is checked against the facts and an unresolved one dropped (bare job names resolved to ids); the four marks; an estimate before anything is sent. A public function takes a model and returns the interpretation and its cost. No CLI flag yet | Tests run on recorded answers, without the network. The same answers give byte-identical output. On Immich's model the answer has round 4's shape |
+| S2 | The Explaining phase, in the worker | `archdoc-platform` | After Generating, before Storing: the step on the model the engine wrote. The key; the proxy and the egress check; the phase in the run's progress ("Explaining…", one migration: the phase is a database enum); the cap; usage recorded per run (one migration); a failure kept apart from the run's. The result stored beside the model. A version whose architecture another run already read reuses that interpretation, unpaid. The engine pin in `go.mod` moves to S1's commit | A pasted public link shows an explained run in the Dev Container. A run with no key, or over the cap, still documents |
+| S3 | The new views, in the shared app | `archdoc`: `web/app` | The thesis, areas, systems and their map, the key scenarios, the review and the marks (`diagrams-proposal.md` §6.2). Placed in the app's information architecture (`../archdoc/docs/platform-surface.md` §4) and read through the Source: the hosted adapter first, the local and published adapters later | An explained run reads in the browser through the hosted adapter, every claim linked to its facts, the marks shown |
+| S4 | Validation | the Dev Container | A few public repositories: Immich, whose target picture is the answer key, and others unlike it (petclinic's microservices, the small script, …). Each run is paid on the user's key and asked first; a large first read is about 5¢ | The user judges the thesis, systems and scenarios. No claim without its facts. Each run within the cap. The results are written down |
+
+S1 comes first. S2 and S3 can follow in either order once S1's output is fixed. S4 needs all three.
+
+**Open, to settle while building:**
+
+- **Which process holds the key.** Today one child process reads the clone, runs the engine and builds
+  the site. The key can go to that child. Or the parent can run the step on the model alone, so the
+  key never enters the process that parses a stranger's code. *Leaning the parent,* since the step reads
+  only the model anyway. The site, which the child builds from the folder, then gets the
+  interpretation another way: written into the folder before a second build, or read by the app
+  through the API. Decided in S2.
+- **What a repository can say to the model.** Names, descriptions and comments in the model are the
+  repository's own words, and they reach the prompt. A repository could try to steer its own
+  explanation. The design already limits this: a claim must cite facts, an uncited one is dropped, the
+  app escapes what it shows, and the marks say what is interpreted. The security analysis looks at it
+  again.
+- **The views' design.** The design copy (`design/`) does not draw these views yet. Whether they are
+  designed there first is settled in S3.
+- **Names:** the public function's, and the result file's. `.archdoc/interpretations.json` is already
+  explain's. Chosen in S1.
+
+**After the slice:**
+
+1. Memory between versions, so an update costs under a cent.
+2. The daily budget, with a public repository's interpretation paid once and shared.
+3. The next offering, chosen then (§9.5 item 6).
+
+§9.5 now stands as follows:
+
+- **Item 6 is answered.**
+- **Item 5:** the slice is facts only.
+- **Item 3** waits until the platform goes online.
+- **Items 1, 2, 4 and 7** wait for their offerings.

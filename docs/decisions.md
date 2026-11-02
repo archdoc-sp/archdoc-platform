@@ -350,3 +350,12 @@ Fourth, fully hosted private. One engine, one app and one platform pipeline serv
 interpretation runs on the platform from facts for CI. Hosted private, fully, comes back from 23
 Oct's parking, to be confirmed.
 → `docs/platform-plan.md` §9
+
+**2026-11-02 — Hosted public first, in the Dev Container**
+One offering to focus on, since the features are the same wherever archdoc runs. Local first was
+proposed: shared parts, no platform, the user's own key. The user turned it around: hosted public
+first, "to validate first the generation capabilities without getting into complex cli, ci, mcps".
+Hosted private waits until how private code is handled is decided. The path already runs end to end,
+CI and private reuse its pipeline, and nothing goes online. The first slice is facts only: the engine's
+step, the worker's Explaining phase with a cap per run, the new views, then validation.
+→ `docs/platform-plan.md` §9.6

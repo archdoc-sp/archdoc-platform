@@ -1324,6 +1324,15 @@ $0.316, $0.070, $0.022 and $0.141.
 - the commands of the CLI package;
 - conditional edges.
 
+**What came next, 1–2 Nov:** the plan turned to the product. What is built, and in what order, is
+`platform-plan.md` §9:
+
+- **1 Nov:** four offerings, on one engine, one app and one platform pipeline.
+- **2 Nov:** the first to build is hosted public, in the Dev Container, facts only, with this pipeline
+  as the engine's step (§9.6).
+
+§7's phases are not run as written.
+
 ---
 
 ## 5. The views
@@ -1471,6 +1480,9 @@ exist.
 
 Phases in dependency order; each ends on something a person can judge. No phase is dated here — the
 order is the plan. Fact work and interpretation are listed separately so neither is forgotten.
+
+> *1 Nov: the user, "we are also not doing phase 1". These phases are not run as written. What is
+> built, and in what order, is `platform-plan.md` §9, whose first slice is §9.6 (2 Nov).*
 
 ### Phase 0 — The experiment
 
