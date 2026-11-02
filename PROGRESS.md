@@ -6,9 +6,43 @@ because the plan spans all three.
 
 **Status key:** `·` not started · `~` in progress · `✓` done
 
-Last updated: 2026-10-22
+Last updated: 2026-11-02
 
 ---
+
+## Where this stands — 2 Nov 2026
+
+**What came after 22 Oct** (the section below): the platform's Phase A, and the local work of 23 Oct:
+MCP, the Action, the recheck and branches.
+
+**29 Oct to 1 Nov, diagrams that explain** (`docs/diagrams-proposal.md`):
+
+- Immich's target picture was made by hand.
+- An interpretation over the engine's facts was asked of Sonnet 5.5 and Haiku 5.5, and measured:
+  systems, areas, a thesis, key scenarios and a review.
+- A first read of Immich from facts costs about 5¢, and reaches the architect's view without code
+  (§4.20).
+- Phase 0d cost $0.549 in all, and stopped 1 Nov at the user's word.
+- For it, the engine learned to follow commands, the routes a page calls, and the job chain (engine
+  `aa0712e`, `b47360b`, `b1ecca4`).
+- The proposal's own phases are not run as written.
+
+**1 Nov, the plan turned to the product:** four ways archdoc is offered, on one engine, one app and one
+platform pipeline (`docs/platform-plan.md` §9). They are local, CI, hosted public and hosted private.
+
+**2 Nov, the first to build was chosen:** hosted public, in the Dev Container, facts only (§9.6).
+Nothing of it is built yet.
+
+Nothing since 23 Oct is pushed, in either repository: the user's call, "dont push things yet".
+
+### The first slice (`docs/platform-plan.md` §9.6)
+
+| # | Step | Repository | Status |
+|---|---|---|---|
+| S1 | The interpretation, in the engine: a model in, the interpretation and its cost out | `archdoc` | `·` |
+| S2 | The Explaining phase, in the worker: the key, the lockdown, the cap, usage per run, a failed call that never fails the run | `archdoc-platform` | `·` |
+| S3 | The new views, in the shared app, through the hosted adapter | `archdoc` | `·` |
+| S4 | Validation on a few public repositories, each paid run asked first | the Dev Container | `·` |
 
 ## Where this stands — 22 Oct 2026
 
