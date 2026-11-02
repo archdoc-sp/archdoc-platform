@@ -88,8 +88,9 @@ view's title is the question it answers.
      way, its citation opens onto what it was worked out from.
 3. **Scenario and flow.** The app says *flow* for the proven sequence from one entry point. A key
    scenario is chosen and abstracted to 6–12 steps, and crosses into background jobs.
-   - **Leaning *Key flows*:** one family. *Key* says chosen, and each key flow opens onto the flows it
-     stands for. *Scenario* would be a second word for nearly the same thing.
+   - ~~Leaning *Key flows*~~ — **leaning *Scenarios*, since 2 Nov's closer look (§6, decision 3).** Round
+     4's upload story joins the route's flow with 11 job flows. It is not one flow chosen, so it is a
+     second idea, and it needs a second word. *Scenarios* is also arc42's and the 4+1 model's word.
 4. **The review and Surprises** (§12 q13). Surprises are what one change brought. The review is
    what an architect would point out about the whole. Two ideas, two words: **Review**, titled "What
    would an architect point out?"; **Surprises**, in What changed.
@@ -104,7 +105,7 @@ view's title is the question it answers.
 | Coverage | "**Covered** by a feature" · "**Not in a feature**" | "How much of it do the features cover?" |
 | Areas | **Areas**, the readable level of C4's components | "What is the server made of?" |
 | Bands (cross-cutting areas) | **Used everywhere** | — |
-| Key scenarios | **Key flows** | "What happens when you upload a photo?" |
+| Key scenarios | **Scenarios** (the draft first said *Key flows*) | "What happens when you upload a photo?" |
 | Domain model, concepts | **What it holds**; each concept by its own name (Asset, Person) | "What does Immich hold?" |
 | Lifecycle | **Lifecycles** | "What does an asset go through?" |
 | The user's view | **How it's used**, with its faces: **Screens**, **API**, **Command line**, **Running it** (a script), **Library** | "How is it used, and what does each user see?" |
@@ -174,19 +175,19 @@ entries that already ask their questions:
 | Entry | Plain question | With the new views |
 |---|---|---|
 | **Overview** | What is this? | The thesis; the containers with a point of view; the features as tiles, with coverage; the review's first points, linked to the Review |
-| **Map** | How is it put together? | **C4, all of it**, each diagram titled and keyed: landscape (system level), context, containers, components by area then one area's components, deployment. A key flow can be shown on the containers, numbered: the dynamic diagram |
-| **What it does** | What can it do, and how does each thing work? | **Features**, each opening onto how it works: its parts, its key flows, what it holds, its screens. Then **Key flows**, **How it's used**, **What it holds**, **Lifecycles**, **How data moves**, and every flow last |
+| **Map** | How is it put together? | **C4, all of it**, each diagram titled and keyed: landscape (system level), context, containers, components by area then one area's components, deployment. A scenario can be shown on the containers, numbered: the dynamic diagram. And the data: **What it holds**, with each concept's **Lifecycle** and **How data moves** (moved here from What it does, 2 Nov: data is part of how it is put together) |
+| **What it does** | What can it do, and how does each thing work? | **Features**, each opening onto how it works: its parts, its scenarios, what it holds, its screens. Then **Scenarios**, **How it's used**, and every flow last |
 | **What changed** | What just changed? | Told in features and areas, with **Surprises** first (later) |
 | **Reference** | Where is the complete detail? | Unchanged: the facts, complete. The documents (arc42) filled from the new views |
 | **Review** | — | Reached from the Overview. Or a menu entry of its own: §6, decision 4 |
 
 **C4 and the deeper views together (§12 q9).** *Leaning:* C4 in the Map and the deeper views in
 What it does, joined through the right rail. Selecting a container or an area on the Map shows, in
-the rail, the features that use it and the key flows that pass through it. This is "deeper in
+the rail, the features that use it and the scenarios that pass through it. This is "deeper in
 understanding, not inside in navigation" (§1.2): reached from C4, not hidden inside its boxes.
 
 **Size decides what appears, never how good it is.** A script gets its context, How it's used
-(Running it), How data moves and one key flow. The rest are **Not drawn**, each with its reason, as the
+(Running it), How data moves and one scenario. The rest are **Not drawn**, each with its reason, as the
 small script's page did.
 
 ---
@@ -204,7 +205,7 @@ small script's page did.
    1. the Overview with the thesis and the containers;
    2. the Map at C4's standard, with its key and areas;
    3. a feature in depth (*People and faces*);
-   4. key flows as sequences;
+   4. scenarios as sequences;
    5. What it holds;
    6. How it's used, its four faces;
    7. the Review;
@@ -217,14 +218,128 @@ small script's page did.
 
 ## 6. For the user to decide
 
-1. **The word for systems** (the purpose slices): *Features* (leaning), *Capabilities*, or another.
-2. **A derived claim's mark:** the weakest mark of what it rests on (leaning), or a fifth mark.
-3. **Key flows** (leaning) or *Scenarios*.
-4. **Where the Review lives:** reached from the Overview (leaning), or a menu entry of its own.
-5. **No new menu entry** (leaning): the new views fill Overview, Map and What it does.
-6. **C4's look:** archdoc's own drawing in the app's design, with Structurizr and PlantUML exports
-   (leaning), or Structurizr's familiar style.
-7. **How it's used:** "how the thing is used, as whoever uses it sees it", its form chosen by the entry
-   points (§4.11). Confirm.
-8. **The walkthroughs** around each diagram (§12 q7): a template where the facts allow, and the
-   model, marked, elsewhere (leaning); or always the model.
+Asked 2 Nov for more on each, so as to decide. The same eight, with mockups and a place to pick:
+`views-design-decisions.html` beside this file, published as https://claude.ai/artifact/NThEKo3xGJMj23NfDeALvo
+(private).
+
+### Decision 1 — the word for the purpose slices
+
+Phase 0d split Immich into 17 by purpose: Photo library, Sharing with people, Accounts and sign-in,
+Face and people recognition, Search and map, Memories, Tags and stacks, Administration console, External
+libraries, Background processing, Notifications, Backups and integrity, Video playback, Automation,
+Server administration commands, App setup, Uploads and sync. "System" already means C4's whole and the
+group of repositories.
+
+- **A, *Features* — suggested.**
+  - It is the word of someone who builds with AI.
+  - The app already lists features under What it does, from routes; these replace them, so nothing is
+    renamed. Plans read naturally against it too.
+  - *Cost:* "Background processing" or "App setup" read oddly as features, so the AI step is told to
+    name each one as a user would.
+- **B, *Capabilities*.**
+  - The enterprise-architecture term ("capability maps"), and it covers upkeep well.
+  - *Cost:* abstract for this reader. Either the menu changes, or the app has two words for one thing.
+- **C, *Subsystems*.**
+  - Familiar to engineers.
+  - *Cost:* it suggests a separate block of code, when these cut across code and share parts. It also
+    keeps the word "system".
+- **Ruled out:**
+  - *Domains:* it implies each slice owns its data, and "domain model" is taken.
+  - *Modules:* a code word.
+
+### Decision 2 — the mark on a claim worked out by a rule
+
+Example: *Photo library* imports the shared platform 262 times. The two areas are the AI's; the 262 is
+counted from proven imports.
+
+- **A, the weakest mark of what it rests on — suggested.**
+  - Four marks stay, and a claim never shows more certainty than it has. That arrow is Written by
+    AI; "the server has 304 routes" stays Proven.
+  - *Cost:* it understates an exact count. The citation shows it.
+- **B, a fifth mark, *Worked out*.**
+  - The most precise.
+  - *Cost:* five marks on every screen, five styles to keep apart. The distinction matters more to us
+    than to a reader asking "can I trust this?".
+
+### Decision 3 — the word for the chosen stories
+
+Round 4's *Uploading a photo* tells about 50 steps of the route's flow and 11 job flows in 6 steps.
+
+- **A, *Key flows*.**
+  - One word family.
+  - *Cost:* it is not one flow, so "the upload flow" and "the upload key flow" would differ.
+- **B, *Scenarios* — suggested, changed from the first draft.**
+  - A different word for a different thing.
+  - arc42's runtime view and the 4+1 model use it, and archdoc writes arc42.
+  - *Cost:* one more word, softened by each title being a plain question.
+
+### Decision 4 — where the Review lives
+
+Eight points on Immich, for instance the eight-level job chain whose failures are hard to follow, and
+the wide synchronous upload. It is distinct from Surprises, which belong to one change.
+
+- **A, on the Overview, and where each point applies — suggested.**
+  - The first three points are on the Overview, and the whole review is one page under it.
+  - Each point also shows on its feature's page, and beside its box on the Map.
+  - *Cost:* a fuller Overview, within its density budget.
+- **B, its own menu entry, beside the "check the work" entries.**
+  - Always one click away.
+  - *Cost:* thin for 5–8 points, and a seventh entry.
+
+### Decision 5 — the menu
+
+- **A, six entries, filled — suggested.**
+  - Map holds C4 and the data. What it does holds Features, Scenarios, How it's used and every flow.
+  - The questions stay; the answers improve.
+  - *Cost:* two entries gain a second row of choices.
+- **B, a seventh entry, *How it works*,** with scenarios, data, lifecycles and data flow.
+  - A clean outside and inside split.
+  - *Cost:* two entries that sound alike, and the same content reached twice, since every feature
+    already opens onto how it works.
+
+### Decision 6 — how a C4 diagram looks
+
+The same Immich container diagram, drawn both ways on the page. Both meet C4's rules.
+
+- **A, archdoc's style, with Structurizr and PlantUML exports — suggested.**
+  - The marks look the same on diagrams as in the app.
+  - C4's recognisable cues are kept: the person shape, a cylinder for data, a dashed boundary, grey
+    outside, blue-grey inside.
+  - *Cost:* not identical to c4model.com's pictures.
+- **B, Structurizr's blues.**
+  - Recognised at once, and the prototype used it.
+  - *Cost:* strong fills hide the marks, and the diagrams look like another product.
+- **Either way, C4's checklist becomes a test in CI.**
+
+### Decision 7 — what How it's used covers
+
+| Face | Shown when the code has | Immich | Petclinic | Small script |
+|---|---|---|---|---|
+| Screens | Pages | Web and mobile apps | Clinic staff's app | — |
+| API | Routes, OpenAPI | Public REST API | Gateway API | — |
+| Command line | Commands | Admin commands, upload CLI | Consoles | — |
+| Running it | A script's entry point | — | — | The whole view |
+| Library | An exported API | — | — | — |
+| Background | Scheduled or queued jobs | Nightly jobs | — | — |
+
+- **A, every kind of user — suggested.**
+  - Any project gets a view, and Immich shows its four faces.
+  - Build it in the order the facts support: Screens (page-to-route links, 1 Nov), API, Command line
+    (commands followed), Running it. Library and Background come later.
+  - What a screen *shows* needs the markup read. Until then, the screen's description is written by
+    the AI and marked.
+  - *Cost:* six faces to design, on one shared layout.
+- **B, screens only.**
+  - *Cost:* a backend, a CLI or a script gets nothing.
+
+### Decision 8 — who writes the text around a diagram
+
+- **A, both: the template says what, the model says why — suggested.**
+  - There is always a walkthrough, even with AI off or when a call fails.
+  - The facts part is free and exact. The model adds judgement ("nothing waits on machine learning: an
+    upload succeeds even when it is down"), marked.
+  - *Cost:* two voices, shown as two short parts.
+- **B, always the model.**
+  - *Cost:* no text without AI, a cost on every read, and plain facts marked as the AI's.
+- **C, always the template.**
+  - *Cost:* it says what is there, never what matters, which is the gap archdoc is meant to close.
