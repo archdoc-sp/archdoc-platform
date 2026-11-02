@@ -359,3 +359,11 @@ Hosted private waits until how private code is handled is decided. The path alre
 CI and private reuse its pipeline, and nothing goes online. The first slice is facts only: the engine's
 step, the worker's Explaining phase with a cap per run, the new views, then validation.
 → `docs/platform-plan.md` §9.6
+
+**2026-11-02 — The views' design and naming before building**
+The user: the engine and the generation are tested "enough to give us the idea how it will work";
+the next step is the design and naming of what the prototype showed, C4 at industry standard among
+it. A draft lays out what there is to design, the names (with four collisions: "system", the marks,
+scenario and flow, review and Surprises), C4's rules as a test, and where each view lives. It ends in
+a revision of the app's spec and a design round. §9.6's slice follows, S3 drawing on it.
+→ `docs/views-design.md`

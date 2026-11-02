@@ -33,6 +33,10 @@ platform pipeline (`docs/platform-plan.md` §9). They are local, CI, hosted publ
 **2 Nov, the first to build was chosen:** hosted public, in the Dev Container, facts only (§9.6).
 Nothing of it is built yet.
 
+**Then, the same day: the design and naming come first.** They cover the new views, and C4 at industry
+standard. A draft is open for the user's decisions (`docs/views-design.md` §6). It ends in a revision of
+the app's spec and a design round in Claude Design, before S3.
+
 Nothing since 23 Oct is pushed, in either repository: the user's call, "dont push things yet".
 
 ### The first slice (`docs/platform-plan.md` §9.6)

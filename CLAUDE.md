@@ -5,8 +5,9 @@ source for the three repositories**: the product's direction, the plan across al
 that span them, and everything confidential. Private and closed.
 
 **Phase:** steps 4–9 are built, and the shared app's redesign since; the licence and tag (step 3) and
-CI enforcing are still open. **Next: the first slice of `docs/platform-plan.md` §9.6** — hosted public
-with the interpretation, in the Dev Container, facts only. Nothing is pushed until the user asks.
+CI enforcing are still open. **Next: the views' design and naming** (`docs/views-design.md`, a draft),
+then the first slice of `docs/platform-plan.md` §9.6 — hosted public with the interpretation, in the
+Dev Container, facts only. Nothing is pushed until the user asks.
 
 **Where work runs: the Dev Container** (`README.md`, "Working"). Postgres, storage, the worker and
 the pinned tools exist only inside it; from the Mac, run commands there —
@@ -38,6 +39,7 @@ The engine is `../archdoc`, the website `../archdoc-website` — always siblings
 | `docs/platform-plan.md` §8 | Phase B — accounts, the GitHub App, private repositories, webhooks, retention, the security analysis |
 | `docs/platform-plan.md` §9 | What we will build: the four offerings, and the first slice (§9.6) |
 | `docs/diagrams-proposal.md` §4.16–§4.20 | The interpretation: its pipeline, its cost, what was measured |
+| `docs/views-design.md` | The new views: their names, C4 at standard, where each lives in the app |
 | `docs/hosted-proposal.md` | Direction, business, pricing, positioning |
 | `docs/decisions.md` | Before revisiting anything that looks settled |
 | `docs/testing.md` | Writing or running tests |

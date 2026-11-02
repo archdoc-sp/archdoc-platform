@@ -1027,8 +1027,8 @@ S1 comes first. S2 and S3 can follow in either order once S1's output is fixed. 
   explanation. The design already limits this: a claim must cite facts, an uncited one is dropped, the
   app escapes what it shows, and the marks say what is interpreted. The security analysis looks at it
   again.
-- **The views' design.** The design copy (`design/`) does not draw these views yet. Whether they are
-  designed there first is settled in S3.
+- **The views' design.** The design copy (`design/`) does not draw these views yet. *2 Nov: the user
+  puts their design and naming first, before building* (`docs/views-design.md`, a draft).
 - **Names:** the public function's, and the result file's. `.archdoc/interpretations.json` is already
   explain's. Chosen in S1.
 
