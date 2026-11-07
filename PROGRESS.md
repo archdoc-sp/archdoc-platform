@@ -6,7 +6,7 @@ because the plan spans all three.
 
 **Status key:** `·` not started · `~` in progress · `✓` done
 
-Last updated: 2026-11-02
+Last updated: 2026-11-06
 
 ---
 
@@ -38,7 +38,8 @@ standard. The user's eight decisions were taken the same day (`docs/views-design
 took them as revision 7 (`../archdoc/docs/platform-surface.md` §16; engine `0a4d019`). Next: round 7
 in Claude Design, from §9 there, before S3.
 
-Nothing since 23 Oct is pushed, in either repository: the user's call, "dont push things yet".
+Pushed on 2 Nov: this repository to `59c80b9`, the engine to `0a4d019`. Not pushed since: `9a663a9`
+(the round 7 prompt) and what follows it.
 
 ### The first slice (`docs/platform-plan.md` §9.6)
 

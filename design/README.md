@@ -6,6 +6,10 @@ counts as done enough to build from. Kept here because standalone Claude Design 
 14 December 2026, and so that every session can read it without a design login or the tool's
 256 KB cap. Private, like everything about the product's direction.
 
+**Round 7 is next** (6 Nov): the views that explain, from the spec's revision 7 (§16); the prompt is
+`../docs/design-round-7-prompt.md`. Until it is copied here, this copy is round 6, and §9.6's S3
+builds from round 7.
+
 | File | What it is |
 |---|---|
 | `App.dc.html` | The app: template, state, the shell's behaviour, and a review bar to switch place, visitor, width, screen and the §4.8 states |

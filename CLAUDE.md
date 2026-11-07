@@ -4,10 +4,11 @@ The hosted side of archdoc — API, worker, hosted app, the development environm
 source for the three repositories**: the product's direction, the plan across all three, decisions
 that span them, and everything confidential. Private and closed.
 
-**Phase:** steps 4–9 are built, and the shared app's redesign since; the licence and tag (step 3) and
-CI enforcing are still open. **Next: the views' design and naming** (`docs/views-design.md`, a draft),
-then the first slice of `docs/platform-plan.md` §9.6 — hosted public with the interpretation, in the
-Dev Container, facts only. Nothing is pushed until the user asks.
+**Phase:** steps 4–9 are built, and the app's redesign since; the licence and tag (step 3) and CI
+enforcing are open. The views are decided (`docs/views-design.md` §6; the spec's revision 7). **Next:
+round 7 in Claude Design** (`docs/design-round-7-prompt.md`, the user's to run), then the first slice
+of `docs/platform-plan.md` §9.6 — hosted public, in the Dev Container, facts only. Nothing is pushed
+until the user asks.
 
 **Where work runs: the Dev Container** (`README.md`, "Working"). Postgres, storage, the worker and
 the pinned tools exist only inside it; from the Mac, run commands there —
