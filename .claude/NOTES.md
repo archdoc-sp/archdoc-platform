@@ -86,6 +86,13 @@ sit here indefinitely.
   own, the plan shown on the diagram, a feature-by-part grid, and a present mode. Skipped outright:
   tree, class, waterfall. Drawn: the one-part view (touches, depends, breaks) and the honesty map —
   2026-11-14
+- [ ] Five ideas held for later, the user's call ("really good ideas we might implement later"):
+  evidence one click away (any box, arrow or sentence opens the lines that prove it; Nav F shows
+  citations as text only); "hand it to my agent" (a missing plan item, a review point or a gap copied
+  as a ready task with its files and lines); unseen-since-it-changed marks on features, scenarios and
+  parts; every question landing on a view, not a list; correcting AI-written text in place. Drawn in
+  Nav F the same day: keys for the scenario player, a link to the exact view and step, finding a part
+  by name on any diagram — 2026-11-16
 
 ---
 
