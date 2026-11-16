@@ -80,6 +80,12 @@ sit here indefinitely.
 - [x] The production worker image has its `/clones` and the engine's app (step 8) — 2026-10-21
 - [ ] The workspace's `psql` is Debian's 15 against Postgres 18: it connects, but a matching client
   needs the PGDG package repository — 2026-10-21
+- [ ] Design ideas parked while drawing Nav F (the canvas, `Nav F - Sections`), the user's call, "for
+  now just what I said": from Archify's types, the job chain in lanes (workflow), lifecycles, data flow
+  redone around what leaves and what is personal, and the architecture's history as a timeline; our
+  own, the plan shown on the diagram, a feature-by-part grid, and a present mode. Skipped outright:
+  tree, class, waterfall. Drawn: the one-part view (touches, depends, breaks) and the honesty map —
+  2026-11-14
 
 ---
 
