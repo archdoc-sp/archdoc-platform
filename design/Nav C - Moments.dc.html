@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>archdoc · navigation C · Moments</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="nav-data.js"></script>
+<style>
+  html, body { margin: 0; background: #E3E6E5; -webkit-font-smoothing: antialiased; }
+  a { color: #A31F62; text-decoration: none; border-bottom: 1px solid rgba(163,31,98,.35); }
+  a:hover { color: #15201E; border-bottom-color: #15201E; }
+  [tabindex]:focus { outline: none; }
+  [tabindex]:focus-visible { outline: 2px solid #A31F62; outline-offset: 2px; }
+</style>
+</helmet>
+<div style="--sf:#FBFCFC; --pn:#F5F7F6; --ln:#C8CFCD; --ln2:#E3E6E5; --ink:#15201E; --mu:#46514F; --fa:#7E8886; --ac:#A31F62; --ip:#2C4658; --ipl:#3F5B72; --oc:#6E500C; --ok:#4A6B3F; --inv:#15201E; --invf:#FBFCFC; --sel:rgba(163,31,98,.07); --cv:#FFFFFF; --dot:#E3E6E5; --clu:#E7EBE9; --tblf:#D7ECE8; --tbli:#0E4643; font-family:'Public Sans',sans-serif; color:var(--ink); background:var(--sf); height:100vh; min-height:620px; display:flex; flex-direction:column; overflow:hidden; position:relative">
+  <div style="flex:0 0 auto; display:flex; align-items:center; gap:16px; height:50px; padding:0 14px; border-bottom:1px solid var(--ln); background:var(--sf)">
+    <div style="display:flex; align-items:center; gap:10px; min-width:0">
+      <div style="font-family:'Spectral',serif; font-size:19px; font-weight:600; letter-spacing:-.01em">archdoc</div>
+      <div style="width:1px; height:20px; background:var(--ln)"></div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; white-space:nowrap; flex:0 0 auto">{{ D.repo }}</div>
+      <div style="font-size:11.5px; color:var(--mu); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0">main · {{ D.read }}</div>
+    </div>
+<div role="tablist" style="display:flex; align-items:stretch; gap:4px; height:50px; margin:0 auto">
+      <sc-for list="{{ moments }}" as="t" hint-placeholder-count="4"><div tabIndex="0" role="tab" onClick="{{ t.pick }}" style="display:flex; align-items:center; padding:0 14px; font-size:13.5px; font-weight:{{ t.w }}; cursor:pointer; border-bottom:2px solid {{ t.bar }}; color:{{ t.fg }}; white-space:nowrap">{{ t.l }}<sc-if value="{{ t.b }}" hint-placeholder-val="{{ false }}"><span style="min-width:16px; height:16px; border-radius:8px; background:var(--ac); color:#fff; font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; margin-left:6px">2</span></sc-if></div></sc-for>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center"><div tabIndex="0" role="button" onClick="{{ openPal }}" style="display:flex; align-items:center; gap:8px; height:30px; padding:0 10px; border:1px solid var(--ln); background:var(--cv); cursor:text; color:var(--mu); font-size:12.5px; white-space:nowrap"><svg width="12" height="12" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="5.5" r="4"></circle><path d="M8.6 8.6L12 12"></path></svg>Search or ask<span style="font-family:'JetBrains Mono',monospace; font-size:10px; padding:0 4px; border:1px solid var(--ln)">⌘K</span></div><div style="padding:6px 12px; border:1px solid var(--ln); font-size:12.5px; cursor:pointer">Share</div></div>
+  </div>
+  <sc-if value="{{ isU }}" hint-placeholder-val="{{ true }}">
+  <div style="flex:0 0 auto; display:flex; align-items:center; gap:4px; height:40px; padding:0 14px; border-bottom:1px solid var(--ln); background:var(--pn); overflow-x:auto">
+    <sc-for list="{{ subnav }}" as="t" hint-placeholder-count="5"><div tabIndex="0" onClick="{{ t.pick }}" style="padding:5px 11px; font-size:13px; cursor:pointer; white-space:nowrap; background:{{ t.bg }}; color:{{ t.fg }}">{{ t.l }}</div></sc-for>
+  </div>
+  </sc-if>
+  <div style="flex:1 1 auto; min-height:0; display:flex">
+    <sc-if value="{{ isOv }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1 1 auto; min-width:0; overflow:auto">
+        <div style="max-width:1040px; padding:30px 36px 60px; display:grid; gap:34px">
+          <div style="display:grid; gap:8px">
+            <sc-for list="{{ banners }}" as="b" hint-placeholder-count="2"><div tabIndex="0" onClick="{{ b.pick }}" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 14px; border:1px solid var(--ln); background:{{ b.bg }}; cursor:pointer"><span style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ b.k }}</span><span style="font-size:13.5px; flex:1 1 300px">{{ b.t }}</span><span style="font-size:12.5px; color:var(--ac); white-space:nowrap">{{ b.a }} →</span></div></sc-for>
+          </div>
+          <div style="display:grid; gap:12px">
+            <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Overview</div>
+            <div style="display:flex; gap:12px; align-items:flex-start">
+              <div style="width:8px; height:8px; border:1.4px solid var(--ipl); transform:rotate(45deg); flex:0 0 auto; margin-top:11px"></div>
+              <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.5; text-wrap:pretty; max-width:820px">{{ D.thesis }}</div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px">
+            <sc-for list="{{ waysIn }}" as="w" hint-placeholder-count="4">
+              <div tabIndex="0" onClick="{{ w.pick }}" style="padding:12px 14px; border:1px solid var(--ln); background:var(--cv); cursor:pointer; display:grid; gap:4px" style-hover="border-color:var(--ink)">
+                <div style="font-size:13.5px; font-weight:600">{{ w.l }} <span style="color:var(--ac)">→</span></div>
+                <div style="font-size:12px; color:var(--mu); line-height:1.45; text-wrap:pretty">{{ w.s }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:grid; gap:10px">
+            <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap"><div style="font-size:15px; font-weight:600">{{ ovDia.title }}</div><div style="font-size:12px; color:var(--mu)">{{ ovDia.plain }}</div><div tabIndex="0" onClick="{{ openOvDia }}" style="margin-left:auto; font-size:12.5px; color:var(--ac); cursor:pointer">Open in Diagrams →</div></div>
+            <div tabIndex="0" onClick="{{ openOvDia }}" style="height:356px; overflow:hidden; border:1px solid var(--ln2); background:var(--cv); cursor:pointer">
+              <div style="position:relative; width:{{ ovDia.W }}; height:{{ ovDia.H }}; transform:scale(.72); transform-origin:16px 14px">
+                <svg width="{{ ovDia.W }}" height="{{ ovDia.H }}" style="position:absolute; inset:0; overflow:visible"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#46514F"></path></marker></defs><sc-for list="{{ ovDia.edges }}" as="e" hint-placeholder-count="6"><path d="{{ e.d }}" stroke="#46514F" stroke-width="1.3" fill="none" marker-end="url(#ah2)"></path></sc-for></svg>
+                <sc-for list="{{ ovDia.edges }}" as="e" hint-placeholder-count="6"><div style="position:absolute; left:{{ e.lx }}; top:{{ e.ly }}; transform:translate(-50%,-50%); padding:1px 5px; background:var(--cv); font-size:10.5px; color:var(--mu); white-space:nowrap">{{ e.label }}</div></sc-for>
+                <sc-for list="{{ ovDia.nodes }}" as="n" hint-placeholder-count="6"><div style="position:absolute; left:{{ n.left }}; top:{{ n.top }}; width:{{ n.wpx }}; height:{{ n.hpx }}; box-sizing:border-box; background:{{ n.bg }}; border:{{ n.bd }}; border-radius:{{ n.r }}; color:{{ n.fg }}; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:6px 10px; gap:2px"><div style="font-size:13px; font-weight:700">{{ n.name }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:{{ n.mu }}">{{ n.tag }}</div></div></sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:34px">
+            <div style="display:grid; gap:10px; align-content:start">
+              <div style="display:flex; align-items:baseline; gap:10px"><div style="font-size:15px; font-weight:600">What it does</div><div tabIndex="0" onClick="{{ goFeatures }}" style="margin-left:auto; font-size:12.5px; color:var(--ac); cursor:pointer">All 17 features →</div></div>
+              <sc-for list="{{ features5 }}" as="f" hint-placeholder-count="5">
+                <div tabIndex="0" onClick="{{ f.pick }}" style="padding:10px 0; border-top:1px solid var(--ln2); cursor:pointer; display:grid; gap:3px"><div style="font-size:13.5px; font-weight:600">{{ f.l }}</div><div style="font-size:12.5px; color:var(--mu); line-height:1.5; text-wrap:pretty">{{ f.s }}</div></div>
+              </sc-for>
+            </div>
+            <div style="display:grid; gap:10px; align-content:start">
+              <div style="font-size:15px; font-weight:600">What an architect would point out</div>
+              <sc-for list="{{ review3 }}" as="r" hint-placeholder-count="3">
+                <div style="padding:10px 0; border-top:1px solid var(--ln2); display:grid; gap:4px"><div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ip)">{{ r.k }}</div><div style="font-size:12.5px; line-height:1.55; text-wrap:pretty">{{ r.t }}</div></div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--mu); border-top:1px solid var(--ln2); padding-top:14px">{{ D.trust }}</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCh }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1 1 auto; min-width:0; overflow:auto"><div style="max-width:820px; padding:30px 36px; display:grid; gap:18px">
+        <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Changes</div>
+        <div style="font-family:'Spectral',serif; font-size:22px; line-height:1.45">{{ D.changes.s }}</div>
+        <sc-for list="{{ changes }}" as="c" hint-placeholder-count="2"><div style="display:grid; grid-template-columns:70px minmax(0,1fr); gap:4px 16px; padding:12px 0; border-top:1px solid var(--ln2)"><div style="font-size:12px; color:var(--mu)">{{ c.d }}</div><div style="display:grid; gap:4px"><div style="font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--mu)">{{ c.k }}</div><div style="font-size:14px">{{ c.t }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ac)">{{ c.cite }}</div></div></div></sc-for>
+      </div></div>
+    </sc-if>
+
+    <sc-if value="{{ isPl }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1 1 auto; min-width:0; overflow:auto"><div style="max-width:820px; padding:30px 36px; display:grid; gap:18px">
+        <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Plan check</div>
+        <div style="font-family:'Spectral',serif; font-size:22px; line-height:1.45">{{ D.plan.s }}</div>
+        <sc-for list="{{ plan }}" as="c" hint-placeholder-count="3"><div style="display:grid; grid-template-columns:110px minmax(0,1fr); gap:4px 16px; padding:12px 0; border-top:1px solid var(--ln2)"><div style="font-size:12.5px; font-weight:600; color:{{ c.fg }}">{{ c.k }}</div><div style="display:grid; gap:4px"><div style="font-size:14px">{{ c.t }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu)">{{ c.cite }}</div></div></div></sc-for>
+      </div></div>
+    </sc-if>
+
+    <sc-if value="{{ isDia }}" hint-placeholder-val="{{ false }}">
+    <div style="flex:1 1 auto; min-width:0; display:flex; flex-direction:column">
+      <div style="flex:0 0 auto; display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; padding:8px 14px; border-bottom:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:center; gap:8px"><span style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Zoom</span><div role="group" aria-label="Zoom" style="display:flex; align-items:center; gap:2px; flex-wrap:wrap"><sc-for list="{{ zoom }}" as="z" hint-placeholder-count="3"><div tabIndex="0" onClick="{{ z.pick }}" style="display:flex; align-items:center; gap:6px; padding:5px 9px; cursor:pointer; background:{{ z.bg }}; color:{{ z.fg }}; font-size:12.5px; white-space:nowrap"><span style="font-family:'JetBrains Mono',monospace; font-size:10px; opacity:.8">{{ z.n }}</span>{{ z.l }}</div><sc-if value="{{ z.notLast }}" hint-placeholder-val="{{ true }}"><span style="color:var(--fa); font-size:12px">›</span></sc-if></sc-for></div></div>
+        <div style="width:1px; align-self:stretch; background:var(--ln)"></div>
+        <div style="display:flex; align-items:center; gap:8px"><span style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Other diagrams</span><div style="display:flex; gap:2px"><sc-for list="{{ lenses }}" as="l" hint-placeholder-count="3"><div tabIndex="0" onClick="{{ l.pick }}" style="padding:5px 11px; font-size:12.5px; cursor:pointer; white-space:nowrap; background:{{ l.bg }}; color:{{ l.fg }}">{{ l.l }}</div></sc-for></div></div>
+        <div style="margin-left:auto; display:flex; gap:8px; align-items:center"><sc-if value="{{ scenAvail }}" hint-placeholder-val="{{ true }}"><div tabIndex="0" onClick="{{ toggleScen }}" style="display:flex; align-items:center; gap:8px; padding:5px 11px; border:1px solid {{ scenC.bd }}; background:{{ scenC.bg }}; color:{{ scenC.fg }}; font-size:12.5px; cursor:pointer; white-space:nowrap"><svg width="10" height="10" viewBox="0 0 10 10"><path d="{{ scenC.icon }}" fill="currentColor"></path></svg>{{ scenC.l }}</div></sc-if><sc-if value="{{ showLook }}" hint-placeholder-val="{{ true }}"><div style="display:flex; border:1px solid var(--ln); background:var(--sf)"><sc-for list="{{ looks }}" as="x" hint-placeholder-count="3"><div tabIndex="0" onClick="{{ x.pick }}" style="padding:5px 11px; font-size:12.5px; cursor:pointer; white-space:nowrap; background:{{ x.bg }}; color:{{ x.fg }}">{{ x.l }}</div></sc-for></div></sc-if></div>
+      </div>
+      <div style="flex:1 1 auto; min-height:0; display:flex">
+      <div style="flex:1 1 auto; min-width:0; position:relative; overflow:auto; background-image:radial-gradient(var(--dot) 1px, transparent 1px); background-size:18px 18px">
+        <div style="position:sticky; top:0; z-index:15; height:0; display:flex; justify-content:flex-end; padding-right:12px">
+          <div style="position:relative; margin-top:10px; height:max-content">
+            <div tabIndex="0" onClick="{{ toggleEx }}" style="display:flex; align-items:center; gap:7px; padding:6px 11px; background:var(--sf); border:1px solid var(--ln); font-size:12px; cursor:pointer; white-space:nowrap"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 1.5v6.5M3 5.5l3 3 3-3M1.5 10.5h9"></path></svg>Download ▾</div>
+            <sc-if value="{{ ex }}" hint-placeholder-val="{{ false }}"><div style="position:absolute; top:calc(100% + 6px); right:0; width:220px; background:var(--sf); border:1px solid var(--ln); box-shadow:0 18px 40px -24px rgba(21,32,30,.55); padding:6px 0"><sc-for list="{{ exItems }}" as="f" hint-placeholder-count="5"><div onClick="{{ toggleEx }}" style="display:flex; justify-content:space-between; padding:7px 14px; font-size:12.5px; cursor:pointer; color:{{ f.fg }}"><span>{{ f.l }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu)">{{ f.e }}</span></div></sc-for></div></sc-if>
+          </div>
+        </div>
+        <div style="padding:14px 18px 30px; display:grid; gap:12px; justify-items:start">
+          <div style="display:grid; gap:7px; padding:9px 12px; background:var(--sf); border:1px solid var(--ln2); max-width:760px">
+            <div style="display:flex; gap:4px 10px; align-items:baseline; flex-wrap:wrap"><span style="font-size:14px; font-weight:600">{{ dia.title }}</span><span style="font-size:12px; color:var(--mu)">{{ dia.plain }}</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px 14px; align-items:center"><span style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Key</span><sc-for list="{{ dia.key }}" as="k" hint-placeholder-count="3"><div style="display:flex; gap:6px; align-items:center; font-size:11px"><div style="width:20px; height:13px; box-sizing:border-box; background:{{ k.bg }}; border:{{ k.bd }}; border-radius:3px"></div>{{ k.l }}</div></sc-for><div style="display:flex; gap:6px; align-items:center; font-size:11px"><svg width="26" height="10"><path d="M1 5H22" stroke="#46514F" stroke-width="1.3"></path><path d="M19 1.5L25 5L19 8.5z" fill="#46514F"></path></svg>What it does [technology]</div></div>
+          </div>
+          <div style="font-size:13px; line-height:1.5; max-width:760px; text-wrap:pretty">{{ dia.shows }}</div>
+          <div style="position:relative; width:{{ dia.W }}; height:{{ dia.H }}; background:{{ dia.cv }}; border:1px solid var(--ln2); padding:16px; box-sizing:content-box">
+            <div style="position:absolute; left:16px; top:16px; width:{{ dia.W }}; height:{{ dia.H }}">
+              <svg width="{{ dia.W }}" height="{{ dia.H }}" style="position:absolute; inset:0; overflow:visible"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#46514F"></path></marker></defs><sc-for list="{{ dia.edges }}" as="e" hint-placeholder-count="6"><path d="{{ e.d }}" stroke="#46514F" stroke-width="1.3" fill="none" marker-end="{{ e.mk }}"></path></sc-for></svg>
+              <sc-for list="{{ dia.nodes }}" as="n" hint-placeholder-count="6"><div tabIndex="0" onClick="{{ n.pick }}" style="position:absolute; z-index:{{ n.z }}; left:{{ n.left }}; top:{{ n.top }}; width:{{ n.wpx }}; height:{{ n.hpx }}; box-sizing:border-box; background:{{ n.bg }}; border:{{ n.bd }}; border-radius:{{ n.r }}; color:{{ n.fg }}; outline:{{ n.outl }}; outline-offset:3px; display:flex; flex-direction:column; justify-content:{{ n.align }}; align-items:center; text-align:center; padding:8px 10px; gap:2px; cursor:pointer"><div style="font-size:13px; font-weight:700">{{ n.name }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:{{ n.mu }}">{{ n.tag }}</div><sc-if value="{{ n.hasDesc }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px; line-height:1.35; color:{{ n.mu }}; margin-top:3px">{{ n.desc }}</div></sc-if></div></sc-for>
+              <sc-for list="{{ dia.edges }}" as="e" hint-placeholder-count="6"><div style="position:absolute; z-index:2; left:{{ e.lx }}; top:{{ e.ly }}; transform:translate(-50%,-50%); padding:1px 5px; background:{{ dia.cv }}; font-size:10.5px; color:var(--mu); white-space:nowrap">{{ e.label }}</div><sc-if value="{{ e.hasNum }}" hint-placeholder-val="{{ false }}"><div style="position:absolute; z-index:3; left:{{ e.nx }}; top:{{ e.ny }}; transform:translate(-50%,-50%); min-width:20px; height:20px; padding:0 5px; box-sizing:border-box; border-radius:10px; background:var(--ac); color:#fff; font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center">{{ e.num }}</div></sc-if></sc-for>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:flex-start; max-width:760px"><div style="width:7px; height:7px; border:1.3px solid var(--ipl); transform:rotate(45deg); flex:0 0 auto; margin-top:6px"></div><div style="font-size:13px; line-height:1.5; color:var(--ip); text-wrap:pretty"><span style="font-weight:600">What to notice.</span> {{ dia.notice }}</div></div>
+        </div>
+      </div>
+      <sc-if value="{{ hasBox }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:0 0 280px; border-left:1px solid var(--ln); background:var(--sf); overflow:auto; padding:16px 18px; display:grid; gap:14px; align-content:start">
+          <div style="display:flex; align-items:flex-start; gap:8px"><div style="flex:1 1 auto; display:grid; gap:3px"><div style="font-size:15px; font-weight:700">{{ box.name }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu)">{{ box.tag }}</div></div><div tabIndex="0" onClick="{{ closeBox }}" style="cursor:pointer; color:var(--mu); font-size:16px; line-height:1">×</div></div>
+          <div style="font-size:13px; line-height:1.5">{{ box.desc }}</div>
+          <sc-if value="{{ box.open }}" hint-placeholder-val="{{ false }}"><div tabIndex="0" onClick="{{ box.doOpen }}" style="padding:7px 12px; background:var(--inv); color:var(--invf); font-size:12.5px; cursor:pointer; justify-self:start">{{ box.openL }} →</div></sc-if>
+          <div style="display:grid; gap:6px"><div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Features that use it</div><sc-for list="{{ rel.f }}" as="x" hint-placeholder-count="2"><div tabIndex="0" onClick="{{ x.pick }}" style="font-size:13px; color:var(--ac); cursor:pointer">{{ x.l }}</div></sc-for></div>
+          <sc-if value="{{ rel.hasS }}" hint-placeholder-val="{{ false }}"><div style="display:grid; gap:6px"><div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Scenarios through it</div><sc-for list="{{ rel.s }}" as="x" hint-placeholder-count="2"><div tabIndex="0" onClick="{{ x.pick }}" style="font-size:13px; color:var(--ac); cursor:pointer">{{ x.l }}</div></sc-for></div></sc-if>
+          <sc-if value="{{ rel.hasR }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px; color:var(--ip)">{{ rel.r }}</div></sc-if>
+        </div>
+      </sc-if>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ isBeh }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1 1 auto; min-width:0; overflow:auto"><div style="max-width:980px; padding:24px 36px 50px; display:grid; gap:20px">
+        <sc-if value="{{ tabF }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid; grid-template-columns:minmax(220px,300px) minmax(0,1fr); gap:28px">
+            <div style="display:grid; align-content:start"><sc-for list="{{ featuresAll }}" as="f" hint-placeholder-count="8"><div tabIndex="0" onClick="{{ f.pick }}" style="padding:8px 10px; font-size:13px; cursor:pointer; background:{{ f.bg }}; border-bottom:1px solid var(--ln2)">{{ f.l }}</div></sc-for></div>
+            <div style="display:grid; gap:12px; align-content:start"><div style="font-family:'Spectral',serif; font-size:24px">{{ feat.l }}</div><div style="display:flex; gap:10px"><div style="width:7px; height:7px; border:1.3px solid var(--ipl); transform:rotate(45deg); flex:0 0 auto; margin-top:7px"></div><div style="font-size:14px; line-height:1.55; text-wrap:pretty">{{ feat.s }}</div></div><div tabIndex="0" onClick="{{ goDiaC }}" style="font-size:13px; color:var(--ac); cursor:pointer">See it on Apps and services →</div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ tabS }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; gap:16px">
+            <div style="display:flex; gap:8px; flex-wrap:wrap"><sc-for list="{{ scenarios }}" as="s" hint-placeholder-count="3"><div tabIndex="0" onClick="{{ s.pick }}" style="padding:7px 12px; border:1px solid {{ s.bd }}; background:{{ s.bg }}; color:{{ s.fg }}; font-size:13px; cursor:pointer">{{ s.l }} <span style="opacity:.7; font-size:11.5px">· {{ s.n }}</span></div></sc-for></div>
+            <div style="font-family:'Spectral',serif; font-size:24px">{{ scenario.q }}</div>
+            <sc-for list="{{ scenario.steps }}" as="st" hint-placeholder-count="6"><div style="display:grid; grid-template-columns:28px minmax(0,1fr); gap:12px; padding:10px 0; border-top:1px solid var(--ln2)"><div style="width:22px; height:22px; border-radius:11px; background:var(--ac); color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center">{{ st.n }}</div><div style="font-size:14px; line-height:1.55; text-wrap:pretty">{{ st.t }}</div></div></sc-for>
+            <div tabIndex="0" onClick="{{ scenario.onMap }}" style="justify-self:start; padding:7px 12px; background:var(--inv); color:var(--invf); font-size:12.5px; cursor:pointer">Show it on the diagram →</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ tabFl }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; gap:4px">
+            <div style="font-size:13px; color:var(--mu); margin-bottom:8px">{{ D.flowsN }} flows. Every route, job and command, step by step, each step citing its line.</div>
+            <sc-for list="{{ flows }}" as="f" hint-placeholder-count="8"><div style="display:grid; grid-template-columns:80px minmax(0,1.2fr) minmax(0,1fr) 70px; gap:12px; padding:8px 0; border-top:1px solid var(--ln2); font-size:13px; align-items:baseline"><span style="font-size:11px; color:var(--mu)">{{ f.k }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:12px">{{ f.c }}</span><span>{{ f.l }}</span><span style="font-size:11.5px; color:var(--mu)">{{ f.n }}</span></div></sc-for>
+          </div>
+        </sc-if>
+      </div></div>
+    </sc-if>
+    <sc-if value="{{ isLook }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1 1 auto; min-width:0; overflow:auto"><div style="max-width:820px; padding:30px 36px; display:grid; gap:20px">
+        <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Look up</div>
+        <div tabIndex="0" onClick="{{ openPal }}" style="display:flex; align-items:center; gap:12px; height:48px; padding:0 16px; border:1px solid var(--ink); background:var(--cv); cursor:text; color:var(--mu); font-size:15px"><svg width="15" height="15" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="5.5" r="4"></circle><path d="M8.6 8.6L12 12"></path></svg>A part, a route, a table — or a question</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px"><sc-for list="{{ ref }}" as="r" hint-placeholder-count="6"><div style="padding:12px 14px; border:1px solid var(--ln); background:var(--cv); display:grid; gap:2px; cursor:pointer"><div style="font-family:'JetBrains Mono',monospace; font-size:20px">{{ r.n }}</div><div style="font-size:12.5px; color:var(--mu)">Every {{ r.lc }}</div></div></sc-for></div>
+        <div style="display:grid; gap:0"><div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Asked before</div><sc-for list="{{ asked }}" as="x" hint-placeholder-count="3"><div style="padding:9px 0; border-bottom:1px solid var(--ln2); font-size:13.5px; cursor:pointer">{{ x }}</div></sc-for></div>
+      </div></div>
+    </sc-if>
+  </div>
+  <sc-if value="{{ pal }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closePal }}" style="position:absolute; inset:0; z-index:60; background:rgba(21,32,30,.28); display:flex; justify-content:center; align-items:flex-start; padding-top:70px">
+      <div onClick="{{ stop }}" style="width:min(620px,92%); max-height:70vh; overflow:auto; background:var(--sf); border:1px solid var(--ln); box-shadow:0 30px 60px -30px rgba(21,32,30,.6)">
+        <div style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--ln2)"><svg width="14" height="14" viewBox="0 0 13 13" fill="none" stroke="#46514F" stroke-width="1.5"><circle cx="5.5" cy="5.5" r="4"></circle><path d="M8.6 8.6L12 12"></path></svg><input autoFocus="{{ true }}" value="{{ q }}" onChange="{{ onQ }}" placeholder="Search diagrams, features, flows, tables — or ask" style="flex:1 1 auto; border:0; outline:0; background:transparent; font:inherit; font-size:14px; color:var(--ink)"></input><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu)">esc</span></div>
+        <sc-if value="{{ sr.ask }}" hint-placeholder-val="{{ false }}"><div style="display:flex; gap:10px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--ln2); cursor:pointer; background:var(--sel)"><div style="width:7px; height:7px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div><div style="display:grid; gap:2px"><div style="font-size:13.5px; font-weight:600">{{ sr.askT }}</div><div style="font-size:11.5px; color:var(--mu)">Answered by AI from the facts, each claim cited</div></div></div></sc-if>
+        <sc-for list="{{ sr.groups }}" as="g" hint-placeholder-count="3">
+          <div style="padding:8px 14px 2px; font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ g.g }}</div>
+          <sc-for list="{{ g.items }}" as="i" hint-placeholder-count="3"><div tabIndex="0" onClick="{{ i.pick }}" style="display:grid; gap:1px; padding:7px 14px; cursor:pointer" style-hover="background:var(--pn)"><div style="font-size:13.5px">{{ i.l }}</div><div style="font-size:11.5px; color:var(--mu)">{{ i.s }}</div></div></sc-for>
+        </sc-for>
+        <sc-if value="{{ sr.none }}" hint-placeholder-val="{{ false }}"><div style="padding:14px; font-size:13px; color:var(--mu)">Nothing by that name. Ask it as a question instead.</div></sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'overview', view: 'containers', look: 'archdoc', scen: false, sel: null, q: '', pal: false, ex: false, feature: 'Face and people recognition', scenario: 'upload', };
+  componentDidMount() {
+    this._k = e => { if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); this.setState({ pal: true }); } if (e.key === 'Escape') this.setState({ pal: false, q: '', ex: false }); };
+    window.addEventListener('keydown', this._k);
+    if (!window.NAV) this._t = setInterval(() => { if (window.NAV) { clearInterval(this._t); this.forceUpdate(); } }, 40);
+  }
+  componentWillUnmount() { window.removeEventListener('keydown', this._k); clearInterval(this._t); }
+  renderVals() {
+    if (!window.NAV) return {};
+    const s = this.state, set = o => this.setState(o);
+    const v = window.NAV.vals(this);
+    const p = s.page, beh = ['features', 'scenarios', 'flows'].includes(p), isU = ['overview', 'diagram', 'features', 'scenarios', 'flows'].includes(p);
+                    const tab = (id, l) => ({ l, w: p === id ? 600 : 400, bar: p === id ? 'var(--ink)' : 'transparent', pick: () => set({ page: id }) });
+    const f = window.NAV.data.features.find(x => x[0] === s.feature) || [];
+    return {
+      ...v, isU, isLook: p === 'reference',
+      moments: [['overview', 'Understand', isU], ['changes', 'Changes', p === 'changes', 1], ['plan', 'Plan check', p === 'plan'], ['reference', 'Look up', p === 'reference']].map(([id, l, on, b]) => ({ l, b: !!b, w: on ? 600 : 400, bar: on ? 'var(--ac)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--mu)', pick: () => set({ page: id, sel: null }) })),
+      subnav: [['overview', 'Overview'], ['diagram', 'Diagrams'], ['features', 'Features'], ['scenarios', 'Scenarios'], ['flows', 'Every flow']].map(([id, l]) => ({ l, bg: p === id ? 'var(--inv)' : 'transparent', fg: p === id ? 'var(--invf)' : 'var(--ink)', pick: () => set({ page: id, sel: null }) })),
+      zoom: v.zoom.map(z => ({ ...z, notLast: !z.last })),
+      ref: v.ref.map(r => ({ ...r, lc: r.l.toLowerCase() })),
+      asked: ['What does the users table touch?', 'Where are thumbnails made?', 'Which routes skip the auth guard?'],
+      scenC: { l: s.scen ? 'Stop: Uploading a photo' : 'Play a scenario: Uploading a photo', icon: s.scen ? 'M1 1h8v8H1z' : 'M1 0l9 5-9 5z', bg: s.scen ? 'var(--ac)' : 'var(--sf)', fg: s.scen ? '#fff' : 'var(--ink)', bd: s.scen ? 'var(--ac)' : 'var(--ln)' },
+      banners: [{ k: 'Since you last looked', t: window.NAV.data.changes.s, a: 'See the changes', bg: 'var(--cv)', pick: () => set({ page: 'changes' }) }, { k: 'Plan check', t: 'Add OCR text to smart search: 2 of 3 look built.', a: 'Check it', bg: 'var(--cv)', pick: () => set({ page: 'plan' }) }],
+      isOv: p === 'overview', isCh: p === 'changes', isPl: p === 'plan', isDia: p === 'diagram', isBeh: beh, isRef: p === 'reference',
+      tabF: p === 'features', tabS: p === 'scenarios', tabFl: p === 'flows', behTabs: [tab('features', 'Features'), tab('scenarios', 'Scenarios'), tab('flows', 'Every flow')],
+      feat: { l: f[0] || '', s: f[1] || 'Written by AI from what it owns: its routes, jobs and tables.' },
+      goFeatures: () => set({ page: 'features' }), goDiaC: () => set({ page: 'diagram', view: 'containers', scen: false }),
+      ovDia: window.NAV.diagram('containers', {}), openOvDia: () => set({ page: 'diagram', view: 'containers', scen: false }),
+      scenRow: { bg: s.scen ? 'var(--inv)' : 'transparent', fg: s.scen ? 'var(--invf)' : 'var(--ink)', box: s.scen ? '✓' : '' },
+      toggleScen: () => set({ scen: !s.scen, view: 'containers', sel: null }),
+      waysIn: [
+        { l: 'Diagrams', s: 'Zoom from the outside world to inside a part, or see what it stores and where it runs.', pick: () => set({ page: 'diagram' }) },
+        { l: 'Scenarios', s: 'What happens when someone uploads a photo, signs in, or an admin deletes a user.', pick: () => set({ page: 'scenarios' }) },
+        { l: 'Every flow', s: '388 routes, jobs and commands, step by step.', pick: () => set({ page: 'flows' }) },
+        { l: 'Ask', s: 'A question about the code, answered from the facts.', pick: () => set({ pal: true }) }
+      ]
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -26,8 +26,9 @@ It is written down in `docs/app-design.md` (what it is, what changed), `docs/app
 (each screen) and `docs/app-design-history.md` (how it got here, what is parked or held).
 
 **Still to do for the design:** ~~take it into the app's spec as revision 8~~ — done 17 Nov,
-`../archdoc/docs/platform-surface.md` §17; settle the ten points of `docs/app-design.md` §10; copy the
-canvas's page into `design/` beside the round-6 copy.
+`../archdoc/docs/platform-surface.md` §17; settle the ten points of `docs/app-design.md` §10; ~~copy the
+canvas's page into `design/` beside the round-6 copy~~ — done 17 Nov: Nav F, the explorations
+and round 7's `App.dc.html` (`design/README.md`).
 
 **S3 of the first slice** was to build what round 7 drew; this design is the later one, so S3 would
 build from it. S1 and S2 do not depend on the design.

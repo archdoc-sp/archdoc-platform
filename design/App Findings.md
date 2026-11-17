@@ -243,3 +243,93 @@ None of these were touched this round:
 
 ### Didn't render the same after the split
 - Nothing.
+
+
+## Round 7 — the views that explain (2 Nov)
+
+Brief: the round-7 message, and `docs/platform-surface.md` revision 7 on `develop` (commit 0a4d019; the project copy is refreshed). **The three hand-made reference pages were not attached** and are not in the repository, so every piece of content not in §16.2 is my own and is listed under 7.
+
+Everything is in `App.dc.html`. Its new sample content is in `app-views-data.js`, loaded after `app-data.js`. The review bar has a new **Round 7** row: *AI step* (On · Off · Failed · Partial read), *Look* (archdoc · Classic C4), and one chip for each view drawn, for Immich and for the 21-line script. Two frames still differ only where the app does: the new views are subpages of the existing six entries (§4.4), and the menu still has six entries.
+
+### 1. Where the density budget broke
+- **Overview.** Rule 25 adds a walkthrough to the Overview's diagram, which rule 15 doesn't allow for. The first view now holds the thesis, a one-line *What it shows*, the diagram with its title and key, and *What to notice*: three sentences and a picture. I kept *What it shows* to one line of body text, so the thesis is still the paragraph that is read. Rule 23's title and key add two more lines above the picture. Suggestion: on the Overview, let the key fold to one line that opens.
+- **The Overview below the fold** has a third and fourth block, features and the review, each with its own heading. Each list stops at five (cards) or three (points), but the page as a whole is the longest in the app. *What to notice* is a second AI sentence before the features' own AI sentence.
+- **A feature's page** has five doors under *One step away*. That is a list of five, so it passes, but every door leads to a whole other view.
+- **The scenario's page** shows the sequence and the six steps together. That is the same story twice, once as a picture and once in words. The brief asks for both (the picture, and steps that open onto flows). On a phone the sequence scrolls sideways, so there the steps are what gets read.
+- **The Map's toolbar** holds Zoom, Lens, the Classic C4 switch, Compare and Saved views. That is five groups, and at 924 px they wrap onto two lines.
+
+### 2. A view that didn't fit where §4.4 puts it
+- **The dynamic diagram** belongs to a scenario (What it does) but is drawn on the Map (Apps and services). Arriving from *Show on the map*, the zoom says *Apps and services*, and only a banner says it is a scenario. It has no lens and no zoom step of its own, so from the Map alone it can't be reached. I added *Read it as a sequence →* in the banner, to get back.
+- **An asset's lifecycle** lives under *What it stores* by §4.4, but it is reached only from the Asset box. The *What it stores* lens stays lit, so the lifecycle doesn't look like a level of its own. Without AI there are no concepts to open it from, though the lifecycle is proven (an enum and where it is assigned). That leaves a proven view with no way in.
+- **How data moves** is not a C4 diagram, so rule 23 doesn't require its title and key. I drew them anyway, for consistency. I numbered it with the upload flow's eight steps (round 4's pairing), so it reads like a second dynamic diagram. The two need clearer roles: data flow says *what* moves; dynamic says *in what order*.
+- **About these docs › Not drawn** is the only place a script's missing views are named. For Immich, nothing was Not drawn, so the section doesn't appear there.
+
+### 3. Words from §4.7 that didn't fit on screen
+- **How it's used, with two command lines.** The faces are named once each, but Immich has two command lines. Both tabs say *Command line*, and the tool's name goes underneath (*immich-admin · on the server*, *immich · for uploading*). §4.7 has no plural form.
+- **Used everywhere** reads well as a band label (*Shared platform · Used everywhere*). In a sentence it doesn't: "the used-everywhere area" is awkward, so the copy says "Shared platform, which every other area uses".
+- **Scenario vs. the brief's titles.** §16.2 names the scenario *Uploading a photo*, and §6.8 asks for "What happens when you upload a photo?". I used the question as the page's question line and the name in the breadcrumb, so both appear.
+- **Not drawn** works as a heading. As a state on the Map, it can't be shown, because the view is absent.
+- **Classic C4** needs a pair for the switch. The other half says *archdoc*, which is a product name, not a look. *archdoc's look* would be clearer but longer.
+
+### 4. C4 diagrams that couldn't meet rule 23, and why
+- **Inside immich-server, without AI.** The areas are the AI's. Without it, the components fall back to round 3's grouping by name, which has no area descriptions, so "a line on what it does" can't be met. I kept the old drawing, and the level has no title or key.
+- **Arrows to Used everywhere.** Rule 23 asks for a label on every arrow. The band's 214 arrows are counted rather than drawn, so the count sits on the band instead. Rule 23 doesn't cover this case.
+- **Dynamic and deployment labels.** Some arrows in the deployment diagram carry only a port (`[SQL :5432]`) and no verb, because Compose says what connects, not why. The verb would have to come from the container diagram's arrow between the same pair.
+- **Descriptions without AI.** Every box without a manifest line says *no description*. The no-AI Map is complete by rule 23 but a wall of italic *no description*. Only Immich's own box quotes its manifest.
+- **The script's context diagram** has a box for *Files on your disk*. That is not a software system, but without it the file reads and writes would have no arrow. I typed it *[Outside: file system]*.
+- **A walkthrough's first part is meant to be proven** (rule 25), but on a feature's slice and on a scenario it counts over the AI's grouping, so by rule 24 it takes *Written by AI*. I marked those two with the AI diamond instead of the proven square, and said so in the sentence. The two rules can't both hold on those pages.
+
+### 5. What Classic C4 did to the marks
+- **Written by AI** is a pill that sits half off the box's top edge, on the canvas colour, so it reads the same on #08427B as on paper. Drawn inside a blue fill, the mark's own blue would have disappeared.
+- **Couldn't be resolved** keeps its ochre chip, half off the box's bottom-right corner. It stays ochre and is never filled blue.
+- **Not read** became a white hatch over the blue, with the same grey *Not read* chip. A grey hatch on #438DD5 can't be seen.
+- **Selection** stays the magenta outline, offset 3 px, which shows on every fill.
+- **Links inside a box** (*Its tables →*) can't be magenta on blue, so in Classic C4 they are white and underlined. That breaks "magenta only for links" the other way around. In practice only the ERD has links inside boxes, and it has no Classic look.
+- **Contrast.** White text measures about 10.4 : 1 on #08427B, 4.6 on #1168BD, **3.5 on #438DD5** and **2.8 on #999999**. Container names are bold at 13 px, so the container fill is under 4.5 : 1. On component fills (#85BBF0) I used dark ink (#0B2A4A, about 7 : 1) instead of white, which is 2.1 : 1. That is how C4's own tools draw components, but the brief says white text everywhere.
+- **The switch only covers C4 levels:** context, containers, components, deployment and dynamic. *What it stores*, the lifecycle and how data moves have no Classic look, so the switch is absent there.
+
+### 6. What the no-AI state leaves on each screen
+- **Overview:** the purpose quoted from the manifest, the structure sentence, the same diagram without its two groups, *What it does* as route verbs, and the trust sentence. The review is absent, and so is *What to notice*.
+- **Map:** every C4 level is still drawn, with *no description* in boxes the code doesn't describe, and every arrow label is still there (they are made by rule). Areas fall back to round 3's grouping. *What it stores* falls back to tables. The lifecycle stays, since it is proven. The dynamic diagram is replaced by a sentence saying why it isn't there.
+- **What it does:** the route-verb list replaces features. A feature's page becomes the route area's flows, with no slice picture. Scenarios are absent, and opened directly they say what still exists and where.
+- **How it's used:** screens keep their names and the routes they call, but lose what they are for. The API is grouped by OpenAPI tags instead of features. The command lines don't change.
+- **Review:** absent. Opened directly, it points to the Map, Every flow and Reference.
+- **Rail:** the features, scenarios and review points for a selected box are absent.
+- **Failed:** the same as no AI, plus one notice at the top of each page and the Map (*This try cost nothing*, and *Try again* where Update exists). **Partial read:** AI on, a notice, immich-mobile hatched as Not read, the coverage sentence limited to what was read, and the trust sentence names what wasn't read. For the script, a partial read can't happen: 21 lines are read or not.
+- **Website, signed out:** always the no-AI state. The AI step row is ignored there.
+
+### 7. What I had to guess
+Without the reference pages, all of this is mine:
+- **Immich content outside §16.2:** the descriptions of every box, person and outside system; the outside systems themselves (OAuth, email, Firebase Cloud Messaging); immich-cli as a seventh part (§16.2's thesis names a CLI client, but rounds 3–6 said six parts); the lines for three of the five feature cards, and what every card spans; five of the eight review points, with their citations; and every *What to notice*.
+- **Counts ("n")**: 6 entry points not in a feature; components per area (12, 18, 11, 9, 10, 8, 6, 10, 4, 3, plus 31 in Shared platform, for 122 in all); 214 calls to Shared platform from 10 areas; 9 concepts over 45 of the 68 tables; the tables per concept; 24 routes, 4 kinds of job and 4 tables for faces; 27 flows for faces; 23 job flows; 388 flows in all; 55 pages; 9 evidence sources.
+- **The upload scenario's steps against the flow.** §6.8 says "steps 1–13 of the upload's flow", but the app's flow (round 4) has 8 steps. I mapped steps 1–3 onto 1–4, 5–6 and 7–8. The job flows behind steps 4–6 are split 3, 6 and 2, to make §16.2's eleven.
+- **The asset lifecycle:** three states from `AssetStatus` (active, trashed, deleted). The transitions and their line numbers are guessed, and the 30-day trash is assumed.
+- **The deployment:** the images and ports come from `survey-test-subjects.md`; the volume layout is guessed.
+- **The 21-line script:** the repository has only `small-script` described as "one Python script, no manifest, calls an exchange-rate API". The file name (`convert.py`), the CSV columns, `api.exchangerate.host`, the default currency, every line number and the 493ef72 commit are mine.
+- **The AI failure:** Anthropic's API timing out three times.
+- **The partial read:** a 20-minute limit reached before immich-mobile's Dart.
+
+### 8. Files saved
+| File | Bytes |
+|---|---|
+| `App.dc.html` | 235,996 (was 200,065) |
+| `app-views-data.js` | 79,226 (new) |
+| `app-data.js` | 92,967 (unchanged) |
+| `App Notifications.dc.html` | 13,922 (unchanged) |
+| `docs/platform-surface.md` | 102,039 (revision 7, from `develop`) |
+| `App Findings.md`, `github.md` | updated |
+
+Every file is under 256 KB. `App.dc.html` has about 20 KB left; the next round's screens will need the split proposed at the start of this one (a child file for the Map).
+
+
+## Navigation explorations (3 Nov)
+Three separate files on shared sample content (`nav-data.js`); each lands on the Overview and keeps the same diagram, box panel, Download and ⌘K search/ask.
+- **Nav A - Index:** six short nouns in the side menu (Overview, Changes, Plan check · Diagrams, Behaviour · Reference); the question is the hover title. The menu narrows to icons on Diagrams; a diagram index separates *Structure · zoom in* from *Other diagrams* and *On the diagram* (scenario, look).
+- **Nav B - Map first:** the diagram is always there; a docked panel holds Overview · What it does · Changes · Plan, and hides to give the map the width. Over the canvas: *Diagram* (Structure · What it stores · How data moves · Where it runs), with *Zoom* only under Structure; scenario play and Look at the bottom.
+- **Nav C - Moments:** top tabs Understand · Changes · Plan check · Look up; Understand has Overview · Diagrams · Features · Scenarios · Every flow. The Overview opens with the moment banners (since you last looked, plan check). Diagrams has one bar: Zoom | Other diagrams | scenario, look.
+- Guessed for these: the changes and plan items, the sample flows and the "asked before" questions.
+
+## What it does, redesigned (after round 7)
+- Landing is now a visual hub: 17 feature tiles sized by what each owns, three scenario cards with their step tracks, four "ways in" tiles, and a bar of every flow.
+- A four-part section bar (Features · Scenarios · How it's used · Every flow) sits on every What it does page except the upload flow page.
+- Guessed: per-feature counts of pages, routes, jobs, tables and commands (they sum to 55 pages, 300 routes, 64 jobs, 18 commands); the admin/upload command split (14 + 4); the OAuth and delete-user step counts and the containers each scenario touches.

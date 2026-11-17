@@ -8,24 +8,30 @@ counts as done enough to build from. Kept here because standalone Claude Design 
 
 **Round 7 was drawn** from the spec's revision 7 (§16), with the prompt
 `../docs/design-round-7-prompt.md`, and the design was redrawn after it (7–16 Nov). That later design,
-`Nav F - Sections` on the canvas, is written down in `../docs/app-design.md`; §9.6's S3 builds from it.
-This copy is still round 6: the canvas's pages are not copied here yet.
+`Nav F - Sections`, is written down in `../docs/app-design.md` and is the spec's revision 8
+(`../archdoc/docs/platform-surface.md` §17); §9.6's S3 builds from it. **Since 17 Nov this copy holds
+it**, pulled from the canvas the project moved to on 7 Nov,
+`https://claude.ai/artifact/NegMAjEcWMkh7N7X6oRZJQ` (version `1794890919-86e8`).
 
 | File | What it is |
 |---|---|
-| `App.dc.html` | The app: template, state, the shell's behaviour, and a review bar to switch place, visitor, width, screen and the §4.8 states |
+| **`Nav F - Sections.dc.html`** | **The design to build** — the app after round 7: nine sections, C4 apart, the playhead and the highlight (`../docs/app-design.md`). Loads `nav-data.js` |
+| `nav-data.js` | Nav F's sample content — Immich, its features, scenarios, parts and changes |
+| `Nav A – E` (`.dc.html`) | The navigation explorations Nav F was chosen from — Index, Map first, Moments, Overview first, Story and map (`../docs/app-design-history.md`). Not to build |
+| `App.dc.html` | The app of rounds 3–7: template, state, the shell's behaviour, and a review bar to switch place, visitor, width, screen and the §4.8 states. Round 7 added its views. Still the design for everything Nav F does not redraw (`../docs/app-design.md` §8) |
+| `app-views-data.js` | Round 7's sample content for `App.dc.html`'s views — the thesis, features, scenarios, the C4 diagrams, the 21-line script |
 | `app-data.js` | All the sample content — Immich, the other repositories, the systems, the notices — split out of `App.dc.html` in round 6 |
-| `App Findings.md` | What each round (3–6) decided, broke, moved and guessed — read before building a screen |
+| `App Findings.md` | What each round (3–7) decided, broke, moved and guessed — read before building a screen |
 | `App Notifications.dc.html` | One change story in three places: the email, the pull-request comment, the agent's message |
 | `support.js` | Claude Design's runtime, which the pages load; it fetches React from a CDN |
 | `fonts/` | The three families. **Not from the project:** the same faces from the `@fontsource` packages the app bundles, named as `fonts.css` expects |
 
-The two `.dc.html` pages, `app-data.js` and `support.js` are byte for byte the project's (sizes
-checked against round 6's table). `App Findings.md` was copied from the tool's text.
+Every file but `fonts/` is byte for byte the canvas's (checked by SHA-256 on 17 Nov). Not copied: the
+canvas's own bookkeeping (`compat.json`, `github.md`).
 
-**To look at it:** serve this folder and open `App.dc.html` — for example
-`python3 -m http.server 8090 --directory design`, then `localhost:8090/App.dc.html`. It needs the
-internet once, for React.
+**To look at it:** serve this folder and open `Nav F - Sections.dc.html` (or `App.dc.html`) — for
+example `python3 -m http.server 8090 --directory design`, then
+`localhost:8090/Nav%20F%20-%20Sections.dc.html`. It needs the internet once, for React.
 
 **When the design changes,** pull again and commit: git shows exactly what changed. The older files
 in the project — `Surface …`, `Platform …`, the branding, the deck, the report covers — are not
