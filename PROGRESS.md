@@ -26,12 +26,14 @@ It is written down in `docs/app-design.md` (what it is, what changed), `docs/app
 (each screen) and `docs/app-design-history.md` (how it got here, what is parked or held).
 
 **Still to do for the design:** ~~take it into the app's spec as revision 8~~ — done 17 Nov,
-`../archdoc/docs/platform-surface.md` §17; settle the ten points of `docs/app-design.md` §10; ~~copy the
+`../archdoc/docs/platform-surface.md` §17; ~~settle the ten points of `docs/app-design.md` §10~~ —
+settled 17 Nov; ~~copy the
 canvas's page into `design/` beside the round-6 copy~~ — done 17 Nov: Nav F, the explorations
 and round 7's `App.dc.html` (`design/README.md`).
 
-**S3 of the first slice** was to build what round 7 drew; this design is the later one, so S3 would
-build from it. S1 and S2 do not depend on the design.
+**The build plan** is `docs/app-build-plan.md` (17 Nov): S3 builds from this design, in ten steps.
+The shell and the views on facts alone (S3.1–S3.8) come first, with S1 beside them; the views that
+explain (S3.9–S3.10) follow on S1's recorded answer; then S2 and S4.
 
 Pushed on 17 Nov, at the user's word: `develop` up to these documents.
 
@@ -72,7 +74,17 @@ Pushed on 2 Nov: this repository to `59c80b9`, the engine to `0a4d019`. Not push
 |---|---|---|---|
 | S1 | The interpretation, in the engine: a model in, the interpretation and its cost out | `archdoc` | `·` |
 | S2 | The Explaining phase, in the worker: the key, the lockdown, the cap, usage per run, a failed call that never fails the run | `archdoc-platform` | `·` |
-| S3 | The new views, in the shared app, through the hosted adapter | `archdoc` | `·` |
+| S3 | The new views, in the shared app, through the hosted adapter — ten steps, `docs/app-build-plan.md` §4 | `archdoc` | `·` |
+| S3.1 | The shell and the routes: nine entries, the link's shapes, old addresses kept | `archdoc` | `·` |
+| S3.2 | Today's screens in their new places | `archdoc` | `·` |
+| S3.3 | Copy link, Find a part, the keys, the highlight | `archdoc` | `·` |
+| S3.4 | C4 at its standard: title and key, deployment, Classic C4, two exporters | `archdoc` | `·` |
+| S3.5 | One part, three questions | `archdoc` | `·` |
+| S3.6 | The honesty map | `archdoc` | `·` |
+| S3.7 | Usage, four faces | `archdoc` | `·` |
+| S3.8 | Changes on the diagram; Home's return visit | `archdoc` | `·` |
+| S3.9 | Scenarios and the playhead; the dynamic diagram — on S1 | `archdoc` | `·` |
+| S3.10 | Features, the tour, the review — on S1 | `archdoc` | `·` |
 | S4 | Validation on a few public repositories, each paid run asked first | the Dev Container | `·` |
 
 ## Where this stands — 22 Oct 2026

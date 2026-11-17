@@ -29,7 +29,7 @@
 | §7 | What changed from `views-design.md`, the spec and the App design |
 | §8 | What is drawn, what is a placeholder, what is not drawn |
 | §9 | Sample content that was invented for the drawing |
-| §10 | Inconsistencies to settle before building |
+| §10 | The inconsistencies it left, settled on 17 Nov |
 | §11 | What each view rests on, as a first reading |
 
 ---
@@ -369,29 +369,26 @@ layout, so an arrow's words fit between two boxes.
 
 ---
 
-## 10. To settle before building
+## 10. Settled before building — 17 Nov
 
-1. **Nine entries against rule 15's seven.** "No menu holds more than seven entries at any level"
-   (`platform-surface.md` §1). The groups hold at most three each; the rule needs rewording or the
-   count an exception.
-2. **The plan strip on the return visit uses an ochre edge.** Ochre is only for *Couldn't be
-   resolved*. It needs another treatment.
-3. **Home's first visit is long.** Four parts and a closing block against the density budget's "one
-   question, one sentence, one picture". The tour strip is the mitigation; whether it is enough is
-   untested.
-4. **Three outcomes for "what breaks":** *Stops*, *Still works, with something late or missing*, *Not
-   affected*. The tags say *stops*, *degrades*, *not affected*. One wording is needed.
-5. **"What breaks" is worked out, not measured.** The view says so ("Worked out from what waits for an
-   answer and what is only queued"). By rule 24 it takes the weakest mark of what it rests on; the
-   design does not yet show a mark on it.
-6. **The Classic C4 switch's other half still says "archdoc"**, a product name, not a look (round 7's
-   finding, open).
-7. **Two tabs named "Command line"** in Usage, told apart by the tool's name beneath (round 7's
-   finding, kept).
-8. **A second word for a view:** the band says "an archdoc view". Whether that is the on-screen term
-   is not decided.
-9. **The link's shapes** (§6.2) are a proposal.
-10. **Where the Review's own page lives** now that Overview is Home.
+The ten inconsistencies this design left open, settled by the user on 17 Nov as recommended
+(`app-build-plan.md` §2):
+
+1. **Nine entries against rule 15's seven:** the rule is reworded — no group holds more than three
+   entries, and no menu more than four groups.
+2. **The plan strip's ochre edge:** a dark ink edge, like the band. Ochre stays for *Couldn't be
+   resolved*.
+3. **Home's first visit is long:** kept, with the tour strip; judged in S4 on real repositories.
+4. **"What breaks":** one set of words, *Stops* · *Degrades* · *Not affected*; the *Degrades* group's
+   heading says "still works, with something late or missing".
+5. **Its mark:** *Proven*, a rule over proven facts (rule 24), with its "Worked out from…" line, and a
+   line that whether a call always runs is not known.
+6. **The Classic C4 switch:** "archdoc's look" · "Classic C4".
+7. **Two "Command line" tabs:** kept, with the tool's name beneath.
+8. **"An archdoc view":** the on-screen term.
+9. **The link's shapes** (§6.2): the route scheme.
+10. **The Review's own page:** Home › What an architect would point out — no menu entry; reached from
+    the tour's part 4 and a box's panel.
 
 ---
 

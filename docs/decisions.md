@@ -451,3 +451,11 @@ can reach only this repository. The spec (`../archdoc/docs/platform-surface.md`)
 word where the two differ. **Done the same day:** revision 8 is §17 of the spec — the design only; the
 plan and §11 stay here, since the engine is public.
 → `docs/app-design.md`, `docs/app-design-screens.md`, `docs/app-design-history.md`; `../archdoc/docs/platform-surface.md` §17
+
+**2026-11-17 — The design's ten open points settled; the app is built facts first, beside S1**
+All ten of `docs/app-design.md` §10 as recommended ("i agree with all"): rule 15 counts three entries
+a group and four groups; the plan strip's edge is ink, not ochre; *Stops* · *Degrades* · *Not
+affected*, marked Proven; "archdoc's look" · "Classic C4"; "an archdoc view" on screen; the link's
+shapes are the routes; the Review's page under Home. Order: the shell and the facts-only views first,
+S1 in parallel, the views that explain on S1's recorded answer, then S2 and S4.
+→ `docs/app-build-plan.md`; `docs/app-design.md` §10; `docs/platform-plan.md` §9.6

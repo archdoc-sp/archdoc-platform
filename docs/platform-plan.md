@@ -1014,6 +1014,11 @@ have several ways of usage".
 
 S1 comes first. S2 and S3 can follow in either order once S1's output is fixed. S4 needs all three.
 
+**17 Nov: S3 is built from the design after round 7** (`docs/app-design.md`, `Nav F - Sections`), and
+its detail is `docs/app-build-plan.md`. The views that rest on facts alone (S3.1–S3.8 there) do not
+wait for S1 and are built first, beside it; the views that explain (S3.9–S3.10) wait for S1's output,
+built against a recorded answer before S2.
+
 **Open, to settle while building:**
 
 - **Which process holds the key.** Today one child process reads the clone, runs the engine and builds
@@ -1027,8 +1032,8 @@ S1 comes first. S2 and S3 can follow in either order once S1's output is fixed. 
   explanation. The design already limits this: a claim must cite facts, an uncited one is dropped, the
   app escapes what it shows, and the marks say what is interpreted. The security analysis looks at it
   again.
-- **The views' design.** The design copy (`design/`) does not draw these views yet. *2 Nov: the user
-  puts their design and naming first, before building* (`docs/views-design.md`, a draft).
+- ~~**The views' design.**~~ Drawn and settled: `docs/app-design.md` (16 Nov), its open points
+  settled 17 Nov; the build order is `docs/app-build-plan.md`.
 - **Names:** the public function's, and the result file's. `.archdoc/interpretations.json` is already
   explain's. Chosen in S1.
 
