@@ -448,5 +448,6 @@ what it is and what changed, each screen, and how it got here. `WORKSPACE.md` §
 screens to the engine's spec; they are written here instead because the session that drew the design
 can reach only this repository. The spec (`../archdoc/docs/platform-surface.md`) still says revision
 7; taking this design into it as revision 8 is to do, and until then these documents are the later
-word where the two differ.
-→ `docs/app-design.md`, `docs/app-design-screens.md`, `docs/app-design-history.md`
+word where the two differ. **Done the same day:** revision 8 is §17 of the spec — the design only; the
+plan and §11 stay here, since the engine is public.
+→ `docs/app-design.md`, `docs/app-design-screens.md`, `docs/app-design-history.md`; `../archdoc/docs/platform-surface.md` §17

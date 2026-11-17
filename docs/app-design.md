@@ -10,8 +10,9 @@
 >
 > **Where it stands against the other documents.** It was drawn after `views-design.md` (decided
 > 2 Nov) and after revision 7 of the app's spec (`../archdoc/docs/platform-surface.md` §16). Where they
-> differ, this is the later decision: §7 lists every difference. The spec has **not** been revised to
-> match; that is revision 8, still to write, and until then this file is the record.
+> differ, this is the later decision: §7 lists every difference. **The spec took it as revision 8 on
+> 17 Nov** (`../archdoc/docs/platform-surface.md` §17): the design, without the plan or the sample's
+> provenance. This file stays the full record — §9's sample content and §11 are only here.
 >
 > Decisions are logged in `decisions.md` (7–16 Nov). Each screen is specified in
 > `app-design-screens.md`. How the design got here, what was tried and rejected, and what is held for
