@@ -375,3 +375,78 @@ Overview and where each point applies; six menu entries, filled. How it's used c
 user; walkthroughs are a template plus marked AI text. C4 in archdoc's style with exports, and, the
 user's addition, a Classic C4 switch for C4's usual blue and grey when needed.
 → `docs/views-design.md` §6
+*Reversed in part, 11 Nov: the menu is nine entries, and the Classic C4 switch belongs to the C4
+diagrams only (below). The names* Feature *and* Scenario*, the marks and the walkthroughs stand.*
+
+**2026-11-07 — The round-7 design and three navigations judged: not intuitive**
+The user, on the App design and Nav A, B and C: "i didnt like any of them", but for A's side menu of
+single words with icons. The problem named: someone "will enter the platform and dont understand what
+he is seeing", and may "not even know what he is looking for". A guided first screen was allowed on
+one condition, that the side menu keeps every section one click away. The Claude Design project moved
+to an artifact the same day; design work continues there, from a cloud session that can read this
+repository.
+→ `docs/app-design-history.md` §1, §2
+
+**2026-11-11 — The product, read as an explanation: nine questions, the story as its spine**
+After the whole record was read again, agreed with the user: archdoc explains a codebase the way its
+architect would, at any size, and proves every sentence. C4 answers one of nine questions a reader
+has; the features cover all nine. AI-built code stays the design target though any project is served.
+Questions organise the app and a diagram is how an answer is drawn, so a new kind of view never needs
+a new menu entry: the user's condition that the tool stay "open for improvement". The style guide is
+kept; the UX is what changes.
+→ `docs/app-design.md` §1, §2
+
+**2026-11-11 — C4 kept pure, in a section of its own; archdoc's views say what they are**
+Nav E drew features, scenarios and changes over one Map. The user: "im just worried that we will lose
+the esence of c4", and the Classic C4 switch "is not useful here cause this are custom diagrams".
+Decided: Architecture holds the C4 diagrams and nothing is drawn over them; a feature's slice, a
+scenario playing and a change are archdoc's own views, on the same boxes, labelled as such, without
+the switch. A scenario exists in both: C4's dynamic diagram in Architecture, played in Scenarios, each
+linked to the other. Data sits apart, being neither.
+→ `docs/app-design.md` §4
+
+**2026-11-11 — Nine menu entries in four groups, single words**
+Reverses 2 Nov's six entries. Home; Architecture and Data; Features, Scenarios and Usage; Changes and
+Plan; Reference. Scenarios and Features each get a section, since "the features list can get long";
+Usage its own entry ("its own entry is ok"). Chosen over E's five entries, which put too much on one
+screen. Nine exceeds rule 15's seven and that rule is to be reworded.
+→ `docs/app-design.md` §3, §10
+
+**2026-11-11 — Home changes with the visit; a scenario is one story read three ways**
+A first visit is the story as a tour in four parts; a return visit opens on what changed since, with
+the plan's verdict in a line. This reverses revision 4's "no 'since you last looked'" on the Overview,
+for return visits, as the answer to a reader who "will use it a couple of times and then get bored".
+A scenario is played on the parts, read as a sequence, or read as steps, on one playhead: round 7 had
+drawn the sequence and the steps together, the same story twice.
+→ `docs/app-design.md` §5; `docs/app-design-screens.md` §2, §3, §9
+
+**2026-11-11 — Plan stays a checker**
+Asked whether Plan should track every plan made with an agent and show its progress. The user: "plan
+lets leave it as checker for now". One plan against the code, requirement by requirement, never a
+score. A tracker of plans over time is not ruled out, only not now.
+→ `docs/app-design-screens.md` §12
+
+**2026-11-14 — From Archify's ten types: three skipped, four parked; two views of our own drawn**
+Nav F accepted ("i love it"). Tree, class and waterfall diagrams are skipped. The job chain in lanes,
+lifecycles, data flow redone and the history timeline are kept for later, as are the plan on the
+diagram, a feature-by-part grid and a present mode. Chosen and drawn: one part with three questions
+(what it touches, what depends on it, what breaks without it, each with how it depends and its line),
+and the honesty map, the system drawn by what archdoc read and could not resolve.
+→ `docs/app-design.md` §5; `docs/app-design-screens.md` §6, §14; `docs/app-design-history.md` §3, §4, §6
+
+**2026-11-16 — Usage's four faces drawn; three small touches drawn; five ideas held**
+Usage is one layout for every face: what can be done at the left, the chosen entry and the parts it
+touches at the right. Drawn the same day: keys for the scenario's player, a link to the exact view and
+step, finding a part by name on any diagram. Held, the user's call ("really good ideas we might
+implement later"): evidence one click away, handing a task to the reader's agent, marks on what is
+unseen since it changed, every question landing on a view, correcting in place.
+→ `docs/app-design-screens.md` §10; `docs/app-design.md` §6; `docs/app-design-history.md` §5
+
+**2026-11-17 — The design is written here; the app's spec is not yet revised**
+The design exists only on the canvas and is not built, so it is recorded in three documents here:
+what it is and what changed, each screen, and how it got here. `WORKSPACE.md` §4 sends the app's
+screens to the engine's spec; they are written here instead because the session that drew the design
+can reach only this repository. The spec (`../archdoc/docs/platform-surface.md`) still says revision
+7; taking this design into it as revision 8 is to do, and until then these documents are the later
+word where the two differ.
+→ `docs/app-design.md`, `docs/app-design-screens.md`, `docs/app-design-history.md`

@@ -5,10 +5,10 @@ source for the three repositories**: the product's direction, the plan across al
 that span them, and everything confidential. Private and closed.
 
 **Phase:** steps 4–9 are built, and the app's redesign since; the licence and tag (step 3) and CI
-enforcing are open. The views are decided (`docs/views-design.md` §6; the spec's revision 7). **Next:
-round 7 in Claude Design** (`docs/design-round-7-prompt.md`, the user's to run), then the first slice
-of `docs/platform-plan.md` §9.6 — hosted public, in the Dev Container, facts only. Nothing is pushed
-until the user asks.
+enforcing are open. The views are decided (`docs/views-design.md`; the spec's revision 7). Round 7 was
+drawn from `docs/design-round-7-prompt.md`, and the app's design after it is on the canvas and **not
+built** (`docs/app-design.md`). **Next:** the first slice of `docs/platform-plan.md` §9.6 — hosted
+public with the interpretation, in the Dev Container, facts only. Nothing is pushed until the user asks.
 
 **Where work runs: the Dev Container** (`README.md`, "Working"). Postgres, storage, the worker and
 the pinned tools exist only inside it; from the Mac, run commands there —
@@ -40,7 +40,8 @@ The engine is `../archdoc`, the website `../archdoc-website` — always siblings
 | `docs/platform-plan.md` §8 | Phase B — accounts, the GitHub App, private repositories, webhooks, retention, the security analysis |
 | `docs/platform-plan.md` §9 | What we will build: the four offerings, and the first slice (§9.6) |
 | `docs/diagrams-proposal.md` §4.16–§4.20 | The interpretation: its pipeline, its cost, what was measured |
-| `docs/views-design.md` | The new views: their names, C4 at standard, where each lives in the app |
+| `docs/app-design.md` | The app's design as it stands: its nine sections, C4 apart from archdoc's own views, what changed from the spec, what is drawn. One screen: `docs/app-design-screens.md`, its section. Before proposing a view or a menu change: `docs/app-design-history.md` |
+| `docs/views-design.md` | The views' names and C4 at standard. Its menu and placement are superseded by `docs/app-design.md` §7 |
 | `docs/hosted-proposal.md` | Direction, business, pricing, positioning |
 | `docs/decisions.md` | Before revisiting anything that looks settled |
 | `docs/testing.md` | Writing or running tests |

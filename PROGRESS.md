@@ -6,9 +6,33 @@ because the plan spans all three.
 
 **Status key:** `·` not started · `~` in progress · `✓` done
 
-Last updated: 2026-11-06
+Last updated: 2026-11-17
 
 ---
+
+## Where this stands — 17 Nov 2026
+
+**The app's design after round 7 is drawn, and not built.** Round 7 and three navigations were judged
+"not intuitive" on 7 Nov. Between 7 and 16 Nov the design was redrawn on the canvas (the Claude Design
+project, now an artifact) as `Nav F - Sections`:
+
+- nine menu entries in four groups, single words;
+- C4 in a section of its own, nothing drawn over it, and archdoc's own views beside it;
+- a Home that is a tour on a first visit and what changed on a return;
+- a scenario read three ways on one playhead;
+- one part and three questions, the honesty map, and Usage's four faces.
+
+It is written down in `docs/app-design.md` (what it is, what changed), `docs/app-design-screens.md`
+(each screen) and `docs/app-design-history.md` (how it got here, what is parked or held).
+
+**Still to do for the design:** take it into the app's spec as revision 8
+(`../archdoc/docs/platform-surface.md`); settle the ten points of `docs/app-design.md` §10; copy the
+canvas's page into `design/` beside the round-6 copy.
+
+**S3 of the first slice** was to build what round 7 drew; this design is the later one, so S3 would
+build from it. S1 and S2 do not depend on the design.
+
+Pushed on 17 Nov, at the user's word: `develop` up to these documents.
 
 ## Where this stands — 2 Nov 2026
 

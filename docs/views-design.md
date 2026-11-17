@@ -1,5 +1,11 @@
 # The views that explain — design and naming
 
+> **Superseded in part, 11–16 Nov:** the design drawn after this changed where the views live. The
+> menu is nine entries, not six (§4, decision 5); C4 has a section of its own with nothing drawn over
+> it; the Classic C4 switch is on the C4 diagrams only (decision 6). The names, the marks, C4's
+> standard and decisions 1, 2, 3, 7 and 8 stand; decision 4 stands with Home in the Overview's place.
+> → `app-design.md` §7, `decisions.md` (11 Nov).
+>
 > **Decided 2026-11-02** (§6): all eight as suggested, and decision 6 with a Classic C4 switch. Started the same
 > day as a draft to think with. The user: "the engine and the generation is tested, not
 > fully tested but enough to give us the idea how it will work. now i think the better next step is the
@@ -170,6 +176,9 @@ tools.
 
 ## 4. Where they live
 
+> *Superseded 11 Nov: nine entries in four groups, and the placement of `app-design.md` §3 and §7.
+> The table below is what was decided on 2 Nov and what round 7 drew.*
+
 The app's menu today is Overview, What changed, Did it build what I asked?, Map, What it does and
 Reference (`platform-surface.md` §4.3). *Decided: no new menu entry.* The new views fill the
 entries that already ask their questions:
@@ -294,6 +303,9 @@ the wide synchronous upload. It is distinct from Surprises, which belong to one 
 
 ### Decision 5 — the menu
 
+*Reversed 11 Nov: nine entries in four groups. Scenarios, Features and Usage each have a section, and
+Architecture holds C4 alone. → `app-design.md` §3; `decisions.md`, 11 Nov.*
+
 - **A, six entries, filled — decided.**
   - Map holds C4 and the data. What it does holds Features, Scenarios, How it's used and every flow.
   - The questions stay; the answers improve.
@@ -306,6 +318,9 @@ the wide synchronous upload. It is distinct from Surprises, which belong to one 
 ### Decision 6 — how a C4 diagram looks
 
 The same Immich container diagram, drawn both ways on the page. Both meet C4's rules.
+
+*Narrowed 11 Nov: the switch is on the C4 diagrams in Architecture only. archdoc's own views (a
+feature, a scenario playing, a change) are not C4 and have no Classic look. → `app-design.md` §4.*
 
 - **A, archdoc's style, with Structurizr and PlantUML exports — decided, with a switch (below).**
   - The marks look the same on diagrams as in the app.

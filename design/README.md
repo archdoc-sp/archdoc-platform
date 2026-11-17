@@ -6,9 +6,10 @@ counts as done enough to build from. Kept here because standalone Claude Design 
 14 December 2026, and so that every session can read it without a design login or the tool's
 256 KB cap. Private, like everything about the product's direction.
 
-**Round 7 is next** (6 Nov): the views that explain, from the spec's revision 7 (§16); the prompt is
-`../docs/design-round-7-prompt.md`. Until it is copied here, this copy is round 6, and §9.6's S3
-builds from round 7.
+**Round 7 was drawn** from the spec's revision 7 (§16), with the prompt
+`../docs/design-round-7-prompt.md`, and the design was redrawn after it (7–16 Nov). That later design,
+`Nav F - Sections` on the canvas, is written down in `../docs/app-design.md`; §9.6's S3 builds from it.
+This copy is still round 6: the canvas's pages are not copied here yet.
 
 | File | What it is |
 |---|---|
