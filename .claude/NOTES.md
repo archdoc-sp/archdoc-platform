@@ -93,8 +93,11 @@ sit here indefinitely.
   parts; every question landing on a view, not a list; correcting AI-written text in place. Drawn in
   Nav F the same day: keys for the scenario player, a link to the exact view and step, finding a part
   by name on any diagram — 2026-11-16
-- [ ] A limit on what asking questions on a private project may cost archdoc, per organisation —
-  before private projects go online — 2026-11-18
+- [ ] Draw the AI allowance's states (platform-plan §8.6b): the month's spending in the organisation's
+  Settings, "used up" on explanations and questions, the per-person and per-question refusals — next
+  design round — 2026-11-18
+- [ ] Trust page: "Anthropic's API doesn't train on the data" — check against the provider's terms;
+  pending, nothing is published yet — 2026-11-18
 
 ---
 

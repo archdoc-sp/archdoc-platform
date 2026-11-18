@@ -567,3 +567,12 @@ public repositories; the trust page's fields are the record's real ones — `des
 asking questions on a private project may cost archdoc, per organisation.
 → `docs/accounts-design.md`; `design/` once the canvas is redrawn
 
+**2026-11-18 — What AI on private projects may cost archdoc: $3 an organisation a month**
+The user asked for an appropriate limit. A question costs about 1¢, an explanation about 1¢ for a large
+repository and only when its architecture changes. Set: $3 per organisation per calendar month,
+explanations and questions together; 50 questions per person per day; a question refused above 3¢;
+and $10 a day across the whole platform, after which the AI pauses everywhere. Reaching any of them
+stops only the AI: versions publish and read as before, remembered answers are still served, and the
+screens say when it comes back, as a date. Revisited with billing.
+→ `docs/platform-plan.md` §8.6b
+

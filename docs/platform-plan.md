@@ -783,6 +783,25 @@ list of fields that carry the repository's own words, for the trust page.
 Prebuilt binaries (GoReleaser), checksums and signed provenance wait for release tags, which wait
 for after the presentation; the Bitbucket Pipe needs an image of the engine either way.
 
+### 8.6b What AI on private projects may cost archdoc (decisions, 18 Nov)
+
+archdoc pays for the AI on private projects until there is a subscription. A question on Sonnet costs
+about 1¢ (at most 40 facts, an answer of a few hundred tokens; asked again, it is remembered and free);
+an explanation on Haiku about 1¢ for a large repository's first read, paid only when its architecture
+changes. The limits:
+
+| Limit | Value | When reached |
+|---|---|---|
+| Per organisation, a calendar month | **$3** of AI on its private projects — explanations and questions together | Explanations are skipped ("not explained: Acme Labs' AI for November is used up"); questions say when they come back, as a date; remembered answers are still served |
+| Per person, a day | **50 questions**, across their organisations | "You've asked 50 questions today; more tomorrow" |
+| Per question | refused when its estimate is above **3¢** | "This question would read too much; ask about one part" |
+| The whole platform, a day | **$10** | AI pauses everywhere until the next day; nothing else stops |
+
+Nothing else depends on them: a version is published, stored and read whatever the AI allowance.
+Spending is counted from what each request cost (the runs' `ai_cost`, and the same for questions),
+never from estimates. Admins and Owners see the month's spending in the organisation's Settings — to
+draw. Revisited with billing.
+
 ### 8.7 Data — what is kept, how long, and how it is protected
 
 | What | Kept | Then |

@@ -260,6 +260,8 @@ The full list is in `../design/App Findings.md`. These matter most:
 
 - SSO and billing: out by §8.1.
 - A subscription for the AI: later (decisions, 18 Nov).
+- The AI allowance (platform-plan §8.6b): the month's spending in Settings, and the "used up" and
+  refused states. To draw in the next round.
 - Rate limits, coalescing, the same commit twice, sealing: no screen needs them; the trust page names
   sealing.
 - The answer page of an asked question (`app-design.md` §8).
