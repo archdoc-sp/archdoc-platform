@@ -339,7 +339,7 @@ A new page, `Accounts.dc.html` with `accounts-data.js`, draws the twelve parts o
 
 ### 1. What §8 asked that didn't fit on a screen
 - **Deleting an organisation** was missing from the brief. After review it is drawn: the organisation's Settings, part 13 (see the review below).
-- **SSO, billing, AI on private projects.** These are out by §8.1 and drawn nowhere. The private Nav F keeps its ⌘K search and the "Written by AI" line, because the brief said "Nav F as it is". §8.1 still lists AI on private projects as out, so this stays open.
+- **SSO and billing.** These are out by §8.1 and drawn nowhere. AI on private projects is in: archdoc pays, and a subscription comes later (decisions, 18 Nov). So the private Nav F keeps its ⌘K search and the "Written by AI" line.
 - **The trust page.** The promise links to it, and the link toasts that the trust page isn't drawn in this round. The list of fields that carry the repository's own words (§8.5) lives there.
 - **Behaviour no screen shows:**
   - rate limits per project;
@@ -447,7 +447,7 @@ The user's answers to the six open points, and what changed.
 | `Accounts.dc.html` | 139,047 | new; Settings and delete for the organisation, ten refusals, Versions |
 | `accounts-data.js` | 45,191 | new |
 | `Nav F - Sections.dc.html` | 134,426 | Place row, signed-in bar, Private mark, deleted banner, No access; no line references when private |
-| `App Findings.md` | 51,643 | this section |
+| `App Findings.md` | 51,611 | this section |
 | `compat.json` (the canvas's page list) | 4,804 | Accounts after Nav F; report kept |
 
 Every file is under 256 KB.

@@ -486,3 +486,9 @@ The user's answers to the accounts round (`design/App Findings.md`, Accounts, "A
 - **"Versions"**, not "Publishes", is the noun.
 - Every refusal of §8.5 gets a screen. Those whose token proves nothing appear only in the CI log.
 → `docs/platform-plan.md` §8.4, §8.7
+
+**2026-11-18 — AI on private projects: in, and archdoc pays**
+The user's call: a private project's documentation gets the interpretation like a public one, and archdoc
+pays for it. A subscription plan comes later, with billing. §8.1 no longer lists AI on private projects
+as out; §9.5 Q4 is answered.
+→ `docs/platform-plan.md` §8.1, §9.5

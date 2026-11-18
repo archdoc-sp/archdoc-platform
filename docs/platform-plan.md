@@ -639,8 +639,7 @@ from CI proven by the provider's OIDC token; binding a repository to a project; 
 serving; the CI integrations, GitHub first; the audit log; retention and deletion; the security
 analysis.
 
-**Out:** reading private code on the platform (§9.1's contingency); billing; AI on private projects
-(§9.5 Q4); SSO, added later beside this sign-in, never instead of it; share links; project tokens
+**Out:** reading private code on the platform (§9.1's contingency); billing; SSO, added later beside this sign-in, never instead of it; share links; project tokens
 for CI without OIDC; publishing from a laptop; deployment online.
 
 ### 8.2 How a private repository gets documented
@@ -989,7 +988,8 @@ The four differ in where the code is read and who sees the result. Everything el
 3. **AI on the hosted public path:** every public repository under a daily budget; facts only; or a
    gallery first. *Leaning every repository under a budget:* about 5¢ for a large first read.
 4. **Who pays for the AI** on CI and hosted private: in the plan's price, or the customer's key held
-   as a secret. This is part of pricing (hosted-proposal question 8).
+   as a secret. This is part of pricing (hosted-proposal question 8). *Answered 18 Nov: archdoc pays.
+   Private projects get the interpretation like public ones; a subscription comes later, with billing.*
 5. **Code on the hosted path:** *leaning facts only on the platform.* The code variant stays local, by
    consent. *2 Nov: the first slice is facts only (§9.6); whether code is ever sent on the hosted
    path stays open.*
