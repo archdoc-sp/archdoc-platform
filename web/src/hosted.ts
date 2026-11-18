@@ -111,6 +111,16 @@ function repository(repo: HostedRepository): Source {
             : { ...body, version: newest },
         )
       }
+      // The explanation is the run's, kept beside its documentation rather than in its site.
+      if (p === '/api/interpretation' || p.startsWith('/api/interpretation?')) {
+        const v = Number(new URLSearchParams(p.split('?')[1] ?? '').get('version')) || latest
+        const res = await fetch(`/api/runs/${v}/interpretation`)
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}))
+          throw new Error(body.error ?? res.statusText)
+        }
+        return res
+      }
       const res = await fetch(at(p))
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))

@@ -138,6 +138,15 @@ Each line names the screen and its review chip in `Accounts`.
 - **Versions:** "Version 14 · current", each with its commit and build time. A publish that changes
   nothing makes no version, and the page says so.
 
+**B4b — The AI allowance** (review 16, and Nav F's Place row)
+- **The month's AI,** under the organisation's Settings, for Admins and Owners: what was spent against
+  $3, split into explanations and questions, per project, and when it starts again.
+- **A version not explained,** used up or paused, on Versions and in the documentation (Nav F's
+  without-AI state, with the reason).
+- **The ask's limits:** used up, a person's 50 a day, a question too large, the platform paused.
+- **Close to the limit:** one quiet line on Projects past $2.50, for Admins and Owners.
+- **A Guest's questions:** only their own (§2).
+
 **B5 — Setup** (review 5)
 - **Create a project:** name, provider, repository. The provider choice says **"GitLab (gitlab.com)"**,
   with "Self-managed GitLab isn't supported yet." under it. Bitbucket binds by UUID.
