@@ -459,3 +459,20 @@ affected*, marked Proven; "archdoc's look" · "Classic C4"; "an archdoc view" on
 shapes are the routes; the Review's page under Home. Order: the shell and the facts-only views first,
 S1 in parallel, the views that explain on S1's recorded answer, then S2 and S4.
 → `docs/app-build-plan.md`; `docs/app-design.md` §10; `docs/platform-plan.md` §9.6
+
+**2026-11-18 — Three offerings: local, hosted public, private by CI; cloning private code a contingency**
+The user's call, after weighing private repositories again (DeepWiki's way against CI): archdoc is offered
+as **local**, **hosted public** (a pasted link) and **hosted private through CI** — the engine runs in the
+customer's pipeline (GitHub, GitLab, Bitbucket) and sends only its model, proven by the provider's OIDC
+token; access by archdoc's own roles and invites. **Hosted private by cloning** stays listed only in case
+CI fails for a major reason, and is almost certainly dropped. Everything else is out: self-hosting, an
+`archdoc publish` from a laptop, Firebase. Answers §9.5 Q1. Open: Supabase or our own sign-in.
+→ `docs/platform-plan.md` §9.1, §9.5
+
+**2026-11-18 — Our own sign-in: GitHub, GitLab, Bitbucket and email links; archdoc's own roles**
+The user's call, after Firebase, Supabase and Clerk were weighed: sign-in is built here — the three
+providers for identity only, never a repository scope, and single-use email links for people invited
+without those accounts. No passwords, no provider token kept; sessions in Postgres. Who sees a private
+project is archdoc's own roles and invites, not the repository's permissions. Linking a second way in
+only from inside a session. SSO, if companies ask, is added beside it (WorkOS), never instead.
+→ `docs/platform-plan.md` §8 (rewritten for CI the same day; the cloning plan is §8 at `ad5f2f5`)

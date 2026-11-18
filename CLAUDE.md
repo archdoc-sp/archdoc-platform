@@ -37,7 +37,7 @@ The engine is `../archdoc`, the website `../archdoc-website` — always siblings
 | `docs/platform-plan.md` §2 | Anything crossing repositories — dependencies, versions, layout |
 | `docs/platform-plan.md` step N | Working on that step |
 | `docs/platform-plan.md` §7 | A need beyond the development environment — the website, D, E |
-| `docs/platform-plan.md` §8 | Phase B — accounts, the GitHub App, private repositories, webhooks, retention, the security analysis |
+| `docs/platform-plan.md` §8 | Phase B — sign-in, organisations and roles, private repositories published from CI (OIDC), retention, the security analysis |
 | `docs/platform-plan.md` §9 | What we will build: the four offerings, and the first slice (§9.6) |
 | `docs/diagrams-proposal.md` §4.16–§4.20 | The interpretation: its pipeline, its cost, what was measured |
 | `docs/app-design.md` | The app's design as it stands: its nine sections, C4 apart from archdoc's own views, what changed from the spec, what is drawn. One screen: `docs/app-design-screens.md`, its section. Before proposing a view or a menu change: `docs/app-design-history.md` |
