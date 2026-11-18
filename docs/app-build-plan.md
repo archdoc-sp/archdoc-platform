@@ -202,6 +202,38 @@ the Impact panel.
 each with its reason and line; the same model gives the same answer; selecting a box or finding one
 changes the subject and keeps the question; the database and the server read "Every feature".
 
+**As built:** *what it touches* and *what depends on it*, with the band, the diagram, the list and
+its citations, at `/architecture/part/<part>/<touches|depends>`, opened from a box's panel on Apps
+and services. Components and tables keep the old "What does this touch?" panel. **What breaks
+without it was not built**, because the facts do not have what it rests on (see S3.5b below).
+Tested: the reach and the sentence in `web/app/test/part.test.ts`, the addresses in
+`route.test.ts`, the view in a browser by `web/app/test/browser.mjs` (26 checks on Immich).
+
+### S3.5b — What breaks without it: the facts first (engine, then app)
+
+Found while building S3.5: the facts **do not** record whether a call waits for its answer or only
+queues work, at the level of Apps and services. On Immich:
+
+- the tables belong to immich-server (their parent), not to the database box;
+- a job is queued by name, and nothing ties the queue to redis;
+- the call to machine-learning has an address computed at run time (an unresolved call), so nothing
+  ties it to the machine-learning box. Its arrow comes from Compose, not from the call.
+
+Stops or Degrades drawn from that would be a guess marked Proven. So, in the engine:
+
+- which store holds an application's tables, and which backs its job queue, from the settings that
+  connect them (Compose environment, configuration files), cited;
+- a call to an address computed at run time tied to the box it reaches where the settings name it
+  (`IMMICH_MACHINE_LEARNING_URL`), cited at both ends, and left unresolved where they do not;
+- for each arrow between two boxes, whether the flows reach it while a request waits or only from
+  queued work, with the steps that prove it.
+
+Then the third tab, as `app-design-screens.md` §6 draws it, with *Stops* · *Degrades* · *Not
+affected*.
+
+**Done when:** on Immich, machine-learning down reads from recorded facts — each part's reason with
+its line — and a part whose dependency the facts cannot tell says so instead of guessing.
+
 ### S3.6 — The honesty map
 
 `app-design-screens.md` §14. Two tabs, an archdoc view each:
