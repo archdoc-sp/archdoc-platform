@@ -800,11 +800,11 @@ class Component extends DCLogic {
       q50: ['You’ve asked 50 questions today. More at 18:00.', 'That is your own daily limit, in every organisation. Search still works, and answers already given still open, free.'],
       paused: ['archdoc’s AI is paused for the rest of the day. It comes back at 18:00.', 'That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its questions for November aren’t spent. Search still works, and answers already given still open, free.']
     }[pl];
-    // Questions are the organisation's; a Guest sees only their own (decisions, 18 Nov). Dana's was asked by the team
-    // before her, as "What does it send outside?": she was answered from memory, free, as if it were the first time.
+    // Questions are the organisation's; a Guest sees only their own (decisions, 18 Nov). Dana asked, in the same words,
+    // a question the team had asked before (memory matches the words, case and spacing aside): she was answered from memory, free, as if it were the first time.
     const PEOPLE = { ana: ['Ana Ruiz', 'AR', 'ana@acme.dev', 'Owner'], ben: ['Ben Ortiz', 'BO', 'ben@acme.dev', 'Admin'], chen: ['Chen Li', 'CL', 'chen@acme.dev', 'Member'], dana: ['Dana Park', 'DP', 'dana.park@gmail.com', 'Guest'] };
     const me = PEOPLE[s.who] || PEOPLE.ana, guest = me[3] === 'Guest';
-    const MINE = guest ? [{ ...REM[1], q: 'Which parts send data outside?', when: 'Answered on 15 Nov' }] : REM;
+    const MINE = guest ? [{ ...REM[1], when: 'Answered on 15 Nov' }] : REM;
     const ans = s.ans != null ? MINE[s.ans] : null;
     const big = priv && !L && /\b(everything|whole|entire|all of|end to end)\b/i.test(s.q || '');
     const sr = o.sr || {};
