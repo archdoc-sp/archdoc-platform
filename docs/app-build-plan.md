@@ -183,6 +183,36 @@ petclinic draw a deployment diagram; the two new exports open in Structurizr and
 development-time oracle, as `docker compose config` is for Compose) and are byte-identical across runs
 (AC-7).
 
+**As built:**
+
+- **Title and key:** every figure the engine writes — the committed SVGs, `/api/svg` — opens with its
+  C4 type and scope ("Container diagram for immich"), its plain name, and a key of exactly the styles
+  it draws (`internal/render/figure.go`). The scene answer carries the same heading and key; the app
+  shows them above the diagram with *What it shows*. Tested in `go test ./internal/render/`, so CI
+  fails a figure without them.
+- **Where it runs:** a deployment view when the Compose file runs services (Immich 4, petclinic 2,
+  petclinic-microservices 11, eShopOnWeb 3): the Compose file as one deployment node, its services
+  inside, the outside systems they reach. Also drawn in arc42's deployment chapter; `generate` writes
+  `deployment.svg` and `.mmd`, inside the existing write set.
+- **The look:** *archdoc's look* · *Classic C4* (point 6), on the C4 tabs; in the address
+  (`look=classic`) and remembered per viewer; the key and the downloads follow it.
+- **Download:** SVG and PNG in the look on screen, Mermaid; Structurizr DSL and C4-PlantUML for the C4
+  views (`/api/export`). The published site holds them all.
+
+**Not done, and why:**
+
+- **Rule 23's other two lines.** A line on what each box does needs descriptions (the AI's, or a
+  README's); "never a bare *uses*" needs arrows labelled by rule from what they carry — a query, a
+  queued job — and the facts do not tie a query or a job to the store it reaches (the S3.5b gap).
+- **Opened in Structurizr and PlantUML.** Their tools were downloaded to the scratchpad, but running
+  them was refused by the session's permissions; the user decides. Until then the exports are checked
+  by structure — every relationship names a declared element, once; braces balance; the same each
+  time — on a fixture and on all twelve of Immich's.
+- **The look of the committed files.** The spec says archdoc's look is the default everywhere,
+  including the files on disk; they stay in C4's blues, as they always were, until the user decides.
+
+Tested: `c4text_test.go`, `deployment_test.go`, 3 more app tests, 18 more browser checks (108).
+
 ### S3.5 — One part, and three questions
 
 `app-design-screens.md` §6. An archdoc view on the *Apps and services* layout, with its band. Replaces
