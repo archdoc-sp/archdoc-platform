@@ -46,23 +46,17 @@ to your `~/.zshrc` and open a new terminal.
 
 ### Document a repository
 
-1. Go to any repository on your computer:
+1. Go to any repository on your computer, or any folder inside one:
    ```
    cd ~/code/my-project
    ```
-2. Let archdoc read it:
+2. Run archdoc:
    ```
-   archdoc generate .
+   archdoc
    ```
-   It takes seconds, works offline and costs nothing. It writes two things into the repository:
-   `docs/architecture/` (the documentation, as Markdown and diagrams) and `.archdoc/` (its record).
-   It never touches anything else.
-
-3. Open it in your browser:
-   ```
-   archdoc serve . --open
-   ```
-   Like Swagger, but for the whole architecture. The pages:
+   It reads the repository, which takes seconds, works offline and costs nothing, and opens it in
+   your browser. It writes only `.archdoc/`, its record, into the repository, and never touches
+   anything else. Like Swagger, but for the whole architecture. The pages:
    - **Overview:** what the system is, in a sentence and a picture.
    - **What changed:** between versions.
    - **What it does:** each feature, from its routes.
@@ -71,8 +65,16 @@ to your `~/.zshrc` and open a new terminal.
 
    Click any part to see what it touches. `Ctrl-C` in the terminal stops it.
 
-**After you change the code**, run `archdoc generate .` again. If the architecture did not change,
-nothing new is recorded; if it did, a new version appears in "What changed".
+3. Optional, to keep the documentation as Markdown in the repository: open **Documents** and
+   click **Write the documents**, or run `archdoc generate .`. It writes `docs/architecture/`. From
+   then on, every `archdoc` keeps those files current.
+
+**After you change the code**, run `archdoc` again. If the architecture did not change, nothing new
+is recorded; if it did, a new version appears in "What changed".
+
+**One archdoc per machine.** Running `archdoc` in a second project opens that project in the
+archdoc already running, so you don't get a second server or a port error. `archdoc restart` stops
+it and starts it again in the terminal you are in. Use it after setting `ANTHROPIC_API_KEY`.
 
 ### Ask questions from the terminal
 
@@ -88,22 +90,24 @@ nothing new is recorded; if it did, a new version appears in "What changed".
 ### Several repositories together
 
 If you keep related repositories in one folder (say `~/code/shop/` with `api/`, `web/`, `worker/`),
-document each one, then open the folder:
+run archdoc in that folder:
 
 ```
-archdoc serve ~/code/shop --open
+cd ~/code/shop
+archdoc
 ```
 
-You get a **System map**: how the repositories depend on each other, and how far behind each one is.
+It documents each one. Open the folder from the library to see the **System map**: how the
+repositories depend on each other, and how far behind each one is.
 
-### Home: everything you have documented
+### The library: everything you have documented
 
 ```
-archdoc home --open
+archdoc library
 ```
 
 Opens a page listing every repository and system you have documented on this machine, with what
-changed in each since you last looked.
+changed in each since you last looked. It's also the first link at the top of every project's page.
 
 ### Share it as a website
 
@@ -117,10 +121,12 @@ host, such as GitHub Pages. To preview it:
 
 ### Optional: AI features (these cost money)
 
-These need an Anthropic API key in your terminal (`export ANTHROPIC_API_KEY=...`). Each one says
+These need an Anthropic API key in your terminal (`export ANTHROPIC_API_KEY=...`). If archdoc is
+already running, run `archdoc restart` in that terminal so it picks up the key. Each one says
 what it will send and roughly what it costs, and asks before sending. It never sends your code:
 only names, paths and counts.
 
+- **Enrich with AI:** in the app's status menu; better names and descriptions for the parts.
 - **Ask:** a box in the app where you ask a question in plain words.
 - **Did it build what I asked?:** in the app; checks a plan or spec against the code.
 - `archdoc label .`: better descriptions for the services (about two cents).
@@ -328,8 +334,10 @@ in `docs/platform-plan.md` §8.
 
 | I want to… | Do |
 |---|---|
-| Document a repository | `archdoc generate .` |
-| Look at it in the browser | `archdoc serve . --open` |
+| Document a repository and look at it | `archdoc`, in its folder |
+| Keep the docs as Markdown in the repository | Documents › Write the documents, or `archdoc generate .` |
+| See everything I have documented | `archdoc library` |
+| Pick up a new API key | `archdoc restart` |
 | Know if the docs are current | `archdoc status .` |
 | Know what my change did | `archdoc diff . HEAD` |
 | Give my AI agent access | `claude mcp add archdoc -- archdoc mcp <path>` |
