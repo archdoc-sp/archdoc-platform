@@ -22,7 +22,7 @@
 | §2 | Who sees what |
 | §3 | The screens, by B-step |
 | §4 | The private documentation |
-| §5 | The ten refusals |
+| §5 | The eleven refusals |
 | §6 | What is a guess, to replace while building |
 | §7 | What is not drawn |
 
@@ -124,7 +124,7 @@ Each line names the screen and its review chip in `Accounts`.
     the switcher holds only the personal space.
 
 **B4 — The publish endpoint** (review 6)
-- **The ten refusals of §5**, each shown three ways:
+- **The eleven refusals of §5**, each shown three ways:
   - on the project's Versions page, as one plain sentence and "What to do";
   - in the CI log, exactly as printed;
   - in the email.
@@ -161,7 +161,9 @@ Each line names the screen and its review chip in `Accounts`.
 - **What it says:**
   - the promise;
   - what happens, in four steps;
-  - what the file holds, and never holds;
+  - what the record holds: the model, the documents and coverage report, the two answers about the
+    repository (rules.yaml, which sections exist), the commit and the remote. What it never holds:
+    whole files, function bodies, history, the raw extracted facts;
   - **every field that carries the repository's own words, with its limit** (§8.5);
   - who reads it, including the AI, through Anthropic's API, paid by archdoc;
   - how long each thing is kept (§8.7);
@@ -196,9 +198,11 @@ Each line names the screen and its review chip in `Accounts`.
   - the link carries the branch (`/@release`);
   - each branch has its own versions; Admins choose which publish in Project settings › Branches.
 
-## 5. The ten refusals
+## 5. The eleven refusals
 
-In §8.5's order of checks. Each has one plain sentence, what to do, and the CI log's lines.
+In §8.5's order of checks: size, the token, the project, the branch, then the engine's `ReadRecord`
+(the record's format, then strict decoding). Each has one plain sentence, what to do, and the CI log's
+lines. CI sends **the record** (`.archdoc/record.json`, decisions 18 Nov), not the model alone.
 
 | Refusal | Code | Where it shows |
 |---|---|---|
@@ -210,8 +214,9 @@ In §8.5's order of checks. Each has one plain sentence, what to do, and the CI 
 | A token used twice | 401 | page, email, log |
 | Another repository | 403 | page, email, log |
 | A branch that doesn't publish | 409 | page, email, log |
-| A model archdoc can't read | 422 | page, email, log |
-| An archdoc too old | 422 | page, email, log |
+| An archdoc too old: the record's format below the window | 422 | page, email, log |
+| An archdoc too new: a format the platform doesn't read yet | 422 | page, email, log |
+| A record archdoc can't read: an unknown field, a document archdoc doesn't write | 422 | page, email, log |
 
 **Log only:** a token that proves nothing can't be tied to a project, and anyone could send one. So it
 never reaches the project's page or anyone's email, and the page explains that it shows only in the
@@ -225,12 +230,13 @@ The full list is in `../design/App Findings.md`. These matter most:
   - The action's home and inputs, the pinned SHA, the GitLab component path, the Bitbucket pipe names.
   - They become real at B5–B7, from the engine's Action (`../archdoc/action.yml`).
 - **Limits.**
-  - 50 MB decompressed.
-  - The engine window: 0.5.0–0.6.x.
-  - Excerpts cut at 120 characters, 80 for dependencies.
+  - 25 MB decompressed, a record of 31 MB refused. §8.5 sets it from the largest records measured;
+    Immich's is 2.5 MB.
+  - The format window, 2 to 3, for `RecordFormat` and `MinRecordFormat`.
   - Tokens taken for 5 minutes.
-  - The field names on the trust page.
-  - These come from the engine's model version and its fragment bound (§8.5, §9.3).
+  - The field names on the trust page, which §8.5 lists as still to write.
+- **Known, not guessed:** every excerpt is at most 300 characters (`MaxExcerpt`, tested in the engine),
+  and the trust page says so.
 - **The HTTP codes and the CI log's wording.**
 - **Ids, addresses and the private URL** `archdoc.dev/acme-labs/immich`, with `/@branch`.
 - **The trust page's AI line:** that the provider doesn't train on the data. Check it against the

@@ -803,7 +803,7 @@ deleting the organisation deletes its key, and every copy, backups included, bec
 The cost: a private model is not JSONB Postgres can query into; the API opens it to serve it.
 Private sites go to a **private bucket**, served only through the API after `authorize`.
 
-**Export:** an Owner or an Admin downloads every version's model and site (decisions, 18 Nov).
+**Export:** an Owner or an Admin downloads every version's record and site (decisions, 18 Nov).
 
 **No line references on a private project** (decisions, 18 Nov): its documentation names files, never
 lines, since archdoc never has the code to open.

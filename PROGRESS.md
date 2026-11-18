@@ -10,6 +10,38 @@ Last updated: 2026-11-17
 
 ---
 
+## Where this stands — 18 Nov 2026
+
+**Phase B's screens are designed, and not built.** Private repositories now go through the customer's
+CI, which sends the record (`docs/platform-plan.md` §8, rewritten 18 Nov). The design round
+"Accounts and private projects" drew every screen around the documentation as the canvas's
+`Accounts` page:
+
+- sign-in and the signed-in bar;
+- account settings and email settings;
+- organisations, people, roles and invites;
+- a project's setup, versions and settings;
+- the eleven refusals of a publish;
+- the audit log, the emails and the trust page.
+
+Nav F gained the private places and the branch switcher. The user's answers, given the same day:
+- Owner pages;
+- Admins export;
+- "Versions";
+- no line references on a private project;
+- AI on private projects, paid by archdoc;
+- branch switching.
+
+It is written down in `docs/accounts-design.md`, screen by screen against B2–B9. What the round
+guessed is in `design/App Findings.md`; the decisions are logged on 18 Nov. Nav F's own record
+(`docs/app-design.md` §3.2, §6.6) has the switcher and the places.
+
+**Still to do for the design:** take the switcher and the places into the app's spec as revision 9
+(`../archdoc/docs/platform-surface.md`); replace the guesses of `docs/accounts-design.md` §6 as B4–B7
+are built.
+
+---
+
 ## Where this stands — 17 Nov 2026
 
 **The app's design after round 7 is drawn, and not built.** Round 7 and three navigations were judged

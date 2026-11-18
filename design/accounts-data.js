@@ -51,14 +51,14 @@
       '      - uses: cruzambrociogl/archdoc@' + SHA + '  # v0.6.0', '        with:', '          mode: publish', '          project: ' + pid] },
     GitLab: { file: '.gitlab-ci.yml', lines: [
       'include:', '  - component: gitlab.com/archdoc/ci/archdoc@1.0.0', '    inputs:', '      project: ' + pid, '      branch: ' + branch, '',
-      '# The component adds two jobs:', '#   archdoc-generate  reads the code and keeps model.json as an artifact', '#   archdoc-publish   asks GitLab for an id_token for archdoc, and sends the artifact'] },
+      '# The component adds two jobs:', '#   archdoc-generate  reads the code and keeps .archdoc/record.json as an artifact', '#   archdoc-publish   asks GitLab for an id_token for archdoc, and sends the artifact'] },
     Bitbucket: { file: 'bitbucket-pipelines.yml', lines: [
       'pipelines:', '  branches:', '    ' + branch + ':', '      - step:', '          name: archdoc generate', '          script:', '            - pipe: archdoc/generate:1.0.0',
-      '          artifacts:', '            - .archdoc/model.json', '      - step:', '          name: archdoc publish', '          oidc: true', '          clone:', '            enabled: false',
+      '          artifacts:', '            - .archdoc/record.json', '      - step:', '          name: archdoc publish', '          oidc: true', '          clone:', '            enabled: false',
       '          script:', '            - pipe: archdoc/publish:1.0.0', '              variables:', '                PROJECT: ' + pid] }
   }[prov]);
   A.jobs = prov => [
-    { n: '1', title: 'generate', s: 'Reads your code on your own runner, offline, and keeps one file with the run: the model. It has no way to send anything to us.' },
+    { n: '1', title: 'generate', s: 'Reads your code on your own runner, offline, and keeps one file with the run: the record. It has no way to send anything to us.' },
     { n: '2', title: 'publish', s: 'Takes only that file, gets a token from ' + prov + ' that says which repository it comes from, and sends it to archdoc.' }
   ];
 
@@ -66,14 +66,16 @@
   A.fails = {
     repo: { l: 'Another repository', s: 'The token came from acme-labs/immich-experiments, and this project is bound to acme-labs/immich.', todo: 'Publish from acme-labs/immich, or create a project for acme-labs/immich-experiments.', who: 'acme-labs/immich-experiments', branch: 'main', commit: 'a41f0c2',
       log: ['archdoc publish: refused (403)', '  The token is from github.com/acme-labs/immich-experiments.', '  Project prj_7Kq2mX9vB4c is bound to github.com/acme-labs/immich.', '  Publish from that repository, or create a project for this one.'] },
-    old: { l: 'An archdoc too old', s: 'The model was made by archdoc 0.3.1, and archdoc reads models from 0.5.0 on.', todo: 'Move the workflow’s archdoc to a newer commit, then run it again.', who: 'acme-labs/immich', branch: 'main', commit: 'c93b2e7',
-      log: ['archdoc publish: refused (422)', '  The model was written by archdoc 0.3.1.', '  This platform reads models from archdoc 0.5.0 to 0.6.x.', '  Update cruzambrociogl/archdoc in .github/workflows/archdoc.yml.'] },
-    large: { l: 'Too large', s: 'The model is 61 MB once unzipped, and the limit is 50 MB.', todo: 'Write to us with the run’s link. The limit is set from the largest models we’ve measured, and yours is larger.', who: 'acme-labs/immich', branch: 'main', commit: 'f02d8b5',
-      log: ['archdoc publish: refused (413)', '  The model is 61.2 MB uncompressed; the limit is 50 MB.', '  Nothing was stored.'] },
+    old: { l: 'An archdoc too old', s: 'The record was made by archdoc 0.3.1, in format 1, and this platform reads formats 2 and 3.', todo: 'Move the workflow’s archdoc to the commit Setup shows, then run it again.', who: 'acme-labs/immich', branch: 'main', commit: 'c93b2e7',
+      log: ['archdoc publish: refused (422)', '  The record is format 1, written by archdoc 0.3.1.', '  This platform reads record formats 2 to 3.', '  Update cruzambrociogl/archdoc in .github/workflows/archdoc.yml.'] },
+    large: { l: 'Too large', s: 'The record is 31 MB once unzipped, and the limit is 25 MB.', todo: 'Write to us with the run’s link. The limit is set from the largest records we’ve measured, and yours is larger.', who: 'acme-labs/immich', branch: 'main', commit: 'f02d8b5',
+      log: ['archdoc publish: refused (413)', '  The record is 31.4 MB uncompressed; the limit is 25 MB.', '  Nothing was stored.'] },
     branch: { l: 'A branch that doesn’t publish', s: 'The push was to feature/ocr-off, and this project publishes only main.', todo: 'Switch on feature/ocr-off in Project settings › Branches, or leave it: pushes to main still publish.', who: 'acme-labs/immich', branch: 'feature/ocr-off', commit: '7be4a90',
       log: ['archdoc publish: refused (409)', '  Branch feature/ocr-off does not publish to project prj_7Kq2mX9vB4c.', '  It publishes: main.', '  To add a branch: Project settings › Branches.'] },
-    invalid: { l: 'A model archdoc can’t read', s: 'The model has a field archdoc doesn’t know, components[3].note. archdoc reads only what its own engine writes, exactly.', todo: 'Don’t change the model between the two jobs. If nothing did, the workflow may not run the pinned archdoc: check the commit in .github/workflows/archdoc.yml.', who: 'acme-labs/immich', branch: 'main', commit: '3d8e1f6',
-      log: ['archdoc publish: refused (422)', '  The model could not be read: unknown field components[3].note.', '  The platform reads models exactly as archdoc writes them.', '  Nothing was stored.'] },
+    new: { l: 'An archdoc too new', s: 'The record was made by an archdoc newer than this platform, in format 4, and this platform reads formats 2 and 3.', todo: 'Pin the workflow to the commit Setup shows. archdoc updates the platform before a new format is released, so the workflow is running an archdoc that isn’t released yet.', who: 'acme-labs/immich', branch: 'main', commit: '5f0d2b8',
+      log: ['archdoc publish: refused (422)', '  The record is format 4; this platform reads record formats 2 to 3.', '  Pin cruzambrociogl/archdoc to the commit the project’s Setup shows.'] },
+    invalid: { l: 'A record archdoc can’t read', s: 'The record has a field archdoc doesn’t know, model.components[3].note. archdoc reads only what its own engine writes, exactly.', todo: 'Don’t change the record between the two jobs. If nothing did, the workflow may not run the pinned archdoc: check the commit in .github/workflows/archdoc.yml.', who: 'acme-labs/immich', branch: 'main', commit: '3d8e1f6',
+      log: ['archdoc publish: refused (422)', '  The record could not be read: unknown field model.components[3].note.', '  The platform reads records exactly as archdoc writes them.', '  Nothing was stored.'] },
     expired: { l: 'An expired token', s: 'The token from GitHub was 7 minutes old when it reached archdoc, and archdoc takes them for 5.', todo: 'Run the publish job again: it asks GitHub for a fresh token. If it keeps happening, write to us with the run’s link.', who: 'acme-labs/immich', branch: 'main', commit: 'b52c0e9',
       log: ['archdoc publish: refused (401)', '  The token expired 2 minutes before it arrived.', '  Run the publish job again for a fresh one.'] },
     seen: { l: 'A token used twice', s: 'This token already published once, at 10:58. Each token works once.', todo: 'Run the publish job again: a new run gets a new token. If nobody sent it twice, someone may have copied it from the run, so check who can read your CI’s logs.', who: 'acme-labs/immich', branch: 'main', commit: '9a7f4c1',
@@ -85,7 +87,7 @@
     signature: { l: 'A token GitHub didn’t sign', s: 'The token says it’s from GitHub, but GitHub’s keys don’t match its signature.', todo: 'Nothing to change in your workflow. Someone may be trying to publish as your repository: write to us with the run’s link.', who: 'acme-labs/immich', branch: 'main', commit: '—', logOnly: true,
       log: ['archdoc publish: refused (401)', '  The token’s signature does not match token.actions.githubusercontent.com.', '  Nothing was read.'] }
   };
-  A.failOrder = ['large', 'issuer', 'signature', 'audience', 'expired', 'seen', 'repo', 'branch', 'invalid', 'old'];
+  A.failOrder = ['large', 'issuer', 'signature', 'audience', 'expired', 'seen', 'repo', 'branch', 'old', 'new', 'invalid'];
   A.versions = [
     ['Today, 12:04', 'main', '9c3e7d1', '14', '14 s', 'current'],
     ['16 Oct', 'main', '51b0a2e', '13', '12 s', ''],
@@ -229,7 +231,7 @@
       f && f.logOnly ? p('This refusal never reaches this page or anyone’s email. The token didn’t prove it came from acme-labs/immich, so archdoc can’t tell it’s yours, and anyone could send one. Only the run that sent it shows why, like this:', { small: true }) : null,
       f && !f.logOnly ? { t: 'section', s: 'The last publish was refused, an hour ago' } : null,
       f ? { t: 'refused', when: 'Today, 11:02', who: f.who, branch: f.branch, commit: f.commit, title: f.l, s: f.s, todo: f.todo,
-        log: ['Run cruzambrociogl/archdoc@3f2a9c1 · publish', '##[group]Send the model', 'archdoc publish: model.json, 1.8 MB, gzipped to 214 KB', 'archdoc publish: project prj_7Kq2mX9vB4c, branch ' + f.branch + ', commit ' + f.commit].concat(f.log).concat(['##[endgroup]', '##[error]Process completed with exit code 1.']) } : null,
+        log: ['Run cruzambrociogl/archdoc@3f2a9c1 · publish', '##[group]Send the record', 'archdoc publish: record.json, 2.5 MB, gzipped to 236 KB', 'archdoc publish: project prj_7Kq2mX9vB4c, branch ' + f.branch + ', commit ' + f.commit].concat(f.log).concat(['##[endgroup]', '##[error]Process completed with exit code 1.']) } : null,
       f ? acts(btn('Open the run on GitHub', c.toastFn('Opens the run on GitHub, in a new tab'), 'secondary')) : null,
       rows('Every version', 'the latest four of ' + pr.versions, items),
       p('A publish that changes nothing in the architecture makes no new version: the one of 12 Oct, for example.', { small: true })
@@ -257,7 +259,7 @@
       del ? null : field(c, 'rename', 'Project name', { init: pr.name, hint: 'Its address changes with it.' }),
       del ? null : acts(btn('Rename', c.toastFn('Renamed'), 'secondary')),
       A.can(c.role, 'export') ? { t: 'section', s: 'Export' } : null,
-      A.can(c.role, 'export') ? rows('', '', [{ l: 'Every version', s: pr.versions + ' versions, each its model and its site, in one archive.', acts: [btn('Download', c.toastFn('Preparing the archive. It downloads when ready.'), 'secondary', 'down')] }]) : null,
+      A.can(c.role, 'export') ? rows('', '', [{ l: 'Every version', s: pr.versions + ' versions, each its record and its site, in one archive.', acts: [btn('Download', c.toastFn('Preparing the archive. It downloads when ready.'), 'secondary', 'down')] }]) : null,
       del ? null : { t: 'section', s: 'Delete' },
       del ? null : rows('', '', [{ l: 'Delete ' + pr.name, s: 'Its documentation turns read-only for 30 days, then it and every version are deleted. New publishes are refused at once.', acts: [btn('Delete…', c.dlg('delproj'), 'danger')] }])
     ].filter(Boolean) };
@@ -384,28 +386,32 @@
     p('Your code never leaves your CI. We receive one file that describes your architecture, with short excerpts it cites. Download it from any run and read exactly what we got.'),
     { t: 'section', s: 'What happens, step by step' },
     { t: 'steps', items: [
-      { n: '1', s: 'The generate job reads your code on your own runner, offline, and keeps one file with the run: model.json. It holds no credential that can send anything.' },
+      { n: '1', s: 'The generate job reads your code on your own runner, offline, and keeps one file with the run: .archdoc/record.json. It holds no credential that can send anything.' },
       { n: '2', s: 'The publish job checks out nothing. It takes that file, asks your CI for a token that says which repository and branch it comes from, and sends both to archdoc.' },
       { n: '3', s: 'archdoc checks the token, the project, the branch and the file, in that order. At the first that fails it refuses, and your CI log prints why.' },
       { n: '4', s: 'archdoc builds the documentation from the file with its own engine, and keeps it sealed with your organisation’s key.' }
     ] },
     { t: 'section', s: 'What the file holds' },
     rows('', '', [
+      { l: 'The model of your architecture', s: 'Its parts and how they connect, with the evidence for each.' },
+      { l: 'What archdoc wrote about it', s: 'The documents, the coverage report, the diagrams’ arrangement.' },
+      { l: 'Two answers about your repository', s: 'What your rules.yaml did, and which of your own sections exist: their names, never their contents.' },
+      { l: 'Where it came from', s: 'The commit and the remote.' },
       { l: 'Names', s: 'Services, routes, tables, packages and hosts, as your code writes them.' },
       { l: 'Paths and line numbers', s: 'Where each fact was found. The documentation shows the paths, never the lines.' },
-      { l: 'Short excerpts, as written', s: 'The few fields below. Each is cut at 120 characters, and a test in archdoc’s engine keeps it so.' },
-      { l: 'Never', s: 'Whole files, function bodies, your repository’s history.' }
+      { l: 'Short excerpts, as written', s: 'The few fields below. None is longer than 300 characters, and a test in archdoc’s engine keeps it so.' },
+      { l: 'Never', s: 'Whole files, function bodies, your repository’s history, the raw facts archdoc extracts.' }
     ]),
     rows('Fields that carry your repository’s own words', 'every one, with its limit', [
-      { l: 'A docstring’s first line', m: 'components[].summary · 120 characters' },
-      { l: 'An option’s value or expression', s: 'like { name: JobName.AssetDelete }', m: 'jobs[].options · 120 characters' },
-      { l: 'A manifest’s description', m: 'packages[].description · 120 characters' },
-      { l: 'Dependency names and versions', m: 'packages[].dependencies · 80 characters each' },
-      { l: 'Literal values', s: 'hosts, ports, queue names', m: 'config[].value · 120 characters' }
+      { l: 'A docstring’s first line', m: 'model.components[].summary · 300 characters' },
+      { l: 'An option’s value or expression', s: 'like { name: JobName.AssetDelete }', m: 'model.jobs[].options · 300 characters' },
+      { l: 'A manifest’s description', m: 'model.packages[].description · 300 characters' },
+      { l: 'Dependency names and versions', m: 'model.packages[].dependencies · 300 characters each' },
+      { l: 'Literal values', s: 'hosts, ports, queue names', m: 'model.config[].value · 300 characters' }
     ]),
     { t: 'section', s: 'Who reads it' },
     rows('', '', [
-      { l: 'archdoc’s engine', s: 'Builds the documentation from the file. One engine version builds every page of a version.' },
+      { l: 'archdoc’s engine', s: 'Builds the site from the file. One engine version builds every page of a version.' },
       { l: 'The AI that writes the explanations', s: 'Gets the facts and excerpts each page needs, through Anthropic’s API, which doesn’t train on them. archdoc pays for it.' },
       { l: 'The people you invite', s: 'As their role allows: an organisation’s Members read every project, a Guest one.' },
       { l: 'No one else', s: 'Without access, every address answers that the page doesn’t exist.' }

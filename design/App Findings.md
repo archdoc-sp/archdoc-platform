@@ -471,13 +471,29 @@ Guessed in this pass:
 - **Emails:** that a stale email is sent once, at 30 days; that "Stop for <project>" stops both kinds.
 - **"Check its setup →"** shows to every reader in the drawing. Built, it belongs to Admins and Owners only.
 
+### Aligned with the record (18 Nov)
+The user's `058ab1e` changed what CI sends from the model to **the record**, `.archdoc/record.json`. It is the model plus what a site needs beside it: the documents, the coverage report, two answers about the repository, the commit and the remote. It holds none of the code. The design follows it:
+- the workflow files keep `.archdoc/record.json`;
+- the CI log sends "record.json, 2.5 MB, gzipped to 236 KB" (Immich's measured size);
+- Export holds each version's record and site.
+- **Refusals, now eleven.**
+  - "An archdoc too old" speaks of the record's format (1, against 2 to 3).
+  - The new **"An archdoc too new"** covers format 4.
+  - "A model archdoc can't read" became "A record archdoc can't read".
+  - "Too large" now refuses 31 MB against a guessed 25 MB limit, since 50 MB and 61 MB were far above a 2.5 MB record.
+- **The trust page.**
+  - What the file holds lists the record's parts.
+  - "Never" adds the raw extracted facts.
+  - Every excerpt is bounded at **300 characters**, the engine's `MaxExcerpt`, which replaces the guessed 120 and 80.
+- **Superseded guesses from this round:** 50 MB and 61.2 MB; the window 0.5.0–0.6.x; 120 and 80 characters.
+
 ### 5. The files saved, with their sizes
 | File | Bytes | |
 |---|---|---|
-| `Accounts.dc.html` | 139,250 | new; organisation settings, ten refusals, Versions, email settings, the trust page |
-| `accounts-data.js` | 51,764 | new |
+| `Accounts.dc.html` | 139,250 | new; organisation settings, eleven refusals, Versions, email settings, the trust page; aligned with the record |
+| `accounts-data.js` | 52,938 | new |
 | `Nav F - Sections.dc.html` | 140,040 | Place row (public, private, not updated, deleted, no access), signed-in bar, Private mark, branch switcher; no line references when private |
-| `App Findings.md` | 53,889 | this section |
+| `App Findings.md` | 55,126 | this section |
 | `compat.json` (the canvas's page list) | 4,804 | Accounts after Nav F; report kept |
 
 Every file is under 256 KB.

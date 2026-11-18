@@ -32,7 +32,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ archdoc │ immich-app/immich  main · read 2 h ago   [ Search, or ask… ⌘K ]   Copy link  Share │
+│ archdoc │ immich-app/immich  [⎇ main ▾] read 2 h ago   [ Search, or ask… ⌘K ]  Copy link  Share │
 ├───────────────┬──────────────────────────────────────────────┬───────────────┤
 │ Home          │                                              │ a box's panel │
 │ HOW IT'S BUILT│                                              │ (opened by    │
@@ -58,6 +58,18 @@
 - **A screen is one of two kinds.** A *page* is a column of text, at most about 1,000 px wide, that
   scrolls. A *canvas* has a toolbar across its top, a dotted ground, and a diagram or a list under a
   heading; a box's panel can open at its right.
+- **The branch** is a switcher (since 18 Nov). Its menu, "Branches documented", lists each with
+  *default* on the default and when and at which commit it was read. The current one has a check
+  and the selection tint. Another branch adds a band under the bar: its name in a mono tag, "You're
+  reading release, as of 3 days ago · 51b0a2e. Every view shows this branch; the default is main.",
+  and *Back to main*. The menu's foot says how branches get documented: in a private project, "Admins
+  choose which publish in Project settings › Branches".
+- **In a private project** the bar is: wordmark │ "Acme Labs / immich" with a **Private** mark (a lock,
+  small capitals, an ink border) │ the branch │ search │ Copy link, then the avatar. The avatar's menu
+  has the name and email, *Acme Labs projects*, *Account settings*, *Sign out*. Banners sit between
+  the bar and the screen: *not updated* in ochre with *Check its setup →*, *deleted* in ochre, another
+  branch in the panel colour. With no access, the bar keeps only the wordmark and the avatar, and the
+  screen is the plain 404 (`app-design.md` §6.6).
 - **A canvas's toolbar** holds, left to right: a breadcrumb where the view has no menu entry; the
   view's tabs; then, at the right, Find a part, a link to the view's other form where it has one, the
   Classic C4 switch, and Download. Each appears only where it applies.

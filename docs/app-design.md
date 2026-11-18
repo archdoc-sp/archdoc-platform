@@ -1,7 +1,8 @@
 # The app's design after round 7 — sections, views and how they behave
 
 > **What this is:** the app's design as it stands on 16 Nov 2026, written down so that a session
-> without the canvas knows every UI and UX decision in it.
+> without the canvas knows every UI and UX decision in it. **Updated 18 Nov:** the branch switcher
+> (§3.2) and the places a project's documentation is read in (§6.6), from the accounts design.
 >
 > **A design, not code.** Nothing here is built. It is one page of the design canvas,
 > `Nav F - Sections`, at https://claude.ai/artifact/NegMAjEcWMkh7N7X6oRZJQ (the Claude Design project of
@@ -25,7 +26,7 @@
 | §3 | The navigation: nine entries, and the views that have none |
 | §4 | The two kinds of diagram: C4, kept pure, and archdoc's own views |
 | §5 | The two mechanisms everything reuses: the playhead and the highlight |
-| §6 | What is the same on every screen: search, the link, finding a part, the keys |
+| §6 | What is the same on every screen: search, the link, finding a part, the keys; each place (§6.6) |
 | §7 | What changed from `views-design.md`, the spec and the App design |
 | §8 | What is drawn, what is a placeholder, what is not drawn |
 | §9 | Sample content that was invented for the drawing |
@@ -136,6 +137,11 @@ the group labels become separators.
 
 The wordmark; the repository, its branch and when it was read; one box to **search or ask** (⌘K);
 **Copy link** (§6.2); **Share**.
+
+**The branch is a switcher** (decisions, 18 Nov), in every place. Its menu lists the branches
+documented, each with when and at which commit. Choosing one shows a band under the bar, "You're
+reading release, as of 3 days ago · 51b0a2e. Every view shows this branch", with *Back to main*. Each
+branch is documented on its own, with its own versions. A private project's bar differs (§6.6).
 
 The status pill, the breadcrumb switcher, the theme switch, ⋯ and the "you" slot of the App design
 are not redrawn here. They stay as the App design has them.
@@ -279,6 +285,26 @@ The scenario's player shows its keys. No key works while typing in a box.
 - **Motion:** the arrow of the current step moves along its length. With reduced motion it stays
   still; nothing else in the design moves.
 
+### 6.6 In each place: public, private, not updated, deleted, no access
+
+Added 18 Nov with the accounts design (`accounts-design.md` §4). The prototype's review bar has a
+**Place** row for them.
+
+- **Private, signed in.** The bar shows the organisation and the project ("Acme Labs / immich") and a
+  **Private** mark. Copy link stays; Share is absent, since private projects have no share links.
+  The avatar opens the account menu.
+- **No line references on a private project.** archdoc never has the code, so every `file:line`
+  shows its file only. The line under the summary reads "each sentence names the file it comes from".
+  AI-written text, search and asking all stay.
+- **Not updated.** A banner on every screen: "No update in 40 days. This is immich's main as of 9
+  Oct…", with *Check its setup →*.
+- **Deleted.** A banner on every screen: read-only until a date.
+- **No access.** The plain 404, word for word a page that doesn't exist. It shows no project name, no
+  Private mark and no search.
+
+The link keeps the branch: `/@release` after the project's address. Like the other shapes in §6.2,
+that is a proposal.
+
 ---
 
 ## 7. What changed
@@ -324,6 +350,7 @@ App design that this page does not redraw (§8).
 - The one-part view, three questions.
 - The honesty map, two tabs.
 - Search; the link; finding a part; the keys.
+- The branch switcher, and the five places of §6.6 (18 Nov).
 
 **A placeholder, carried over**
 
@@ -337,11 +364,14 @@ App design that this page does not redraw (§8).
 **Not drawn in this page; the App design still holds for them**
 
 Settings; the status pill and Update; Share's contents; the breadcrumb switcher; the system level and
-Home's cards; Generating; sign-in and accounts; notifications; the §4.8 states; the phone width; the
+Home's cards; Generating; notifications; the §4.8 states; the phone width; the
 dark theme; the state without AI, the failed AI step and the partial read; the 21-line script; *Not
 drawn* in About these docs; the Review's own page and its points in place; a feature's three bands and
 its coverage list; Compare and saved views; every flow's own page; component, table and document
 pages.
+
+**Drawn in another page:** sign-in, accounts, organisations, a project's setup and settings, and the
+trust page are in the `Accounts` page since 18 Nov (`accounts-design.md`).
 
 **Discussed and held or parked:** `app-design-history.md` §4 and §5.
 
