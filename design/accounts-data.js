@@ -1,0 +1,415 @@
+// Sample content and screens for Accounts.dc.html: signing in, organisations, people and roles, and private projects published from CI.
+// Each screen is a function of the page's context, returning its layout and a list of blocks the page knows how to draw.
+(function () {
+  const A = window.ACC = {};
+
+  // ---------- people, organisations, projects ----------
+  A.people = {
+    ana: { id: 'ana', name: 'Ana Ruiz', ini: 'AR', email: 'ana@acme.dev', role: 'Owner', ways: [['GitHub', 'ana-ruiz'], ['Email link', 'ana@acme.dev']], joined: 'created Acme Labs on 2 Oct' },
+    ben: { id: 'ben', name: 'Ben Ortiz', ini: 'BO', email: 'ben@acme.dev', role: 'Admin', ways: [['GitLab', 'bortiz'], ['Email link', 'ben@acme.dev']], joined: 'joined 3 Oct' },
+    chen: { id: 'chen', name: 'Chen Li', ini: 'CL', email: 'chen@acme.dev', role: 'Member', ways: [['GitHub', 'chenli']], joined: 'joined 20 Oct' },
+    dana: { id: 'dana', name: 'Dana Park', ini: 'DP', email: 'dana.park@gmail.com', role: 'Guest', guestOn: 'immich', ways: [['Email link', 'dana.park@gmail.com']], joined: 'joined 16 Nov', invitedAs: 'd.park@northwind.example' }
+  };
+  A.order = ['ana', 'ben', 'chen', 'dana'];
+  A.org = { name: 'Acme Labs', slug: 'acme-labs' };
+  A.projects = [
+    { id: 'immich', name: 'immich', prov: 'GitHub', repo: 'acme-labs/immich', repoId: '701458223', updated: 'Updated 2 hours ago', last: 'main · 9c3e7d1 · today, 12:04', versions: 14, pid: 'prj_7Kq2mX9vB4c', bound: '2 Oct' },
+    { id: 'billing', name: 'billing-api', prov: 'GitLab', repo: 'acme-labs/billing-api', repoId: '58210944', updated: 'Updated 3 days ago', last: 'main · e81c40b · 15 Nov, 17:40', versions: 31, pid: 'prj_9Pd4rT2kW8n', bound: '9 Oct' },
+    { id: 'mobile', name: 'mobile-app', prov: 'Bitbucket', repo: 'acme-labs/mobile-app', repoId: '{8c1f2e4a-6b3d-4f7e-9a2c-5d8e1b0f3a6c}', updated: 'Updated 40 days ago', last: 'main · 2d7f9a1 · 9 Oct, 11:02', stale: 'No update in 40 days', versions: 6, pid: 'prj_5Jv7nB3xQ6m', bound: '1 Oct' }
+  ];
+  A.newProject = { name: 'web-dashboard', pid: 'prj_3Hn8wQ5tZ1d', repo: { GitHub: 'acme-labs/web-dashboard', GitLab: 'acme-labs/web-dashboard', Bitbucket: 'acme-labs/web-dashboard' }, uuid: '{2b6e9d14-0c7a-4e3f-b851-7a9d2c4f6e10}', repoId: '812734551' };
+  A.pending = [
+    { email: 'eli@northwind.example', role: 'Guest', on: 'billing-api', by: 'Ana Ruiz', sent: '15 Nov', expires: 'expires 22 Nov' },
+    { email: 'farah@acme.dev', role: 'Member', on: '', by: 'Ben Ortiz', sent: '12 Nov', expires: 'expires tomorrow' }
+  ];
+  A.roles = {
+    Owner: 'Everything, deleting the organisation included. There is always at least one.',
+    Admin: 'Creates and deletes projects, invites and removes people, changes roles below Owner, changes project settings.',
+    Member: 'Reads every project of Acme Labs.',
+    Guest: 'Reads one project, and nothing else of Acme Labs. For a client or a manager.'
+  };
+  A.audit = [
+    ['18 Nov', '12:04', 'CI', 'GitHub Actions, for acme-labs/immich', 'published immich', 'main · 9c3e7d1', 'pub'],
+    ['18 Nov', '09:41', 'CI', 'GitHub Actions, for acme-labs/web-dashboard', 'bound web-dashboard to its repository', 'github.com/acme-labs/web-dashboard · id 812734551 · by its first publish', 'proj'],
+    ['17 Nov', '16:20', 'BO', 'Ben Ortiz', 'changed Chen Li’s role', 'Admin → Member', 'people'],
+    ['16 Nov', '10:02', 'DP', 'Dana Park', 'accepted an invite', 'Guest on immich · invited as d.park@northwind.example · signed in as dana.park@gmail.com, with an email link', 'people'],
+    ['15 Nov', '18:30', 'AR', 'Ana Ruiz', 'invited eli@northwind.example', 'Guest on billing-api', 'people'],
+    ['14 Nov', '11:15', 'AR', 'Ana Ruiz', 'invited d.park@northwind.example', 'Guest on immich', 'people'],
+    ['12 Nov', '09:05', 'BO', 'Ben Ortiz', 'invited farah@acme.dev', 'Member', 'people'],
+    ['11 Nov', '15:48', 'BO', 'Ben Ortiz', 'removed Gus Moreno', 'was a Member', 'people'],
+    ['3 Nov', '10:30', 'AR', 'Ana Ruiz', 'deleted old-site', 'read-only until 3 Dec, then gone', 'proj']
+  ];
+
+  // ---------- the setup: one workflow per provider ----------
+  const SHA = '3f2a9c1e8b7d4a6f0c5e2b9a1d7f3c6e8a4b2d0f';
+  A.workflow = (prov, pid, branch) => ({
+    GitHub: { file: '.github/workflows/archdoc.yml', lines: [
+      'name: archdoc', 'on:', '  push:', '    branches: [' + branch + ']', '  workflow_dispatch:', '', 'permissions: {}', '', 'jobs:',
+      '  generate:', '    runs-on: ubuntu-latest', '    permissions:', '      contents: read', '    steps:', '      - uses: actions/checkout@v4',
+      '      - uses: cruzambrociogl/archdoc@' + SHA + '  # v0.6.0', '        with:', '          mode: generate', '',
+      '  publish:', '    needs: generate', '    runs-on: ubuntu-latest', '    permissions:', '      id-token: write', '    steps:',
+      '      - uses: cruzambrociogl/archdoc@' + SHA + '  # v0.6.0', '        with:', '          mode: publish', '          project: ' + pid] },
+    GitLab: { file: '.gitlab-ci.yml', lines: [
+      'include:', '  - component: gitlab.com/archdoc/ci/archdoc@1.0.0', '    inputs:', '      project: ' + pid, '      branch: ' + branch, '',
+      '# The component adds two jobs:', '#   archdoc-generate  reads the code and keeps model.json as an artifact', '#   archdoc-publish   asks GitLab for an id_token for archdoc, and sends the artifact'] },
+    Bitbucket: { file: 'bitbucket-pipelines.yml', lines: [
+      'pipelines:', '  branches:', '    ' + branch + ':', '      - step:', '          name: archdoc generate', '          script:', '            - pipe: archdoc/generate:1.0.0',
+      '          artifacts:', '            - .archdoc/model.json', '      - step:', '          name: archdoc publish', '          oidc: true', '          clone:', '            enabled: false',
+      '          script:', '            - pipe: archdoc/publish:1.0.0', '              variables:', '                PROJECT: ' + pid] }
+  }[prov]);
+  A.jobs = prov => [
+    { n: '1', title: 'generate', s: 'Reads your code on your own runner, offline, and keeps one file with the run: the model. It has no way to send anything to us.' },
+    { n: '2', title: 'publish', s: 'Takes only that file, gets a token from ' + prov + ' that says which repository it comes from, and sends it to archdoc.' }
+  ];
+
+  // ---------- publishes, and the four refusals ----------
+  A.fails = {
+    repo: { l: 'Another repository', s: 'The token came from acme-labs/immich-experiments, and this project is bound to acme-labs/immich.', todo: 'Publish from acme-labs/immich, or create a project for acme-labs/immich-experiments.', who: 'acme-labs/immich-experiments', branch: 'main', commit: 'a41f0c2',
+      log: ['archdoc publish: refused (403)', '  The token is from github.com/acme-labs/immich-experiments.', '  Project prj_7Kq2mX9vB4c is bound to github.com/acme-labs/immich.', '  Publish from that repository, or create a project for this one.'] },
+    old: { l: 'An archdoc too old', s: 'The model was made by archdoc 0.3.1, and archdoc reads models from 0.5.0 on.', todo: 'Move the workflow’s archdoc to a newer commit, then run it again.', who: 'acme-labs/immich', branch: 'main', commit: 'c93b2e7',
+      log: ['archdoc publish: refused (422)', '  The model was written by archdoc 0.3.1.', '  This platform reads models from archdoc 0.5.0 to 0.6.x.', '  Update cruzambrociogl/archdoc in .github/workflows/archdoc.yml.'] },
+    large: { l: 'Too large', s: 'The model is 61 MB once unzipped, and the limit is 50 MB.', todo: 'Write to us with the run’s link. The limit is set from the largest models we’ve measured, and yours is larger.', who: 'acme-labs/immich', branch: 'main', commit: 'f02d8b5',
+      log: ['archdoc publish: refused (413)', '  The model is 61.2 MB uncompressed; the limit is 50 MB.', '  Nothing was stored.'] },
+    branch: { l: 'A branch that doesn’t publish', s: 'The push was to feature/ocr-off, and this project publishes only main.', todo: 'Switch on feature/ocr-off in Project settings › Branches, or leave it: pushes to main still publish.', who: 'acme-labs/immich', branch: 'feature/ocr-off', commit: '7be4a90',
+      log: ['archdoc publish: refused (409)', '  Branch feature/ocr-off does not publish to project prj_7Kq2mX9vB4c.', '  It publishes: main.', '  To add a branch: Project settings › Branches.'] }
+  };
+  A.publishes = [
+    ['Today, 12:04', 'main', '9c3e7d1', 'Published', '14 s'],
+    ['16 Oct', 'main', '51b0a2e', 'Published', '12 s'],
+    ['14 Oct', 'main', 'e4d19f3', 'Published', '13 s'],
+    ['12 Oct', 'main', 'b8d2a40', 'Same as before', '—']
+  ];
+
+  // ---------- small builders ----------
+  const q = s => ({ t: 'q', s }), h = (s, big) => ({ t: 'h', s, size: big ? '26px' : '22px' }), p = (s, o) => ({ t: 'p', s, ...(o || {}) });
+  const acts = (...items) => ({ t: 'acts', items: items.filter(Boolean) });
+  const btn = (l, go, kind, icon) => ({ l, go, kind: kind || 'primary', icon: icon || '' });
+  const notice = (title, lines, ac, o) => ({ t: 'notice', title, lines: lines || [], acts: ac || [], ...(o || {}) });
+  const rows = (head, sub, items, o) => ({ t: 'rows', head: head || '', sub: sub || '', items, ...(o || {}) });
+  const field = (c, k, label, o) => ({ t: 'field', k, label, value: c.F(k, (o && o.init) || ''), change: c.onF(k), ...(o || {}) });
+  const PROV = ['GitHub', 'GitLab', 'Bitbucket'];
+  const provBtns = (c, map) => ({ t: 'providers', items: PROV.map(pr => ({ l: 'Continue with ' + pr, mono: { GitHub: 'GH', GitLab: 'GL', Bitbucket: 'BB' }[pr], go: map[pr] })) });
+  const emailLink = (c, go) => [{ t: 'or' }, field(c, 'signEmail', 'Your email', { init: 'ana@acme.dev', type: 'email' }), acts(btn('Email me a sign-in link', go, 'secondary', 'mail'))];
+  A.mono = pr => ({ GitHub: 'GH', GitLab: 'GL', Bitbucket: 'BB', 'Email link': '@' }[pr] || '?');
+  const projBy = id => A.projects.find(x => x.id === id);
+
+  // what each role may do, as §8.4 says it
+  A.can = (role, what) => ({
+    manage: role === 'Owner' || role === 'Admin', invite: role === 'Owner' || role === 'Admin', create: role === 'Owner' || role === 'Admin',
+    audit: role === 'Owner' || role === 'Admin', people: role !== 'Guest', export: role === 'Owner', allProjects: role !== 'Guest'
+  })[what];
+
+  // ---------- screens ----------
+  const S = A.screens = {};
+
+  // 1 · sign in
+  S.signin = c => ({ kind: 'auth', blocks: [
+    q('Sign in'), h('Sign in to archdoc', true),
+    p('archdoc asks only who you are, never for your repositories. Your team’s CI sends us the documentation.'),
+    provBtns(c, { GitHub: c.go('projects', { who: 'ana' }), GitLab: c.go('exists'), Bitbucket: c.go('projects', { who: 'ana' }) }),
+    ...emailLink(c, c.go('check')),
+    p('No password, ever. Reading a public repository needs no account.', { small: true }),
+    { t: 'foot' }
+  ] });
+  S.check = c => ({ kind: 'auth', blocks: [
+    { t: 'icon', icon: 'mail' }, q('Check your email'), h('A sign-in link is on its way to ' + c.F('signEmail', 'ana@acme.dev'), true),
+    p('It works once, for fifteen minutes. Open it on this device or another.'),
+    acts(btn('Open the email', c.go('emails', { mailOpen: 'signin' }), 'secondary'), btn('Use another email', c.go('signin'), 'link')),
+    p('Nothing arrived? Check your spam folder. You can ask for a new link in a minute.', { small: true })
+  ] });
+  S.link = c => ({ kind: 'auth', blocks: [
+    q('Your sign-in link'), h('Sign in to archdoc', true),
+    acts(btn('Sign in as ana@acme.dev', c.go('projects', { who: 'ana', toast: 'Signed in as ana@acme.dev' }), 'primary', 'arrow')),
+    p('Not you, or didn’t ask? Close this page. Nothing happens until the button is pressed.', { small: true })
+  ] });
+  S.exists = c => ({ kind: 'auth', blocks: [
+    q('Sign in'), h('An account with ana@acme.dev already exists', true),
+    p('You signed in with GitLab, and its email matches an account that signs in another way. archdoc doesn’t join accounts on its own.'),
+    { t: 'steps', items: [{ n: '1', s: 'Sign in the way you usually do.' }, { n: '2', s: 'In Account settings, choose Add GitLab.' }] },
+    { t: 'providers', items: [{ l: 'Continue with GitHub', mono: 'GH', go: c.go('account', { who: 'ana' }) }, { l: 'Continue with Bitbucket', mono: 'BB', go: c.go('account', { who: 'ana' }) }] },
+    acts(btn('Email me a sign-in link', c.go('check'), 'secondary', 'mail')),
+    p('Nothing was created and nothing was linked.', { small: true })
+  ] });
+  S.expired = c => ({ kind: 'auth', blocks: [
+    q('Your sign-in link'), h('This link can’t be used any more', true),
+    p('Sign-in links work once, for fifteen minutes. This one was used, or its time ran out.'),
+    field(c, 'signEmail', 'Your email', { init: 'ana@acme.dev', type: 'email' }),
+    acts(btn('Email me a new link', c.go('check'), 'primary', 'mail'), btn('Other ways to sign in', c.go('signin'), 'link'))
+  ] });
+  S.refused = c => ({ kind: 'auth', blocks: [
+    q('Sign in'), h('GitHub didn’t sign you in', true),
+    p('Cancel was pressed on GitHub’s page, or GitHub couldn’t answer. Nothing was shared with archdoc.'),
+    acts(btn('Try GitHub again', c.go('projects', { who: 'ana' }), 'primary'), btn('Other ways to sign in', c.go('signin'), 'link'))
+  ] });
+
+  // 4 · the organisation's projects
+  const projCards = c => {
+    const list = A.can(c.role, 'allProjects') ? A.projects : A.projects.filter(x => x.name === c.me.guestOn);
+    return { t: 'cards', items: list.map(pr => {
+      const deleted = c.s.deleted && pr.id === 'immich';
+      const lines = deleted ? [{ icon: 'bang', s: 'Deleted · read-only until 18 Dec, then gone', strong: true }]
+        : [{ icon: 'dot', s: pr.updated + ' · ' + pr.last.split(' · ').slice(0, 2).join(' · ') }].concat(pr.stale ? [{ icon: 'bang', s: pr.stale + '. Its CI may have stopped running.', strong: true }] : [])
+          .concat(c.s.fail && pr.id === 'immich' ? [{ icon: 'bang', s: 'The last publish was refused, an hour ago', strong: true }] : []);
+      return { title: pr.name, tag: 'Private', mono: A.mono(pr.prov), sub: pr.prov + ' · ' + pr.repo, lines, open: c.docs(pr.id), hasManage: A.can(c.role, 'manage'), manage: c.go('publishes', { proj: pr.id }) };
+    }) };
+  };
+  S.projects = c => {
+    const n = A.can(c.role, 'allProjects') ? A.projects.length : 1;
+    const head = c.role === 'Guest' ? 'You’re a Guest of Acme Labs, on one project: immich.'
+      : 'Acme Labs documents ' + ['', 'one', 'two', 'three'][n] + ' private repositories. ' + (c.s.deleted ? 'immich is deleted and read-only.' : 'mobile-app hasn’t had an update in 40 days.');
+    return { kind: 'app', nav: 'projects', crumb: [], blocks: [
+      q('What does Acme Labs document?'), h(head),
+      A.can(c.role, 'create') ? acts(btn('Create a project', c.go('create'), 'primary', 'plus')) : null,
+      projCards(c),
+      c.role === 'Member' ? p('Admins and Owners create projects. You can read every one of Acme Labs.', { small: true }) : null
+    ].filter(Boolean) };
+  };
+  S.empty = c => {
+    const personal = c.s.org === 'personal', name = personal ? 'Your personal space' : 'Acme Labs';
+    return { kind: 'app', nav: 'projects', crumb: [], org: personal ? 'personal' : 'new', blocks: [
+      q('What does ' + (personal ? 'your personal space' : 'Acme Labs') + ' document?'), h(name + ' has no projects yet.'),
+      p('A project documents one private repository. Its CI runs archdoc and sends us the documentation; your code stays where it is.'),
+      A.can(personal ? 'Owner' : c.role, 'create') ? acts(btn('Create a project', c.go('create'), 'primary', 'plus')) : p('Ask an Admin of Acme Labs to create one.', { small: true }),
+      { t: 'steps', items: [{ n: '1', s: 'Name the project and its repository.' }, { n: '2', s: 'Add the workflow file archdoc writes for it.' }, { n: '3', s: 'Push. The first run publishes the documentation, and it opens here.' }] }
+    ] };
+  };
+
+  // 5 · create a project, then its setup
+  S.create = c => {
+    const pv = c.s.cprov || 'GitHub', np = A.newProject;
+    return { kind: 'app', nav: 'projects', crumb: [{ l: 'Projects', go: c.go('projects') }, { l: 'Create a project' }], blocks: [
+      q('Create a project'), h('Which repository should Acme Labs document?'),
+      field(c, 'pname', 'Name', { init: np.name, hint: 'How the project is called here. Lower case, no spaces.' }),
+      { t: 'choice', label: 'Where the repository is', items: PROV.map(x => ({ l: x, mono: A.mono(x), on: x === pv, go: () => c.set({ cprov: x }) })) },
+      field(c, 'prepo' + pv, pv === 'GitLab' ? 'Group and project' : pv === 'Bitbucket' ? 'Workspace and repository' : 'Owner and repository', { init: np.repo[pv], mono: true, hint: pv === 'GitLab' ? 'As in its address on gitlab.com, subgroups included.' : 'As in its address on ' + pv.toLowerCase() + (pv === 'Bitbucket' ? '.org.' : '.com.') }),
+      pv === 'Bitbucket' ? field(c, 'puuid', 'Repository UUID', { init: np.uuid, mono: true, hint: 'Bitbucket names the repository by this UUID when it publishes. It’s in Repository settings › Repository details.' }) : null,
+      p('Nothing is read yet. The first publish from this repository’s CI binds the project to it.', { small: true }),
+      acts(btn('Create the project', c.go('setup', { setupProv: pv, live: 'wait', waitFrom: c.tick }), 'primary'), btn('Cancel', c.go('projects'), 'link'))
+    ].filter(Boolean) };
+  };
+  S.setup = c => {
+    const np = A.newProject, pv = c.s.setupProv || 'GitHub', wf = A.workflow(pv, np.pid, 'main'), arrived = c.s.live === 'done';
+    return { kind: 'app', nav: 'projects', crumb: [{ l: 'Projects', go: c.go('projects') }, { l: np.name }, { l: 'Setup' }], blocks: [
+      q('How does web-dashboard get documented?'), h('Add this file to ' + np.repo[pv] + ', and push it to main.'),
+      p('Its first run publishes the documentation. This page shows it arriving.'),
+      arrived ? { t: 'arrived', title: 'The first publish arrived', lines: ['main · 4f1e2a9 · from ' + np.repo[pv] + ' · 12 seconds ago', 'web-dashboard is now bound to this repository. Renaming or moving it keeps the binding.'], go: c.docs('web'), l: 'Open the documentation' }
+        : { t: 'live', s: 'Waiting for the first publish…', sub: 'Since 12:14. Nothing to do here: this page changes when it arrives.' },
+      { t: 'tabs', items: PROV.map(x => ({ l: x, mono: A.mono(x), on: x === pv, go: () => c.set({ setupProv: x }) })) },
+      { t: 'code', file: wf.file, lines: wf.lines, copy: c.toastFn('Copied ' + wf.file) },
+      { t: 'two', head: 'What its two jobs do', items: A.jobs(pv) },
+      { t: 'promise', s: 'Your code never leaves your CI. We receive one file that describes your architecture, with short excerpts it cites. Download it from any run and read exactly what we got.', link: 'What the file holds, field by field' },
+      p('Project id ' + np.pid + '. It’s written into the file, and it isn’t a secret.', { small: true, mono: true })
+    ] };
+  };
+
+  // the project's own pages, for Admins and Owners: publishes, setup, settings
+  const projTabs = (c, on) => ({ t: 'tabs', items: [['publishes', 'Publishes'], ['psetup', 'Setup'], ['psettings', 'Settings']].map(([id, l]) => ({ l, on: id === on, go: c.go(id, { proj: c.s.proj || 'immich' }) })) });
+  const delBanner = c => c.s.deleted && (c.s.proj || 'immich') === 'immich' ? { title: 'immich was deleted by Ana Ruiz on 18 Nov.', s: 'Its documentation is read-only until 18 Dec, when it and its 14 versions are deleted. New publishes are refused.' } : null;
+  const projHead = (c, pr) => [q(pr.name + ' · private · ' + pr.prov), h(pr.updated + ', from ' + pr.repo + '.'), projTabs(c, c.screen)];
+  S.publishes = c => {
+    const pr = projBy(c.s.proj || 'immich'), f = c.s.fail ? A.fails[c.s.failKind || 'repo'] : null;
+    const items = A.publishes.map(x => ({ l: x[0], s: x[1] + ' · ' + x[2], m: x[3] === 'Same as before' ? 'the architecture didn’t change, so no new version' : 'built in ' + x[4], tag: x[3], tagKind: 'mu' }));
+    return { kind: 'app', nav: 'projects', banner: delBanner(c), crumb: [{ l: 'Projects', go: c.go('projects') }, { l: pr.name }, { l: 'Publishes' }], blocks: [
+      ...projHead(c, pr),
+      f ? { t: 'section', s: 'The last publish was refused, an hour ago' } : null,
+      f ? { t: 'refused', when: 'Today, 11:02', who: f.who, branch: f.branch, commit: f.commit, title: f.l, s: f.s, todo: f.todo,
+        log: ['Run cruzambrociogl/archdoc@3f2a9c1 · publish', '##[group]Send the model', 'archdoc publish: model.json, 1.8 MB, gzipped to 214 KB', 'archdoc publish: project prj_7Kq2mX9vB4c, branch ' + f.branch + ', commit ' + f.commit].concat(f.log).concat(['##[endgroup]', '##[error]Process completed with exit code 1.']) } : null,
+      f ? acts(btn('Open the run on GitHub', c.toastFn('Opens the run on GitHub, in a new tab'), 'secondary')) : null,
+      rows('Every publish', 'the latest four of 15', items),
+      p('A publish that changes nothing in the architecture makes no new version.', { small: true })
+    ].filter(Boolean) };
+  };
+  S.psetup = c => {
+    const pr = projBy(c.s.proj || 'immich'), wf = A.workflow(pr.prov, pr.pid, 'main');
+    return { kind: 'app', nav: 'projects', banner: delBanner(c), crumb: [{ l: 'Projects', go: c.go('projects') }, { l: pr.name }, { l: 'Setup' }], blocks: [
+      ...projHead(c, pr),
+      rows('', '', [{ l: 'Bound to', s: pr.prov.toLowerCase() + (pr.prov === 'Bitbucket' ? '.org/' : '.com/') + pr.repo, m: (pr.prov === 'Bitbucket' ? 'UUID ' : 'id ') + pr.repoId + ' · since ' + pr.bound + ', by its first publish' }]),
+      { t: 'code', file: wf.file, lines: wf.lines, copy: c.toastFn('Copied ' + wf.file) },
+      { t: 'two', head: 'What its two jobs do', items: A.jobs(pr.prov) }
+    ] };
+  };
+  S.psettings = c => {
+    const pr = projBy(c.s.proj || 'immich'), del = !!delBanner(c), other = !!c.s.otherBranches;
+    return { kind: 'app', nav: 'projects', banner: delBanner(c), crumb: [{ l: 'Projects', go: c.go('projects') }, { l: pr.name }, { l: 'Settings' }], blocks: [
+      ...projHead(c, pr),
+      del ? p('Nothing here can change while immich is deleted. Its versions can still be exported until 18 Dec.') : null,
+      del ? null : { t: 'section', s: 'Branches that publish' },
+      del ? null : rows('', '', [{ l: 'main', s: 'The default branch. It always publishes.', tag: 'default', tagKind: 'mu' }]),
+      del ? null : { t: 'switch', l: 'Publish other branches too', s: 'Each is documented on its own, with its own history. Pull requests never publish.', on: other, go: () => c.set({ otherBranches: !other }) },
+      del || !other ? null : field(c, 'branches', 'Branches, separated by commas', { init: 'release, staging', mono: true }),
+      del ? null : { t: 'section', s: 'Name' },
+      del ? null : field(c, 'rename', 'Project name', { init: pr.name, hint: 'Its address changes with it.' }),
+      del ? null : acts(btn('Rename', c.toastFn('Renamed'), 'secondary')),
+      A.can(c.role, 'export') ? { t: 'section', s: 'Export' } : null,
+      A.can(c.role, 'export') ? rows('', '', [{ l: 'Every version', s: pr.versions + ' versions, each its model and its site, in one archive.', acts: [btn('Download', c.toastFn('Preparing the archive. It downloads when ready.'), 'secondary', 'down')] }]) : null,
+      del ? null : { t: 'section', s: 'Delete' },
+      del ? null : rows('', '', [{ l: 'Delete ' + pr.name, s: 'Its documentation turns read-only for 30 days, then it and every version are deleted. New publishes are refused at once.', acts: [btn('Delete…', c.dlg('delproj'), 'danger')] }])
+    ].filter(Boolean) };
+  };
+
+  // 7 · people
+  S.people = c => {
+    const mg = A.can(c.role, 'manage'), me = c.me.id, iOwner = c.role === 'Owner';
+    const roleActs = id => {
+      const x = A.people[id];
+      if (!mg || id === me || x.role === 'Owner') return [];
+      return [btn('Change role', c.dlg('role', { target: id }), 'link'), btn('Remove', c.dlg('remove', { target: id }), 'link')];
+    };
+    const mrow = id => { const x = A.people[id]; return { av: x.ini, l: x.name + (id === me ? ' · you' : ''), s: x.email + ' · ' + x.ways[0][0], m: x.joined, tag: x.role, tagKind: 'ink', acts: roleActs(id) }; };
+    const members = ['ana', 'ben', 'chen'].map(mrow);
+    const g = A.people.dana, guests = [{ av: g.ini, l: g.name + (me === 'dana' ? ' · you' : ''), s: g.email + ' · ' + g.ways[0][0], m: g.joined + ' · invited as ' + g.invitedAs, tag: 'Guest on immich', tagKind: 'ink', acts: mg ? [btn('Change project', c.toastFn('Opens the same dialog as Change role'), 'link'), btn('Remove', c.dlg('remove', { target: 'dana' }), 'link')] : [] }];
+    const pend = A.pending.map(x => ({ av: '@', l: x.email, s: (x.role === 'Guest' ? 'Guest on ' + x.on : x.role) + ' · invited by ' + x.by + ', ' + x.sent, m: x.expires, tag: 'pending', tagKind: 'mu', acts: [btn('Resend', c.toastFn('Sent again to ' + x.email + '. The old link no longer works.'), 'link'), btn('Revoke', c.toastFn('Revoked. The link no longer works.'), 'link')] }));
+    const last = iOwner ? notice('You’re the only Owner of Acme Labs', ['An organisation always has an Owner, so you can’t leave it or stop being its Owner. Hand ownership over first.'], [btn('Hand ownership over', c.dlg('handover'), 'secondary')], { quiet: true }) : null;
+    return { kind: 'app', nav: 'people', crumb: [], blocks: [
+      q('Who can read Acme Labs’s documentation?'),
+      h('Three members read every project. One guest reads immich' + (mg ? ', and two invites are waiting.' : '.')),
+      mg ? acts(btn('Invite someone', c.dlg('invite'), 'primary', 'plus')) : p('Admins and Owners manage people. You can see who is here.', { small: true }),
+      rows('Members', 'every project', members),
+      rows('Guests', 'one project each', guests),
+      mg ? rows('Invites waiting', 'they work once, for seven days', pend) : null,
+      last,
+      { t: 'legend', items: Object.keys(A.roles).map(r => ({ l: r, s: A.roles[r] })) },
+      iOwner ? null : acts(btn('Leave Acme Labs', c.toastFn('You’d lose access on your next request. Confirmed in a dialog.'), 'secondary'))
+    ].filter(Boolean) };
+  };
+
+  // 8 · accepting an invite
+  S.accept = c => ({ kind: 'auth', blocks: [
+    q('An invite'), h('Ana Ruiz invited you to Acme Labs as a Guest on immich', true),
+    p('As a Guest you can read immich’s documentation, and nothing else of Acme Labs.'),
+    p('Sign in to accept. Any way works, and the account can use another email than d.park@northwind.example.'),
+    provBtns(c, { GitHub: c.go('joined', { who: 'dana' }), GitLab: c.go('joined', { who: 'dana' }), Bitbucket: c.go('joined', { who: 'dana' }) }),
+    ...emailLink(c, c.go('joined', { who: 'dana' })),
+    p('This invite works once, until 21 Nov.', { small: true })
+  ] });
+  // A private project's documentation is Nav F, unchanged but for its bar. Here, its first screen under that bar.
+  S.joined = c => {
+    const id = c.s.proj || 'immich', web = id === 'web', name = web ? A.newProject.name : projBy(id).name;
+    return { kind: 'docs', docName: name, banner: id === 'immich' ? delBanner(c) : null, blocks: [
+      { t: 'tourstrip' },
+      q('1 · What is it?'),
+      h(id === 'immich' && window.NAV ? window.NAV.data.thesis : web ? 'web-dashboard’s first version: read from main · 4f1e2a9, sent by its CI 12 seconds ago.' : name + '’s documentation, read from its last publish: ' + projBy(id).last + '.', false),
+      { t: 'aimark' },
+      p('The rest is Nav F as it is: the same nine entries, the same views. Only the bar above changes when you’re signed in, and the Private mark beside the name.', { small: true }),
+      acts({ l: 'Open the full documentation, in Nav F', href: 'Nav F - Sections.dc.html', go: c.navf(id), kind: 'secondary', icon: 'arrow' })
+    ] };
+  };
+  S.inviteGone = c => {
+    const rev = c.s.gone === 'revoked';
+    return { kind: 'auth', blocks: [
+      q('An invite'), h(rev ? 'This invite was withdrawn' : 'This invite has expired', true),
+      p(rev ? 'Ana Ruiz withdrew it on 17 Nov.' : 'Invites work once, for seven days. This one ended on 12 Nov.'),
+      p('Ask Ana Ruiz for a new one. If you already belong to Acme Labs, sign in as usual.'),
+      acts(btn('Sign in', c.go('signin'), 'secondary'))
+    ] };
+  };
+
+  // 3 · account settings
+  S.account = c => {
+    const me = c.me, extra = c.s.added || [], ways = me.ways.concat(extra.map(x => [x, x === 'GitLab' ? 'ana-ruiz' : 'aruiz'])), only = ways.length === 1;
+    const wayRows = ways.map(w => ({ av: A.mono(w[0]), l: w[0], s: w[1], m: w[0] === 'Email link' ? 'a link to this address signs you in' : 'linked ' + (extra.includes(w[0]) ? 'just now' : '2 Oct'), acts: only ? [] : [btn('Remove', c.dlg('rmway', { way: w[0] }), 'link')] }));
+    const missing = PROV.filter(x => !ways.some(w => w[0] === x));
+    return { kind: 'app', nav: null, crumb: [{ l: 'Account settings' }], account: true, blocks: [
+      q('How do you sign in to archdoc?'), h('Signed in as ' + me.name + ', with ' + ways.length + (ways.length === 1 ? ' way in.' : ' ways in.')),
+      { t: 'section', s: 'Profile' },
+      { t: 'profile', av: me.ini, name: me.name, email: me.email, s: 'Your name and picture come from ' + me.ways[0][0] + ' when you sign in with it.' },
+      { t: 'section', s: 'Ways to sign in' },
+      rows('', '', wayRows),
+      only ? p('Your only way in. Add another before you can remove it.', { small: true }) : null,
+      missing.length ? acts(...missing.map(x => btn('Add ' + x, () => c.set({ added: extra.concat([x]), toast: x + ' is now a way into this account.' }), 'secondary', 'plus'))) : null,
+      { t: 'section', s: 'Sessions' },
+      rows('', '', [{ l: 'Sign out everywhere', s: 'Ends every session of this account, this one included. Signed in on 3 devices.', acts: [btn('Sign out everywhere', c.dlg('signoutall'), 'secondary')] }]),
+      { t: 'section', s: 'Delete my account' },
+      rows('', '', [{ l: 'Delete my account', s: 'Your sessions, ways in and memberships go at once. The organisations stay with their other people.', acts: [btn('Delete…', c.dlg('delacct'), 'danger')] }])
+    ].filter(Boolean) };
+  };
+
+  // 10 · the audit log
+  S.audit = c => {
+    const kinds = [['all', 'Everything'], ['people', 'People'], ['proj', 'Projects'], ['pub', 'Publishes']], k = c.s.auditKind || 'all';
+    return { kind: 'app', nav: 'audit', crumb: [], blocks: [
+      q('Who changed what in Acme Labs?'), h('Every invite, removal, role change, binding, publish and deletion, newest first.'),
+      { t: 'tabs', small: true, items: kinds.map(([id, l]) => ({ l, on: id === k, go: () => c.set({ auditKind: id }) })) },
+      { t: 'audit', items: A.audit.filter(x => k === 'all' || x[6] === k).map(x => ({ d: x[0], t: x[1], av: x[2], who: x[3], what: x[4], m: x[5], ci: x[2] === 'CI' })) },
+      p('Kept for 12 months. Admins and Owners read it.', { small: true })
+    ] };
+  };
+
+  // 12 · three emails
+  S.emails = c => ({ kind: 'mail', blocks: [
+    { t: 'mail', label: 'An invite', from: 'archdoc', when: '14 Nov, 11:15', to: 'd.park@northwind.example', subject: 'Ana Ruiz invited you to Acme Labs on archdoc',
+      q: 'An invite', h: 'Ana Ruiz invited you to read immich’s documentation, as a Guest of Acme Labs.', ps: ['immich is a private project: its architecture, drawn from the code and every part cited.', 'Sign in any way to accept: GitHub, GitLab, Bitbucket, or a link sent to this address.'], btn: 'Accept the invite', btnGo: c.go('accept'),
+      small: ['This invite works once, until 21 Nov. If you didn’t expect it, ignore it: nothing happens.', 'Sent by archdoc for Acme Labs, at Ana Ruiz’s request.'] },
+    { t: 'mail', label: 'A sign-in link', from: 'archdoc', when: 'Today, 12:10', to: 'ana@acme.dev', subject: 'Your sign-in link for archdoc',
+      q: 'Sign in', h: 'Here is the link you asked for.', ps: ['It opens a page with one button. Press it to sign in.'], btn: 'Sign in to archdoc', btnGo: c.go('link'),
+      small: ['The link works once, for fifteen minutes.', 'Didn’t ask for it? Ignore this email: nothing changes, and no one is signed in.'] },
+    { t: 'mail', label: 'A failed publish', from: 'archdoc', when: 'Today, 11:03', to: 'ben@acme.dev', subject: 'immich: a publish was refused',
+      q: 'A publish was refused', h: A.fails[c.s.failKind || 'repo'].s, ps: ['What to do: ' + A.fails[c.s.failKind || 'repo'].todo, 'The documentation still shows the 18 Nov push · 9c3e7d1. Nothing changed for its readers.'], btn: 'See the publish', btnGo: c.go('publishes', { who: 'ben', proj: 'immich', fail: true }),
+      small: ['You get this because you’re an Admin of Acme Labs, and the refusal was the first in a row for immich.', 'Stop these emails for immich · All notification settings'] }
+  ] });
+
+  // ---------- dialogs ----------
+  A.dialogs = {
+    invite: c => {
+      const r = c.s.invRole || 'Member';
+      return { title: 'Invite someone to Acme Labs', blocks: [
+        field(c, 'invEmail', 'Their email', { init: 'gina@northwind.example', type: 'email' }),
+        { t: 'choice', label: 'Role', items: ['Admin', 'Member', 'Guest'].map(x => ({ l: x, s: A.roles[x], on: x === r, go: () => c.set({ invRole: x }) })), stack: true },
+        r === 'Guest' ? { t: 'choice', label: 'On which project', items: A.projects.map(x => ({ l: x.name, on: x.id === (c.s.invProj || 'immich'), go: () => c.set({ invProj: x.id }) })) } : null,
+        p('The invite works once, for seven days. They can accept with any way to sign in, and you’ll see which account did.', { small: true })
+      ].filter(Boolean), acts: [btn('Send the invite', c.closeToast('Invite sent to ' + c.F('invEmail', 'gina@northwind.example')), 'primary'), btn('Cancel', c.close, 'link')] };
+    },
+    role: c => {
+      const x = A.people[c.s.target || 'chen'], r = c.s.newRole || x.role;
+      return { title: 'Change ' + x.name + '’s role', blocks: [
+        { t: 'choice', label: 'Role in Acme Labs', items: ['Admin', 'Member'].map(y => ({ l: y, s: A.roles[y], on: y === r, go: () => c.set({ newRole: y }) })), stack: true },
+        p('It takes effect on their next request. To make someone an Owner, the Owner hands ownership over.', { small: true })
+      ], acts: [btn('Change the role', c.closeToast(x.name + ' is now ' + (r === 'Admin' ? 'an Admin' : 'a Member')), 'primary'), btn('Cancel', c.close, 'link')] };
+    },
+    remove: c => {
+      const x = A.people[c.s.target || 'chen'], guest = x.role === 'Guest';
+      return { title: 'Remove ' + x.name + ' from Acme Labs?', blocks: [
+        p(guest ? x.name + ' loses access to immich on their next request.' : x.name + ' loses access to Acme Labs’s three projects on their next request.'),
+        p('Their account stays, with any other organisation they belong to.', { small: true })
+      ], acts: [btn('Remove ' + x.name, c.closeToast(x.name + ' was removed. It’s in the audit log.'), 'danger'), btn('Cancel', c.close, 'link')] };
+    },
+    handover: c => {
+      const t = c.s.heir || 'ben';
+      return { title: 'Hand ownership of Acme Labs over', blocks: [
+        { t: 'choice', label: 'The new Owner', items: ['ben', 'chen'].map(id => ({ l: A.people[id].name, s: A.people[id].role + ' · ' + A.people[id].email, on: id === t, go: () => c.set({ heir: id }) })), stack: true },
+        p(A.people[t].name + ' becomes the Owner. You become an Admin, and then you can leave.')
+      ], acts: [btn('Hand it over', c.closeToast(A.people[t].name + ' is now the Owner of Acme Labs'), 'primary'), btn('Cancel', c.close, 'link')] };
+    },
+    delproj: c => {
+      const pr = projBy(c.s.proj || 'immich'), ok = c.F('confirm', '') === pr.name;
+      return { title: 'Delete ' + pr.name + '?', blocks: [
+        p('Its documentation turns read-only now, for 30 days, and every reader sees it is deleted. On 18 Dec it and its ' + pr.versions + ' versions are deleted for good. New publishes are refused from now on.'),
+        field(c, 'confirm', 'Type ' + pr.name + ' to confirm', { mono: true, ph: pr.name })
+      ], acts: [ok ? btn('Delete ' + pr.name, () => c.set({ dialog: null, deleted: true, f: { ...c.s.f, confirm: '' }, toast: pr.name + ' is deleted, read-only until 18 Dec' }), 'danger') : { l: 'Delete ' + pr.name, kind: 'off', go: null }, btn('Cancel', c.close, 'link')] };
+    },
+    rmway: c => ({ title: 'Remove ' + c.s.way + '?', blocks: [p('You won’t be able to sign in with ' + c.s.way + ' any more. Your other ways in still work.')],
+      acts: [btn('Remove ' + c.s.way, c.closeToast(c.s.way + ' was removed from this account'), 'danger'), btn('Cancel', c.close, 'link')] }),
+    signoutall: c => ({ title: 'Sign out everywhere?', blocks: [p('Every session of this account ends, on all 3 devices, this one included.')],
+      acts: [btn('Sign out everywhere', c.go('signin', { toast: 'Signed out everywhere' }), 'primary'), btn('Cancel', c.close, 'link')] }),
+    delacct: c => c.role === 'Owner'
+      ? { title: 'You can’t delete your account yet', blocks: [p('You’re the only Owner of Acme Labs, and an organisation always has one.'), p('Hand ownership over in People, or delete Acme Labs, then come back.')],
+        acts: [btn('Go to People', c.go('people'), 'primary'), btn('Close', c.close, 'link')] }
+      : { title: 'Delete your account?', blocks: [p('Your sessions, ways in and memberships are deleted at once. Acme Labs and its projects stay.'), field(c, 'confirmMe', 'Type your email to confirm', { mono: true, ph: c.me.email })],
+        acts: [btn('Delete my account', c.go('signin', { toast: 'Your account was deleted' }), 'danger'), btn('Cancel', c.close, 'link')] }
+  };
+
+  // ---------- the review bar ----------
+  A.review = [
+    ['1 · Sign in', [['signin', 'Sign in'], ['check', 'Check your email'], ['link', 'The link’s page'], ['exists', 'Account exists'], ['expired', 'Link expired'], ['refused', 'Provider refused']]],
+    ['2 · The bar', [['bar-avatar', 'Avatar menu'], ['bar-orgs', 'Organisations']]],
+    ['3 · Account', [['account', 'Account settings'], ['acct-refused', 'Delete refused']]],
+    ['4 · Projects', [['projects', 'Projects'], ['empty', 'No projects yet']]],
+    ['5 · Create', [['create', 'Create a project'], ['setup', 'Setup, waiting'], ['setup-done', 'First publish']]],
+    ['6 · Failed', [['fail', 'A refused publish'], ['fail-mail', 'Its email']]],
+    ['7 · People', [['people', 'People'], ['invite', 'Invite'], ['role', 'Change a role'], ['remove', 'Remove'], ['handover', 'Hand over']]],
+    ['8 · Invites', [['inv-mail', 'The email'], ['accept', 'Accept'], ['joined', 'Landing'], ['gone', 'Expired or revoked']]],
+    ['9 · Settings', [['psettings', 'Project settings'], ['delproj', 'Delete'], ['deleted', 'Deleted']]],
+    ['10 · Audit', [['audit', 'Audit log']]],
+    ['12 · Emails', [['emails', 'Three emails']]]
+  ];
+})();

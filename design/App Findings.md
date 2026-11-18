@@ -333,3 +333,109 @@ Three separate files on shared sample content (`nav-data.js`); each lands on the
 - Landing is now a visual hub: 17 feature tiles sized by what each owns, three scenario cards with their step tracks, four "ways in" tiles, and a bar of every flow.
 - A four-part section bar (Features · Scenarios · How it's used · Every flow) sits on every What it does page except the upload flow page.
 - Guessed: per-feature counts of pages, routes, jobs, tables and commands (they sum to 55 pages, 300 routes, 64 jobs, 18 commands); the admin/upload command split (14 + 4); the OAuth and delete-user step counts and the containers each scenario touches.
+
+## Accounts and private projects (18 Nov)
+A new page, `Accounts.dc.html` with `accounts-data.js`, draws the twelve parts of the brief (`docs/design-accounts-prompt.md`) from `docs/platform-plan.md` §8. Its review bar picks who is signed in (Ana · Owner, Ben · Admin, Chen · Member, Dana · Guest), the theme and the width (desktop or a 390 phone), and jumps to each screen by part. Every screen asks one question, written as a small capital line above the answer. What a role may not do is absent, never disabled: Chen sees People with no buttons, and Dana sees immich alone, with no People and no Audit log. Part 11 is drawn in `Nav F - Sections.dc.html`. Its review bar gained a Place row (Public · Private, signed in · Private, deleted · No access), and "Read the documentation" on the Accounts page opens immich there as Private.
+
+### 1. What §8 asked that didn't fit on a screen
+- **Deleting an organisation** (§8.7: "at once, after its name is typed"). The brief listed no screen for it. Delete my account points to handing over ownership, not to deleting Acme Labs.
+- **SSO, billing, AI on private projects.** These are out by §8.1 and drawn nowhere. The private Nav F keeps its ⌘K search and the "Written by AI" line as they are, because the brief said "Nav F as it is". See §2 below.
+- **The trust page.** The promise links to it, and the link toasts that the trust page isn't drawn in this round. The list of fields that carry the repository's own words (§8.5) lives there.
+- **Behaviour no screen shows:**
+  - rate limits per project;
+  - the same commit sent twice being one version;
+  - publishes to one line coalescing;
+  - seen token ids;
+  - sealing per organisation;
+  - the River jobs (the deletion job, pruning tokens);
+  - sessions' 14/30 days, except in the sign-in link email's "15 minutes, once".
+- **Two of §8.5's checks have no failure drawn.** The brief named four failures: another repository, archdoc too old, too large, a branch that doesn't publish. Not drawn:
+  - a bad token (wrong issuer, audience, signature, expired, seen);
+  - a model that fails decoding or validation.
+
+  Each would be one more line in `A.fails`.
+- **The model's version needs the engine** (§8.5 item 6). "An archdoc too old" is drawn as if the model carried its version, which it doesn't yet.
+- **Bitbucket's audience question** (§8.6, §8.11 item 7). Bitbucket is drawn exactly like the others. Nothing tells the person its audience check is weaker.
+- **`harden-runner`.** Blocking the generate job's network is documented, not drawn. Setup has no "optional: block the network" step.
+- **GitLab self-managed is out.** Create a project offers "GitLab" without saying gitlab.com only.
+
+### 2. Where the organisation and the project collided: who sees what, and from where
+- **Two places for one project.**
+  - The organisation's pages (Projects, a project's Publishes, Setup and Settings) are the manage side, in the app frame with the org switcher and the org menu (Projects · People · Audit log).
+  - The documentation is Nav F with a signed-in bar.
+  - They meet at each project card: "Read the documentation →" and "Manage". Members and Guests have no "Manage" at all.
+- **Guests.**
+  - Dana's switcher shows Acme Labs with "Guest · immich". Her Projects list holds one card, under the heading "You're a Guest of Acme Labs, on one project: immich."
+  - She has no People and no Audit log, so she can't see who else reads immich. That follows "Guest: read that project only", but it means a Guest never sees who invited them, beyond the invite email.
+- **Members** see People (names and roles) but not pending invites, and not who accepted with another email. I read §8.4's "Admins see who accepted" as Admins and up.
+- **The audit log is Admin and Owner.** §8.4 says "Admins read it". I read Owner as included.
+- **Export is Owner-only** (§8.7), but Project settings is open to Admins. So an Admin sees Settings without the Export row. Absent, not disabled, as the brief asks, though an Admin may wonder where it is.
+- **Delete my account** is refused while you are the last Owner of any organisation (§8.7). The refusal names Acme Labs and offers "Hand ownership over". It can't offer "Delete Acme Labs", which isn't drawn.
+- **Share.**
+  - Private Nav F keeps "Copy link" and drops "Share": the link works only for people with access, and share links to private projects aren't in §8.
+  - On No access the bar keeps only the wordmark and the avatar: no repository, no Private mark, no search. The page is the plain 404, word for word what a project that doesn't exist would show.
+- **The personal space** comes first in the switcher ("Ana Ruiz · Personal · no projects"). Its empty Projects page is drawn; nothing else in it is.
+
+### 3. Words that didn't fit
+- **"Publish"** is fine as a verb ("the first publish arrived", "a publish was refused"). But the project's history page needed a noun for the list, so I called the page "Publishes". "Versions" is the word in Export ("14 versions"). Two words for nearly one thing; one should win.
+- **"Bind" / "Bound to"** (§8.2) is plain enough on a project's Setup page ("Bound to github.com/acme-labs/immich · id 701458223"). But "bound" in the arrival card needed its explanation: "Renaming or moving it keeps the binding."
+- **"Ways in"** for the sign-in methods on Account settings, under the heading "How do you sign in to archdoc?". It reads better than "identities" (§8.3's word) but isn't §8's word.
+- **"Organisation" vs "personal space".** The personal organisation of §8.4 reads as "your personal space". Calling it an organisation in the switcher felt wrong for one person.
+- **"Guest on immich"**, not "Guest of immich": the role is the organisation's, the reach is the project's.
+- **"Refused", not "failed"**, for a publish the endpoint turned away. "Failed" would blame CI. The email subject reads "immich: a publish was refused".
+- **"Deleted · read-only until 18 Dec"**: §8 says "read-only for 30 days". A date reads better than a count, so every place shows the date.
+
+### 4. What I had to guess
+- **The workflow files.**
+  - Their exact contents.
+  - The action's home, `cruzambrociogl/archdoc`, and its inputs `mode: generate|publish` and `project:`.
+  - The pinned SHA `3f2a9c1e…` with the comment `# v0.6.0`.
+  - The GitLab component path `gitlab.com/archdoc/ci/archdoc@1.0.0` and its inputs.
+  - The Bitbucket pipe names `archdoc/generate:1.0.0` and `archdoc/publish:1.0.0` with `PROJECT`.
+  - The artifact name, and `.github/workflows/archdoc.yml` as the file's path.
+- **Limits and versions.**
+  - The size limit: 50 MB decompressed, a model of 61.2 MB refused.
+  - The engine window: 0.5.0 to 0.6.x, a model from 0.3.1 refused.
+  - The HTTP codes in the CI log: 403 another repository, 422 too old, 413 too large, 409 a branch that doesn't publish.
+  - The log's wording and its `##[group]` lines.
+- **Ids.**
+  - Project ids `prj_…`.
+  - Repository ids: immich 701458223, billing-api 58210944, mobile-app a Bitbucket `{uuid}`.
+  - The commits.
+  - The URL of private docs, `archdoc.dev/acme-labs/immich`.
+- **People and emails.**
+  - Each person's emails and ways in: Ana uses GitHub and an email link, Ben GitLab and an email link, Chen GitHub, Dana an email link.
+  - Dana was invited as `d.park@northwind.example` and accepted as `dana.park@gmail.com`, to show "another email than the one invited".
+  - The pending invites: Eli as a Guest on billing-api, Farah as a Member.
+  - The removed Gus Moreno and the deleted old-site in the audit log, along with every other audit entry and its time.
+- **Roles.**
+  - Invites offer Admin, Member and Guest, never Owner: ownership only by handing over.
+  - Handing over makes the old Owner an Admin.
+  - Removal takes effect "on their next request", as §8.4 says.
+  - A Member sees no Create; an empty organisation tells them "Ask an Admin of Acme Labs to create one."
+- **Deletion.**
+  - A deleted project offers no restore in its 30 days; §8 names none.
+  - Its versions can still be exported until the date.
+  - Delete asks for the project's name to be typed, as §8.7 asks for an organisation.
+- **The signed-in rest.**
+  - "Signed in on 3 devices" on Sign out everywhere.
+  - The personal space as a first entry with no projects.
+  - The stale warning at 40 days, with "Its CI may have stopped running".
+  - Who gets the failed-publish email (Admins and Owners; drawn to Ben), and that it is sent for the first refusal in a row, not every one, with a link to stop them. That link points to notification settings, which aren't drawn.
+- **Pictures and navigation.**
+  - Provider monograms (GH · GL · BB) instead of logos.
+  - Setup's tabs default to the provider the project was created with.
+  - The live wait advances to "arrived" after 9 seconds, on its own, for the review.
+  - The Accounts page hands Nav F its place through `localStorage` (`archdoc-navf-place`), read once and cleared. Opened directly, Nav F is Public.
+  - The landing after accepting an invite is a stub with the tour strip, the AI line and a button to the full Nav F, not a second copy of Nav F.
+
+### 5. The files saved, with their sizes
+| File | Bytes | |
+|---|---|---|
+| `Accounts.dc.html` | 138,257 | new |
+| `accounts-data.js` | 38,801 | new |
+| `Nav F - Sections.dc.html` | 133,527 | Place row, signed-in bar, Private mark, deleted banner, No access |
+| `App Findings.md` | 49,922 | this section |
+| `compat.json` (the canvas's page list) | 4,804 | Accounts after Nav F; report kept |
+
+Every file is under 256 KB.
