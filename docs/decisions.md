@@ -593,3 +593,16 @@ call, after the design showed every reader all of them. A Guest asking a questio
 still answered from memory, free, with nothing saying who asked it first.
 → `docs/accounts-design.md` §2; `docs/design-guest-questions-prompt.md`
 
+**2026-11-18 — The views that explain are built; what they light follows the engine's own rules**
+Home's tour, the review, features by purpose, scenarios on one player read three ways, Architecture's
+dynamic tab, what to notice beneath each diagram, areas, and the one-part view's features and
+scenarios — in the shared app, read through `/api/interpretation` locally, on a published site and on
+the website. What a feature or a scenario lights on Apps and services is where its facts sit, by the
+engine's rules and no new one: a component's container; a table's container and its one relational
+store; a job's container and its one queue store (`storeOf`, `queueOf`). A sequence's message goes
+from the part running a step to the first other part it reaches. Three differences from the design,
+kept for now: areas are a list beneath the diagram, not boxes on it; the dynamic diagram numbers the
+boxes, not the arrows, and does not export; the tour offers one question. The website's adapter
+dropped the `plans` capability the redesign had removed, so its build passes again.
+→ engine `web/app/src/screens/explained`, `explain.ts`; `web/src/hosted.ts`; `PROGRESS.md` S3.9–S3.10
+

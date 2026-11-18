@@ -116,9 +116,9 @@ Pushed on 2 Nov: this repository to `59c80b9`, the engine to `0a4d019`. Not push
 | S3.6 | The honesty map | `archdoc` | `✓` What was read, what the AI wrote, the report one step away; built and tested |
 | S3.7 | Usage, four faces | `archdoc` | `✓` A face per way and part, from the facts; built and tested |
 | S3.8 | Changes on the diagram; Home's return visit | `archdoc` | `✓` A change where it landed; Home since you last looked; the count on Changes; built and tested |
-| S3.9 | Scenarios and the playhead; the dynamic diagram — on S1 | `archdoc` | `·` |
-| S3.10 | Features, the tour, the review — on S1 | `archdoc` | `·` |
-| S4 | Validation on a few public repositories, each paid run asked first | the Dev Container | `·` |
+| S3.9 | Scenarios and the playhead; the dynamic diagram — on S1 | `archdoc` | `✓` 18 Nov: the list; one scenario played on the parts, as a sequence, as steps, on one player (space, ← →, the step in the address); Architecture's dynamic tab with its picker. Differs: the dynamic diagram numbers the boxes, not the arrows, and has no export; a story inside one container is drawn on its components |
+| S3.10 | Features, the tour, the review — on S1 | `archdoc` | `✓` 18 Nov: Home's tour; the review's page; features by purpose and one feature lit on Apps and services; areas beneath the divided container; what to notice beneath each diagram; the one-part view's features and scenarios; the state without AI. Differs: areas are a list, not boxes on the diagram; the tour offers one question, not three. Checked in Chrome on Immich (`test/explained.browser.mjs`, 28 checks) |
+| S4 | Validation on a few public repositories, each paid run asked first | the Dev Container | `~` 18 Nov: Immich, petclinic's microservices and eShopOnWeb pasted in the Dev Container, each documented and explained through the worker: $0.0109, $0.0032, $0.0022. Every claim's citations resolve; Immich gets three scenarios, the upload followed into its background jobs. Waiting for the user's judgement of what they say |
 
 ## Where this stands — 22 Oct 2026
 

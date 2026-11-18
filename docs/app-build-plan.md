@@ -382,6 +382,8 @@ the app is built against. Done when §9.6 says.
 
 ### S3.9 — Scenarios, and the playhead
 
+> **Built 18 Nov** (`PROGRESS.md`). The interpretation reaches the app at `/api/interpretation`, in all three places.
+
 - **The playhead** as one shared piece (`app-design.md` §5.1): play and pause, previous and next, a dot
   per step, the *while you wait* or *in the background* chip, later steps dashed. Space and ← →. With
   reduced motion nothing moves.
@@ -395,6 +397,8 @@ to the flows it stands for; the dynamic diagram is numbered as C4's are, has its
 exports; a link to step 4 opens on step 4.
 
 ### S3.10 — Features, the tour, the review
+
+> **Built 18 Nov** (`PROGRESS.md`), with the differences it lists.
 
 - **Features by purpose,** and one feature: its line, its parts lit on *Apps and services*, the
   scenarios through it. The route-verb features stay as the version without AI.
