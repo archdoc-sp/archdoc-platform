@@ -799,8 +799,16 @@ changes. The limits:
 
 Nothing else depends on them: a version is published, stored and read whatever the AI allowance.
 Spending is counted from what each request cost (the runs' `ai_cost`, and the same for questions),
-never from estimates. Admins and Owners see the month's spending in the organisation's Settings — to
-draw. Revisited with billing.
+never from estimates. Admins and Owners see the month's spending in the organisation's Settings
+(drawn: `accounts-design.md` §3). Revisited with billing.
+
+**A version not explained is caught up** (decisions, 18 Nov). It reads without AI, never with an older
+version's explanation, since a version is explained only when its architecture changed. When the AI
+is back — the new month, or the next day after the pause — the newest version of each line is
+explained, the default branch first; older skipped versions are not, being superseded. It counts
+against the new month or day; if that runs out too, the version stays without AI. **Every counter is
+in UTC**: the month starts on the 1st at 00:00 UTC, the day at 00:00 UTC. Where "tomorrow" could
+mislead, the screens give the time in the reader's own zone ("It comes back at 18:00").
 
 ### 8.7 Data — what is kept, how long, and how it is protected
 

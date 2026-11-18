@@ -164,6 +164,10 @@ $10 a day for the whole platform. Reaching one stops only the AI.
 - **The month's AI**, a page under the organisation's Settings, reached from a row there.
   - It answers "What has Acme Labs' AI cost this month?" in words first: "$2.41 of $3 this month".
   - "It starts again on 1 Dec, at $3."
+  - **When the AI is back, it catches up** (decisions, 18 Nov): the newest version of each branch is
+    explained, main first, never an older version's explanation shown in its place.
+  - **Every count is in UTC.** Where "tomorrow" could mislead, the time is shown in the reader's zone: at
+    UTC−6 the day ends at 18:00, so the ask says "More at 18:00" and "It comes back at 18:00".
   - Explanations: $0.38, 31 versions explained.
   - Questions: $2.03; 300 asked, 96 answered from memory for free, the other 204 paid.
   - Each project's month.
@@ -171,8 +175,10 @@ $10 a day for the whole platform. Reaching one stops only the AI.
   - Admins and Owners only; no amount shows to anyone else.
   - Used up, it reads "$3.00 of $3 this month: Acme Labs' AI for November is used up".
 - **A version not explained** on Versions, as a quiet notice.
-  - **Used up:** "Not explained: Acme Labs' AI for November is used up. It starts again on 1 Dec."
-  - **Paused:** "Not explained: archdoc's AI is paused for the rest of today…", then "That is archdoc's own
+  - **Used up:** "Not explained yet: Acme Labs' AI for November is used up. Version 15 is explained
+    when it starts again, on 1 Dec."
+  - **Paused:** "Not explained yet: archdoc's AI is paused for the rest of the day. Version 15 is
+    explained when it comes back, at 18:00", then "That is archdoc's own
     limit for the day, across everyone, not Acme Labs': its allowance isn't spent."
   - Both say the documentation is complete without it, and link to the month's AI. The list marks the
     version "not explained".

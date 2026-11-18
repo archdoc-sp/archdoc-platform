@@ -795,8 +795,8 @@ class Component extends DCLogic {
     ];
     const L = {
       used: ['Acme Labs’ questions for November are used up. They start again on 1 Dec.', 'Search still works, and answers already given still open, free.'],
-      q50: ['You’ve asked 50 questions today. More tomorrow.', 'That is your own daily limit, in every organisation. Search still works, and answers already given still open, free.'],
-      paused: ['archdoc’s AI is paused for the rest of today. It comes back tomorrow.', 'That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its questions for November aren’t spent. Search still works, and answers already given still open, free.']
+      q50: ['You’ve asked 50 questions today. More at 18:00.', 'That is your own daily limit, in every organisation. Search still works, and answers already given still open, free.'],
+      paused: ['archdoc’s AI is paused for the rest of the day. It comes back at 18:00.', 'That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its questions for November aren’t spent. Search still works, and answers already given still open, free.']
     }[pl];
     const ans = s.ans != null ? REM[s.ans] : null;
     const big = priv && !L && /\b(everything|whole|entire|all of|end to end)\b/i.test(s.q || '');
@@ -804,8 +804,8 @@ class Component extends DCLogic {
     return {
       aiOff: off, aiOn: !off,
       noAiTag: pl === 'paused' ? 'Written from templates, because archdoc’s AI was paused that day' : 'Written from templates, because Acme Labs’ AI for November was used up',
-      offT: pl === 'paused' ? 'Not explained: archdoc’s AI is paused for the rest of today. It comes back tomorrow.' : 'Not explained: Acme Labs’ AI for November is used up. It starts again on 1 Dec.',
-      offS: (pl === 'paused' ? 'That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its allowance isn’t spent. ' : '') + 'This version is complete without it: everything proven is here, and the parts the AI writes are absent.',
+      offT: pl === 'paused' ? 'Not explained yet: archdoc’s AI is paused for the rest of the day. This version is explained when it comes back, at 18:00.' : 'Not explained yet: Acme Labs’ AI for November is used up. This version is explained when it starts again, on 1 Dec.',
+      offS: (pl === 'paused' ? 'That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its allowance isn’t spent. ' : '') + 'Until then it is complete without it: everything proven is here, and the parts the AI writes are absent.',
       thesisL: off ? '“Self-hosted photo and video management solution.” immich is made of seven parts. Three clients, immich-web, immich-mobile and immich-cli, call immich-server, which stores data in database, queues work in redis and calls machine-learning.' : D.thesis,
       hasAsks: !L,
       lim: { on: !!L, t: L ? L[0] : '', s: L ? L[1] : '', rem: REM.map((r, i) => ({ l: r.q, s: r.when + ' · free', pick: () => set({ ans: i }) })) },

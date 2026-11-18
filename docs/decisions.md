@@ -576,3 +576,11 @@ stops only the AI: versions publish and read as before, remembered answers are s
 screens say when it comes back, as a date. Revisited with billing.
 → `docs/platform-plan.md` §8.6b
 
+**2026-11-18 — A version not explained is caught up, never shown with an older explanation; counters in UTC**
+The user's choice: a version skipped by the AI allowance reads without AI, not with the previous
+version's explanation, which would describe an architecture that changed. When the AI is back, the
+newest version of each line is explained, default branch first, counted against the new month or day.
+Every limit counts in UTC; the screens show when it comes back in the reader's time where "tomorrow"
+could mislead (at UTC−6 the day turns at 18:00). Later, maybe: carry forward the claims whose cited
+facts didn't change — an engine question.
+→ `docs/platform-plan.md` §8.6b; `docs/accounts-design.md`

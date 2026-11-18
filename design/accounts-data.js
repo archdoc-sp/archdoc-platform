@@ -235,8 +235,8 @@
     const pr = projBy(c.s.proj || 'immich'), f = c.s.fail ? A.fails[c.s.failKind || 'repo'] : null;
     const av = c.s.aiVer, vs = av ? [['Today, 13:20', 'main', '7c4d0e2', '15', '11 s', 'current']].concat(A.versions.map(x => x.slice(0, 5).concat(['']))) : A.versions;
     const items = vs.map((x, i) => ({ l: 'Version ' + x[3], s: x[0] + ' · ' + x[1] + ' · ' + x[2], m: 'built in ' + x[4] + (av && i === 0 ? ' · not explained' : ''), tag: x[5], tagKind: 'mu' }));
-    const notExplained = !av ? null : notice(av === 'paused' ? 'Not explained: archdoc’s AI is paused for the rest of today. It comes back tomorrow.' : 'Not explained: Acme Labs’ AI for November is used up. It starts again on 1 Dec.',
-      (av === 'paused' ? ['That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its allowance isn’t spent.'] : []).concat(['Version 15’s documentation is complete without it: everything proven is there, and the parts the AI writes are absent.']),
+    const notExplained = !av ? null : notice(av === 'paused' ? 'Not explained yet: archdoc’s AI is paused for the rest of the day. Version 15 is explained when it comes back, at 18:00.' : 'Not explained yet: Acme Labs’ AI for November is used up. Version 15 is explained when it starts again, on 1 Dec.',
+      (av === 'paused' ? ['That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its allowance isn’t spent.'] : []).concat(['Until then its documentation is complete without it: everything proven is there, and the parts the AI writes are absent.']),
       [btn('The month’s AI', c.go('orgai', { aiMonth: av === 'paused' ? 'now' : 'used' }), 'link')], { quiet: true });
     return { kind: 'app', nav: 'projects', banner: delBanner(c), crumb: [{ l: 'Projects', go: c.go('projects') }, { l: pr.name }, { l: 'Versions' }], blocks: [
       ...projHead(c, pr),
@@ -365,7 +365,7 @@
     return { kind: 'app', nav: 'orgsettings', crumb: [{ l: 'Settings', go: c.go('orgsettings') }, { l: 'The month’s AI' }], blocks: [
       q('What has Acme Labs’ AI cost this month?'),
       h(used ? '$3.00 of $3 this month: Acme Labs’ AI for November is used up.' : '$' + M.total + ' of $3 this month.'),
-      p(used ? 'It starts again on 1 Dec. Until then, versions publish and read without their explanations, questions wait, and answers already given still open, free.' : 'It starts again on 1 Dec, at $3. archdoc pays for it while there is no subscription.'),
+      p(used ? 'It starts again on 1 Dec. Until then, versions publish and read without their explanations, questions wait, and answers already given still open, free. On 1 Dec the newest version of each branch is explained, main first.' : 'It starts again on 1 Dec, at $3. archdoc pays for it while there is no subscription.'),
       { t: 'section', s: 'What it went on' },
       rows('', '', [
         { l: 'Explanations: $' + M.ex[0], s: M.ex[1] + ' versions explained. A version is explained when its architecture changes; one that changes nothing costs nothing.' },
@@ -377,9 +377,9 @@
       notice('These don’t spend Acme Labs’ $3', [
         'Each person asks up to 50 questions a day, in all their organisations.',
         'A question that would cost more than 3¢ isn’t sent. archdoc asks for one part instead, and nothing is spent.',
-        'archdoc’s own AI pauses everywhere for the rest of a day when archdoc’s daily limit is reached. Acme Labs’ allowance isn’t touched.'
+        'archdoc’s own AI pauses everywhere when archdoc’s daily limit is reached, until the day ends at 18:00 your time. Acme Labs’ allowance isn’t touched.'
       ], [], { quiet: true }),
-      p('Counted from what each explanation and question cost, never from estimates. Members and Guests don’t see these amounts.', { small: true })
+      p('Counted from what each explanation and question cost, never from estimates, by months and days in UTC. Members and Guests don’t see these amounts.', { small: true })
     ] };
   };
 

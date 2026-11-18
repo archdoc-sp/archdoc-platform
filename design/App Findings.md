@@ -547,9 +547,9 @@ archdoc pays for the AI on private projects until there is a subscription, withi
 
 ### 1. What §8.6b asked that didn't fit on a screen
 - **"Counted from what each request cost, never from estimates."** It is one small line on the month's page. But the 3¢ check on a question is an estimate by nature, made before sending. The screen speaks of reading too much, never of a price.
-- **What happens to a version not explained once the AI is back.** §8.6b says "skipped" and nothing more. The screens promise nothing: "It starts again on 1 Dec" is about the AI, not about re-explaining version 15.
+- **What happens to a version not explained once the AI is back.** §8.6b said only "skipped". *Decided after the round* (see below): it is caught up.
 - **The platform's $10 a day** is never shown as a sum. It is archdoc's own number, so the screens call it "archdoc's own limit for the day".
-- **Which day and which month.** The time zone of "today", "tomorrow" and "1 Dec" isn't said anywhere.
+- **Which day and which month.** The time zone wasn't said. *Decided after the round*: UTC.
 - **A question already being answered** when a limit is reached isn't drawn.
 - **Haiku and Sonnet,** and what one question or one explanation costs, aren't shown. Only sums of dollars appear, as the brief asked.
 - **"Revisited with billing"** has no screen.
@@ -558,7 +558,7 @@ archdoc pays for the AI on private projects until there is a subscription, withi
 ### 2. Where the organisation's limit and the platform's pause could be confused
 Both stop the same things, and both leave a version "not explained". The screens keep them apart in six ways:
 - **Whose name leads the sentence:** "Acme Labs' AI for November is used up" against "archdoc's AI is paused".
-- **The time word.** The month gives a date ("It starts again on 1 Dec"). The pause says "for the rest of today… tomorrow". The person's limit says "More tomorrow".
+- **The time word.** The month gives a date ("…when it starts again, on 1 Dec"). The pause and the person's 50 give a time in the reader's zone ("…at 18:00"), since the day is UTC's.
 - **The pause always adds a second sentence:** "That is archdoc's own limit for the day, across everyone, not Acme Labs': its allowance isn't spent." It is on the band, the ask and the Versions notice.
 - **The month's page** lists the pause, the person's 50 and the 3¢ question under "Limits that aren't Acme Labs'", headed "These don't spend Acme Labs' $3".
 - **A paused version's link** goes to the month at $2.41, so an Admin sees at once that nothing was spent. A used-up version's link goes to the month at $3.00.
@@ -592,18 +592,25 @@ For Members and Guests, who never see amounts, the difference is in the words al
 - **Who can open an answer.** Remembered answers belong to the organisation: anyone with access to the project opens any of them. They show without the name of whoever asked.
 - **A question too large.** In the drawing it is caught by words like "everything", "whole" or "end to end"; built, it would be the cost estimate. The two narrower questions offered are guesses too.
 - **Search keeps working** when the AI is stopped. It runs no AI.
-- **A version not explained stays so.** Nothing says it is explained later.
+- ~~A version not explained stays so.~~ Replaced by the decision below.
 - **The month's page** is a page of its own, "Settings › The month's AI", reached from a row in Settings.
 - **The month restarts on the 1st**, at $3.
 - **The Projects line also shows when the month is used up.** The brief asked for it only past $2.50.
 - **The "!" box of a quiet notice** carries the Versions page's "not explained". On Projects it is one muted line with no box or icon.
 
+### Decided after the round (18 Nov)
+- **A version not explained is caught up, never shown with an older explanation.** It was explained only because its architecture changed, so version 14's text would describe a different architecture. When the AI is back, the newest version of each branch is explained, main first, against the new month or day. The wording says so:
+  - "Not explained yet: … Version 15 is explained when it starts again, on 1 Dec";
+  - for the pause, "…when it comes back, at 18:00";
+  - on the month's page, "On 1 Dec the newest version of each branch is explained, main first".
+- **Every count is in UTC.** For a reader at UTC−6 the day ends at 18:00, so "tomorrow" became a time: "More at 18:00" and "It comes back at 18:00". The month's page says "by months and days in UTC".
+- **Guessed:** that the reader is at UTC−6, as the drawing's 18:00 assumes.
 ### 5. The files saved, with their sizes
 | File | Bytes | |
 |---|---|---|
 | `Accounts.dc.html` | 141,275 | part 16 in the review bar; the quiet line block |
-| `accounts-data.js` | 57,739 | the month's AI, a version not explained, close to the limit |
-| `Nav F - Sections.dc.html` | 149,840 | four Place chips; the without-AI band, Home and tag; the ask's limits, answers already given, a question too large |
-| `App Findings.md` | 64,517 | this section |
+| `accounts-data.js` | 57,922 | the month's AI, a version not explained, close to the limit |
+| `Nav F - Sections.dc.html` | 149,917 | four Place chips; the without-AI band, Home and tag; the ask's limits, answers already given, a question too large |
+| `App Findings.md` | 65,342 | this section |
 
 Every file is under 256 KB.
