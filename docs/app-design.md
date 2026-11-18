@@ -252,7 +252,10 @@ Scenarios › Uploading a photo › step 4 of 6".
 | A change | `/changes/14-oct` |
 | The honesty map | `/about/what-was-read`, `/about/what-the-ai-wrote` |
 
-The shapes are the design's proposal, not a decided URL scheme. `archdoc.dev` in the design is the
+The paths after the address are the design's proposal, not a decided URL scheme. Since 18 Nov the
+address itself is decided (decisions): the app is on `app.archdoc.dev`, a public repository at
+`/{owner}/{name}`, a private project at `/o/{organisation}/{project}`, another branch at
+`/tree/{branch}` before the view. Before that, `archdoc.dev` in the design was the
 placeholder domain of the earlier rounds.
 
 ### 6.3 Finding a part
@@ -302,8 +305,9 @@ Added 18 Nov with the accounts design (`accounts-design.md` §4). The prototype'
 - **No access.** The plain 404, word for word a page that doesn't exist. It shows no project name, no
   Private mark and no search.
 
-The link keeps the branch: `/@release` after the project's address. Like the other shapes in §6.2,
-that is a proposal.
+A private project's address is `app.archdoc.dev/o/acme-labs/immich`, and the link keeps the branch as
+GitHub does: `…/o/acme-labs/immich/tree/release/architecture/containers` (decisions, 18 Nov). Copy
+link's message names the branch: "Link copied · release · Architecture › Apps and services".
 
 ---
 

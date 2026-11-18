@@ -132,7 +132,8 @@ Each line names the screen and its review chip in `Accounts`.
   nothing makes no version, and the page says so.
 
 **B5 — Setup** (review 5)
-- **Create a project:** name, provider, repository. Bitbucket binds by UUID.
+- **Create a project:** name, provider, repository. The provider choice says **"GitLab (gitlab.com)"**,
+  with "Self-managed GitLab isn't supported yet." under it. Bitbucket binds by UUID.
 - **Setup:**
   - "Waiting for the first publish…", live; on arrival, "The first publish arrived" opens the
     documentation;
@@ -164,7 +165,12 @@ Each line names the screen and its review chip in `Accounts`.
   - what the record holds: the model, the documents and coverage report, the two answers about the
     repository (rules.yaml, which sections exist), the commit and the remote. What it never holds:
     whole files, function bodies, history, the raw extracted facts;
-  - **every field that carries the repository's own words, with its limit** (§8.5);
+  - **the four fields that carry the repository's own words**, each cut at 300 characters
+    (`MaxExcerpt`): `description` (the root manifest's "what it is for"), `nodes[].description` (each
+    package's), `entries[].summary` (a route's one-line summary) and `unresolved[].what`, a call
+    archdoc couldn't follow **as written in the code**, the one field that holds code itself. Beside
+    them, names (services, routes, tables, columns, classes, methods, packages) with paths and line
+    numbers, and archdoc's own sentences. The promise keeps "short excerpts it cites";
   - who reads it, including the AI, through Anthropic's API, paid by archdoc;
   - how long each thing is kept (§8.7);
   - what isn't ours to control: push access, the runner and harden-runner, Bitbucket's audience,
@@ -195,8 +201,9 @@ Each line names the screen and its review chip in `Accounts`.
   - its menu lists the branches documented, each with when and at which commit;
   - choosing one shows a band "You're reading release, as of 3 days ago · 51b0a2e. Every view shows
     this branch", with "Back to main";
-  - the link carries the branch as public repositories do, `/tree/release` (decisions, 18 Nov; the
-    canvas still shows `/@release` until it is redrawn);
+  - the link carries the branch as public repositories do:
+    `app.archdoc.dev/o/acme-labs/immich/tree/release`, then the view (decisions, 18 Nov); Copy link's
+    message names the branch, "Link copied · release · Architecture › Apps and services";
   - each branch has its own versions; Admins choose which publish in Project settings › Branches.
 
 ## 5. The eleven refusals
@@ -233,17 +240,19 @@ The full list is in `../design/App Findings.md`. These matter most:
 - **Limits.**
   - 25 MB decompressed, a record of 31 MB refused. §8.5 sets it from the largest records measured;
     Immich's is 2.5 MB.
-  - The format window, 2 to 3, for `RecordFormat` and `MinRecordFormat`.
+  - ~~The format window, 2 to 3.~~ Known: the engine's record format is 1, so the sample window is 1
+    to 1; "too old" is format 0, "too new" format 2.
   - Tokens taken for 5 minutes.
-  - ~~The field names on the trust page.~~ Known (decisions, 18 Nov): `description`,
+  - ~~The field names on the trust page.~~ Known (decisions, 18 Nov), and drawn: `description`,
     `nodes[].description`, `entries[].summary`, and `unresolved[].what` — code as written — all cut at
-    300 characters. The canvas's list is a guess until it is redrawn.
+    300 characters.
 - **Known, not guessed:** every excerpt is at most 300 characters (`MaxExcerpt`, tested in the engine),
   and the trust page says so.
 - **The HTTP codes and the CI log's wording.**
-- **Ids and addresses.** The private URL is `app.archdoc.dev/o/acme-labs/immich`, a branch
-  `/tree/release` (decisions, 18 Nov); the canvas's `archdoc.dev/acme-labs/immich` and `/@branch` are
-  wrong until it is redrawn.
+- **Ids.** Project ids, repository ids, commits.
+- **Addresses: decided, and drawn** (decisions, 18 Nov). The app is on `app.archdoc.dev`; a public
+  repository is `/{owner}/{name}`, a private project `/o/{organisation}/{project}` — `/o/` keeps an
+  organisation from taking a public repository's address — and another branch `/tree/{branch}`.
 - **The trust page's AI line:** that the provider doesn't train on the data. Check it against the
   provider's terms before it's published.
 

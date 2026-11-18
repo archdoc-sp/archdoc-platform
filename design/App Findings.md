@@ -497,3 +497,35 @@ The user's `058ab1e` changed what CI sends from the model to **the record**, `.a
 | `compat.json` (the canvas's page list) | 4,804 | Accounts after Nav F; report kept |
 
 Every file is under 256 KB.
+
+### Fixes after the check (18 Nov)
+The design was checked against §8, the decisions and the engine as built (decisions, 18 Nov, "Accounts design checked"), and five things changed. Nothing else was touched.
+
+1. **The private address.** It is now `app.archdoc.dev/o/acme-labs/immich`, and a public repository's is `app.archdoc.dev/{owner}/{name}`.
+   - Changed in Nav F's Copy link, for both the public and the private place.
+   - Changed in the organisation's rename hint: "Its address stays app.archdoc.dev/o/acme-labs".
+   - **Found missing from the list:** that rename hint. It was the only other place the address showed.
+   - **On the list but holding no address:** Setup, the arrival card, the emails and the trust page. Nothing changed there; I added no address where none was drawn.
+   - The audience refusal's `https://archdoc.dev` is the OIDC audience, not an address, and stays.
+2. **The branch in a link** is `/tree/release` before the view, as for public repositories: `app.archdoc.dev/o/acme-labs/immich/tree/release/architecture/containers`.
+   - Changed in Copy link, whose message now names the branch: "Link copied · release · Architecture › Apps and services".
+   - The branch menu and the "You're reading release" band never showed the link, so they are unchanged.
+3. **The trust page's fields** are the record's real four, each cut at 300 characters:
+   - `description`;
+   - `nodes[].description`;
+   - `entries[].summary`;
+   - `unresolved[].what`, said plainly to be code as written, and only where archdoc couldn't tell where a call goes.
+
+   Other rows on the page changed with it:
+   - "Names" now lists services, routes, tables, columns, classes, methods and packages.
+   - "What archdoc wrote" names archdoc's own sentences.
+   - The promise still says "short excerpts it cites".
+   - **Found missing from the list:** the refusal "A record archdoc can't read" gave a field that doesn't exist, `model.components[3].note`, as its example. It is now `model.nodes[3].note`: an unknown field on a real one.
+4. **Stale is 40 days.** Email settings changed in two places: the switch "Once, when a project has had no new version for 40 days" and each project's line, "no update in 40 days".
+   - **On the list but not drawn:** a "stopped updating" email. The three emails drawn are an invite, a sign-in link and a refused publish, so there was none to change. The banner and the projects list already said 40.
+5. **GitLab means gitlab.com.**
+   - Create a project's provider choice reads "GitLab (gitlab.com)", with "Self-managed GitLab isn't supported yet." under it.
+   - Setup's provider tabs keep the short "GitLab". The project is already created there, and the long label would crowd the tabs.
+   - **The format window is 1 to 1.** "An archdoc too old" is format 0, "An archdoc too new" format 2, and each CI log says "This platform reads record format 1".
+
+Line references stay hidden on private projects, as drawn (decisions, 18 Nov). `docs/accounts-design.md` and `docs/app-design.md` §6.2 and §6.6 follow. Sizes now: `Accounts.dc.html` 139,250 bytes; `accounts-data.js` 53,271 bytes; `Nav F - Sections.dc.html` 140,247 bytes; this file 58,343 bytes. Every file is under 256 KB.

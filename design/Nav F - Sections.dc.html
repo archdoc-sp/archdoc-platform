@@ -1017,9 +1017,10 @@ class Component extends DCLogic {
       return ['', 'Home'];
     })();
     const copyLink = () => {
-      const url = (s.place === 'public' ? 'archdoc.dev/immich-app/immich' : 'archdoc.dev/acme-labs/immich') + (s.br && s.br !== 'main' ? '/@' + s.br : '') + link[0];
+      // A public repository is /{owner}/{name}, a private project /o/{organisation}/{project}; another branch is /tree/{branch}, as on GitHub.
+      const url = (s.place === 'public' ? 'app.archdoc.dev/immich-app/immich' : 'app.archdoc.dev/o/acme-labs/immich') + (s.br && s.br !== 'main' ? '/tree/' + s.br : '') + link[0];
       try { const w = navigator.clipboard && navigator.clipboard.writeText(url); if (w && w.catch) w.catch(() => {}); } catch (e) {}
-      clearTimeout(this._tt); set({ toast: { t: 'Link copied · ' + link[1], s: url } });
+      clearTimeout(this._tt); set({ toast: { t: 'Link copied · ' + (s.br && s.br !== 'main' ? s.br + ' · ' : '') + link[1], s: url } });
       this._tt = setTimeout(() => this.setState({ toast: null }), 3800);
     };
 

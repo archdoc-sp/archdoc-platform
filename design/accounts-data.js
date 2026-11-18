@@ -66,16 +66,16 @@
   A.fails = {
     repo: { l: 'Another repository', s: 'The token came from acme-labs/immich-experiments, and this project is bound to acme-labs/immich.', todo: 'Publish from acme-labs/immich, or create a project for acme-labs/immich-experiments.', who: 'acme-labs/immich-experiments', branch: 'main', commit: 'a41f0c2',
       log: ['archdoc publish: refused (403)', '  The token is from github.com/acme-labs/immich-experiments.', '  Project prj_7Kq2mX9vB4c is bound to github.com/acme-labs/immich.', '  Publish from that repository, or create a project for this one.'] },
-    old: { l: 'An archdoc too old', s: 'The record was made by archdoc 0.3.1, in format 1, and this platform reads formats 2 and 3.', todo: 'Move the workflow’s archdoc to the commit Setup shows, then run it again.', who: 'acme-labs/immich', branch: 'main', commit: 'c93b2e7',
-      log: ['archdoc publish: refused (422)', '  The record is format 1, written by archdoc 0.3.1.', '  This platform reads record formats 2 to 3.', '  Update cruzambrociogl/archdoc in .github/workflows/archdoc.yml.'] },
+    old: { l: 'An archdoc too old', s: 'The record was made by archdoc 0.3.1, in format 0, and this platform reads format 1.', todo: 'Move the workflow’s archdoc to the commit Setup shows, then run it again.', who: 'acme-labs/immich', branch: 'main', commit: 'c93b2e7',
+      log: ['archdoc publish: refused (422)', '  The record is format 0, written by archdoc 0.3.1.', '  This platform reads record format 1.', '  Update cruzambrociogl/archdoc in .github/workflows/archdoc.yml.'] },
     large: { l: 'Too large', s: 'The record is 31 MB once unzipped, and the limit is 25 MB.', todo: 'Write to us with the run’s link. The limit is set from the largest records we’ve measured, and yours is larger.', who: 'acme-labs/immich', branch: 'main', commit: 'f02d8b5',
       log: ['archdoc publish: refused (413)', '  The record is 31.4 MB uncompressed; the limit is 25 MB.', '  Nothing was stored.'] },
     branch: { l: 'A branch that doesn’t publish', s: 'The push was to feature/ocr-off, and this project publishes only main.', todo: 'Switch on feature/ocr-off in Project settings › Branches, or leave it: pushes to main still publish.', who: 'acme-labs/immich', branch: 'feature/ocr-off', commit: '7be4a90',
       log: ['archdoc publish: refused (409)', '  Branch feature/ocr-off does not publish to project prj_7Kq2mX9vB4c.', '  It publishes: main.', '  To add a branch: Project settings › Branches.'] },
-    new: { l: 'An archdoc too new', s: 'The record was made by an archdoc newer than this platform, in format 4, and this platform reads formats 2 and 3.', todo: 'Pin the workflow to the commit Setup shows. archdoc updates the platform before a new format is released, so the workflow is running an archdoc that isn’t released yet.', who: 'acme-labs/immich', branch: 'main', commit: '5f0d2b8',
-      log: ['archdoc publish: refused (422)', '  The record is format 4; this platform reads record formats 2 to 3.', '  Pin cruzambrociogl/archdoc to the commit the project’s Setup shows.'] },
-    invalid: { l: 'A record archdoc can’t read', s: 'The record has a field archdoc doesn’t know, model.components[3].note. archdoc reads only what its own engine writes, exactly.', todo: 'Don’t change the record between the two jobs. If nothing did, the workflow may not run the pinned archdoc: check the commit in .github/workflows/archdoc.yml.', who: 'acme-labs/immich', branch: 'main', commit: '3d8e1f6',
-      log: ['archdoc publish: refused (422)', '  The record could not be read: unknown field model.components[3].note.', '  The platform reads records exactly as archdoc writes them.', '  Nothing was stored.'] },
+    new: { l: 'An archdoc too new', s: 'The record was made by an archdoc newer than this platform, in format 2, and this platform reads format 1.', todo: 'Pin the workflow to the commit Setup shows. archdoc updates the platform before a new format is released, so the workflow is running an archdoc that isn’t released yet.', who: 'acme-labs/immich', branch: 'main', commit: '5f0d2b8',
+      log: ['archdoc publish: refused (422)', '  The record is format 2; this platform reads record format 1.', '  Pin cruzambrociogl/archdoc to the commit the project’s Setup shows.'] },
+    invalid: { l: 'A record archdoc can’t read', s: 'The record has a field archdoc doesn’t know, model.nodes[3].note. archdoc reads only what its own engine writes, exactly.', todo: 'Don’t change the record between the two jobs. If nothing did, the workflow may not run the pinned archdoc: check the commit in .github/workflows/archdoc.yml.', who: 'acme-labs/immich', branch: 'main', commit: '3d8e1f6',
+      log: ['archdoc publish: refused (422)', '  The record could not be read: unknown field model.nodes[3].note.', '  The platform reads records exactly as archdoc writes them.', '  Nothing was stored.'] },
     expired: { l: 'An expired token', s: 'The token from GitHub was 7 minutes old when it reached archdoc, and archdoc takes them for 5.', todo: 'Run the publish job again: it asks GitHub for a fresh token. If it keeps happening, write to us with the run’s link.', who: 'acme-labs/immich', branch: 'main', commit: 'b52c0e9',
       log: ['archdoc publish: refused (401)', '  The token expired 2 minutes before it arrived.', '  Run the publish job again for a fresh one.'] },
     seen: { l: 'A token used twice', s: 'This token already published once, at 10:58. Each token works once.', todo: 'Run the publish job again: a new run gets a new token. If nobody sent it twice, someone may have copied it from the run, so check who can read your CI’s logs.', who: 'acme-labs/immich', branch: 'main', commit: '9a7f4c1',
@@ -196,7 +196,7 @@
     return { kind: 'app', nav: 'projects', crumb: [{ l: 'Projects', go: c.go('projects') }, { l: 'Create a project' }], blocks: [
       q('Create a project'), h('Which repository should Acme Labs document?'),
       field(c, 'pname', 'Name', { init: np.name, hint: 'How the project is called here. Lower case, no spaces.' }),
-      { t: 'choice', label: 'Where the repository is', items: PROV.map(x => ({ l: x, mono: A.mono(x), on: x === pv, go: () => c.set({ cprov: x }) })) },
+      { t: 'choice', label: 'Where the repository is', items: PROV.map(x => ({ l: x === 'GitLab' ? 'GitLab (gitlab.com)' : x, s: x === 'GitLab' ? 'Self-managed GitLab isn’t supported yet.' : '', mono: A.mono(x), on: x === pv, go: () => c.set({ cprov: x }) })) },
       field(c, 'prepo' + pv, pv === 'GitLab' ? 'Group and project' : pv === 'Bitbucket' ? 'Workspace and repository' : 'Owner and repository', { init: np.repo[pv], mono: true, hint: pv === 'GitLab' ? 'As in its address on gitlab.com, subgroups included.' : 'As in its address on ' + pv.toLowerCase() + (pv === 'Bitbucket' ? '.org.' : '.com.') }),
       pv === 'Bitbucket' ? field(c, 'puuid', 'Repository UUID', { init: np.uuid, mono: true, hint: 'Bitbucket names the repository by this UUID when it publishes. It’s in Repository settings › Repository details.' }) : null,
       p('Nothing is read yet. The first publish from this repository’s CI binds the project to it.', { small: true }),
@@ -350,7 +350,7 @@
     return { kind: 'app', nav: 'orgsettings', crumb: [], blocks: [
       q('What is Acme Labs, on archdoc?'), h('Acme Labs, since 2 Oct. Four people, three projects, 51 versions.'),
       { t: 'section', s: 'Name' },
-      field(c, 'orgName', 'Organisation name', { init: 'Acme Labs', hint: 'Its address stays archdoc.dev/acme-labs, so links already sent keep working.' }),
+      field(c, 'orgName', 'Organisation name', { init: 'Acme Labs', hint: 'Its address stays app.archdoc.dev/o/acme-labs, so links already sent keep working.' }),
       acts(btn('Rename', c.toastFn('Renamed'), 'secondary')),
       own ? { t: 'section', s: 'Owner' } : null,
       own ? rows('', '', [{ av: 'AR', l: 'Ana Ruiz · you', s: 'The only Owner. An organisation always has one.', acts: [btn('Hand ownership over', c.go('people', { dialog: 'handover' }), 'link')] }]) : null,
@@ -363,7 +363,7 @@
   S.notify = c => {
     const mg = A.can(c.role, 'manage') && !c.s.orgGone, N = c.s.ntf || { ref: true, stale: true, mute: {} };
     const setN = o => c.set({ ntf: { ...N, ...o } });
-    const proj = A.projects.map(pr => { const off = !!N.mute[pr.id]; return { av: A.mono(pr.prov), l: pr.name, s: off ? 'Nothing from this project' : [N.ref ? 'refused publishes' : '', N.stale ? 'no update in 30 days' : ''].filter(Boolean).join(' · ') || 'Nothing: both are off above', acts: [btn(off ? 'Send again' : 'Stop for ' + pr.name, () => setN({ mute: { ...N.mute, [pr.id]: !off } }), 'link')] }; });
+    const proj = A.projects.map(pr => { const off = !!N.mute[pr.id]; return { av: A.mono(pr.prov), l: pr.name, s: off ? 'Nothing from this project' : [N.ref ? 'refused publishes' : '', N.stale ? 'no update in 40 days' : ''].filter(Boolean).join(' · ') || 'Nothing: both are off above', acts: [btn(off ? 'Send again' : 'Stop for ' + pr.name, () => setN({ mute: { ...N.mute, [pr.id]: !off } }), 'link')] }; });
     return { kind: 'app', nav: null, crumb: [{ l: 'Account settings', go: c.go('account') }, { l: 'Emails' }], account: true, blocks: [
       q('Which emails does archdoc send you?'), h(mg ? 'Sign-in links and invites always come. What Acme Labs sends, you choose.' : 'Sign-in links and invites. Nothing else.'),
       { t: 'section', s: 'Always' },
@@ -374,7 +374,7 @@
       ]),
       mg ? { t: 'section', s: 'Acme Labs' } : null,
       mg ? { t: 'switch', l: 'A publish was refused', s: 'The first refusal in a row for a project. The next comes only after a publish succeeds.', on: N.ref, go: () => setN({ ref: !N.ref }) } : null,
-      mg ? { t: 'switch', l: 'A project stopped updating', s: 'Once, when a project has had no new version for 30 days.', on: N.stale, go: () => setN({ stale: !N.stale }) } : null,
+      mg ? { t: 'switch', l: 'A project stopped updating', s: 'Once, when a project has had no new version for 40 days.', on: N.stale, go: () => setN({ stale: !N.stale }) } : null,
       mg ? rows('Per project', 'what each sends you', proj) : null,
       mg ? null : notice('Nothing else comes from Acme Labs', ['Refused publishes and stale projects go to its Admins and Owners, who can fix them.'], [], { quiet: true })
     ].filter(Boolean) };
@@ -394,20 +394,19 @@
     { t: 'section', s: 'What the file holds' },
     rows('', '', [
       { l: 'The model of your architecture', s: 'Its parts and how they connect, with the evidence for each.' },
-      { l: 'What archdoc wrote about it', s: 'The documents, the coverage report, the diagrams’ arrangement.' },
+      { l: 'What archdoc wrote about it', s: 'archdoc’s own sentences: the documents, the coverage report, the diagrams’ arrangement.' },
       { l: 'Two answers about your repository', s: 'What your rules.yaml did, and which of your own sections exist: their names, never their contents.' },
       { l: 'Where it came from', s: 'The commit and the remote.' },
-      { l: 'Names', s: 'Services, routes, tables, packages and hosts, as your code writes them.' },
+      { l: 'Names', s: 'Of services, routes, tables, columns, classes, methods and packages, as your code writes them.' },
       { l: 'Paths and line numbers', s: 'Where each fact was found. The documentation shows the paths, never the lines.' },
-      { l: 'Short excerpts, as written', s: 'The few fields below. None is longer than 300 characters, and a test in archdoc’s engine keeps it so.' },
+      { l: 'Short excerpts, as written', s: 'The four fields below, and nothing else. Each is cut at 300 characters, and a test in archdoc’s engine keeps it so.' },
       { l: 'Never', s: 'Whole files, function bodies, your repository’s history, the raw facts archdoc extracts.' }
     ]),
-    rows('Fields that carry your repository’s own words', 'every one, with its limit', [
-      { l: 'A docstring’s first line', m: 'model.components[].summary · 300 characters' },
-      { l: 'An option’s value or expression', s: 'like { name: JobName.AssetDelete }', m: 'model.jobs[].options · 300 characters' },
-      { l: 'A manifest’s description', m: 'model.packages[].description · 300 characters' },
-      { l: 'Dependency names and versions', m: 'model.packages[].dependencies · 300 characters each' },
-      { l: 'Literal values', s: 'hosts, ports, queue names', m: 'model.config[].value · 300 characters' }
+    rows('Fields that carry your repository’s own words', 'all four, each cut at 300 characters', [
+      { l: 'What the project is for', s: 'What the root manifest says, like “Monorepo for Immich”.', m: 'description' },
+      { l: 'What each package is for', s: 'What the package’s own manifest says.', m: 'nodes[].description' },
+      { l: 'A route’s one-line summary', s: 'From its decorator or docstring, like “Change database file paths to align with a new media location”.', m: 'entries[].summary' },
+      { l: 'A call archdoc couldn’t follow, as written', s: 'The one field that holds code itself: the call, cut at 300 characters, and only where archdoc couldn’t tell where it goes. Like fetch(new URL(`/api/v1/activate/${licenseKey}`, PUBLIC_IMMICH_PAY_HOST)).', m: 'unresolved[].what' }
     ]),
     { t: 'section', s: 'Who reads it' },
     rows('', '', [
