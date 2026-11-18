@@ -307,6 +307,24 @@ list opened the list at the top; fixed. Tested: `web/app/test/usage.test.ts`; 21
 **Done when:** a version with changes shows them on the diagram, each cited; a first visit and a return
 visit differ as `app-design-screens.md` §2–§3 say, with the tour itself waiting for S3.10.
 
+**As built:** every change in a version's story has *See where it landed →*, opening it at
+`/changes/<version|latest>/<change>` — `?from=` when compared with an earlier version than the one
+before it, as Home's links are. The story (`story.ts`) records the elements each change touched; a
+component or a table lands on the part it is inside. Home on a return visit — where the place keeps
+versions, and this browser looked before — opens with: since when; what the versions since did, in
+one sentence; the first five changes, each with its line and where it landed; the plan's verdict in
+one line with an ink edge (point 2), where a check is stored. The menu counts those versions on
+Changes. What was last seen is read once a visit, so every screen agrees. Where it differs from the
+drawing:
+
+- **"It landed in" names parts, not a feature.** A feature that stays the same between runs needs
+  stable concepts (`diagrams-proposal.md` §3.4), not built.
+- **Not on the return visit:** the questions to ask, *Pick up where you left off*, *The story so far*
+  and *Yours* — the interpretation's (S3.10) or held (`app-design-history.md` §5).
+
+Tested: `web/app/test/changes.test.ts`; 17 more checks in `browser.mjs` on the Immich of 9 Oct, 30
+versions, served from a copy (90 in all).
+
 ### S1 — The interpretation, in the engine
 
 As `platform-plan.md` §9.6 has it, in `internal/semantic` and the public API. Two things are added
