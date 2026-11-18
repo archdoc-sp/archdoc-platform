@@ -264,6 +264,25 @@ affected*.
 **Done when:** on Immich, machine-learning down reads from recorded facts — each part's reason with
 its line — and a part whose dependency the facts cannot tell says so instead of guessing.
 
+**As built** — not by recording new facts, but by two rules over the ones there, each said in the
+band (`internal/render/breaks.go`, `/api/breaks`):
+
+- a part's tables are in the **one relational store** it connects to (the rule *How data moves*
+  already drew by), and its jobs in the **one queue store** (Redis, Valkey, RabbitMQ, Kafka…);
+- what breaks is told **per way in** — route, page, command, background job — from what the engine
+  followed of each: a table it reads or writes, a job it queues. Each stop is cited at that line.
+
+On Immich: **database** down stops 240 routes and 62 background jobs of immich-server (61 untouched,
+17 not followed); **redis** down stops the 36 routes that queue a job and all 66 background jobs.
+**machine-learning** cannot be told: the server calls it at an address set at run time, so which of
+its ways in make the call is not recorded — the view says so and cites the arrow, as the done-when
+asks. Parts that reach it only through another are named as such.
+
+Differs from the drawing: **per way in, not per feature or scenario** — those are the
+interpretation's (S3.10), and the groups by feature come then. **No *Degrades* group yet**: nothing in
+the facts says a way in still works with something late. Tested: `breaks_test.go`, `down.test.ts`, 13
+more browser checks (121).
+
 ### S3.6 — The honesty map
 
 `app-design-screens.md` §14. Two tabs, an archdoc view each:

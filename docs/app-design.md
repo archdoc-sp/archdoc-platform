@@ -404,7 +404,7 @@ Not a plan. It says only whether a view needs facts archdoc has, the interpretat
 | A feature's view; the small maps | The interpretation's features, traced to the parts they reach |
 | A change, where it landed | The diff, as today, placed in a feature: that placement needs concepts that stay the same between runs (`diagrams-proposal.md` §3.4), not yet built |
 | One part: what it touches, what depends on it | The container graph: facts, proven |
-| One part: what breaks without it | Whether each call waits or is queued, at the level of Apps and services, which the facts **do not** have yet: found while building it (`app-build-plan.md` S3.5b). And whether a call always runs, which they do not have either (`diagrams-proposal.md` §4.14, §12 question 12, parked) |
+| One part: what breaks without it | Built per way in, by two rules over the facts: a part's tables in its one database, its jobs in its one queue store (`app-build-plan.md` S3.5b). A call to an address set at run time cannot be tied, and is said to be unknown. Whether a call always runs is not known either (`diagrams-proposal.md` §4.14, §12 question 12, parked) |
 | The honesty map | The coverage report and the unresolved state, both built; drawn on the diagram |
 | Usage: Screens | Pages and the routes each calls (1 Nov). What a screen shows still needs its markup read |
 | Usage: API, Command line | Routes, the OpenAPI document, commands and what they change |
