@@ -216,7 +216,7 @@ class Component extends DCLogic {
       closeToast: t => () => this.setState({ dialog: null, toast: t }),
       toastFn: t => () => this.setState({ toast: t }),
       docs: id => () => this.setState({ screen: 'joined', proj: id, dialog: null, menu: '', jtoast: false }),
-      navf: id => () => { try { localStorage.setItem('archdoc-navf-place', this.state.deleted && id === 'immich' ? 'deleted' : 'private'); } catch (e) {} }
+      navf: id => () => { try { localStorage.setItem('archdoc-navf-place', this.state.deleted && id === 'immich' ? 'deleted' : 'private'); localStorage.setItem('archdoc-navf-who', this.state.who); } catch (e) {} }
     };
     const scr = A.screens[s.screen] || A.screens.signin;
     const L = scr(c);

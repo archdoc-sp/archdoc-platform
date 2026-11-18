@@ -605,12 +605,13 @@ For Members and Guests, who never see amounts, the difference is in the words al
   - on the month's page, "On 1 Dec the newest version of each branch is explained, main first".
 - **Every count is in UTC.** For a reader at UTC−6 the day ends at 18:00, so "tomorrow" became a time: "More at 18:00" and "It comes back at 18:00". The month's page says "by months and days in UTC".
 - **Guessed:** that the reader is at UTC−6, as the drawing's 18:00 assumes.
+- **A Guest sees only their own questions** (decisions, 18 Nov). With Dana · Guest chosen, the list of answers already given in Nav F's ask holds only hers, and the team's three are absent; this holds in the used-up, paused and 50-a-day states too. The other three roles see all of the organisation's. To show it, Nav F's review bar gained a *Signed in as* row, and Accounts now hands Nav F who is reading along with the place. *Guessed:* Dana's question, "Which parts send data outside?", asked on 15 Nov. It is the team's "What does it send outside?" in other words, so it was answered from memory, free, with the same answer, and nothing on screen says someone else asked first.
 ### 5. The files saved, with their sizes
 | File | Bytes | |
 |---|---|---|
-| `Accounts.dc.html` | 141,275 | part 16 in the review bar; the quiet line block |
+| `Accounts.dc.html` | 141,333 | part 16 in the review bar; the quiet line block |
 | `accounts-data.js` | 57,922 | the month's AI, a version not explained, close to the limit |
-| `Nav F - Sections.dc.html` | 149,917 | four Place chips; the without-AI band, Home and tag; the ask's limits, answers already given, a question too large |
-| `App Findings.md` | 65,342 | this section |
+| `Nav F - Sections.dc.html` | 151,373 | four Place chips; the without-AI band, Home and tag; the ask's limits, answers already given, a question too large |
+| `App Findings.md` | 66,025 | this section |
 
 Every file is under 256 KB.

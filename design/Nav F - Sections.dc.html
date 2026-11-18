@@ -34,6 +34,8 @@
     <sc-for list="{{ rvJump }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.pick }}" style="padding:3px 9px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}">{{ c.label }}</button></sc-for>
     <span style="color:#46514F; margin-left:12px">Place</span>
     <sc-for list="{{ rvPlace }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" style="padding:3px 9px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}">{{ c.label }}</button></sc-for>
+    <span style="color:#46514F; margin-left:12px">Signed in as</span>
+    <sc-for list="{{ rvWho }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" style="padding:3px 9px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}">{{ c.label }}</button></sc-for>
     <a href="Accounts.dc.html" style="margin-left:auto; color:#46514F; font-size:11.5px">Accounts page →</a>
   </div>
 
@@ -73,10 +75,10 @@
       <sc-if value="{{ plDocs }}" hint-placeholder-val="{{ true }}"><button onClick="{{ copyLink }}" style="display:flex; align-items:center; gap:7px; padding:6px 12px; border:1px solid var(--ln); font-size:12.5px; white-space:nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 8a2.8 2.8 0 004 0l2.2-2.2a2.8 2.8 0 00-4-4L7.4 2.6M8 6a2.8 2.8 0 00-4 0L1.8 8.2a2.8 2.8 0 004 4l.8-.8"></path></svg>Copy link</button></sc-if>
       <sc-if value="{{ plPub }}" hint-placeholder-val="{{ true }}"><button style="padding:6px 12px; border:1px solid var(--ln); font-size:12.5px">Share</button></sc-if>
       <sc-if value="{{ plSigned }}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{ toggleAv }}" aria-label="Ana Ruiz, your account" aria-expanded="{{ avOpen }}" style="width:30px; height:30px; border-radius:50%; background:var(--ip); color:var(--sf); font-size:11.5px; font-weight:600; display:flex; align-items:center; justify-content:center">AR</button>
+        <button onClick="{{ toggleAv }}" aria-label="{{ me.name }}, your account" aria-expanded="{{ avOpen }}" style="width:30px; height:30px; border-radius:50%; background:var(--ip); color:var(--sf); font-size:11.5px; font-weight:600; display:flex; align-items:center; justify-content:center">{{ me.ini }}</button>
         <sc-if value="{{ avOpen }}" hint-placeholder-val="{{ false }}">
           <div role="menu" style="position:absolute; right:0; top:40px; z-index:65; width:250px; background:var(--sf); border:1px solid var(--ln); box-shadow:0 22px 44px -24px rgba(21,32,30,.6); font-size:13px">
-            <div style="display:grid; gap:2px; padding:11px 14px; border-bottom:1px solid var(--ln2)"><span style="font-weight:600">Ana Ruiz</span><span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--mu)">ana@acme.dev</span></div>
+            <div style="display:grid; gap:2px; padding:11px 14px; border-bottom:1px solid var(--ln2)"><span style="font-weight:600">{{ me.name }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--mu)">{{ me.email }}</span></div>
             <a href="Accounts.dc.html" role="menuitem" style="display:block; padding:8px 14px; color:var(--ink); text-decoration:none">Acme Labs projects</a>
             <a href="Accounts.dc.html" role="menuitem" style="display:block; padding:8px 14px; color:var(--ink); text-decoration:none">Account settings</a>
             <a href="Accounts.dc.html" role="menuitem" style="display:block; padding:8px 14px; color:var(--ink); text-decoration:none; border-top:1px solid var(--ln2)">Sign out</a>
@@ -579,10 +581,10 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { page: 'home', visit: 'first', fid: null, sid: null, chg: null, sview: 'play', part: 'ml', pq: 'down', tview: 'read', uface: 'screens', ui: 0, find: '', toast: null, c4: 'containers', dyn: 'upload', dview: 'data', view: 'containers', look: 'archdoc', step: 0, playing: false, sel: null, q: '', pal: false, ex: false, narrow: null, hf: 'Face and people recognition', chapter: 0, place: 'public', av: false, br: 'main', brOpen: false, ans: null };
+  state = { page: 'home', visit: 'first', fid: null, sid: null, chg: null, sview: 'play', part: 'ml', pq: 'down', tview: 'read', uface: 'screens', ui: 0, find: '', toast: null, c4: 'containers', dyn: 'upload', dview: 'data', view: 'containers', look: 'archdoc', step: 0, playing: false, sel: null, q: '', pal: false, ex: false, narrow: null, hf: 'Face and people recognition', chapter: 0, place: 'public', av: false, br: 'main', brOpen: false, ans: null, who: 'ana' };
   componentDidMount() {
     // Arriving from the Accounts page opens the private project; looking at it directly opens the public one.
-    try { const pl = localStorage.getItem('archdoc-navf-place'); if (pl) { localStorage.removeItem('archdoc-navf-place'); this.setState({ place: pl }); } } catch (e) {}
+    try { const pl = localStorage.getItem('archdoc-navf-place'), who = localStorage.getItem('archdoc-navf-who'); if (pl) { localStorage.removeItem('archdoc-navf-place'); this.setState({ place: pl }); } if (who) { localStorage.removeItem('archdoc-navf-who'); this.setState({ who }); } } catch (e) {}
     this._k = e => {
       const tag = (e.target && e.target.tagName) || '', s = this.state;
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); this.setState({ pal: true }); return; }
@@ -798,17 +800,24 @@ class Component extends DCLogic {
       q50: ['You’ve asked 50 questions today. More at 18:00.', 'That is your own daily limit, in every organisation. Search still works, and answers already given still open, free.'],
       paused: ['archdoc’s AI is paused for the rest of the day. It comes back at 18:00.', 'That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its questions for November aren’t spent. Search still works, and answers already given still open, free.']
     }[pl];
-    const ans = s.ans != null ? REM[s.ans] : null;
+    // Questions are the organisation's; a Guest sees only their own (decisions, 18 Nov). Dana's was asked by the team
+    // before her, as "What does it send outside?": she was answered from memory, free, as if it were the first time.
+    const PEOPLE = { ana: ['Ana Ruiz', 'AR', 'ana@acme.dev', 'Owner'], ben: ['Ben Ortiz', 'BO', 'ben@acme.dev', 'Admin'], chen: ['Chen Li', 'CL', 'chen@acme.dev', 'Member'], dana: ['Dana Park', 'DP', 'dana.park@gmail.com', 'Guest'] };
+    const me = PEOPLE[s.who] || PEOPLE.ana, guest = me[3] === 'Guest';
+    const MINE = guest ? [{ ...REM[1], q: 'Which parts send data outside?', when: 'Answered on 15 Nov' }] : REM;
+    const ans = s.ans != null ? MINE[s.ans] : null;
     const big = priv && !L && /\b(everything|whole|entire|all of|end to end)\b/i.test(s.q || '');
     const sr = o.sr || {};
     return {
+      me: { name: me[0], ini: me[1], email: me[2] },
+      rvWho: Object.keys(PEOPLE).map(k => { const on = (s.who || 'ana') === k; return { label: PEOPLE[k][0].split(' ')[0] + ' · ' + PEOPLE[k][3], pick: () => set({ who: k, ans: null }), bg: on ? '#15201E' : '#FBFCFC', fg: on ? '#FBFCFC' : '#15201E', bd: on ? '#15201E' : '#C8CFCD' }; }),
       aiOff: off, aiOn: !off,
       noAiTag: pl === 'paused' ? 'Written from templates, because archdoc’s AI was paused that day' : 'Written from templates, because Acme Labs’ AI for November was used up',
       offT: pl === 'paused' ? 'Not explained yet: archdoc’s AI is paused for the rest of the day. This version is explained when it comes back, at 18:00.' : 'Not explained yet: Acme Labs’ AI for November is used up. This version is explained when it starts again, on 1 Dec.',
       offS: (pl === 'paused' ? 'That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its allowance isn’t spent. ' : '') + 'Until then it is complete without it: everything proven is here, and the parts the AI writes are absent.',
       thesisL: off ? '“Self-hosted photo and video management solution.” immich is made of seven parts. Three clients, immich-web, immich-mobile and immich-cli, call immich-server, which stores data in database, queues work in redis and calls machine-learning.' : D.thesis,
       hasAsks: !L,
-      lim: { on: !!L, t: L ? L[0] : '', s: L ? L[1] : '', rem: REM.map((r, i) => ({ l: r.q, s: r.when + ' · free', pick: () => set({ ans: i }) })) },
+      lim: { on: !!L, t: L ? L[0] : '', s: L ? L[1] : '', rem: MINE.map((r, i) => ({ l: r.q, s: r.when + ' · free', pick: () => set({ ans: i }) })) },
       ans: { open: !!ans, shut: !ans, q: ans ? ans.q : '', meta: ans ? ans.when + ' · opened from memory, free' : '', a: ans ? ans.a : '', claims: ans ? ans.claims.map(c => ({ t: c[0], f: c[1] })) : [], back: () => set({ ans: null }) },
       big: { on: big, tries: [['Ask about immich-server', 'How does immich-server handle a request?'], ['Ask about the albums', 'How do albums work?']].map(([l, q]) => ({ l, pick: () => set({ q }) })) },
       closePal: () => set({ pal: false, q: '', ans: null }),
