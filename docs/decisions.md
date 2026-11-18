@@ -492,3 +492,10 @@ The user's call: a private project's documentation gets the interpretation like 
 pays for it. A subscription plan comes later, with billing. §8.1 no longer lists AI on private projects
 as out; §9.5 Q4 is answered.
 → `docs/platform-plan.md` §8.1, §9.5
+
+**2026-11-18 — Branch switching in the documentation; the accounts design closed for building**
+The user allows switching branches in the documentation: the branch beside the name is a switcher,
+each branch documented on its own with its own versions. Drawn the same day, with the other three gaps
+found against §8.10: the trust page, email settings, and a reader's stale-docs banner. The design is
+written down screen by screen against B2–B9.
+→ `docs/accounts-design.md`; `design/App Findings.md`, Accounts, "Gaps closed"

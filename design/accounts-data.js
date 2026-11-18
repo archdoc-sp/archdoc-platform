@@ -85,7 +85,7 @@
     signature: { l: 'A token GitHub didn’t sign', s: 'The token says it’s from GitHub, but GitHub’s keys don’t match its signature.', todo: 'Nothing to change in your workflow. Someone may be trying to publish as your repository: write to us with the run’s link.', who: 'acme-labs/immich', branch: 'main', commit: '—', logOnly: true,
       log: ['archdoc publish: refused (401)', '  The token’s signature does not match token.actions.githubusercontent.com.', '  Nothing was read.'] }
   };
-  A.failOrder = ['repo', 'branch', 'old', 'invalid', 'large', 'expired', 'seen', 'issuer', 'audience', 'signature'];
+  A.failOrder = ['large', 'issuer', 'signature', 'audience', 'expired', 'seen', 'repo', 'branch', 'invalid', 'old'];
   A.versions = [
     ['Today, 12:04', 'main', '9c3e7d1', '14', '14 s', 'current'],
     ['16 Oct', 'main', '51b0a2e', '13', '12 s', ''],
@@ -335,6 +335,8 @@
       missing.length ? acts(...missing.map(x => btn('Add ' + x, () => c.set({ added: extra.concat([x]), toast: x + ' is now a way into this account.' }), 'secondary', 'plus'))) : null,
       { t: 'section', s: 'Sessions' },
       rows('', '', [{ l: 'Sign out everywhere', s: 'Ends every session of this account, this one included. Signed in on 3 devices.', acts: [btn('Sign out everywhere', c.dlg('signoutall'), 'secondary')] }]),
+      { t: 'section', s: 'Emails' },
+      rows('', '', [{ l: 'Emails archdoc sends you', s: 'Sign-in links and invites always come. Refused publishes and stale projects, if you manage them, you choose.', acts: [btn('Choose…', c.go('notify'), 'secondary')] }]),
       { t: 'section', s: 'Delete my account' },
       rows('', '', [{ l: 'Delete my account', s: 'Your sessions, ways in and memberships go at once. The organisations stay with their other people.', acts: [btn('Delete…', c.dlg('delacct'), 'danger')] }])
     ].filter(Boolean) };
@@ -354,6 +356,77 @@
       own ? rows('', '', [{ l: 'Delete Acme Labs', s: 'Everything in it goes at once: its three projects and their versions, its invites and its audit log. Unlike a project, there is no read-only month.', acts: [btn('Delete…', c.dlg('delorg'), 'danger')] }]) : null
     ].filter(Boolean) };
   };
+
+  // 14 · the emails a person gets: some always; the organisation's, for those who manage it, chosen
+  S.notify = c => {
+    const mg = A.can(c.role, 'manage') && !c.s.orgGone, N = c.s.ntf || { ref: true, stale: true, mute: {} };
+    const setN = o => c.set({ ntf: { ...N, ...o } });
+    const proj = A.projects.map(pr => { const off = !!N.mute[pr.id]; return { av: A.mono(pr.prov), l: pr.name, s: off ? 'Nothing from this project' : [N.ref ? 'refused publishes' : '', N.stale ? 'no update in 30 days' : ''].filter(Boolean).join(' · ') || 'Nothing: both are off above', acts: [btn(off ? 'Send again' : 'Stop for ' + pr.name, () => setN({ mute: { ...N.mute, [pr.id]: !off } }), 'link')] }; });
+    return { kind: 'app', nav: null, crumb: [{ l: 'Account settings', go: c.go('account') }, { l: 'Emails' }], account: true, blocks: [
+      q('Which emails does archdoc send you?'), h(mg ? 'Sign-in links and invites always come. What Acme Labs sends, you choose.' : 'Sign-in links and invites. Nothing else.'),
+      { t: 'section', s: 'Always' },
+      rows('', '', [
+        { l: 'Sign-in links', s: 'When you ask for one. Each works once, for 15 minutes.' },
+        { l: 'Invites', s: 'When someone invites you to an organisation or a project.' },
+        { l: 'Your account changing', s: 'A way in added or removed; every session signed out.' }
+      ]),
+      mg ? { t: 'section', s: 'Acme Labs' } : null,
+      mg ? { t: 'switch', l: 'A publish was refused', s: 'The first refusal in a row for a project. The next comes only after a publish succeeds.', on: N.ref, go: () => setN({ ref: !N.ref }) } : null,
+      mg ? { t: 'switch', l: 'A project stopped updating', s: 'Once, when a project has had no new version for 30 days.', on: N.stale, go: () => setN({ stale: !N.stale }) } : null,
+      mg ? rows('Per project', 'what each sends you', proj) : null,
+      mg ? null : notice('Nothing else comes from Acme Labs', ['Refused publishes and stale projects go to its Admins and Owners, who can fix them.'], [], { quiet: true })
+    ].filter(Boolean) };
+  };
+
+  // 15 · the trust page: public, read before or after signing in
+  S.trust = c => ({ kind: 'auth', wide: true, label: 'Trust', blocks: [
+    q('What does archdoc receive from a private repository?'), h('One file, made in your CI. Never your code.', true),
+    p('Your code never leaves your CI. We receive one file that describes your architecture, with short excerpts it cites. Download it from any run and read exactly what we got.'),
+    { t: 'section', s: 'What happens, step by step' },
+    { t: 'steps', items: [
+      { n: '1', s: 'The generate job reads your code on your own runner, offline, and keeps one file with the run: model.json. It holds no credential that can send anything.' },
+      { n: '2', s: 'The publish job checks out nothing. It takes that file, asks your CI for a token that says which repository and branch it comes from, and sends both to archdoc.' },
+      { n: '3', s: 'archdoc checks the token, the project, the branch and the file, in that order. At the first that fails it refuses, and your CI log prints why.' },
+      { n: '4', s: 'archdoc builds the documentation from the file with its own engine, and keeps it sealed with your organisation’s key.' }
+    ] },
+    { t: 'section', s: 'What the file holds' },
+    rows('', '', [
+      { l: 'Names', s: 'Services, routes, tables, packages and hosts, as your code writes them.' },
+      { l: 'Paths and line numbers', s: 'Where each fact was found. The documentation shows the paths, never the lines.' },
+      { l: 'Short excerpts, as written', s: 'The few fields below. Each is cut at 120 characters, and a test in archdoc’s engine keeps it so.' },
+      { l: 'Never', s: 'Whole files, function bodies, your repository’s history.' }
+    ]),
+    rows('Fields that carry your repository’s own words', 'every one, with its limit', [
+      { l: 'A docstring’s first line', m: 'components[].summary · 120 characters' },
+      { l: 'An option’s value or expression', s: 'like { name: JobName.AssetDelete }', m: 'jobs[].options · 120 characters' },
+      { l: 'A manifest’s description', m: 'packages[].description · 120 characters' },
+      { l: 'Dependency names and versions', m: 'packages[].dependencies · 80 characters each' },
+      { l: 'Literal values', s: 'hosts, ports, queue names', m: 'config[].value · 120 characters' }
+    ]),
+    { t: 'section', s: 'Who reads it' },
+    rows('', '', [
+      { l: 'archdoc’s engine', s: 'Builds the documentation from the file. One engine version builds every page of a version.' },
+      { l: 'The AI that writes the explanations', s: 'Gets the facts and excerpts each page needs, through Anthropic’s API, which doesn’t train on them. archdoc pays for it.' },
+      { l: 'The people you invite', s: 'As their role allows: an organisation’s Members read every project, a Guest one.' },
+      { l: 'No one else', s: 'Without access, every address answers that the page doesn’t exist.' }
+    ]),
+    { t: 'section', s: 'How long it is kept' },
+    rows('', '', [
+      { l: 'Every version', s: 'While the project exists. An Owner or an Admin can export them all.' },
+      { l: 'A deleted project', s: 'Read-only for 30 days, then deleted, with every copy.' },
+      { l: 'A deleted organisation', s: 'At once, with its key, so no copy can be read again, backups included.' },
+      { l: 'The audit log', s: '12 months.' },
+      { l: 'Our logs', s: 'Never a token, a model or anything you send.' }
+    ]),
+    { t: 'section', s: 'What isn’t ours to control' },
+    notice('Said plainly', [
+      'A publish is as trustworthy as push access to your repository: anyone who can change its workflow can publish to its project.',
+      'Your runner is yours. To be sure the generate job sends nothing, block its network: StepSecurity’s harden-runner on GitHub, or your CI’s own. archdoc needs none.',
+      'On Bitbucket, your workspace sets a token’s audience, not archdoc, so that one check is weaker there.',
+      'Self-hosted GitHub and GitLab can’t publish yet.'
+    ], [], { quiet: true }),
+    acts(btn('Back', c.go(c.s.trustBack || 'setup'), 'secondary'))
+  ] });
 
   // 10 · the audit log
   S.audit = c => {
@@ -452,6 +525,8 @@
     ['9 · Settings', [['psettings', 'Project settings'], ['delproj', 'Delete'], ['deleted', 'Deleted']]],
     ['10 · Audit', [['audit', 'Audit log']]],
     ['12 · Emails', [['emails', 'Three emails']]],
-    ['13 · Organisation', [['orgsettings', 'Organisation settings'], ['delorg', 'Delete it'], ['orggone', 'Deleted']]]
+    ['13 · Organisation', [['orgsettings', 'Organisation settings'], ['delorg', 'Delete it'], ['orggone', 'Deleted']]],
+    ['14 · Emails you get', [['notify', 'Email settings']]],
+    ['15 · Trust', [['trust', 'Trust page']]]
   ];
 })();

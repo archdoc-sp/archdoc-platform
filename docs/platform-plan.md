@@ -853,6 +853,8 @@ is the customer's.
 
 ### 8.10 Steps
 
+The screens for each step are designed: `accounts-design.md` §3.
+
 | Step | What | Done when |
 |---|---|---|
 | B1 | The schema — users, identities, sessions, email-link tokens, organisations, memberships, projects, invites, versions of private projects, seen token ids, the audit log — and sealing | migrations up and down, sqlc; a sealed value round-trips and a tampered one fails |

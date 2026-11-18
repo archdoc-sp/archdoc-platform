@@ -441,13 +441,43 @@ The user's answers to the six open points, and what changed.
    - Three of them (another CI, another audience, a bad signature) never reach the project's page or anyone's email. Their token doesn't prove which repository sent them, so anyone could send one. They show **only in the CI log**, and the page says so.
    - The email for a refusal falls back to the last refusal that did send one.
 
+### Gaps closed (18 Nov)
+Four gaps found when checking the design against §8's B-steps, drawn the same day. The user's one input: branch switching is allowed.
+1. **Branches in the documentation.** In Nav F, the branch beside the name is now a switcher.
+   - Its menu lists the branches documented (main · default, release, staging), each with when and which commit.
+   - Choosing one shows a band "You're reading release, as of 3 days ago · 51b0a2e. Every view shows this branch", with "Back to main".
+   - The copied link carries the branch.
+2. **The trust page** (Accounts, part 15). The setup promise opens it. It is public, in the sign-in frame widened to 680 px, and holds:
+   - the promise;
+   - four steps;
+   - what the file holds and never holds;
+   - every field that carries the repository's own words, with its limit;
+   - who reads it, the AI included;
+   - how long each thing is kept;
+   - what isn't ours to control.
+3. **Email settings** (Accounts, part 14), under Account settings › Emails.
+   - Some emails are always sent: sign-in links, invites, changes to the account.
+   - Admins and Owners have two switches (refusals, stale projects) and a "Stop for <project>" per project.
+   - Members and Guests are told nothing else comes.
+4. **Stale docs, seen by a reader.** Nav F's Place row gains "Private, not updated": a banner on every screen, "No update in 40 days. This is immich's main as of 9 Oct…", with "Check its setup →". The branch menu then holds main alone.
+
+The design is now written for building, screen by screen against B2–B9, in `docs/accounts-design.md`.
+
+Guessed in this pass:
+- **Branches:** the names release and staging; the link form `/@release`.
+- **Trust page:**
+  - the field names and limits (`components[].summary`, `jobs[].options`, `packages[].description`, `packages[].dependencies`, `config[].value`; 120 characters, 80 for dependencies);
+  - that Anthropic's API doesn't train on the data. Check it against the provider's terms before publishing.
+- **Emails:** that a stale email is sent once, at 30 days; that "Stop for <project>" stops both kinds.
+- **"Check its setup →"** shows to every reader in the drawing. Built, it belongs to Admins and Owners only.
+
 ### 5. The files saved, with their sizes
 | File | Bytes | |
 |---|---|---|
-| `Accounts.dc.html` | 139,047 | new; Settings and delete for the organisation, ten refusals, Versions |
-| `accounts-data.js` | 45,191 | new |
-| `Nav F - Sections.dc.html` | 134,426 | Place row, signed-in bar, Private mark, deleted banner, No access; no line references when private |
-| `App Findings.md` | 51,611 | this section |
+| `Accounts.dc.html` | 139,250 | new; organisation settings, ten refusals, Versions, email settings, the trust page |
+| `accounts-data.js` | 51,764 | new |
+| `Nav F - Sections.dc.html` | 140,040 | Place row (public, private, not updated, deleted, no access), signed-in bar, Private mark, branch switcher; no line references when private |
+| `App Findings.md` | 53,889 | this section |
 | `compat.json` (the canvas's page list) | 4,804 | Accounts after Nav F; report kept |
 
 Every file is under 256 KB.
