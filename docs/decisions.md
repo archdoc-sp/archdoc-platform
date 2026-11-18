@@ -554,3 +554,16 @@ each branch documented on its own with its own versions. Drawn the same day, wit
 found against §8.10: the trust page, email settings, and a reader's stale-docs banner. The design is
 written down screen by screen against B2–B9.
 → `docs/accounts-design.md`; `design/App Findings.md`, Accounts, "Gaps closed"
+
+**2026-11-18 — Accounts design checked: line references hidden for good, stale at 40 days, five fixes**
+The design was checked against §8, the decisions and the engine as built; it holds. The user's calls:
+**line references stay hidden on private projects** (file paths only), and **stale means 40 days**, for
+the banner and the one email alike. Sent back to Claude Design (`docs/design-accounts-fixes-prompt.md`):
+a private project's address is `app.archdoc.dev/o/{org}/{project}`, since `/{owner}/{name}` is a public
+repository's and the app is not on the website's domain; a branch in a link is `/tree/{branch}`, as for
+public repositories; the trust page's fields are the record's real ones — `description`,
+`nodes[].description`, `entries[].summary` and `unresolved[].what`, the last code as written, all cut at
+300 characters; "GitLab (gitlab.com)"; the sample format window 1 to 1. Still open: a limit on what
+asking questions on a private project may cost archdoc, per organisation.
+→ `docs/accounts-design.md`; `design/` once the canvas is redrawn
+

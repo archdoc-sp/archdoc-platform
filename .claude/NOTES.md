@@ -93,8 +93,8 @@ sit here indefinitely.
   parts; every question landing on a view, not a list; correcting AI-written text in place. Drawn in
   Nav F the same day: keys for the scenario player, a link to the exact view and step, finding a part
   by name on any diagram — 2026-11-16
-- [ ] Line references on private projects: hidden for now (Nav F's private place shows file paths
-  only). Maybe bring them back, linking to the customer's own repository host — not decided — 2026-11-18
+- [ ] A limit on what asking questions on a private project may cost archdoc, per organisation —
+  before private projects go online — 2026-11-18
 
 ---
 

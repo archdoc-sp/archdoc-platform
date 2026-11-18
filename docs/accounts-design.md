@@ -151,7 +151,7 @@ Each line names the screen and its review chip in `Accounts`.
 - **Email settings,** under Account settings:
   - **always sent:** sign-in links, invites, and changes to the account;
   - **for Admins and Owners:** two switches, "A publish was refused" (the first in a row) and "A
-    project stopped updating" (once, at 30 days), and a "Stop for <project>" per project. The
+    project stopped updating" (once, at 40 days — decisions, 18 Nov), and a "Stop for <project>" per project. The
     failed-publish email's "Stop these emails" lands here.
   - **Members and Guests** are told nothing else comes.
 - **The three emails** (review 12): an invite, a sign-in link, a refused publish.
@@ -183,7 +183,7 @@ Each line names the screen and its review chip in `Accounts`.
   - every `file:line` citation shows its file only;
   - the line under the summary reads "each sentence names the file it comes from";
   - it is done once, around `renderVals`, so every view follows;
-  - bringing lines back is in `.claude/NOTES.md`, not decided.
+  - decided: they stay hidden (decisions, 18 Nov).
 - **AI on private projects is in** (decisions, 18 Nov): the AI-written text, search and asking all
   stay.
 - **Private, not updated:** a banner on every screen, "No update in 40 days. This is immich's main as
@@ -195,7 +195,8 @@ Each line names the screen and its review chip in `Accounts`.
   - its menu lists the branches documented, each with when and at which commit;
   - choosing one shows a band "You're reading release, as of 3 days ago · 51b0a2e. Every view shows
     this branch", with "Back to main";
-  - the link carries the branch (`/@release`);
+  - the link carries the branch as public repositories do, `/tree/release` (decisions, 18 Nov; the
+    canvas still shows `/@release` until it is redrawn);
   - each branch has its own versions; Admins choose which publish in Project settings › Branches.
 
 ## 5. The eleven refusals
@@ -234,11 +235,15 @@ The full list is in `../design/App Findings.md`. These matter most:
     Immich's is 2.5 MB.
   - The format window, 2 to 3, for `RecordFormat` and `MinRecordFormat`.
   - Tokens taken for 5 minutes.
-  - The field names on the trust page, which §8.5 lists as still to write.
+  - ~~The field names on the trust page.~~ Known (decisions, 18 Nov): `description`,
+    `nodes[].description`, `entries[].summary`, and `unresolved[].what` — code as written — all cut at
+    300 characters. The canvas's list is a guess until it is redrawn.
 - **Known, not guessed:** every excerpt is at most 300 characters (`MaxExcerpt`, tested in the engine),
   and the trust page says so.
 - **The HTTP codes and the CI log's wording.**
-- **Ids, addresses and the private URL** `archdoc.dev/acme-labs/immich`, with `/@branch`.
+- **Ids and addresses.** The private URL is `app.archdoc.dev/o/acme-labs/immich`, a branch
+  `/tree/release` (decisions, 18 Nov); the canvas's `archdoc.dev/acme-labs/immich` and `/@branch` are
+  wrong until it is redrawn.
 - **The trust page's AI line:** that the provider doesn't train on the data. Check it against the
   provider's terms before it's published.
 
