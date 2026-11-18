@@ -584,3 +584,12 @@ Every limit counts in UTC; the screens show when it comes back in the reader's t
 could mislead (at UTC−6 the day turns at 18:00). Later, maybe: carry forward the claims whose cited
 facts didn't change — an engine question.
 → `docs/platform-plan.md` §8.6b; `docs/accounts-design.md`
+
+**2026-11-18 — A Guest sees only their own questions**
+Questions asked on a private project, and their remembered answers, belong to the organisation:
+Owners, Admins and Members open any of them, without the asker's name. A Guest — invited onto one
+project, often from outside the company — sees only the questions they asked themselves. The user's
+call, after the design showed every reader all of them. A Guest asking a question already answered is
+still answered from memory, free, with nothing saying who asked it first.
+→ `docs/accounts-design.md` §2; `docs/design-guest-questions-prompt.md`
+

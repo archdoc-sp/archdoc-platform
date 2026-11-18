@@ -65,7 +65,13 @@
 | Hand ownership over; delete the organisation | ✓ | — | — | — |
 | Emails about refusals and stale projects | ✓ | ✓ | — | — |
 | The month's AI, and any amount of money | ✓ | ✓ | — | — |
+| Questions already asked on a project, and their answers | all | all | all | **their own only** (decisions, 18 Nov) |
 
+- **Questions are the organisation's, but a Guest sees only their own.** Owners, Admins and Members
+  open any question already asked on a project, without the asker's name. A Guest — often someone
+  from outside the company — sees only the questions they asked, so the team's own words stay the
+  team's. A Guest who asks a question already answered still gets it from memory, free; nothing on
+  screen says someone else asked it. (The canvas shows every reader all of them until it is redrawn.)
 - **No access looks like nothing there.** A person without access gets the plain 404, word for word
   what a project that doesn't exist shows. It names no repository, no Private mark, no search
   (§8.4).
