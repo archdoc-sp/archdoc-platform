@@ -626,7 +626,7 @@ Each is taken up where it lands; listed so the data and the API are shaped for t
 ## 8. Phase B — accounts and private repositories through CI
 
 > **Rewritten 2026-11-18** (decisions, 18 Nov ×2): private repositories are documented in the
-> customer's own CI, which sends the platform only the model; people sign in through archdoc's own
+> customer's own CI, which sends the platform only the record (§8.5); people sign in through archdoc's own
 > sign-in, and see what archdoc's own roles allow. The plan of 22 Oct for reading private code — the
 > GitHub App, the sandbox, webhooks — is the contingency of §9.1 and lives in git history: §8 at
 > `ad5f2f5`. For the user's review before any code; all in the Dev Container.
@@ -648,13 +648,13 @@ for CI without OIDC; publishing from a laptop; deployment online.
    and `owner/name` (Bitbucket: §8.6).
 2. **The setup screen writes the workflow** for that provider, the project's id filled in. The id is
    an address, not a secret: it grants nothing.
-3. **The customer's CI runs the engine** on its own checkout, offline, and keeps `model.json` as an
-   artifact of the run (§8.6).
-4. **A second job sends the model** with an OIDC token the provider issued for it.
-5. **The platform checks** the token, the project, the branch and the model (§8.5), and stores a new
+3. **The customer's CI runs the engine** on its own checkout, offline — `archdoc generate`, then
+   `archdoc export --record` — and keeps `.archdoc/record.json` as an artifact of the run (§8.6).
+4. **A second job sends the record** with an OIDC token the provider issued for it.
+5. **The platform checks** the token, the project, the branch and the record (§8.5), and stores a new
    version.
-6. **A job builds the documents and the site** from the model with the platform's engine — the
-   documentation is always made by one engine version — into the private bucket.
+6. **A job builds the site** from the record with the platform's engine (`BuildSiteFromRecord`) —
+   the diagrams drawn from the model by the platform's engine — into the private bucket.
 7. **Members open it** in the shared app, as a public repository's is opened today, every read
    passing `authorize` (§8.4).
 
@@ -730,41 +730,44 @@ with who and when. Admins read it.
 
 ### 8.5 The publish endpoint
 
-`POST /api/publish` — the token in `Authorization`, the project id, the engine's version, the model
+`POST /api/publish` — the token in `Authorization`, the project id, the engine's version, the record
 gzipped. Checked in this order, and refused at the first that fails, with a reason the CI log prints:
 
 1. **Size** before anything is read; then a decompressed limit, against gzip bombs. Both set from the
-   largest models measured.
+   largest records measured — Immich's is 2.5 MB, 0.23 MB gzipped.
 2. **The token:** an issuer on the allowlist (§8.6); the signature against that issuer's published
    keys (`coreos/go-oidc`); the audience; not expired; its id not seen before.
 3. **The project:** exists, and is bound to the token's repository id — or unbound and naming that
    repository, which binds it (§8.2).
 4. **The branch:** one the project publishes.
-5. **The model:** decoded with the engine's own types, strictly — unknown fields refused, nesting
-   bounded — then the engine's validation.
-6. **The model's version:** within the window the platform's engine reads. *Needs the engine:* the
-   model has no version of its own today, and the entry points that work on a model alone are not
-   built (§9.3).
+5. **The record:** the engine's `ReadRecord` — its format within the window the platform's engine
+   reads (`RecordFormat`, `MinRecordFormat`), then decoded strictly: unknown fields refused, only
+   documents archdoc writes, the commit and remote in archdoc's own forms, every excerpt bounded,
+   the model validated as generate validates it.
 
 Then the version is stored and the build job queued (River). Rate-limited per project; the same
 commit sent twice is one version; publishes to one line coalesce, the latest commit winning.
 
-**What the model carries — said exactly.** No file contents and no function bodies. It does carry
+**What the record carries — said exactly.** The model, the coverage report, the documents archdoc
+wrote, what rules.yaml did and which of the person's own sections exist (their names, never their
+contents), the commit, the remote, the diagrams' arrangement. Not the extraction facts, which carry
+far more of the code's own text (Immich: 13 MB of facts against a 2.5 MB record). Of the code, the
+model holds no file contents and no function bodies; it does carry
 names (services, routes, tables, packages, hosts), paths and line numbers, and **short fragments as
 written**: a docstring's first line, an option's value or expression (`{ name: JobName.AssetDelete
 }`), a manifest's description, dependency names and versions, literal values
 (`../archdoc/internal/core/types.go`). So the promise is *"your code never leaves your CI; we receive
 one file that describes your architecture, with short excerpts it cites — download it from any run
-and read exactly what we got"*, never *"no code at all"*. Two engine tasks keep the sentence true: a
-bound on every fragment's length, and a test that enforces it; and the list of fields that carry the
-repository's own words, published on the trust page.
+and read exactly what we got"*, never *"no code at all"*. Every string in the record's model is
+bounded to 300 characters (`MaxExcerpt`, tested); none of Immich's reaches it. Still to write: the
+list of fields that carry the repository's own words, for the trust page.
 
 ### 8.6 The CI integrations
 
 **The pattern, on every provider: two jobs.**
 
 - **`generate`** checks out the code with read-only permission, runs the engine — offline — and keeps
-  the model as an artifact of the run. It holds no credential that can send anything to us.
+  the record as an artifact of the run. It holds no credential that can send anything to us.
 - **`publish`** checks out nothing, takes the artifact, asks the provider for an OIDC token, sends.
 - The artifact stays on the run: the customer can download what we received. Blocking the
   `generate` job's network (StepSecurity's `harden-runner`, or the provider's equivalent) is
@@ -792,7 +795,7 @@ for after the presentation; the Bitbucket Pipe needs an image of the engine eith
 | Sessions | until they expire | deleted |
 | The audit log | 12 months | deleted |
 | Seen token ids | until the token would have expired | pruned |
-| Logs | never a token, a model, a request body | — |
+| Logs | never a token, a record, a request body | — |
 
 **Encryption:** at rest by the host (§7); **private models and sites sealed per organisation** —
 a data key per organisation, sealed by the master key (AES-256-GCM, Go's standard library);
@@ -811,7 +814,7 @@ lines, since archdoc never has the code to open.
 OAuth client secrets; the master key.
 
 **Who might attack:** a visitor with no account; a signed-in person after another organisation's
-project; someone who publishes a crafted model; someone with a stolen or replayed token; a person
+project; someone who publishes a crafted record; someone with a stolen or replayed token; a person
 removed from an organisation; a dependency gone bad.
 
 What went away with cloning: a hostile repository breaking the engine on our servers (22 Oct's #6),
@@ -828,7 +831,7 @@ the sandbox, the App's private key, installation tokens, webhooks.
 | 7 | An invite forwarded or stolen | Single-use, seven days, revocable; only Admins invite; who accepted is shown | B3 |
 | 8 | A forged or replayed publish | Issuer allowlist; signature against the issuer's keys; audience; expiry; each token id once | B4 |
 | 9 | Publishing into someone else's project, or the docs of a repository one does not own | Binding to the repository id (§8.2); the project id grants nothing | B4 |
-| 10 | **A crafted model** — huge, deeply nested, or carrying script meant for a viewer | Size limits before reading; strict decoding with the engine's types; every string shown as text, never markup — the app's rendering, the site builder's escaping, the CSP | B4 |
+| 10 | **A crafted record** — huge, deeply nested, a path for a document name, a script for a remote, or text meant for a viewer | Size limits before reading; `ReadRecord`'s strict checks; every string shown as text, never markup — the app's rendering, the site builder's escaping, the CSP | B4 |
 | 11 | A leaked database, bucket or backup | The host's encryption; private output sealed per organisation; the private bucket | B4 |
 | 12 | A token or a model in a log, or in an error shown to a person | Tokens only in headers; nothing from a request body logged | B4 |
 | 13 | Too many publishes | Rate limit per project; one line's publishes coalesced | B4 |
@@ -860,7 +863,7 @@ The screens for each step are designed: `accounts-design.md` §3.
 | B1 | The schema — users, identities, sessions, email-link tokens, organisations, memberships, projects, invites, versions of private projects, seen token ids, the audit log — and sealing | migrations up and down, sqlc; a sealed value round-trips and a tampered one fails |
 | B2 | Sign-in: GitHub, email links through Mailpit, sessions, linking from Account settings; the `account` capability | signing in both ways on localhost shows the person; a forged callback, a cross-origin POST and a fetched-but-not-posted link all fail |
 | B3 | Organisations, projects, roles, invites, `authorize`, the audit log; their screens | outsider tests answer 404 on every endpoint; a removed member's next request fails |
-| B4 | The publish endpoint with GitHub's issuer; binding; strict decoding; the private bucket; the build job. Needs the engine's model version and model-only entry points | a model from the fake issuer becomes a private version; every refusal in §8.5 tested |
+| B4 | The publish endpoint with GitHub's issuer; binding; `ReadRecord`; the private bucket; the build job (`BuildSiteFromRecord`) | a record from the fake issuer becomes a private version; every refusal in §8.5 tested |
 | B5 | The Action's publish mode, two jobs; the setup screen that writes the workflow | a private test repository publishes through the tunnel and is read in the app |
 | B6 | GitLab: sign-in, the component, its issuer | a private test project on gitlab.com publishes |
 | B7 | Bitbucket: sign-in, the Pipe and its image, its issuer; the binding and audience questions of §8.6 answered | a private test repository on Bitbucket publishes |
@@ -871,8 +874,9 @@ The screens for each step are designed: `accounts-design.md` §3.
 
 > **Accepted 18 Nov, all eight as recommended** ("you have my yes").
 
-1. **The Action sends the model alone** (§9.5 Q2) — recommended: one file to inspect and check, and
-   the documentation always made by the platform's engine.
+1. **The Action sends the record** (§9.5 Q2) — one file to inspect and check. *Changed the same day
+   from "the model alone", when the engine work showed a site also needs the coverage report, the
+   documents and two answers that read the repository; the record holds them, with no code.*
 2. **Roles:** Owner, Admin, Member in the organisation; Guest on one project.
 3. **Linking** only from inside a session, never by email.
 4. **A deleted project** read-only for 30 days; an organisation or an account at once.
@@ -951,7 +955,7 @@ The four differ in where the code is read and who sees the result. Everything el
 | Facts: commands, page calls, the job chain | The interpretation's inputs | Done (`b47360b`, `b1ecca4`) |
 | The interpretation as a paid step: seeds by rule; Haiku names and merges; Sonnet writes the thesis, scenarios and review; a dry run and consent; the claims in the model; the four marks | The explanation itself (`diagrams-proposal.md` §4.16–§4.20) | Designed and measured; not built |
 | Memory: the previous version's claims taken in, new facts placed among them | Stable concepts between versions; an update under a cent | Designed; not built or measured |
-| Entry points that work on a model alone: interpret, write the documents, build the site | Offering 2: the platform has the facts, not the repository. `BuildSite` today reads a repository folder | Not built |
+| Entry points that work on a model alone: interpret, write the documents, build the site | Offering 2: the platform has the facts, not the repository. `BuildSite` today reads a repository folder | The site: built 18 Nov, from the record (`BuildSiteFromRecord`). Interpreting from a model: with the AI explanations |
 | The new views in the shared app: the thesis, areas, systems and their map, key scenarios, the review, the marks | What the reader sees (`diagrams-proposal.md` §6.2) | Designed; not built |
 | MCP answers in concepts and scenarios ("what is *People and faces*, and what does a change to it touch?") | Offering 1: coding agents ask in the reader's terms | Not built |
 | The Action sends its model to the platform | Offering 2 | Not built |
@@ -987,6 +991,7 @@ The four differ in where the code is read and who sees the result. Everything el
 2. **What the Action sends:** the model alone (the engine then needs model-only entry points), or the
    engine's whole output folder (the platform builds from that, as it does today). *Leaning the
    model:* smaller, one shape to check, and documents always made by the platform's engine version.
+   *Answered 18 Nov: the record — the model with what a site needs beside it (§8.5).*
 3. **AI on the hosted public path:** every public repository under a daily budget; facts only; or a
    gallery first. *Leaning every repository under a budget:* about 5¢ for a large first read.
 4. **Who pays for the AI** on CI and hosted private: in the plan's price, or the customer's key held
