@@ -113,7 +113,8 @@ Steps are in `../archdoc` (public) unless they say otherwise. Every step ends wi
   hover title (`app-design.md` §3.1). Narrow form: icons only, group labels become separators. An
   entry appears only when there is evidence behind it, never disabled (as today): no Scenarios without
   an interpretation; no Usage without entries; Plan only where the place can ask. Settings stays below,
-  as now; the development-only *Not built yet* stays.
+  as now. The development-only *Not built yet* list and its dashed placeholders are retired: the 9 Oct
+  design they tracked is superseded, and this plan tracks what is left.
 - **The routes, from the link shapes (point 9):** `/home`; `/architecture/{context|containers|components|deployment|dynamic}`
   with `?part=`; `/architecture/part/:id/{touches|depends|down}`; `/data/{data|dataflow}`;
   `/features`, `/features/:id`; `/scenarios`, `/scenarios/:id/{played|seq|steps}?step=`;
@@ -121,15 +122,17 @@ Steps are in `../archdoc` (public) unless they say otherwise. Every step ends wi
   `/about/what-was-read`, `/about/what-the-ai-wrote`, `/about/what-left`; `/settings`. `route.ts`
   moves from a fixed path per screen to path patterns; the search keys stay in a fixed order, so one
   view has one address.
-- **Old addresses keep working:** the pre-22 Oct hashes (`fromOldHash`, as now) and the 22 Oct paths
-  (`/overview` → `/home`, `/map?level=container` → `/architecture/containers`, `/does` → `/features`,
-  `/about` → `/about/what-was-read`, and so on). Published sites and bookmarks carry them.
+- **No redirects from the earlier addresses** (the user, 17 Nov: "this new design is the goal"; nothing
+  is public yet, so no one holds an old link). An unknown address opens "There's no page at this
+  address", as any mistyped link does.
 - **Breadcrumbs** for the views with no entry (`app-design.md` §3.3); the menu keeps their section lit.
 - **The top bar** as §3.2: search and ask, Copy link, Share; the rest as the App design has it.
 
-**Done when:** every screen of today opens at its new address and every old address lands where its
-screen now lives; the menu reads at full and narrow width; an entry with no evidence is absent; the
-four rules hold.
+**Done when:** every screen of today opens at its new address; an unknown one says so; the menu reads at
+full and narrow width; an entry with no evidence is absent; the four rules hold.
+
+**When the platform moves its engine pin** past S3.1: its hosted adapter (`web/src/hosted.ts`) drops
+`plans` from its capabilities, which the Source no longer has.
 
 ### S3.2 — Today's screens in their new places
 
