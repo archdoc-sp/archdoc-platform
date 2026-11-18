@@ -77,7 +77,7 @@ Pushed on 2 Nov: this repository to `59c80b9`, the engine to `0a4d019`. Not push
 | S3 | The new views, in the shared app, through the hosted adapter — ten steps, `docs/app-build-plan.md` §4 | `archdoc` | `·` |
 | S3.1 | The shell and the routes: nine entries, the link's shapes as addresses | `archdoc` | `~` 17 Nov: built, checked on Immich; the narrow menu not yet seen |
 | S3.2 | Today's screens in their new places | `archdoc` | `~` 17 Nov: moved; flows not yet in Reference |
-| S3.3 | Copy link, Find a part, the keys, the highlight | `archdoc` | `·` |
+| S3.3 | Copy link, Find a part, the keys, the highlight | `archdoc` | `~` 17 Nov: built; Find a part checked on Immich; the copy message to be seen in a browser |
 | S3.4 | C4 at its standard: title and key, deployment, Classic C4, two exporters | `archdoc` | `·` |
 | S3.5 | One part, three questions | `archdoc` | `·` |
 | S3.6 | The honesty map | `archdoc` | `·` |
