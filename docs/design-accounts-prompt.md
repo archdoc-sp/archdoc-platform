@@ -32,7 +32,7 @@ READ FIRST, FROM THE REPOSITORY cruzambrociogl/archdoc-platform, BRANCH develop
 WHAT CHANGED FROM THE OLDER DESIGN
 The older App design had "Sign in with GitHub" and "Connect a repository", where archdoc read the
 private code itself through a GitHub App. That is gone. Now:
-- archdoc never reads private code. The team's CI runs archdoc and sends one file, the model, which
+- archdoc never reads private code. The team's CI runs archdoc and sends one file, the record, which
   describes the architecture.
 - Sign-in is GitHub, GitLab, Bitbucket, or an email link. There are no passwords. Signing in asks
   only who you are, never for access to repositories.
@@ -69,7 +69,7 @@ DRAW, IN THIS ORDER
    - "Waiting for the first publish…", live. Then the first publish arriving, which opens the docs.
 6. A publish that failed, in the project and as the CI log would print it:
    - the token is from another repository;
-   - the model is from an archdoc too old;
+   - the record was made by an archdoc too old, or too new;
    - it is too large;
    - the branch doesn't publish.
    One plain sentence each, and what to do.

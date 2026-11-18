@@ -476,3 +476,13 @@ without those accounts. No passwords, no provider token kept; sessions in Postgr
 project is archdoc's own roles and invites, not the repository's permissions. Linking a second way in
 only from inside a session. SSO, if companies ask, is added beside it (WorkOS), never instead.
 → `docs/platform-plan.md` §8 (rewritten for CI the same day; the cloning plan is §8 at `ad5f2f5`)
+
+**2026-11-18 — CI sends the record, not the model alone**
+Building the engine's side showed a site needs more than the model: the coverage report, the
+documents archdoc wrote, and two answers that read the repository (what rules.yaml did, which of the
+person's sections exist). The engine's `archdoc export --record` puts them in one file with the
+commit and remote, and none of the code; `ReadRecord` checks one from anyone; `BuildSiteFromRecord`
+builds the site, matching the repository's own file for file. The extraction facts were not taken:
+far more of the code's own text (Immich: 13 MB against 2.5 MB). §8.11's first choice changes with it.
+→ `docs/platform-plan.md` §8.2, §8.5, §8.11; engine `record.go` (`7fad81b`)
+
