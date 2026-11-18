@@ -1,5 +1,5 @@
-// Package egress checks the worker's lockdown: it reaches GitHub through the egress proxy, and
-// nothing else, by any route (platform-plan step 4). The worker runs this before it takes a job and
+// Package egress checks the worker's lockdown: it reaches GitHub through the egress proxy — and,
+// when runs are explained, Anthropic's API — and nothing else, by any route (platform-plan step 4). The worker runs this before it takes a job and
 // refuses to run if any check fails — a lockdown that is only configured is a lockdown nobody knows
 // holds.
 package egress
@@ -77,6 +77,26 @@ func Verify(ctx context.Context) []Check {
 		out = append(out, Check{"no route around the proxy, by address", false, "connected to " + Address})
 	}
 	return out
+}
+
+// AnthropicAPI is the one host besides GitHub the worker reaches, for the Explaining phase: from the
+// worker itself, never the engine's child, which runs without a key.
+const AnthropicAPI = "https://api.anthropic.com"
+
+// Anthropic checks that the Explaining phase can reach Anthropic's API through the proxy: any answer
+// from it — even "unauthorised" to a request with no key — is a route.
+func Anthropic(ctx context.Context) Check {
+	c := &http.Client{Timeout: 15 * time.Second, Transport: &http.Transport{Proxy: http.ProxyFromEnvironment}}
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, AnthropicAPI, nil)
+	if err != nil {
+		return Check{"Anthropic's API through the proxy", false, err.Error()}
+	}
+	resp, err := c.Do(req)
+	if err != nil {
+		return Check{"Anthropic's API through the proxy", false, firstLine(err)}
+	}
+	resp.Body.Close()
+	return Check{"Anthropic's API through the proxy", resp.StatusCode < 500, fmt.Sprintf("HTTP %d", resp.StatusCode)}
 }
 
 // Failed is the first check that did not hold, or nil.

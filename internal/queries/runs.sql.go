@@ -8,7 +8,59 @@ package queries
 import (
 	"context"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+const explained = `-- name: Explained :exec
+UPDATE runs SET interpretation = $1, interpretation_error = $2,
+    ai_cost = $3, ai_tokens_in = $4, ai_tokens_out = $5, ai_models = $6
+WHERE id = $7 AND status = 'running'
+`
+
+type ExplainedParams struct {
+	Interpretation      []byte
+	InterpretationError *string
+	AiCost              pgtype.Numeric
+	AiTokensIn          *int32
+	AiTokensOut         *int32
+	AiModels            *string
+	ID                  int64
+}
+
+// A running run's explanation, or why it has none, and what it cost.
+func (q *Queries) Explained(ctx context.Context, arg ExplainedParams) error {
+	_, err := q.db.Exec(ctx, explained,
+		arg.Interpretation,
+		arg.InterpretationError,
+		arg.AiCost,
+		arg.AiTokensIn,
+		arg.AiTokensOut,
+		arg.AiModels,
+		arg.ID,
+	)
+	return err
+}
+
+const explainedAt = `-- name: ExplainedAt :one
+SELECT interpretation FROM runs
+WHERE repository_id = $1 AND fingerprint = $2 AND interpretation IS NOT NULL
+ORDER BY finished_at DESC, id DESC
+LIMIT 1
+`
+
+type ExplainedAtParams struct {
+	RepositoryID int64
+	Fingerprint  *string
+}
+
+// The latest explanation of this architecture in the repository: what a run reuses, unpaid.
+func (q *Queries) ExplainedAt(ctx context.Context, arg ExplainedAtParams) ([]byte, error) {
+	row := q.db.QueryRow(ctx, explainedAt, arg.RepositoryID, arg.Fingerprint)
+	var interpretation []byte
+	err := row.Scan(&interpretation)
+	return interpretation, err
+}
 
 const failRun = `-- name: FailRun :execrows
 UPDATE runs SET status = 'failed', finished_at = now(), error = $1, failure = $2
@@ -30,7 +82,7 @@ func (q *Queries) FailRun(ctx context.Context, arg FailRunParams) (int64, error)
 }
 
 const getRun = `-- name: GetRun :one
-SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure, progress, ref FROM runs WHERE id = $1
+SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure, progress, ref, interpretation, interpretation_error, ai_cost, ai_tokens_in, ai_tokens_out, ai_models FROM runs WHERE id = $1
 `
 
 func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
@@ -56,8 +108,31 @@ func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
 		&i.Failure,
 		&i.Progress,
 		&i.Ref,
+		&i.Interpretation,
+		&i.InterpretationError,
+		&i.AiCost,
+		&i.AiTokensIn,
+		&i.AiTokensOut,
+		&i.AiModels,
 	)
 	return i, err
+}
+
+const giveVersionInterpretation = `-- name: GiveVersionInterpretation :exec
+UPDATE runs SET interpretation = (SELECT r.interpretation FROM runs r WHERE r.id = $1), interpretation_error = NULL
+WHERE runs.id = $2 AND runs.interpretation IS NULL
+    AND (SELECT r.interpretation FROM runs r WHERE r.id = $1) IS NOT NULL
+`
+
+type GiveVersionInterpretationParams struct {
+	Run     int64
+	Version int64
+}
+
+// A run that changed nothing hands its explanation to the version it is, when that has none.
+func (q *Queries) GiveVersionInterpretation(ctx context.Context, arg GiveVersionInterpretationParams) error {
+	_, err := q.db.Exec(ctx, giveVersionInterpretation, arg.Run, arg.Version)
+	return err
 }
 
 const insertRun = `-- name: InsertRun :one
@@ -383,6 +458,29 @@ func (q *Queries) RunForJob(ctx context.Context, id int64) (RunForJobRow, error)
 		&i.Owner,
 		&i.Name,
 	)
+	return i, err
+}
+
+const runInterpretation = `-- name: RunInterpretation :one
+SELECT COALESCE(v.interpretation, r.interpretation)::jsonb AS interpretation,
+    COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error
+FROM runs r
+JOIN repositories repo ON repo.id = r.repository_id
+LEFT JOIN runs v ON v.id = r.same_as
+WHERE r.id = $1 AND repo.unseen_since IS NULL
+`
+
+type RunInterpretationRow struct {
+	Interpretation      []byte
+	InterpretationError *string
+}
+
+// A run's explanation as the API serves it: its version's, or its own while it has no version; and
+// why there is none.
+func (q *Queries) RunInterpretation(ctx context.Context, id int64) (RunInterpretationRow, error) {
+	row := q.db.QueryRow(ctx, runInterpretation, id)
+	var i RunInterpretationRow
+	err := row.Scan(&i.Interpretation, &i.InterpretationError)
 	return i, err
 }
 

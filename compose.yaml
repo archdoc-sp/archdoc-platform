@@ -59,6 +59,10 @@ services:
       MAX_CLONE_MB: "2048"
       JOB_TIMEOUT: 10m
       WORKER_CONCURRENCY: "1"
+      # The Explaining phase: the developer's own key, from .env or the shell, never committed; unset,
+      # no run is explained. The worker keeps it; the engine's child runs without it.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      EXPLAIN_CAP: "0.05"
     # The lockdown (platform-plan step 6), here from the first day.
     read_only: true
     # air builds the worker into /tmp and runs it there; Docker mounts tmpfs noexec unless told.

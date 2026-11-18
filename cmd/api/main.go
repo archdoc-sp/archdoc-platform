@@ -293,6 +293,37 @@ func run(log *slog.Logger) error {
 	// app reads through the hosted adapter, as a published site reads it beside its page (decisions,
 	// 22 Oct). It is a stranger's repository, served on the app's origin, so each answer is
 	// sandboxed: opened on its own, an SVG or a document runs nothing here.
+	// GET /runs/{id}/interpretation → the AI's explanation of the run's architecture — its version's —
+	// every claim with the facts it cites and its mark; or why there is none.
+	mux.HandleFunc("GET /runs/{id}/interpretation", func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+		if err != nil {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such run"})
+			return
+		}
+		it, err := st.Interpretation(r.Context(), id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such run"})
+			return
+		}
+		if err != nil {
+			log.Error("interpretation", "run", id, "error", err.Error())
+			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be read"})
+			return
+		}
+		if it.Interpretation == nil {
+			why := "not explained"
+			if it.InterpretationError != nil {
+				why = *it.InterpretationError
+			}
+			reply(w, http.StatusNotFound, map[string]string{"error": why})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "public, no-cache")
+		w.Write(it.Interpretation)
+	})
+
 	mux.HandleFunc("GET /runs/{id}/data/{file...}", func(w http.ResponseWriter, r *http.Request) {
 		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 		file := r.PathValue("file")

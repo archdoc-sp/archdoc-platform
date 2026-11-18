@@ -93,6 +93,13 @@ reads the same files through the API (`/runs/{id}/data/`), served sandboxed, nev
 before it and keeps nothing of its own. A failed run says why, in plain words; asking again is a new
 run.
 
+**The explanation.** With `ANTHROPIC_API_KEY` set in the shell that starts the container (it reaches the
+worker through `compose.yaml`), each run is also explained once the engine has read it: Haiku groups
+and writes, from the model alone, in the worker — the engine's child never gets the key — at about 1¢
+for a large repository, under `EXPLAIN_CAP` (5¢) a run. An architecture already explained is not paid
+for again. The API serves it at `/runs/{id}/interpretation`, with the facts each claim cites; a run with
+no key, over the cap, or whose explaining failed is documented as before, and says why it has none.
+
 **Limits on a run** (`compose.yaml`, the worker's environment): 4096 MB as GitHub reports the
 repository — its whole history — checked before cloning; 2048 MB on disk, enforced while cloning;
 10 minutes for the whole run. The engine runs as a child process, killed at the limit.

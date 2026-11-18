@@ -13,10 +13,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverpgxv5"
@@ -170,9 +173,61 @@ func (s *Store) Complete(ctx context.Context, id int64, r Result) (Outcome, erro
 		if err == nil && n == 0 {
 			err = fmt.Errorf("run %d is not running", id)
 		}
+		// A run that changed nothing gives the version its explanation, when the version has none —
+		// one made before explanations, or one whose explaining failed.
+		if err == nil && !out.Changed {
+			err = q.GiveVersionInterpretation(ctx, queries.GiveVersionInterpretationParams{Run: id, Version: out.Version})
+		}
 		return err
 	})
 	return out, err
+}
+
+// Explanation is what a run's Explaining phase made: the interpretation, or why there is none, and
+// what its requests cost.
+type Explanation struct {
+	Interpretation []byte // the engine's Interpretation as JSON; nil when there is none
+	Error          string // why there is none; empty when there is one
+	Cost           float64
+	TokensIn       int64
+	TokensOut      int64
+	Models         string // the models asked; empty when none was
+}
+
+// Explained records a running run's explanation.
+func (s *Store) Explained(ctx context.Context, id int64, e Explanation) error {
+	var cost pgtype.Numeric
+	if err := cost.Scan(strconv.FormatFloat(e.Cost, 'f', 6, 64)); err != nil {
+		return err
+	}
+	tokensIn, tokensOut := int32(min(e.TokensIn, math.MaxInt32)), int32(min(e.TokensOut, math.MaxInt32))
+	return s.q.Explained(ctx, queries.ExplainedParams{
+		ID: id, Interpretation: e.Interpretation, InterpretationError: nonEmpty(e.Error),
+		AiCost: cost, AiTokensIn: &tokensIn, AiTokensOut: &tokensOut, AiModels: nonEmpty(e.Models),
+	})
+}
+
+// ExplainedAt is the latest explanation of this architecture — the model's fingerprint — in the
+// repository, if any: what a run reuses instead of paying again.
+func (s *Store) ExplainedAt(ctx context.Context, repository int64, fingerprint string) ([]byte, bool, error) {
+	b, err := s.q.ExplainedAt(ctx, queries.ExplainedAtParams{RepositoryID: repository, Fingerprint: &fingerprint})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, false, nil
+	}
+	return b, err == nil, err
+}
+
+// Interpretation is a run's explanation as the API serves it — its version's — or why it has none.
+// A run of a repository hidden as gone from GitHub is not found.
+func (s *Store) Interpretation(ctx context.Context, id int64) (queries.RunInterpretationRow, error) {
+	return s.q.RunInterpretation(ctx, id)
+}
+
+func nonEmpty(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
 }
 
 // Failure is which of the designed failed states a run is in (platform-surface.md §5.2).
@@ -194,6 +249,7 @@ const (
 	Resolving  = queries.RunPhaseResolving
 	Cloning    = queries.RunPhaseCloning
 	Generating = queries.RunPhaseGenerating
+	Explaining = queries.RunPhaseExplaining
 	Storing    = queries.RunPhaseStoring
 )
 

@@ -46,6 +46,9 @@ func main() {
 	defer stop()
 
 	checks := egress.Verify(ctx)
+	if config.Get("ANTHROPIC_API_KEY", "") != "" {
+		checks = append(checks, egress.Anthropic(ctx))
+	}
 	for _, c := range checks {
 		log.Info("egress check", "check", c.What, "ok", c.Ok, "got", c.Got)
 	}
@@ -104,8 +107,13 @@ func run(ctx context.Context, log *slog.Logger) error {
 		return fmt.Errorf("RECHECK_BATCH: want a whole number from 1, got %q", os.Getenv("RECHECK_BATCH"))
 	}
 
+	explain, err := readExplainer(log)
+	if err != nil {
+		return err
+	}
+
 	workers := river.NewWorkers()
-	river.AddWorker(workers, &generate.Worker{Store: st, Sites: bucket, Clones: clones, Limits: limits, Log: log})
+	river.AddWorker(workers, &generate.Worker{Store: st, Sites: bucket, Clones: clones, Limits: limits, Log: log, Explain: explain})
 	river.AddWorker(workers, &recheck.Worker{Store: st, Files: bucket, Public: github.Public, Batch: batch, Log: log.With("from", "recheck")})
 	client, err := river.NewClient(riverpgxv5.New(db), &river.Config{
 		Queues: map[string]river.QueueConfig{
@@ -139,6 +147,21 @@ func run(ctx context.Context, log *slog.Logger) error {
 	stopping, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return client.StopAndCancel(stopping)
+}
+
+// readExplainer is the Explaining phase's settings: with no ANTHROPIC_API_KEY no run is explained,
+// and runs are documented as before; EXPLAIN_CAP is the most one run may spend, in US dollars.
+func readExplainer(log *slog.Logger) (*generate.Explainer, error) {
+	if config.Get("ANTHROPIC_API_KEY", "") == "" {
+		log.Info("no ANTHROPIC_API_KEY: runs are not explained")
+		return nil, nil
+	}
+	limit, err := strconv.ParseFloat(config.Get("EXPLAIN_CAP", "0.05"), 64)
+	if err != nil || limit <= 0 {
+		return nil, fmt.Errorf("EXPLAIN_CAP: want dollars above zero, such as 0.05, got %q", os.Getenv("EXPLAIN_CAP"))
+	}
+	log.Info("runs are explained", "cap", fmt.Sprintf("$%.2f", limit))
+	return &generate.Explainer{Cap: limit}, nil
 }
 
 func readLimits() (generate.Limits, error) {

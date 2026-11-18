@@ -8,6 +8,8 @@ import (
 	"database/sql/driver"
 	"fmt"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type RunFailure string
@@ -63,6 +65,7 @@ const (
 	RunPhaseCloning    RunPhase = "cloning"
 	RunPhaseGenerating RunPhase = "generating"
 	RunPhaseStoring    RunPhase = "storing"
+	RunPhaseExplaining RunPhase = "explaining"
 )
 
 func (e *RunPhase) Scan(src interface{}) error {
@@ -201,23 +204,29 @@ type Repository struct {
 }
 
 type Run struct {
-	ID           int64
-	RepositoryID int64
-	Status       RunStatus
-	CommitSha    *string
-	Engine       *string
-	QueuedAt     time.Time
-	StartedAt    *time.Time
-	FinishedAt   *time.Time
-	Error        *string
-	Model        []byte
-	Coverage     []byte
-	ModelSha256  []byte
-	Fingerprint  *string
-	SiteKey      *string
-	SameAs       *int64
-	Phase        *RunPhase
-	Failure      *RunFailure
-	Progress     []byte
-	Ref          string
+	ID                  int64
+	RepositoryID        int64
+	Status              RunStatus
+	CommitSha           *string
+	Engine              *string
+	QueuedAt            time.Time
+	StartedAt           *time.Time
+	FinishedAt          *time.Time
+	Error               *string
+	Model               []byte
+	Coverage            []byte
+	ModelSha256         []byte
+	Fingerprint         *string
+	SiteKey             *string
+	SameAs              *int64
+	Phase               *RunPhase
+	Failure             *RunFailure
+	Progress            []byte
+	Ref                 string
+	Interpretation      []byte
+	InterpretationError *string
+	AiCost              pgtype.Numeric
+	AiTokensIn          *int32
+	AiTokensOut         *int32
+	AiModels            *string
 }

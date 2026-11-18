@@ -55,6 +55,8 @@ type Worker struct {
 	Clones string // the scratch directory clones are made in
 	Limits Limits
 	Log    *slog.Logger
+	// Explain explains each run's architecture once it is read (explain.go); nil explains none.
+	Explain *Explainer
 }
 
 // Work runs one job. A run that fails is recorded as failed and the job cancelled, not retried:
@@ -184,6 +186,7 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 		return store.Outcome{}, err
 	}
 	log.Info("generated", "took", since(phase))
+	w.explain(ctx, j, dir, log)
 	w.phase(ctx, j.Run, store.Storing, log)
 
 	model, err := os.ReadFile(filepath.Join(dir, modelFile))
@@ -276,6 +279,8 @@ func runEngine(ctx context.Context, dir string, said func([]byte)) error {
 		return err
 	}
 	cmd := exec.CommandContext(ctx, self, "generate", dir)
+	// The child parses a stranger's code: it gets the worker's environment without its credentials.
+	cmd.Env = childEnv()
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	cmd.WaitDelay = 5 * time.Second

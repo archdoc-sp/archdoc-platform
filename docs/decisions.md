@@ -516,3 +516,20 @@ citations. Whether to dig into that variance is the user's call. The platform's 
 waits for the Dev Container.
 → engine `interpret.go`, `generate.go`, `internal/semantic/interpret*.go`; `PROGRESS.md` S1
 
+**2026-11-18 — The Explaining phase is built: the worker explains each run, the child never has the key**
+After Generating, before Storing, the worker reads the model the child wrote and asks
+`archdoc.Interpret` (Haiku) to explain it, under `EXPLAIN_CAP` (5¢ a run). The key stays in the worker:
+the child that parses a stranger's code runs with the worker's environment minus Anthropic's
+variables. An architecture the repository has had explained is reused, unpaid; a run that changed
+nothing hands its explanation to a version that had none. A failed explanation is kept apart
+(`interpretation_error`) and never fails the run; no key, no explaining. Cost, tokens and models are
+kept per run (migration 00009); the API serves `/runs/{id}/interpretation`.
+**One change to the plan:** the proxy allows `api.anthropic.com` always, not only while the step runs.
+Opening it per step would need the proxy reconfigured under the worker; what the narrower window
+would guard against — a hostile repository sending what the child can read to an account of the
+attacker's — GitHub's uploads already allow (§8.6 of 22 Oct, #7), so the sandboxed child stays the
+real answer to both. The worker checks the route at start, beside the lockdown.
+Tried in the Dev Container: spring-petclinic pasted, explained in 17 s for $0.0019.
+→ `internal/generate/explain.go`, `internal/store`, `db/migrations/00009_run_interpretation.sql`, `cmd/api`,
+`cmd/worker`, `deploy/proxy/allowed`, `compose.yaml`
+

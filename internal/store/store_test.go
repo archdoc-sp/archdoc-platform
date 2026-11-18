@@ -465,3 +465,50 @@ func TestLinesAreHistoriesOfTheirOwn(t *testing.T) {
 		t.Error("a line that is no line was recorded")
 	}
 }
+
+// A run's explanation is kept with what it cost, served as its version's, found again by its
+// architecture so it is not paid for twice, and handed to a version that has none by a later run
+// that changed nothing.
+func TestAnExplanationIsKeptAndFoundAgain(t *testing.T) {
+	s, _ := newStore(t)
+	ctx := context.Background()
+	model := encoded(t, shop("api", 3))
+	m := shop("api", 3)
+	fp, _ := archdoc.Fingerprint(m)
+
+	first := requested(t, s)
+	if err := s.Explained(ctx, first, store.Explanation{Error: "not explained: it would cost more than a run may spend"}); err != nil {
+		t.Fatal(err)
+	}
+	complete(t, s, first, model)
+	got, err := s.Interpretation(ctx, first)
+	if err != nil || got.Interpretation != nil || got.InterpretationError == nil {
+		t.Fatalf("a version not explained: %+v, %v", got, err)
+	}
+	j, _ := s.ForJob(ctx, first)
+	if _, ok, err := s.ExplainedAt(ctx, j.Repository, fp); ok || err != nil {
+		t.Errorf("found an explanation where there is none: %v", err)
+	}
+
+	// The next run changes nothing, and is explained: the version takes its explanation.
+	second := requested(t, s)
+	it := []byte(`{"thesis":{"text":"A shop.","cites":["api"],"mark":"written-by-ai"}}`)
+	if err := s.Explained(ctx, second, store.Explanation{Interpretation: it, Cost: 0.0102, TokensIn: 30000, TokensOut: 12000, Models: archdoc.Haiku}); err != nil {
+		t.Fatal(err)
+	}
+	if out := complete(t, s, second, model); out.Changed || out.Version != first {
+		t.Fatalf("the second run: %+v", out)
+	}
+	for _, id := range []int64{first, second} {
+		got, err := s.Interpretation(ctx, id)
+		if err != nil || !bytes.Contains(got.Interpretation, []byte("A shop.")) {
+			t.Errorf("run %d serves %s, %v", id, got.Interpretation, err)
+		}
+	}
+	if b, ok, err := s.ExplainedAt(ctx, j.Repository, fp); !ok || err != nil || !bytes.Contains(b, []byte("A shop.")) {
+		t.Errorf("the architecture's explanation is not found again: %s, %v", b, err)
+	}
+	if _, ok, _ := s.ExplainedAt(ctx, j.Repository, "another architecture"); ok {
+		t.Error("an explanation found for another architecture")
+	}
+}

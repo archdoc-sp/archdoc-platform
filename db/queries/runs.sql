@@ -127,3 +127,32 @@ SELECT model FROM runs WHERE id = @id AND repository_id = @repository_id AND sta
 -- name: Waiting :one
 -- How many runs wait for a worker: what "paste a link" is capped by, from everyone at once.
 SELECT count(*) FROM runs WHERE status = 'queued';
+
+-- name: Explained :exec
+-- A running run's explanation, or why it has none, and what it cost.
+UPDATE runs SET interpretation = sqlc.narg(interpretation), interpretation_error = sqlc.narg(interpretation_error),
+    ai_cost = @ai_cost, ai_tokens_in = @ai_tokens_in, ai_tokens_out = @ai_tokens_out, ai_models = sqlc.narg(ai_models)
+WHERE id = @id AND status = 'running';
+
+-- name: ExplainedAt :one
+-- The latest explanation of this architecture in the repository: what a run reuses, unpaid.
+SELECT interpretation FROM runs
+WHERE repository_id = @repository_id AND fingerprint = @fingerprint AND interpretation IS NOT NULL
+ORDER BY finished_at DESC, id DESC
+LIMIT 1;
+
+-- name: GiveVersionInterpretation :exec
+-- A run that changed nothing hands its explanation to the version it is, when that has none.
+UPDATE runs SET interpretation = (SELECT r.interpretation FROM runs r WHERE r.id = @run), interpretation_error = NULL
+WHERE runs.id = @version AND runs.interpretation IS NULL
+    AND (SELECT r.interpretation FROM runs r WHERE r.id = @run) IS NOT NULL;
+
+-- name: RunInterpretation :one
+-- A run's explanation as the API serves it: its version's, or its own while it has no version; and
+-- why there is none.
+SELECT COALESCE(v.interpretation, r.interpretation)::jsonb AS interpretation,
+    COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error
+FROM runs r
+JOIN repositories repo ON repo.id = r.repository_id
+LEFT JOIN runs v ON v.id = r.same_as
+WHERE r.id = @id AND repo.unseen_since IS NULL;
