@@ -1,0 +1,269 @@
+{
+ "answer": {
+  "review": [
+   {
+    "cites": [
+     "actor:user\u003esvc:vets-service",
+     "actor:user\u003esvc:genai-service",
+     "svc:api-gateway\u003esvc:customers-service",
+     "svc:api-gateway\u003esvc:visits-service"
+    ],
+    "kind": "observation",
+    "text": "The gateway is wired only to customers-service and visits-service. Users reach vets-service and genai-service directly, so routing, auth and fallback behaviour differ depending on the path a client takes."
+   },
+   {
+    "cites": [
+     "svc:config-server\u003eext:github.com",
+     "svc:config-server",
+     "svc:discovery-server\u003esvc:config-server",
+     "svc:customers-service\u003esvc:config-server",
+     "svc:visits-service\u003esvc:config-server",
+     "svc:vets-service\u003esvc:config-server",
+     "svc:genai-service\u003esvc:config-server",
+     "svc:api-gateway\u003esvc:config-server"
+    ],
+    "kind": "observation",
+    "text": "Almost every service depends on config-server, and discovery-server depends on it too. config-server itself is configured to reach github.com. This makes config-server a central point of failure and ties service startup to an external git source."
+   },
+   {
+    "cites": [
+     "svc:customers-service\u003esvc:discovery-server",
+     "svc:visits-service\u003esvc:discovery-server",
+     "svc:vets-service\u003esvc:discovery-server",
+     "svc:genai-service\u003esvc:discovery-server",
+     "svc:api-gateway\u003esvc:discovery-server",
+     "svc:admin-server\u003esvc:discovery-server"
+    ],
+    "kind": "observation",
+    "text": "Every business service and the gateway look services up through discovery-server, so service discovery is a shared dependency for all runtime traffic."
+   },
+   {
+    "cites": [
+     "svc:genai-service\u003esvc:vets-service",
+     "svc:genai-service\u003eext:openai-api"
+    ],
+    "kind": "question",
+    "text": "genai-service calls vets-service and also an external OpenAI model. The facts do not show what data crosses to OpenAI, or whether vet data is sent out with prompts."
+   },
+   {
+    "cites": [
+     "route:customers-service POST /owners/{ownerId}/pets",
+     "table:owners",
+     "table:pets"
+    ],
+    "kind": "observation",
+    "text": "Adding a pet reads the owners table directly from within customers-service. Owner and pet records are owned by one service and its own tables, so the write path stays inside one service."
+   },
+   {
+    "cites": [
+     "route:visits-service GET /pets/visits",
+     "route:visits-service GET /owners/*/pets/{petId}/visits",
+     "table:visits"
+    ],
+    "kind": "question",
+    "text": "visits-service exposes a pet-level path, GET /pets/visits, next to owner-scoped visit paths. The facts do not show how it identifies pets, or whether pet ids are checked against customers-service."
+   },
+   {
+    "cites": [
+     "table:specialties",
+     "route:vets-service GET /vets",
+     "table:vets"
+    ],
+    "kind": "question",
+    "text": "The veterinarian directory lists specialties, but the specialties table is not reached by any system grouping. The facts do not show where specialty data is read or maintained."
+   },
+   {
+    "cites": [
+     "route:api-gateway GET /fallback",
+     "route:api-gateway POST /fallback",
+     "route:api-gateway GET /api/gateway/owners/{ownerId}"
+    ],
+    "kind": "observation",
+    "text": "The gateway has fallback routes for unavailable services. The facts do not show which downstream calls use them, or whether timeouts and circuit breaking are configured."
+   },
+   {
+    "cites": [
+     "svc:grafana-server",
+     "svc:prometheus-server",
+     "svc:tracing-server",
+     "svc:admin-server",
+     "actor:user\u003esvc:grafana-server",
+     "actor:user\u003esvc:admin-server"
+    ],
+    "kind": "question",
+    "text": "Grafana, Prometheus, tracing and the admin server are all reachable directly by users. The facts do not show whether they are protected by authentication or limited to internal networks."
+   }
+  ],
+  "scenarios": [
+   {
+    "flow": "route:customers-service POST /owners/{ownerId}/pets",
+    "steps": [
+     {
+      "from": 1,
+      "text": "A staff user submits a new pet for an owner through POST /owners/{ownerId}/pets, which reaches customers-service through the gateway or directly."
+     },
+     {
+      "from": 1,
+      "text": "PetResource first reads the owner record from the owners table, to confirm the owner exists."
+     },
+     {
+      "from": 2,
+      "text": "PetResource then runs its save step on the new pet, which is the handler's main work."
+     },
+     {
+      "from": 3,
+      "text": "During save, PetResource looks up the pet type by id through PetRepository, so the pet links to a known type."
+     },
+     {
+      "from": 4,
+      "text": "It reads the pets table as part of the save, to check or prepare the pet's data."
+     },
+     {
+      "from": 5,
+      "text": "Finally it writes the new pet to the pets table, and the record is persisted inside customers-service."
+     }
+    ],
+    "title": "Registering a new pet for an owner"
+   }
+  ],
+  "thesis": {
+   "cites": [
+    "svc:api-gateway",
+    "svc:customers-service",
+    "svc:visits-service",
+    "svc:vets-service",
+    "svc:genai-service",
+    "svc:config-server",
+    "svc:discovery-server",
+    "ext:openai-api"
+   ],
+   "text": "spring-petclinic-microservices is a set of Spring Boot services split by business area: customers, visits, vets and an AI chat service. They sit behind a Spring Cloud gateway, and a config server and Eureka discovery server support all of them. The gateway fronts only the customers and visits services, while vets and the AI assistant are reached by users directly. The AI service also calls an external OpenAI model."
+  }
+ },
+ "cost": 0.0018327,
+ "effort": "medium",
+ "fixes": {
+  "scenarios: dropped, its step numbers do not rise from 1 within the flow": 1
+ },
+ "input_tokens": 3292,
+ "model": "claude-haiku-5-5",
+ "output_tokens": 3007,
+ "review": [
+  {
+   "text": "The gateway is wired only to customers-service and visits-service. Users reach vets-service and genai-service directly, so routing, auth and fallback behaviour differ depending on the path a client takes.",
+   "kind": "observation",
+   "cites": [
+    "actor:user\u003esvc:vets-service",
+    "actor:user\u003esvc:genai-service",
+    "svc:api-gateway\u003esvc:customers-service",
+    "svc:api-gateway\u003esvc:visits-service"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Almost every service depends on config-server, and discovery-server depends on it too. config-server itself is configured to reach github.com. This makes config-server a central point of failure and ties service startup to an external git source.",
+   "kind": "observation",
+   "cites": [
+    "svc:config-server\u003eext:github.com",
+    "svc:config-server",
+    "svc:discovery-server\u003esvc:config-server",
+    "svc:customers-service\u003esvc:config-server",
+    "svc:visits-service\u003esvc:config-server",
+    "svc:vets-service\u003esvc:config-server",
+    "svc:genai-service\u003esvc:config-server",
+    "svc:api-gateway\u003esvc:config-server"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Every business service and the gateway look services up through discovery-server, so service discovery is a shared dependency for all runtime traffic.",
+   "kind": "observation",
+   "cites": [
+    "svc:customers-service\u003esvc:discovery-server",
+    "svc:visits-service\u003esvc:discovery-server",
+    "svc:vets-service\u003esvc:discovery-server",
+    "svc:genai-service\u003esvc:discovery-server",
+    "svc:api-gateway\u003esvc:discovery-server",
+    "svc:admin-server\u003esvc:discovery-server"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "genai-service calls vets-service and also an external OpenAI model. The facts do not show what data crosses to OpenAI, or whether vet data is sent out with prompts.",
+   "kind": "question",
+   "cites": [
+    "svc:genai-service\u003esvc:vets-service",
+    "svc:genai-service\u003eext:openai-api"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Adding a pet reads the owners table directly from within customers-service. Owner and pet records are owned by one service and its own tables, so the write path stays inside one service.",
+   "kind": "observation",
+   "cites": [
+    "route:customers-service POST /owners/{ownerId}/pets",
+    "table:owners",
+    "table:pets"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "visits-service exposes a pet-level path, GET /pets/visits, next to owner-scoped visit paths. The facts do not show how it identifies pets, or whether pet ids are checked against customers-service.",
+   "kind": "question",
+   "cites": [
+    "route:visits-service GET /pets/visits",
+    "route:visits-service GET /owners/*/pets/{petId}/visits",
+    "table:visits"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The veterinarian directory lists specialties, but the specialties table is not reached by any system grouping. The facts do not show where specialty data is read or maintained.",
+   "kind": "question",
+   "cites": [
+    "table:specialties",
+    "route:vets-service GET /vets",
+    "table:vets"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The gateway has fallback routes for unavailable services. The facts do not show which downstream calls use them, or whether timeouts and circuit breaking are configured.",
+   "kind": "observation",
+   "cites": [
+    "route:api-gateway GET /fallback",
+    "route:api-gateway POST /fallback",
+    "route:api-gateway GET /api/gateway/owners/{ownerId}"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Grafana, Prometheus, tracing and the admin server are all reachable directly by users. The facts do not show whether they are protected by authentication or limited to internal networks.",
+   "kind": "question",
+   "cites": [
+    "svc:grafana-server",
+    "svc:prometheus-server",
+    "svc:tracing-server",
+    "svc:admin-server",
+    "actor:user\u003esvc:grafana-server",
+    "actor:user\u003esvc:admin-server"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "scenarios": null,
+ "thesis": {
+  "text": "spring-petclinic-microservices is a set of Spring Boot services split by business area: customers, visits, vets and an AI chat service. They sit behind a Spring Cloud gateway, and a config server and Eureka discovery server support all of them. The gateway fronts only the customers and visits services, while vets and the AI assistant are reached by users directly. The AI service also calls an external OpenAI model.",
+  "cites": [
+   "svc:api-gateway",
+   "svc:customers-service",
+   "svc:visits-service",
+   "svc:vets-service",
+   "svc:genai-service",
+   "svc:config-server",
+   "svc:discovery-server",
+   "ext:openai-api"
+  ],
+  "mark": "written-by-ai"
+ }
+}

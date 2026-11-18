@@ -486,3 +486,21 @@ builds the site, matching the repository's own file for file. The extraction fac
 far more of the code's own text (Immich: 13 MB against 2.5 MB). §8.11's first choice changes with it.
 → `docs/platform-plan.md` §8.2, §8.5, §8.11; engine `record.go` (`7fad81b`)
 
+**2026-11-18 — The AI explanations' engine step is built (S1)**
+`archdoc.Interpret` in the engine: the phase 0d pipeline as round 4 left it (run S), in Go, facts
+only. On Immich's current model, the Go requests match the harness's — the writing request byte for
+byte, the grouping one but for ties Python broke by set order — and the recorded answers (round 3's
+stage 1 A, round 4's S) come back in round 4's shape with no fix needed. Haiku 5.5 gets no refusal
+fallback (it has none) and its long-prompt price. What to notice is not written yet. No paid run was
+made; the next is the worker's Explaining phase, or a paid run on Immich first, the user's call.
+→ engine `interpret.go`, `internal/semantic/interpret*.go`; `PROGRESS.md` S1
+
+**2026-11-18 — The explanation runs on Haiku for both requests**
+The user found 5¢ a first read too much and asked about lower models. Measured
+(`docs/experiments/2026-11-18-cheaper-writing/`, $0.0068): Haiku 5.5's writing matched Sonnet's on Immich,
+petclinic's microservices and the small script, once three slips were repaired in code (shortened IDs,
+steps given one start, too many points). The user: "yes switch to haiku". Immich's first read is about 1¢
+(Sonnet: 5¢), a small one a fraction of a cent; Sonnet stays a setting. Not measured: Haiku's variation
+between runs, and Sonnet at low effort, which the budget guard stopped before sending.
+→ engine `internal/semantic/interpret.go`; `PROGRESS.md` S1
+

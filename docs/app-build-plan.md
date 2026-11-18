@@ -433,7 +433,7 @@ it cites and its mark:
 | Areas | For each container, its areas and their components |
 | Scenarios | Each scenario's title and steps; per step its sentence, *while you wait* or *in the background*, the flows and edges it stands for, the parts it crosses |
 | The review | Each point, whether it is a point or a question, what it is about (parts, flows), its citations |
-| What to notice | One per diagram, where written. **Open:** stage 2 writes it, or it waits; decided in S1 |
+| What to notice | One per diagram, where written. *18 Nov: it waits — the writing request asks for the thesis, scenarios and review only, as measured; asking for it too is a change to measure first* |
 | The run | Which models ran, the cost by model and by input and output, what failed and why |
 
 It reaches the app as a file beside the model (§9.6, rule 2), read through the Source like every
