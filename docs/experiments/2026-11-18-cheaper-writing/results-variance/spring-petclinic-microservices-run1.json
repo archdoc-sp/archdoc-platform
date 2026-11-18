@@ -1,0 +1,350 @@
+{
+ "thesis": {
+  "text": "",
+  "cites": null,
+  "mark": "written-by-ai"
+ },
+ "features": [
+  {
+   "name": "Pet owner registry",
+   "says": "Lets staff look up, add and update owners and their pets, including the pet kinds on offer.",
+   "members": [
+    "route:api-gateway GET /api/gateway/owners/{ownerId}",
+    "route:api-gateway GET /fallback",
+    "route:api-gateway POST /fallback",
+    "route:customers-service GET /owners",
+    "route:customers-service GET /owners/*/pets/{petId}",
+    "route:customers-service GET /owners/{ownerId}",
+    "route:customers-service GET /petTypes",
+    "route:customers-service POST /owners",
+    "route:customers-service POST /owners/{ownerId}/pets",
+    "route:customers-service PUT /owners/*/pets/{petId}",
+    "route:customers-service PUT /owners/{ownerId}"
+   ],
+   "parts": [
+    "cmp:api-gateway/application",
+    "cmp:api-gateway/boundary",
+    "cmp:customers-service/model",
+    "cmp:customers-service/web"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "name": "Pet visit log",
+   "says": "Records and lists the visits a vet has made to a pet.",
+   "members": [
+    "route:visits-service GET /owners/*/pets/{petId}/visits",
+    "route:visits-service GET /pets/visits",
+    "route:visits-service POST /owners/*/pets/{petId}/visits"
+   ],
+   "parts": [
+    "cmp:visits-service/model",
+    "cmp:visits-service/web"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "name": "Vet directory",
+   "says": "Lets users browse the vets at the clinic and their specialties.",
+   "members": [
+    "route:vets-service GET /vets"
+   ],
+   "parts": [
+    "cmp:vets-service/web"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "name": "AI chat assistant",
+   "says": "Answers users' questions through a chat interface backed by an OpenAI model.",
+   "members": [
+    "route:genai-service POST /chatclient"
+   ],
+   "parts": [
+    "cmp:genai-service/."
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "name": "Request front door",
+   "says": "Routes incoming requests to the right service and returns a fallback response when a service fails.",
+   "members": [
+    "route:api-gateway GET /api/gateway/owners/{ownerId}",
+    "route:api-gateway GET /fallback",
+    "route:api-gateway POST /fallback"
+   ],
+   "parts": [
+    "cmp:api-gateway/application",
+    "cmp:api-gateway/boundary"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "concepts": [
+  {
+   "name": "Owner",
+   "says": "A pet owner who registers with the clinic and has contact details and pets on record.",
+   "members": [
+    "tbl:customers-service/owners"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "name": "Pet",
+   "says": "An animal belonging to an owner, along with its kind (type), such as cat or dog.",
+   "members": [
+    "tbl:customers-service/pets",
+    "tbl:customers-service/types"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "name": "Vet",
+   "says": "A veterinarian and the specialties they practise.",
+   "members": [
+    "tbl:vets-service/vets",
+    "tbl:vets-service/specialties"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "name": "Visit",
+   "says": "A recorded appointment where a vet saw a pet, with a date and description.",
+   "members": [
+    "tbl:visits-service/visits"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "scenarios": [
+  {
+   "title": "Adding a pet to an owner",
+   "flow": "route:customers-service POST /owners/{ownerId}/pets",
+   "steps": [
+    {
+     "text": "A staff request to add a pet arrives at the pet endpoint, which first reads the owner from the owners table.",
+     "from": 1,
+     "to": 1,
+     "crosses": [
+      "cmp:customers-service/web",
+      "tbl:customers-service/owners"
+     ]
+    },
+    {
+     "text": "The endpoint hands the new pet to PetResource to save it.",
+     "from": 2,
+     "to": 2,
+     "crosses": [
+      "cmp:customers-service/web"
+     ]
+    },
+    {
+     "text": "PetResource looks up the pet's kind by id through PetRepository, so the pet type is resolved before saving.",
+     "from": 3,
+     "to": 3,
+     "crosses": [
+      "cmp:customers-service/web",
+      "cmp:customers-service/model"
+     ]
+    },
+    {
+     "text": "It reads the pets table to check the pet record.",
+     "from": 4,
+     "to": 4,
+     "crosses": [
+      "cmp:customers-service/web",
+      "tbl:customers-service/pets"
+     ]
+    },
+    {
+     "text": "It writes the new pet to the pets table, completing the add.",
+     "from": 5,
+     "to": 5,
+     "crosses": [
+      "cmp:customers-service/web",
+      "tbl:customers-service/pets"
+     ]
+    }
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "review": [
+  {
+   "text": "Every service depends on config-server, and config-server depends on GitHub. Startup and configuration therefore depend on both config-server and an external repository, which makes config-server a single point of failure.",
+   "kind": "observation",
+   "cites": [
+    "svc:config-server\u003eext:github.com",
+    "svc:admin-server\u003esvc:config-server",
+    "svc:api-gateway\u003esvc:config-server",
+    "svc:customers-service\u003esvc:config-server",
+    "svc:discovery-server\u003esvc:config-server",
+    "svc:genai-service\u003esvc:config-server",
+    "svc:vets-service\u003esvc:config-server",
+    "svc:visits-service\u003esvc:config-server"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Service lookup goes through discovery-server, which itself depends on config-server. Losing discovery-server would break routing across the system.",
+   "kind": "observation",
+   "cites": [
+    "svc:api-gateway\u003esvc:discovery-server",
+    "svc:customers-service\u003esvc:discovery-server",
+    "svc:discovery-server\u003esvc:config-server",
+    "svc:genai-service\u003esvc:discovery-server",
+    "svc:vets-service\u003esvc:discovery-server",
+    "svc:visits-service\u003esvc:discovery-server",
+    "svc:admin-server\u003esvc:discovery-server"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The user can reach config-server, discovery-server, admin-server and the monitoring servers directly, not only through the gateway. That widens the exposed surface beyond the business services.",
+   "kind": "observation",
+   "cites": [
+    "actor:user\u003esvc:config-server",
+    "actor:user\u003esvc:discovery-server",
+    "actor:user\u003esvc:admin-server",
+    "actor:user\u003esvc:grafana-server",
+    "actor:user\u003esvc:prometheus-server",
+    "actor:user\u003esvc:tracing-server"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The vet directory is reached directly by the user, while the other business routes go through the gateway. Is this deliberate, or should the vet directory also sit behind api-gateway?",
+   "kind": "question",
+   "cites": [
+    "actor:user\u003esvc:vets-service",
+    "route:vets-service GET /vets",
+    "svc:api-gateway\u003esvc:customers-service",
+    "svc:api-gateway\u003esvc:visits-service"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The vets table is read-only for the vet directory. Nothing in the listed flows writes vets, so the source of vet data is not visible in this model.",
+   "kind": "observation",
+   "cites": [
+    "table:vets",
+    "route:vets-service GET /vets",
+    "svc:genai-service\u003esvc:vets-service"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The visit log stores visits by pet id but has no pets table of its own. Visits refer to pets owned by customers-service. Is the pet reference checked before a visit is saved, and across which service boundary?",
+   "kind": "question",
+   "cites": [
+    "table:visits",
+    "route:visits-service POST /owners/*/pets/{petId}/visits",
+    "route:visits-service GET /pets/visits"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Adding and updating pets runs through customers-service against owners and pets, and it has 11 entry points in total. This makes it the largest service by routes, so changes there carry the most risk.",
+   "kind": "observation",
+   "cites": [
+    "route:customers-service POST /owners/{ownerId}/pets",
+    "route:customers-service PUT /owners/*/pets/{petId}",
+    "table:pets",
+    "table:owners"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The chat assistant calls an external model and also calls vets-service. What happens to chat requests when the OpenAI API is slow or unavailable, and does the gateway protect this route?",
+   "kind": "question",
+   "cites": [
+    "svc:genai-service\u003eext:openai-api",
+    "svc:genai-service\u003esvc:vets-service",
+    "route:genai-service POST /chatclient"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "notes": [
+  {
+   "diagram": "context",
+   "text": "This is the outside view only: the user, the clinic system as one box, and two external dependencies. Read it to see that the system reaches GitHub through config-server and OpenAI through genai-service, not to see the services themselves.",
+   "cites": [
+    "actor:user",
+    "ext:openai-api",
+    "ext:github.com",
+    "svc:config-server\u003eext:github.com",
+    "svc:genai-service\u003eext:openai-api"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "diagram": "container",
+   "text": "Look first at the fan-in to config-server and discovery-server, which almost every service depends on, and at the user arrows that reach infrastructure such as config-server and discovery-server directly. The business path is the smaller part of the 29 arrows.",
+   "cites": [
+    "svc:api-gateway\u003esvc:config-server",
+    "svc:api-gateway\u003esvc:discovery-server",
+    "svc:customers-service\u003esvc:discovery-server",
+    "svc:visits-service\u003esvc:config-server",
+    "svc:discovery-server\u003esvc:config-server",
+    "actor:user\u003esvc:config-server",
+    "actor:user\u003esvc:discovery-server"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "diagram": "component:svc:api-gateway",
+   "text": "Four boxes and three arrows show the gateway's split into boundary and application layers, with fallback routes built in. Note that the gateway's outgoing calls go only to customers-service and visits-service; vets-service has no gateway arrow.",
+   "cites": [
+    "route:api-gateway GET /fallback",
+    "route:api-gateway POST /fallback",
+    "svc:api-gateway\u003esvc:customers-service",
+    "svc:api-gateway\u003esvc:visits-service"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "diagram": "data:svc:customers-service",
+   "text": "Three boxes and three arrows show customers-service reading and writing the owners and pets tables. Check which of these arrows are writes, since the owner update route depends on them.",
+   "cites": [
+    "table:owners",
+    "table:pets",
+    "route:customers-service PUT /owners/{ownerId}"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "diagram": "component:svc:genai-service",
+   "text": "Two boxes and one arrow: the chat assistant reaches vets-service, not a database. The model call to OpenAI is not drawn as a component arrow, so look at the container diagram for that link.",
+   "cites": [
+    "svc:genai-service\u003esvc:vets-service",
+    "svc:genai-service\u003eext:openai-api",
+    "route:genai-service POST /chatclient"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "calls": [
+  {
+   "stage": "group",
+   "model": "claude-haiku-5-5",
+   "stop": "end_turn",
+   "input_tokens": 1900,
+   "output_tokens": 1416,
+   "cost": 0.000898,
+   "cost_known": true
+  },
+  {
+   "stage": "write",
+   "model": "claude-haiku-5-5",
+   "stop": "end_turn",
+   "input_tokens": 3986,
+   "output_tokens": 4090,
+   "cost": 0.0024435999999999998,
+   "cost_known": true
+  }
+ ],
+ "fingerprint": "a00f738dda29ea4dfde775eb05767e7cf2591a779a47c2de9ab0b23518461825",
+ "cost": 0.0033415999999999997,
+ "cost_known": true
+}

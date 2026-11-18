@@ -1,0 +1,82 @@
+{
+ "thesis": {
+  "text": "small-script is a single Python application with one external dependency: a user runs it by hand through the report.py command, and it calls api.exchangerate.host for exchange rates. Its whole shape is one entry point and one outbound call, which makes it a small, self-contained report generator. The facts do not show any internal layering, storage, or scheduled work beyond that.",
+  "cites": [
+   "app:small-script",
+   "actor:user",
+   "command:small-script python report.py",
+   "ext:api.exchangerate.host"
+  ],
+  "mark": "written-by-ai"
+ },
+ "features": [
+  {
+   "name": "Exchange rate report",
+   "says": "Produces a report from exchange rates, run by hand through the report.py command.",
+   "members": [
+    "command:small-script python report.py"
+   ],
+   "parts": [
+    "cmp:small-script/report"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "concepts": null,
+ "scenarios": null,
+ "review": [
+  {
+   "text": "The whole system depends on one external service, api.exchangerate.host, for its data. If that service changes or goes down, the report has no other source to fall back on.",
+   "kind": "observation",
+   "cites": [
+    "app:small-script\u003eext:api.exchangerate.host",
+    "ext:api.exchangerate.host"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The only entry point is a manual command, python report.py, and the report is produced only when someone runs it by hand. Nothing in the facts shows a scheduled or automatic trigger.",
+   "kind": "observation",
+   "cites": [
+    "command:small-script python report.py"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The facts do not show how the app behaves when the external rate call fails or returns unexpected data. Check whether the report fails cleanly or produces partial output.",
+   "kind": "question",
+   "cites": [
+    "app:small-script\u003eext:api.exchangerate.host"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "fixes": {
+  "notes: dropped, no such diagram": 3,
+  "review: point dropped, nothing it cites resolves": 2,
+  "review: unresolved citation dropped": 3
+ },
+ "calls": [
+  {
+   "stage": "group",
+   "model": "claude-haiku-5-5",
+   "stop": "end_turn",
+   "input_tokens": 1202,
+   "output_tokens": 275,
+   "cost": 0.0002577,
+   "cost_known": true
+  },
+  {
+   "stage": "write",
+   "model": "claude-haiku-5-5",
+   "stop": "end_turn",
+   "input_tokens": 1727,
+   "output_tokens": 1538,
+   "cost": 0.0009417000000000001,
+   "cost_known": true
+  }
+ ],
+ "fingerprint": "de40bb29269dd2ab5c047c6e5567f7640ba1c7349368939ea2fd4718dc13a0f3",
+ "cost": 0.0011994,
+ "cost_known": true
+}

@@ -56,3 +56,56 @@ and a fraction of a cent for a small one — with Sonnet kept as a setting for w
 
 **Decided the same day** ("yes switch to haiku"): Haiku for both by default; Sonnet through
 `InterpretOptions.WriteModel` (decisions, 18 Nov).
+
+## Round 2 — how much Haiku varies, and the notes on each diagram
+
+The user asked to close what was open, and approved up to 6¢. The writing request now also asks for a
+note on what to notice in each diagram. Nine runs of the whole pipeline (three each on Immich,
+petclinic's microservices and the small script, `results-variance/`), then four that kept the raw
+answers to check two repairs: **$0.0568** in all.
+
+| | a run costs | features the same twice | concepts | areas |
+|---|---|---|---|---|
+| Immich | 1.0–1.2¢ | 0.38–0.46 | 0.70–0.84 | 0.58–0.75 |
+| petclinic | 0.33–0.39¢ | 4–5 features each time | 3–4 concepts | — |
+| small script | 0.11–0.13¢ | one | — | — |
+
+**What it showed:**
+
+1. **The cost holds:** about 1¢ on Immich, every run.
+2. **Concepts and areas are steady; features less so.** The same features come back — photo library,
+   sharing, search and map, people and faces, memories, sign-in, notifications, administration,
+   processing — cut differently: 12 to 19 of them.
+3. **Notes work:** 8–9 on Immich, 5–9 on petclinic, each citing facts.
+4. **Two runs in six came back with an empty thesis** (Immich run 1, petclinic run 1), and one each with
+   no scenario. The cause was in the engine's port: a Go map sends a schema's fields alphabetically,
+   so the thesis was asked for last, after up to twenty notes, and each review point's citations
+   before its text. The Python harness had asked for the thesis first. Fixed: the schemas keep their
+   written order, and an empty thesis is asked for once more. **Not yet measured** — the budget left
+   (0.3¢) did not cover an Immich run.
+5. **Two more slips repaired in code:** a scenario's flow given in short (`route:POST /api/assets`),
+   and a diagram named by its title. In the four raw runs neither recurred; the small script's empty
+   notes in round 2 could not be reproduced, so the title repair is the likely cause, not a proven one.
+
+## Round 3 — the order fix, checked on Immich
+
+Approved: about 3¢. Three whole runs on Immich with the schemas in their written order and the resend on
+an empty thesis (`results-verify/`): **$0.0350**.
+
+| run | cost | features | thesis | scenarios | review points kept | notes kept | fixes |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.00¢ | 13 | 10 cites | 3 | 8 | 3 | 5 |
+| 2 | 1.32¢ | 19 | 9 cites | 3 | 8 | 3 | 0 |
+| 3 | 1.18¢ | 33 | 6 cites | 2 | 3 | 1 | 43 |
+
+**What it showed:**
+
+1. **The empty thesis is gone:** three of three, on the first request — no resend was needed.
+2. **Fewer notes:** one to three a run, where round 2 had eight or nine. Asked for last, after the
+   review, Haiku writes fewer; and several cite nothing that resolves.
+3. **Run 3 was poor:** 33 features from the grouping, and 19 review citations that did not resolve, which
+   dropped seven points. Its raw answers were not kept, so which forms of ID failed is not known.
+
+**Open, for the user:** whether to look further — a run through `archdoc interpret`, whose run log keeps
+every request and answer as sent, would show the failing citations; or to accept Haiku's variance.
+

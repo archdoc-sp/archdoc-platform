@@ -504,3 +504,15 @@ steps given one start, too many points). The user: "yes switch to haiku". Immich
 between runs, and Sonnet at low effort, which the budget guard stopped before sending.
 → engine `internal/semantic/interpret.go`; `PROGRESS.md` S1
 
+**2026-11-18 — The explanation: a command, notes per diagram, the answers' order kept; variance measured**
+The user asked to close what was open and approved the paid runs (6¢, then 3¢). Built in the engine:
+`archdoc interpret`, kept in `.archdoc/interpretation.json` and not paid for again until the
+architecture changes; a note on what to notice in each diagram; and the schemas sent in their written
+order — a Go map had sorted them, asking for the thesis last, which came back empty in two runs of six.
+Measured (`docs/experiments/2026-11-18-cheaper-writing/`, $0.092 in all): about 1¢ a run on Immich;
+concepts and areas steady between runs, features less so; with the order fixed no thesis came back
+empty, but notes fell from eight or nine to one to three, and one run in three had many unresolved
+citations. Whether to dig into that variance is the user's call. The platform's Explaining phase
+waits for the Dev Container.
+→ engine `interpret.go`, `generate.go`, `internal/semantic/interpret*.go`; `PROGRESS.md` S1
+

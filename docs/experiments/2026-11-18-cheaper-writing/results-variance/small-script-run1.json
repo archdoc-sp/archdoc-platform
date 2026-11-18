@@ -1,0 +1,81 @@
+{
+ "thesis": {
+  "text": "small-script is a single Python application that a user runs on demand with python report.py to produce a report of currency exchange rates. It has one outbound dependency, the api.exchangerate.host service, which it calls directly. Its shape is deliberately minimal: one command, one external call, and no internal structure or stored data recorded in these facts.",
+  "cites": [
+   "app:small-script",
+   "actor:user\u003eapp:small-script",
+   "app:small-script\u003eext:api.exchangerate.host",
+   "command:small-script python report.py"
+  ],
+  "mark": "written-by-ai"
+ },
+ "features": [
+  {
+   "name": "Exchange rate report",
+   "says": "Produces a report of currency exchange rates fetched from the api.exchangerate.host service, run on demand by the user.",
+   "members": [
+    "command:small-script python report.py"
+   ],
+   "parts": [
+    "cmp:small-script/report"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "concepts": null,
+ "scenarios": null,
+ "review": [
+  {
+   "text": "The facts do not show how the script behaves when api.exchangerate.host is slow, unavailable or returns an error. Since the report depends entirely on that one call, this is the first thing to check in the code.",
+   "kind": "question",
+   "cites": [
+    "app:small-script\u003eext:api.exchangerate.host"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The facts do not show how the script authenticates to or configures the external service, or whether any key or base URL is set outside the code. Confirm where that configuration lives before relying on the script in a different environment.",
+   "kind": "question",
+   "cites": [
+    "ext:api.exchangerate.host",
+    "app:small-script\u003eext:api.exchangerate.host"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The whole system is one on-demand command, python report.py, with no scheduled jobs and no stored tables. Output is produced fresh on each run, so nothing persists between runs unless the script writes a file itself, which these facts do not show.",
+   "kind": "observation",
+   "cites": [
+    "command:small-script python report.py"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "fixes": {
+  "notes: dropped, no such diagram": 3,
+  "review: unresolved citation dropped": 1
+ },
+ "calls": [
+  {
+   "stage": "group",
+   "model": "claude-haiku-5-5",
+   "stop": "end_turn",
+   "input_tokens": 1202,
+   "output_tokens": 321,
+   "cost": 0.0002807,
+   "cost_known": true
+  },
+  {
+   "stage": "write",
+   "model": "claude-haiku-5-5",
+   "stop": "end_turn",
+   "input_tokens": 1741,
+   "output_tokens": 1400,
+   "cost": 0.0008741,
+   "cost_known": true
+  }
+ ],
+ "fingerprint": "de40bb29269dd2ab5c047c6e5567f7640ba1c7349368939ea2fd4718dc13a0f3",
+ "cost": 0.0011548,
+ "cost_known": true
+}
