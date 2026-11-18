@@ -249,6 +249,22 @@ its line — and a part whose dependency the facts cannot tell says so instead o
 **Done when:** Immich's and the small script's coverage read on the diagram; every count opens its
 list; nothing on it is computed that the engine did not store.
 
+**As built:** both tabs at `/about/what-was-read` and `/about/what-the-ai-wrote`, reached from Home's
+trust sentence and ⋯; the old page is now *About these docs* at `/about/report`, one step away. Where
+it differs from the drawing, because of what the facts hold:
+
+- **No total of the repository's files.** The drawing's "4,812 of 4,951 files" was a guess; the band
+  says what was read of each application, in files and lines.
+- **"Partly read"** is an application with files parsed only in part (Immich: 7 in immich-server, 26
+  in immich-web); **"Not read"**, one in a language archdoc has no reader for. No subject has one yet;
+  the tests cover it.
+- **No dashed ochre "?" box.** It is not in the engine's layout; the "? N" count on the box says it.
+- **No "What to notice".** It is the AI's, and waits for the interpretation.
+- **"Every box and arrow is traced"** needed the engine: the report now carries that count as numbers
+  (`traced`, `of`). A report made before it says nothing about tracing rather than guess.
+
+Tested: `web/app/test/facts.test.ts`, and 26 more checks in `browser.mjs` (52 in all).
+
 ### S3.7 — Usage, four faces
 
 `app-design-screens.md` §10. One layout: what can be done at the left; the chosen entry and the parts
