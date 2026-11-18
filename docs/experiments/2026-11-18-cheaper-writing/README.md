@@ -109,3 +109,32 @@ an empty thesis (`results-verify/`): **$0.0350**.
 **Open, for the user:** whether to look further — a run through `archdoc interpret`, whose run log keeps
 every request and answer as sent, would show the failing citations; or to accept Haiku's variance.
 
+## Round 4 — what the unresolved citations were, and their repair
+
+The user approved looking further. Three runs on Haiku through `archdoc interpret` itself, on a copy of
+Immich in the scratch folder (nothing written into the subject), each kept with every request and answer in
+its run log: **$0.0319**. The answers are copied into `results-groups/` (the interpretations).
+
+**What failed** (`results-raw/`, three earlier runs kept raw the same way, $0.0325): after the repairs of
+rounds 1–3, nearly every citation still dropped named one of archdoc's own groups — "area:Shared
+foundation", "system:Photo and video library", "concept:Photos and videos", or just "Albums" — which the
+summary had given no ID to cite. A few named a diagram ("component:svc:immich-server").
+
+**Repaired in the engine:** each concept, area and system in the summary carries an ID, and a group cited by
+a name no other shares is taken for it; a diagram's name is taken for the part it draws. Replayed on the
+three raw runs: every review point and note kept, where 5–6 points and 1–3 notes had been.
+
+| run (through `archdoc interpret`) | cost | features | thesis cites | review kept | notes kept | citations dropped |
+|---|---|---|---|---|---|---|
+| 1 | 1.00¢ | 20 | 10 | 7 of 7 | 3 of 3 | 1 |
+| 2 | 1.12¢ | 15 | 14 | 8 of 9 | 4 of 4 | 0 |
+| 3 | 1.07¢ | 18 | 10 | 7 of 7 | 4 of 4 | 0 |
+
+Two last slips showed in these: run 1's grouping copied each table seed's whole line ("asset (with
+asset_audit)"), so all 16 concepts fell back to the rule; runs 2 and 3 named two flows with words after
+the ID ("…, then background jobs"), so those scenarios were dropped. Both repaired the same day; replayed,
+every concept is placed and two or three scenarios of three are kept — the others go back in their step
+numbers, which no repair should guess at.
+
+**Where it stands:** about 1¢ a run; citations hold; features still vary between runs (15–20 here).
+
