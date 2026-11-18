@@ -15,8 +15,10 @@ it**, pulled from the canvas the project moved to on 7 Nov,
 
 | File | What it is |
 |---|---|
-| **`Nav F - Sections.dc.html`** | **The design to build** — the app after round 7: nine sections, C4 apart, the playhead and the highlight (`../docs/app-design.md`). Loads `nav-data.js` |
+| **`Nav F - Sections.dc.html`** | **The design to build** — the app after round 7: nine sections, C4 apart, the playhead and the highlight (`../docs/app-design.md`). Since 18 Nov its review bar's Place row also shows it private, signed in, deleted, and to someone with no access. Loads `nav-data.js` |
 | `nav-data.js` | Nav F's sample content — Immich, its features, scenarios, parts and changes |
+| `Accounts.dc.html` | Accounts and private projects (18 Nov, `../docs/design-accounts-prompt.md`, from `../docs/platform-plan.md` §8): sign-in, the signed-in bar, account settings, projects, setup and failed publishes, people and invites, project settings, the organisation's settings and deleting it, the audit log, email settings, the trust page, three emails. Written down in `../docs/accounts-design.md`. Its review bar picks who is signed in, theme and width. Loads `accounts-data.js` and `nav-data.js` |
+| `accounts-data.js` | Its screens and sample content — Acme Labs, its four people and three projects, the workflow files, the refusals |
 | `Nav A – E` (`.dc.html`) | The navigation explorations Nav F was chosen from — Index, Map first, Moments, Overview first, Story and map (`../docs/app-design-history.md`). Not to build |
 | `App.dc.html` | The app of rounds 3–7: template, state, the shell's behaviour, and a review bar to switch place, visitor, width, screen and the §4.8 states. Round 7 added its views. Still the design for everything Nav F does not redraw (`../docs/app-design.md` §8) |
 | `app-views-data.js` | Round 7's sample content for `App.dc.html`'s views — the thesis, features, scenarios, the C4 diagrams, the 21-line script |
@@ -26,7 +28,7 @@ it**, pulled from the canvas the project moved to on 7 Nov,
 | `support.js` | Claude Design's runtime, which the pages load; it fetches React from a CDN |
 | `fonts/` | The three families. **Not from the project:** the same faces from the `@fontsource` packages the app bundles, named as `fonts.css` expects |
 
-Every file but `fonts/` is byte for byte the canvas's (checked by SHA-256 on 17 Nov). Not copied: the
+Every file but `fonts/` is byte for byte the canvas's (checked by SHA-256 on 17 Nov; the accounts round's files on 18 Nov, canvas version `1795035270-7f04`). Not copied: the
 canvas's own bookkeeping (`compat.json`, `github.md`).
 
 **To look at it:** serve this folder and open `Nav F - Sections.dc.html` (or `App.dc.html`) — for

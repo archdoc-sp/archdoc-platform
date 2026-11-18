@@ -333,3 +333,167 @@ Three separate files on shared sample content (`nav-data.js`); each lands on the
 - Landing is now a visual hub: 17 feature tiles sized by what each owns, three scenario cards with their step tracks, four "ways in" tiles, and a bar of every flow.
 - A four-part section bar (Features · Scenarios · How it's used · Every flow) sits on every What it does page except the upload flow page.
 - Guessed: per-feature counts of pages, routes, jobs, tables and commands (they sum to 55 pages, 300 routes, 64 jobs, 18 commands); the admin/upload command split (14 + 4); the OAuth and delete-user step counts and the containers each scenario touches.
+
+## Accounts and private projects (18 Nov)
+A new page, `Accounts.dc.html` with `accounts-data.js`, draws the twelve parts of the brief (`docs/design-accounts-prompt.md`) from `docs/platform-plan.md` §8. Its review bar picks who is signed in (Ana · Owner, Ben · Admin, Chen · Member, Dana · Guest), the theme and the width (desktop or a 390 phone), and jumps to each screen by part. Every screen asks one question, written as a small capital line above the answer. What a role may not do is absent, never disabled: Chen sees People with no buttons, and Dana sees immich alone, with no People and no Audit log. Part 11 is drawn in `Nav F - Sections.dc.html`. Its review bar gained a Place row (Public · Private, signed in · Private, deleted · No access), and "Read the documentation" on the Accounts page opens immich there as Private.
+
+### 1. What §8 asked that didn't fit on a screen
+- **Deleting an organisation** was missing from the brief. After review it is drawn: the organisation's Settings, part 13 (see the review below).
+- **SSO and billing.** These are out by §8.1 and drawn nowhere. AI on private projects is in: archdoc pays, and a subscription comes later (decisions, 18 Nov). So the private Nav F keeps its ⌘K search and the "Written by AI" line.
+- **The trust page.** The promise links to it, and the link toasts that the trust page isn't drawn in this round. The list of fields that carry the repository's own words (§8.5) lives there.
+- **Behaviour no screen shows:**
+  - rate limits per project;
+  - the same commit sent twice being one version;
+  - publishes to one line coalescing;
+  - seen token ids;
+  - sealing per organisation;
+  - the River jobs (the deletion job, pruning tokens);
+  - sessions' 14/30 days, except in the sign-in link email's "15 minutes, once".
+- **The other refusals of §8.5** were missing from the brief. After review they are drawn: a model archdoc can't read, an expired token, a token used twice, a CI archdoc doesn't take, a token meant for someone else, a token GitHub didn't sign.
+- **The model's version needs the engine** (§8.5 item 6). "An archdoc too old" is drawn as if the model carried its version, which it doesn't yet.
+- **Bitbucket's audience question** (§8.6, §8.11 item 7). Bitbucket is drawn exactly like the others. Nothing tells the person its audience check is weaker.
+- **`harden-runner`.** Blocking the generate job's network is documented, not drawn. Setup has no "optional: block the network" step.
+- **GitLab self-managed is out.** Create a project offers "GitLab" without saying gitlab.com only. The refusal "A CI archdoc doesn't take" says it, but only once a publish is tried.
+
+### 2. Where the organisation and the project collided: who sees what, and from where
+- **Two places for one project.**
+  - The organisation's pages (Projects, a project's Versions, Setup and Settings; the organisation's Settings) are the manage side, in the app frame with the org switcher and the org menu (Projects · People · Audit log).
+  - The documentation is Nav F with a signed-in bar.
+  - They meet at each project card: "Read the documentation →" and "Manage". Members and Guests have no "Manage" at all.
+- **Guests.**
+  - Dana's switcher shows Acme Labs with "Guest · immich". Her Projects list holds one card, under the heading "You're a Guest of Acme Labs, on one project: immich."
+  - She has no People and no Audit log, so she can't see who else reads immich. That follows "Guest: read that project only", but it means a Guest never sees who invited them, beyond the invite email.
+- **Members** see People (names and roles) but not pending invites, and not who accepted with another email. I read §8.4's "Admins see who accepted" as Admins and up.
+- **The audit log is Admin and Owner.** §8.4 says "Admins read it". I read Owner as included.
+- **Export** was Owner-only in §8.7, so an Admin would have seen Project settings without it. After review, Admins export too.
+- **Delete my account** is refused while you are the last Owner of any organisation (§8.7). The refusal names Acme Labs and offers both ways out: "Hand ownership over" and "Delete Acme Labs…".
+- **Share.**
+  - Private Nav F keeps "Copy link" and drops "Share": the link works only for people with access, and share links to private projects aren't in §8.
+  - On No access the bar keeps only the wordmark and the avatar: no repository, no Private mark, no search. The page is the plain 404, word for word what a project that doesn't exist would show.
+- **The personal space** comes first in the switcher ("Ana Ruiz · Personal · no projects"). Its empty Projects page is drawn; nothing else in it is.
+
+### 3. Words that didn't fit
+- **"Publish"** stays the verb ("the first publish arrived", "a publish was refused"). The project's history needed a noun. I drew "Publishes" first, beside "versions" in Export; after review **Versions** won: the tab, the list ("Version 14 · current"), the audit filter.
+- **"Bind" / "Bound to"** (§8.2) is plain enough on a project's Setup page ("Bound to github.com/acme-labs/immich · id 701458223"). But "bound" in the arrival card needed its explanation: "Renaming or moving it keeps the binding."
+- **"Ways in"** for the sign-in methods on Account settings, under the heading "How do you sign in to archdoc?". It reads better than "identities" (§8.3's word) but isn't §8's word.
+- **"Organisation" vs "personal space".** The personal organisation of §8.4 reads as "your personal space". Calling it an organisation in the switcher felt wrong for one person.
+- **"Guest on immich"**, not "Guest of immich": the role is the organisation's, the reach is the project's.
+- **"Refused", not "failed"**, for a publish the endpoint turned away. "Failed" would blame CI. The email subject reads "immich: a publish was refused".
+- **"Deleted · read-only until 18 Dec"**: §8 says "read-only for 30 days". A date reads better than a count, so every place shows the date.
+
+### 4. What I had to guess
+- **The workflow files.**
+  - Their exact contents.
+  - The action's home, `cruzambrociogl/archdoc`, and its inputs `mode: generate|publish` and `project:`.
+  - The pinned SHA `3f2a9c1e…` with the comment `# v0.6.0`.
+  - The GitLab component path `gitlab.com/archdoc/ci/archdoc@1.0.0` and its inputs.
+  - The Bitbucket pipe names `archdoc/generate:1.0.0` and `archdoc/publish:1.0.0` with `PROJECT`.
+  - The artifact name, and `.github/workflows/archdoc.yml` as the file's path.
+- **Limits and versions.**
+  - The size limit: 50 MB decompressed, a model of 61.2 MB refused.
+  - The engine window: 0.5.0 to 0.6.x, a model from 0.3.1 refused.
+  - The HTTP codes in the CI log: 403 another repository, 422 too old or unreadable, 413 too large, 409 a branch that doesn't publish, 401 every token refusal.
+  - Token lifetime: 5 minutes; the audience `https://archdoc.dev`; the GitHub Enterprise issuer `github.acme.internal`.
+  - The log's wording and its `##[group]` lines.
+- **Ids.**
+  - Project ids `prj_…`.
+  - Repository ids: immich 701458223, billing-api 58210944, mobile-app a Bitbucket `{uuid}`.
+  - The commits.
+  - The URL of private docs, `archdoc.dev/acme-labs/immich`.
+- **People and emails.**
+  - Each person's emails and ways in: Ana uses GitHub and an email link, Ben GitLab and an email link, Chen GitHub, Dana an email link.
+  - Dana was invited as `d.park@northwind.example` and accepted as `dana.park@gmail.com`, to show "another email than the one invited".
+  - The pending invites: Eli as a Guest on billing-api, Farah as a Member.
+  - The removed Gus Moreno and the deleted old-site in the audit log, along with every other audit entry and its time.
+- **Roles.**
+  - Invites offer Admin, Member and Guest, never Owner: ownership only by handing over.
+  - Handing over makes the old Owner an Admin.
+  - Removal takes effect "on their next request", as §8.4 says.
+  - A Member sees no Create; an empty organisation tells them "Ask an Admin of Acme Labs to create one."
+- **Deletion.**
+  - A deleted project offers no restore in its 30 days; §8 names none.
+  - Its versions can still be exported until the date.
+  - Delete asks for the project's name to be typed, as §8.7 asks for an organisation.
+- **The signed-in rest.**
+  - "Signed in on 3 devices" on Sign out everywhere.
+  - The personal space as a first entry with no projects.
+  - The stale warning at 40 days, with "Its CI may have stopped running".
+  - Who gets the failed-publish email (Admins and Owners; drawn to Ben), and that it is sent for the first refusal in a row, not every one, with a link to stop them. That link points to notification settings, which aren't drawn.
+- **Pictures and navigation.**
+  - Provider monograms (GH · GL · BB) instead of logos.
+  - Setup's tabs default to the provider the project was created with.
+  - The live wait advances to "arrived" after 9 seconds, on its own, for the review.
+  - The Accounts page hands Nav F its place through `localStorage` (`archdoc-navf-place`), read once and cleared. Opened directly, Nav F is Public.
+  - The landing after accepting an invite is a stub with the tour strip, the AI line and a button to the full Nav F, not a second copy of Nav F.
+
+### After review (18 Nov)
+The user's answers to the six open points, and what changed.
+1. **The missing Owner pages are needed.** The organisation's menu gains **Settings**, for Admins and Owners:
+   - its name;
+   - for an Owner only, its Owner with "Hand ownership over", and **Delete Acme Labs**.
+
+   Delete asks for the name to be typed and says what goes at once: the projects and their 51 versions, the invites, the audit log and its key. After it, the switcher holds only the personal space. Review part 13.
+2. **Admins export too.** Project settings shows Export to Admins and Owners.
+3. **Guests stay as drawn.** No People page, no list of other readers.
+4. **On a private project, no reference to lines.** archdoc never has the code, so Nav F's private place strips every `file:line` to its file path. The thesis line reads "Written by AI from the facts · each sentence names the file it comes from". The change is in one place, a wrapper around `renderVals`, so every view follows. Bringing line references back is noted for a later update, not decided.
+5. **Versions wins** over Publishes as the noun.
+6. **Every refusal gets its screen.** The Refusal row now holds ten kinds, in §8.5's order.
+   - Three of them (another CI, another audience, a bad signature) never reach the project's page or anyone's email. Their token doesn't prove which repository sent them, so anyone could send one. They show **only in the CI log**, and the page says so.
+   - The email for a refusal falls back to the last refusal that did send one.
+
+### Gaps closed (18 Nov)
+Four gaps found when checking the design against §8's B-steps, drawn the same day. The user's one input: branch switching is allowed.
+1. **Branches in the documentation.** In Nav F, the branch beside the name is now a switcher.
+   - Its menu lists the branches documented (main · default, release, staging), each with when and which commit.
+   - Choosing one shows a band "You're reading release, as of 3 days ago · 51b0a2e. Every view shows this branch", with "Back to main".
+   - The copied link carries the branch.
+2. **The trust page** (Accounts, part 15). The setup promise opens it. It is public, in the sign-in frame widened to 680 px, and holds:
+   - the promise;
+   - four steps;
+   - what the file holds and never holds;
+   - every field that carries the repository's own words, with its limit;
+   - who reads it, the AI included;
+   - how long each thing is kept;
+   - what isn't ours to control.
+3. **Email settings** (Accounts, part 14), under Account settings › Emails.
+   - Some emails are always sent: sign-in links, invites, changes to the account.
+   - Admins and Owners have two switches (refusals, stale projects) and a "Stop for <project>" per project.
+   - Members and Guests are told nothing else comes.
+4. **Stale docs, seen by a reader.** Nav F's Place row gains "Private, not updated": a banner on every screen, "No update in 40 days. This is immich's main as of 9 Oct…", with "Check its setup →". The branch menu then holds main alone.
+
+The design is now written for building, screen by screen against B2–B9, in `docs/accounts-design.md`.
+
+Guessed in this pass:
+- **Branches:** the names release and staging; the link form `/@release`.
+- **Trust page:**
+  - the field names and limits (`components[].summary`, `jobs[].options`, `packages[].description`, `packages[].dependencies`, `config[].value`; 120 characters, 80 for dependencies);
+  - that Anthropic's API doesn't train on the data. Check it against the provider's terms before publishing.
+- **Emails:** that a stale email is sent once, at 30 days; that "Stop for <project>" stops both kinds.
+- **"Check its setup →"** shows to every reader in the drawing. Built, it belongs to Admins and Owners only.
+
+### Aligned with the record (18 Nov)
+The user's `058ab1e` changed what CI sends from the model to **the record**, `.archdoc/record.json`. It is the model plus what a site needs beside it: the documents, the coverage report, two answers about the repository, the commit and the remote. It holds none of the code. The design follows it:
+- the workflow files keep `.archdoc/record.json`;
+- the CI log sends "record.json, 2.5 MB, gzipped to 236 KB" (Immich's measured size);
+- Export holds each version's record and site.
+- **Refusals, now eleven.**
+  - "An archdoc too old" speaks of the record's format (1, against 2 to 3).
+  - The new **"An archdoc too new"** covers format 4.
+  - "A model archdoc can't read" became "A record archdoc can't read".
+  - "Too large" now refuses 31 MB against a guessed 25 MB limit, since 50 MB and 61 MB were far above a 2.5 MB record.
+- **The trust page.**
+  - What the file holds lists the record's parts.
+  - "Never" adds the raw extracted facts.
+  - Every excerpt is bounded at **300 characters**, the engine's `MaxExcerpt`, which replaces the guessed 120 and 80.
+- **Superseded guesses from this round:** 50 MB and 61.2 MB; the window 0.5.0–0.6.x; 120 and 80 characters.
+
+### 5. The files saved, with their sizes
+| File | Bytes | |
+|---|---|---|
+| `Accounts.dc.html` | 139,250 | new; organisation settings, eleven refusals, Versions, email settings, the trust page; aligned with the record |
+| `accounts-data.js` | 52,938 | new |
+| `Nav F - Sections.dc.html` | 140,040 | Place row (public, private, not updated, deleted, no access), signed-in bar, Private mark, branch switcher; no line references when private |
+| `App Findings.md` | 55,126 | this section |
+| `compat.json` (the canvas's page list) | 4,804 | Accounts after Nav F; report kept |
+
+Every file is under 256 KB.

@@ -1,0 +1,252 @@
+# Accounts and private projects — the design
+
+> **What this is:** the design of Phase B's screens (`platform-plan.md` §8), as it stands on 18 Nov
+> 2026, written so a session building B1–B9 knows every screen and rule without opening the canvas.
+>
+> **A design, not code.** Nothing here is built. It is two pages of the design canvas,
+> https://claude.ai/artifact/NegMAjEcWMkh7N7X6oRZJQ:
+> - **`Accounts`**, a clickable prototype of every screen around the documentation, on sample content
+>   (Acme Labs; its people Ana, Ben, Chen and Dana; its projects immich, billing-api and mobile-app);
+> - **`Nav F - Sections`**, the documentation itself (`app-design.md`). Its review bar's Place row
+>   shows it private.
+>
+> Copies are in `../design/` (`Accounts.dc.html`, `accounts-data.js`, `Nav F - Sections.dc.html`).
+>
+> **Sources.** The brief is `design-accounts-prompt.md`. What the round found, collided with and
+> guessed is in `../design/App Findings.md`, "Accounts and private projects". The user's answers are
+> in `decisions.md`, 18 Nov.
+
+| Read | For |
+|---|---|
+| §1 | The rules every screen follows |
+| §2 | Who sees what |
+| §3 | The screens, by B-step |
+| §4 | The private documentation |
+| §5 | The eleven refusals |
+| §6 | What is a guess, to replace while building |
+| §7 | What is not drawn |
+
+---
+
+## 1. The rules every screen follows
+
+- **The design system is Nav F's** (`app-design.md` §2): Spectral headings, Public Sans text,
+  JetBrains Mono for ids and code. Magenta only for citations, links and selection.
+- **One question per screen**, in small capitals above its answer: "What does Acme Labs document?",
+  "Which emails does archdoc send you?".
+- **What a role may not do is absent, never disabled.** A Member's People page has no buttons; a
+  Guest has no People page at all.
+- **The words are fixed:**
+  - the roles: Owner, Admin, Member, Guest;
+  - organisation and project;
+  - **publish** as the verb, **versions** as the noun (decisions, 18 Nov);
+  - **refused**, not failed, for a publish turned away;
+  - "ways in" for sign-in methods;
+  - "your personal space" for the personal organisation.
+- **Dates, not counts:** "read-only until 18 Dec", not "for 30 days".
+- **Settings and people stay out of the documentation's nine entries.** They live under the avatar
+  (the account) and the organisation's own menu: Projects · People · Audit log · Settings.
+- **Phone width and the dark theme** are drawn for sign-in, the projects list, setup, the
+  organisation's settings and the trust page. The avatar's initials take the page's background colour,
+  which reads in both themes.
+
+## 2. Who sees what
+
+| | Owner | Admin | Member | Guest |
+|---|---|---|---|---|
+| Projects list | all | all | all | the one project |
+| A project's Versions, Setup, Settings ("Manage") | ✓ | ✓ | — | — |
+| Export every version | ✓ | ✓ (decisions, 18 Nov) | — | — |
+| Create a project | ✓ | ✓ | — (an empty organisation says "Ask an Admin") | — |
+| People: names and roles | ✓ | ✓ | read only | — |
+| Invite, pending invites, change a role, remove | ✓ | ✓ | — | — |
+| Audit log | ✓ | ✓ | — | — |
+| Organisation settings: its name | ✓ | ✓ | — | — |
+| Hand ownership over; delete the organisation | ✓ | — | — | — |
+| Emails about refusals and stale projects | ✓ | ✓ | — | — |
+
+- **No access looks like nothing there.** A person without access gets the plain 404, word for word
+  what a project that doesn't exist shows. It names no repository, no Private mark, no search
+  (§8.4).
+- **The last Owner** can't leave, can't be demoted, and can't delete their account. Each refusal
+  offers "Hand ownership over"; the account's also offers "Delete Acme Labs…". Handing over makes the
+  old Owner an Admin.
+
+## 3. The screens, by B-step
+
+Each line names the screen and its review chip in `Accounts`.
+
+**B2 — Sign-in** (review 1–3)
+- **Sign in:** GitHub, GitLab, Bitbucket, or an email link.
+- **Check your email:** the same answer for any address (§8.8 #5).
+- **The link's page:** one button, "Sign in as ana@acme.dev". A POST, so a scanner that fetches the
+  link signs no one in.
+- **"An account with this email already exists":** it never merges. Sign in as usual, then add the
+  provider in Account settings.
+- **The failures:** a link that expired or was used; a provider that refused or was cancelled.
+- **The signed-in bar:**
+  - the org switcher, with the personal space first;
+  - the avatar menu: Account settings, the organisations, Sign out.
+- **Account settings:**
+  - the profile, from the first way in;
+  - ways in, with Add GitLab / Add Bitbucket, and Remove, absent on the last one;
+  - Sign out everywhere;
+  - Emails (→ B8);
+  - Delete my account, refused while the last Owner.
+
+**B3 — Organisations, roles, invites** (review 4, 7, 8, 10, 13)
+- **Projects:** one card per project, each with:
+  - its provider;
+  - "Updated 2 hours ago" and its last commit;
+  - the stale warning "No update in 40 days. Its CI may have stopped running.";
+  - "Read the documentation →" and "Manage".
+- **The empty states:** the personal space, a new organisation, and a Member who can't create.
+- **People:**
+  - members with their roles;
+  - Guests, each with its one project and the address they were invited at;
+  - pending invites with Resend and Revoke;
+  - Change role and Remove;
+  - the last-Owner notice, with Hand over.
+- **Invite:** email, role, and for a Guest the project. The roles offered are Admin, Member and Guest,
+  never Owner.
+- **Accepting an invite:**
+  - the email;
+  - the page "Ana invited you to Acme Labs as a Guest on immich", where any way in works;
+  - the landing in the project;
+  - an invite that expired or was withdrawn.
+
+  The audit log records who accepted, and with which address.
+- **Audit log:** newest first, filtered by People, Projects or Versions. Kept 12 months.
+- **Organisation settings:**
+  - the name; the address keeps working after a rename;
+  - the Owner, with Hand over;
+  - Delete Acme Labs: type the name to confirm. Everything goes at once, its key included. After it,
+    the switcher holds only the personal space.
+
+**B4 — The publish endpoint** (review 6)
+- **The eleven refusals of §5**, each shown three ways:
+  - on the project's Versions page, as one plain sentence and "What to do";
+  - in the CI log, exactly as printed;
+  - in the email.
+- **Versions:** "Version 14 · current", each with its commit and build time. A publish that changes
+  nothing makes no version, and the page says so.
+
+**B5 — Setup** (review 5)
+- **Create a project:** name, provider, repository. Bitbucket binds by UUID.
+- **Setup:**
+  - "Waiting for the first publish…", live; on arrival, "The first publish arrived" opens the
+    documentation;
+  - tabs per provider, each with its workflow file and a copy button;
+  - the two jobs in two sentences;
+  - the promise, which links to the trust page (§8.5).
+- **Setup after binding:** "Bound to github.com/acme-labs/immich · id 701458223 · since 2 Oct, by its
+  first publish".
+
+**B8 — Retention, deletion, export, notices** (review 9, 14)
+- **Project settings:**
+  - branches that publish: main always; "Publish other branches too" opens a list;
+  - rename;
+  - export every version;
+  - delete. A deleted project is read-only until a date, and a banner on every screen of it says so.
+- **Email settings,** under Account settings:
+  - **always sent:** sign-in links, invites, and changes to the account;
+  - **for Admins and Owners:** two switches, "A publish was refused" (the first in a row) and "A
+    project stopped updating" (once, at 30 days), and a "Stop for <project>" per project. The
+    failed-publish email's "Stop these emails" lands here.
+  - **Members and Guests** are told nothing else comes.
+- **The three emails** (review 12): an invite, a sign-in link, a refused publish.
+
+**B9 — The trust page** (review 15)
+- **Public:** read signed in or not.
+- **What it says:**
+  - the promise;
+  - what happens, in four steps;
+  - what the record holds: the model, the documents and coverage report, the two answers about the
+    repository (rules.yaml, which sections exist), the commit and the remote. What it never holds:
+    whole files, function bodies, history, the raw extracted facts;
+  - **every field that carries the repository's own words, with its limit** (§8.5);
+  - who reads it, including the AI, through Anthropic's API, paid by archdoc;
+  - how long each thing is kept (§8.7);
+  - what isn't ours to control: push access, the runner and harden-runner, Bitbucket's audience,
+    self-hosted CI.
+
+## 4. The private documentation
+
+`Nav F - Sections`, review row **Place**:
+
+- **Public:** as designed (`app-design.md`).
+- **Private, signed in:**
+  - the bar shows "Acme Labs / immich" and a **Private** mark;
+  - Copy link stays; Share is absent, since a private project has no share links (§8.1);
+  - the avatar menu offers Acme Labs projects, Account settings and Sign out.
+- **No line references on a private project** (decisions, 18 Nov):
+  - every `file:line` citation shows its file only;
+  - the line under the summary reads "each sentence names the file it comes from";
+  - it is done once, around `renderVals`, so every view follows;
+  - bringing lines back is in `.claude/NOTES.md`, not decided.
+- **AI on private projects is in** (decisions, 18 Nov): the AI-written text, search and asking all
+  stay.
+- **Private, not updated:** a banner on every screen, "No update in 40 days. This is immich's main as
+  of 9 Oct…", with "Check its setup →".
+- **Private, deleted:** a banner on every screen, "immich was deleted by Ana Ruiz on 18 Nov…
+  read-only until 18 Dec".
+- **No access:** the plain 404 (§2).
+- **Branches** (decisions, 18 Nov: switching is allowed). The branch beside the name is a switcher:
+  - its menu lists the branches documented, each with when and at which commit;
+  - choosing one shows a band "You're reading release, as of 3 days ago · 51b0a2e. Every view shows
+    this branch", with "Back to main";
+  - the link carries the branch (`/@release`);
+  - each branch has its own versions; Admins choose which publish in Project settings › Branches.
+
+## 5. The eleven refusals
+
+In §8.5's order of checks: size, the token, the project, the branch, then the engine's `ReadRecord`
+(the record's format, then strict decoding). Each has one plain sentence, what to do, and the CI log's
+lines. CI sends **the record** (`.archdoc/record.json`, decisions 18 Nov), not the model alone.
+
+| Refusal | Code | Where it shows |
+|---|---|---|
+| Too large | 413 | page, email, log |
+| A CI archdoc doesn't take (another issuer, self-hosted) | 401 | **log only** |
+| A token GitHub didn't sign | 401 | **log only** |
+| A token meant for someone else (audience) | 401 | **log only** |
+| An expired token | 401 | page, email, log |
+| A token used twice | 401 | page, email, log |
+| Another repository | 403 | page, email, log |
+| A branch that doesn't publish | 409 | page, email, log |
+| An archdoc too old: the record's format below the window | 422 | page, email, log |
+| An archdoc too new: a format the platform doesn't read yet | 422 | page, email, log |
+| A record archdoc can't read: an unknown field, a document archdoc doesn't write | 422 | page, email, log |
+
+**Log only:** a token that proves nothing can't be tied to a project, and anyone could send one. So it
+never reaches the project's page or anyone's email, and the page explains that it shows only in the
+CI log.
+
+## 6. What is a guess, to replace while building
+
+The full list is in `../design/App Findings.md`. These matter most:
+
+- **The workflow files.**
+  - The action's home and inputs, the pinned SHA, the GitLab component path, the Bitbucket pipe names.
+  - They become real at B5–B7, from the engine's Action (`../archdoc/action.yml`).
+- **Limits.**
+  - 25 MB decompressed, a record of 31 MB refused. §8.5 sets it from the largest records measured;
+    Immich's is 2.5 MB.
+  - The format window, 2 to 3, for `RecordFormat` and `MinRecordFormat`.
+  - Tokens taken for 5 minutes.
+  - The field names on the trust page, which §8.5 lists as still to write.
+- **Known, not guessed:** every excerpt is at most 300 characters (`MaxExcerpt`, tested in the engine),
+  and the trust page says so.
+- **The HTTP codes and the CI log's wording.**
+- **Ids, addresses and the private URL** `archdoc.dev/acme-labs/immich`, with `/@branch`.
+- **The trust page's AI line:** that the provider doesn't train on the data. Check it against the
+  provider's terms before it's published.
+
+## 7. What is not drawn
+
+- SSO and billing: out by §8.1.
+- A subscription for the AI: later (decisions, 18 Nov).
+- Rate limits, coalescing, the same commit twice, sealing: no screen needs them; the trust page names
+  sealing.
+- The answer page of an asked question (`app-design.md` §8).
+- Comparing two branches or two versions.

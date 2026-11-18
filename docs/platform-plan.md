@@ -639,8 +639,7 @@ from CI proven by the provider's OIDC token; binding a repository to a project; 
 serving; the CI integrations, GitHub first; the audit log; retention and deletion; the security
 analysis.
 
-**Out:** reading private code on the platform (§9.1's contingency); billing; AI on private projects
-(§9.5 Q4); SSO, added later beside this sign-in, never instead of it; share links; project tokens
+**Out:** reading private code on the platform (§9.1's contingency); billing; SSO, added later beside this sign-in, never instead of it; share links; project tokens
 for CI without OIDC; publishing from a laptop; deployment online.
 
 ### 8.2 How a private repository gets documented
@@ -711,7 +710,7 @@ and out. Local and published places have none.
 | Role | Where | May |
 |---|---|---|
 | **Owner** | organisation | everything, deleting the organisation included; at least one, always; ownership can be handed over |
-| **Admin** | organisation | create and delete projects; invite and remove people; change roles below Owner; project settings |
+| **Admin** | organisation | create and delete projects; invite and remove people; change roles below Owner; project and organisation settings, deleting the organisation excepted; export |
 | **Member** | organisation | read every project of the organisation |
 | **Guest** | one project | read that project only — a client, a manager |
 
@@ -804,7 +803,10 @@ deleting the organisation deletes its key, and every copy, backups included, bec
 The cost: a private model is not JSONB Postgres can query into; the API opens it to serve it.
 Private sites go to a **private bucket**, served only through the API after `authorize`.
 
-**Export:** an Owner downloads every version's model and site.
+**Export:** an Owner or an Admin downloads every version's record and site (decisions, 18 Nov).
+
+**No line references on a private project** (decisions, 18 Nov): its documentation names files, never
+lines, since archdoc never has the code to open.
 
 ### 8.8 The security analysis
 
@@ -853,6 +855,8 @@ is the customer's.
   development audience keeps their tokens useless anywhere else.
 
 ### 8.10 Steps
+
+The screens for each step are designed: `accounts-design.md` §3.
 
 | Step | What | Done when |
 |---|---|---|
@@ -991,7 +995,8 @@ The four differ in where the code is read and who sees the result. Everything el
 3. **AI on the hosted public path:** every public repository under a daily budget; facts only; or a
    gallery first. *Leaning every repository under a budget:* about 5¢ for a large first read.
 4. **Who pays for the AI** on CI and hosted private: in the plan's price, or the customer's key held
-   as a secret. This is part of pricing (hosted-proposal question 8).
+   as a secret. This is part of pricing (hosted-proposal question 8). *Answered 18 Nov: archdoc pays.
+   Private projects get the interpretation like public ones; a subscription comes later, with billing.*
 5. **Code on the hosted path:** *leaning facts only on the platform.* The code variant stays local, by
    consent. *2 Nov: the first slice is facts only (§9.6); whether code is ever sent on the hosted
    path stays open.*

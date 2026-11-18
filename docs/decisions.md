@@ -154,7 +154,6 @@ A version's data is therefore no longer immutable: it is cached with an ETag and
 Chosen by the user over keeping old sites, and over a new version per engine.
 → `internal/store` (Complete, RefreshSite); `internal/generate`; `cmd/api` (data)
 
-
 **2026-10-23 — Private repositories by publishing, not by reading them; local first, nothing online**
 The user's call, after comparing with DeepWiki: archdoc reading private code on its own servers
 holds strangers' code and makes the platform's security the product's largest liability. Instead,
@@ -533,3 +532,25 @@ Tried in the Dev Container: spring-petclinic pasted, explained in 17 s for $0.00
 → `internal/generate/explain.go`, `internal/store`, `db/migrations/00009_run_interpretation.sql`, `cmd/api`,
 `cmd/worker`, `deploy/proxy/allowed`, `compose.yaml`
 
+**2026-11-18 — Accounts design reviewed: Owner pages, Admins export, no lines on private, "Versions"**
+The user's answers to the accounts round (`design/App Findings.md`, Accounts, "After review"):
+- The organisation gets its Settings page, with deleting it.
+- **Admins export**, not only Owners.
+- Guests see no People page.
+- **A private project's documentation names files, never lines**, since archdoc never has the code. Line references may come back later; that is not decided.
+- **"Versions"**, not "Publishes", is the noun.
+- Every refusal of §8.5 gets a screen. Those whose token proves nothing appear only in the CI log.
+→ `docs/platform-plan.md` §8.4, §8.7
+
+**2026-11-18 — AI on private projects: in, and archdoc pays**
+The user's call: a private project's documentation gets the interpretation like a public one, and archdoc
+pays for it. A subscription plan comes later, with billing. §8.1 no longer lists AI on private projects
+as out; §9.5 Q4 is answered.
+→ `docs/platform-plan.md` §8.1, §9.5
+
+**2026-11-18 — Branch switching in the documentation; the accounts design closed for building**
+The user allows switching branches in the documentation: the branch beside the name is a switcher,
+each branch documented on its own with its own versions. Drawn the same day, with the other three gaps
+found against §8.10: the trust page, email settings, and a reader's stale-docs banner. The design is
+written down screen by screen against B2–B9.
+→ `docs/accounts-design.md`; `design/App Findings.md`, Accounts, "Gaps closed"
