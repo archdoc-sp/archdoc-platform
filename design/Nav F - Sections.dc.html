@@ -101,6 +101,13 @@
     </div>
   </sc-if>
 
+  <sc-if value="{{ aiOff }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="flex:0 0 auto; display:flex; align-items:flex-start; gap:10px; padding:9px 14px; background:var(--pn); border-bottom:1px solid var(--ln); font-size:13px">
+      <span aria-hidden="true" style="flex:0 0 auto; width:9px; height:9px; margin-top:4px; border:1.3px solid var(--mu)"></span>
+      <div style="min-width:0; display:grid; gap:2px"><span style="font-weight:600">{{ offT }}</span><span style="color:var(--mu)">{{ offS }}</span></div>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ brOther }}" hint-placeholder-val="{{ false }}">
     <div role="status" style="flex:0 0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:8px 14px; background:var(--pn); border-bottom:1px solid var(--ln); font-size:13px">
       <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:1px 7px; border:1px solid var(--ink)">{{ brNow.n }}</span>
@@ -156,12 +163,13 @@
           <div style="max-width:980px; padding:30px 36px 70px; display:grid; gap:46px">
             <div id="navF-c1" style="scroll-margin-top:60px; display:grid; gap:14px">
               <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">1 · What is it?</div>
-              <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.55; text-wrap:pretty; max-width:820px">{{ D.thesis }}</div>
-              <div style="display:flex; align-items:center; gap:9px"><div style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div><span style="font-size:12px; color:var(--ip)">{{ aiNote }}</span><button onClick="{{ goTrust }}" style="font-size:12px; color:var(--ac); margin-left:6px">How much can you trust it? →</button></div>
-              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:4px">
+              <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.55; text-wrap:pretty; max-width:820px">{{ thesisL }}</div>
+              <sc-if value="{{ aiOn }}" hint-placeholder-val="{{ true }}"><div style="display:flex; align-items:center; gap:9px"><div style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div><span style="font-size:12px; color:var(--ip)">{{ aiNote }}</span><button onClick="{{ goTrust }}" style="font-size:12px; color:var(--ac); margin-left:6px">How much can you trust it? →</button></div></sc-if>
+              <sc-if value="{{ aiOff }}" hint-placeholder-val="{{ false }}"><div style="display:flex; flex-wrap:wrap; align-items:center; gap:9px"><div style="padding:2px 9px; border:1px solid var(--ln); font-size:11.5px; color:var(--ink); line-height:1.5">{{ noAiTag }}</div><button onClick="{{ goTrust }}" style="font-size:12px; color:var(--ac)">How much can you trust it? →</button></div></sc-if>
+              <sc-if value="{{ hasAsks }}" hint-placeholder-val="{{ true }}"><div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:4px">
                 <span style="font-size:12.5px; color:var(--mu)">Or ask it something:</span>
                 <sc-for list="{{ asks }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.pick }}" style="padding:6px 11px; border:1px solid var(--ln); background:var(--cv); font-size:12.5px" style-hover="border-color:var(--ink)">{{ a.l }}</button></sc-for>
-              </div>
+              </div></sc-if>
             </div>
 
             <div id="navF-c2" style="scroll-margin-top:60px; display:grid; gap:14px">
@@ -539,12 +547,31 @@
     <div onClick="{{ closePal }}" style="position:absolute; inset:0; z-index:60; background:rgba(21,32,30,.28); display:flex; justify-content:center; align-items:flex-start; padding-top:96px">
       <div onClick="{{ stop }}" role="dialog" aria-label="Search or ask" style="width:min(620px,92%); max-height:70vh; overflow:auto; background:var(--sf); border:1px solid var(--ln); box-shadow:0 30px 60px -30px rgba(21,32,30,.6)">
         <div style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--ln2)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 13 13" fill="none" stroke="#46514F" stroke-width="1.5"><circle cx="5.5" cy="5.5" r="4"></circle><path d="M8.6 8.6L12 12"></path></svg><input aria-label="Search or ask" autoFocus="{{ true }}" value="{{ q }}" onChange="{{ onQ }}" placeholder="Search diagrams, features, flows, tables — or ask" style="flex:1 1 auto; border:0; outline:0; background:transparent; font:inherit; font-size:14px; color:var(--ink)"></input><button onClick="{{ closePal }}" style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu); padding:1px 5px; border:1px solid var(--ln)">esc</button></div>
-        <sc-if value="{{ sr.ask }}" hint-placeholder-val="{{ false }}"><div style="display:flex; gap:10px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--ln2); background:var(--sel)"><div style="width:7px; height:7px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div><div style="display:grid; gap:2px"><div style="font-size:13.5px; font-weight:600">{{ sr.askT }}</div><div style="font-size:11.5px; color:var(--mu)">Answered by AI as one page: the conclusion first, each claim cited, with the diagrams it needs</div></div></div></sc-if>
+        <sc-if value="{{ ans.open }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; gap:12px; padding:14px 16px 18px">
+            <button onClick="{{ ans.back }}" style="justify-self:start; font-size:12.5px; color:var(--ac)">‹ Back</button>
+            <div style="display:grid; gap:4px"><div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Answered before</div><div style="font-family:'Spectral',serif; font-size:21px; line-height:1.3">{{ ans.q }}</div><div style="font-size:12px; color:var(--mu)">{{ ans.meta }}</div></div>
+            <div style="font-size:14.5px; line-height:1.6">{{ ans.a }}</div>
+            <div style="display:grid"><sc-for list="{{ ans.claims }}" as="x" hint-placeholder-count="3"><div style="display:grid; gap:2px; padding:8px 0; border-top:1px solid var(--ln2)"><span style="font-size:13.5px">{{ x.t }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu)">{{ x.f }}</span></div></sc-for></div>
+            <div style="display:flex; align-items:center; gap:9px"><div style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div><span style="font-size:12px; color:var(--ip)">Written by AI from the facts · each sentence names the file it comes from</span></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ ans.shut }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ lim.on }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; gap:4px; padding:12px 14px; border-bottom:1px solid var(--ln2); background:var(--pn)"><div style="font-size:13.5px; font-weight:600">{{ lim.t }}</div><div style="font-size:12px; line-height:1.5; color:var(--mu)">{{ lim.s }}</div></div>
+          <div style="padding:8px 14px 2px; font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Answered before · they open free</div>
+          <sc-for list="{{ lim.rem }}" as="i" hint-placeholder-count="3"><button onClick="{{ i.pick }}" style="display:grid; gap:1px; width:100%; box-sizing:border-box; padding:7px 14px; text-align:left" style-hover="background:var(--pn)"><span style="font-size:13.5px">{{ i.l }}</span><span style="font-size:11.5px; color:var(--mu)">{{ i.s }}</span></button></sc-for>
+        </sc-if>
+        <sc-if value="{{ big.on }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; gap:8px; padding:12px 14px; border-bottom:1px solid var(--ln2)"><div style="font-size:13.5px; font-weight:600">This question would read too much of the architecture.</div><div style="font-size:12px; line-height:1.5; color:var(--mu)">Ask about one part, like immich-server or the albums. Nothing was sent or spent.</div><div style="display:flex; flex-wrap:wrap; gap:8px"><sc-for list="{{ big.tries }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.pick }}" style="padding:5px 10px; border:1px solid var(--ln); background:var(--cv); font-size:12.5px" style-hover="border-color:var(--ink)">{{ x.l }}</button></sc-for></div></div>
+        </sc-if>
+        <sc-if value="{{ askOK }}" hint-placeholder-val="{{ false }}"><div style="display:flex; gap:10px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--ln2); background:var(--sel)"><div style="width:7px; height:7px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div><div style="display:grid; gap:2px"><div style="font-size:13.5px; font-weight:600">{{ sr.askT }}</div><div style="font-size:11.5px; color:var(--mu)">Answered by AI as one page: the conclusion first, each claim cited, with the diagrams it needs</div></div></div></sc-if>
         <sc-for list="{{ sr.groups }}" as="g" hint-placeholder-count="3">
           <div style="padding:8px 14px 2px; font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ g.g }}</div>
           <sc-for list="{{ g.items }}" as="i" hint-placeholder-count="3"><button onClick="{{ i.pick }}" style="display:grid; gap:1px; width:100%; box-sizing:border-box; padding:7px 14px" style-hover="background:var(--pn)"><span style="font-size:13.5px">{{ i.l }}</span><span style="font-size:11.5px; color:var(--mu)">{{ i.s }}</span></button></sc-for>
         </sc-for>
-        <sc-if value="{{ sr.none }}" hint-placeholder-val="{{ false }}"><div style="padding:14px; font-size:13px; color:var(--mu)">Nothing by that name. Ask it as a question instead.</div></sc-if>
+        <sc-if value="{{ srNone }}" hint-placeholder-val="{{ false }}"><div style="padding:14px; font-size:13px; color:var(--mu)">Nothing by that name. Ask it as a question instead.</div></sc-if>
+        </sc-if>
       </div>
     </div>
   </sc-if>
@@ -552,14 +579,14 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { page: 'home', visit: 'first', fid: null, sid: null, chg: null, sview: 'play', part: 'ml', pq: 'down', tview: 'read', uface: 'screens', ui: 0, find: '', toast: null, c4: 'containers', dyn: 'upload', dview: 'data', view: 'containers', look: 'archdoc', step: 0, playing: false, sel: null, q: '', pal: false, ex: false, narrow: null, hf: 'Face and people recognition', chapter: 0, place: 'public', av: false, br: 'main', brOpen: false };
+  state = { page: 'home', visit: 'first', fid: null, sid: null, chg: null, sview: 'play', part: 'ml', pq: 'down', tview: 'read', uface: 'screens', ui: 0, find: '', toast: null, c4: 'containers', dyn: 'upload', dview: 'data', view: 'containers', look: 'archdoc', step: 0, playing: false, sel: null, q: '', pal: false, ex: false, narrow: null, hf: 'Face and people recognition', chapter: 0, place: 'public', av: false, br: 'main', brOpen: false, ans: null };
   componentDidMount() {
     // Arriving from the Accounts page opens the private project; looking at it directly opens the public one.
     try { const pl = localStorage.getItem('archdoc-navf-place'); if (pl) { localStorage.removeItem('archdoc-navf-place'); this.setState({ place: pl }); } } catch (e) {}
     this._k = e => {
       const tag = (e.target && e.target.tagName) || '', s = this.state;
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); this.setState({ pal: true }); return; }
-      if (e.key === 'Escape') { this.setState({ pal: false, q: '', ex: false, find: '' }); return; }
+      if (e.key === 'Escape') { this.setState({ pal: false, q: '', ex: false, find: '', ans: null }); return; }
       if (tag === 'INPUT' || tag === 'TEXTAREA' || s.pal || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === '/') { const el = document.getElementById('navF-find'); if (el) { e.preventDefault(); el.focus(); } return; }
       // the player: space plays and pauses, the arrows step. A focused button keeps its own space.
@@ -743,6 +770,7 @@ class Component extends DCLogic {
   renderVals() {
     const o = this.renderVals0(), pub = this.state.place === 'public';
     o.aiNote = pub ? 'Written by AI from the facts · every sentence opens onto its lines' : 'Written by AI from the facts · each sentence names the file it comes from';
+    Object.assign(o, this.allowance(o));
     if (pub) return o;
     const seen = new WeakMap(), strip = x => {
       if (typeof x === 'string') return x.replace(/(\.[A-Za-z]{1,5}):\d+(?:[-–]\d+)?/g, '$1');
@@ -753,6 +781,40 @@ class Component extends DCLogic {
       const r = {}; seen.set(x, r); for (const k in x) r[k] = strip(x[k]); return r;
     };
     return strip(o);
+  }
+  // The AI allowance on a private project (platform-plan §8.6b): reaching a limit stops only the AI.
+  // A version not explained reads in the without-AI state of the App design (App Findings, round 7, §6).
+  allowance(o) {
+    const s = this.state, set = x => this.setState(x), pl = s.place, D = (window.NAV || {}).data || {};
+    const priv = pl !== 'public' && pl !== 'gone';
+    const off = pl === 'used' || pl === 'paused';
+    const REM = [
+      { q: 'Where are the photos kept?', when: 'Answered on 12 Nov', a: 'On disk, not in the database. immich-server writes each upload under one folder, the upload location, in a folder per person, and keeps only its path and metadata in the database. Thumbnails and encoded videos go beside it, in folders of their own.', claims: [['The upload location comes from IMMICH_MEDIA_LOCATION, and every path is built from it.', 'server/src/cores/storage.core.ts'], ['An asset’s row keeps the file’s path, never the file.', 'server/src/schema/tables/asset.table.ts'], ['In Docker, that folder is the volume mounted at /usr/src/app/upload.', 'docker/docker-compose.yml']] },
+      { q: 'What does it send outside?', when: 'Answered on 14 Nov', a: 'Three things, each only when it is configured: map tiles and reverse geocoding, a licence check, and the emails it sends. Photos themselves never leave the server.', claims: [['Map tiles and place names come from a configured map server.', 'server/src/services/map.service.ts'], ['A licence key is checked against the pay host.', 'server/src/services/server.service.ts'], ['Notifications go out through the configured SMTP server.', 'server/src/repositories/email.repository.ts']] },
+      { q: 'How does it find people in photos?', when: 'Answered on 16 Nov', a: 'In two jobs on machine-learning: one finds faces in each photo, the other groups faces that look alike into people. immich-server queues both after thumbnails exist, and stores each face and person as rows.', claims: [['Face detection is queued after thumbnails.', 'server/src/services/job.service.ts'], ['The faces are found and compared by machine-learning.', 'machine-learning/app/models/facial_recognition'], ['A face points to its person, and a person to its owner.', 'server/src/schema/tables/asset-face.table.ts']] }
+    ];
+    const L = {
+      used: ['Acme Labs’ questions for November are used up. They start again on 1 Dec.', 'Search still works, and answers already given still open, free.'],
+      q50: ['You’ve asked 50 questions today. More tomorrow.', 'That is your own daily limit, in every organisation. Search still works, and answers already given still open, free.'],
+      paused: ['archdoc’s AI is paused for the rest of today. It comes back tomorrow.', 'That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its questions for November aren’t spent. Search still works, and answers already given still open, free.']
+    }[pl];
+    const ans = s.ans != null ? REM[s.ans] : null;
+    const big = priv && !L && /\b(everything|whole|entire|all of|end to end)\b/i.test(s.q || '');
+    const sr = o.sr || {};
+    return {
+      aiOff: off, aiOn: !off,
+      noAiTag: pl === 'paused' ? 'Written from templates, because archdoc’s AI was paused that day' : 'Written from templates, because Acme Labs’ AI for November was used up',
+      offT: pl === 'paused' ? 'Not explained: archdoc’s AI is paused for the rest of today. It comes back tomorrow.' : 'Not explained: Acme Labs’ AI for November is used up. It starts again on 1 Dec.',
+      offS: (pl === 'paused' ? 'That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its allowance isn’t spent. ' : '') + 'This version is complete without it: everything proven is here, and the parts the AI writes are absent.',
+      thesisL: off ? '“Self-hosted photo and video management solution.” immich is made of seven parts. Three clients, immich-web, immich-mobile and immich-cli, call immich-server, which stores data in database, queues work in redis and calls machine-learning.' : D.thesis,
+      hasAsks: !L,
+      lim: { on: !!L, t: L ? L[0] : '', s: L ? L[1] : '', rem: REM.map((r, i) => ({ l: r.q, s: r.when + ' · free', pick: () => set({ ans: i }) })) },
+      ans: { open: !!ans, shut: !ans, q: ans ? ans.q : '', meta: ans ? ans.when + ' · opened from memory, free' : '', a: ans ? ans.a : '', claims: ans ? ans.claims.map(c => ({ t: c[0], f: c[1] })) : [], back: () => set({ ans: null }) },
+      big: { on: big, tries: [['Ask about immich-server', 'How does immich-server handle a request?'], ['Ask about the albums', 'How do albums work?']].map(([l, q]) => ({ l, pick: () => set({ q }) })) },
+      closePal: () => set({ pal: false, q: '', ans: null }),
+      askOK: !!sr.ask && !L && !big,
+      srNone: !!sr.none && !L && !big
+    };
   }
   renderVals0() {
     if (!window.NAV) return {};
@@ -1026,9 +1088,10 @@ class Component extends DCLogic {
 
     return {
       ...v, copyLink, hasToast: !!s.toast,
-      plPub: s.place === 'public', plPriv: s.place === 'private' || s.place === 'deleted' || s.place === 'stale', plDel: s.place === 'deleted', plStale: s.place === 'stale', plGone: s.place === 'gone', plDocs: s.place !== 'gone', plSigned: s.place !== 'public',
+      plPub: s.place === 'public', plPriv: ['private', 'deleted', 'stale', 'used', 'q50', 'paused'].includes(s.place), plDel: s.place === 'deleted', plStale: s.place === 'stale', plGone: s.place === 'gone', plDocs: s.place !== 'gone', plSigned: s.place !== 'public',
       avOpen: !!s.av, toggleAv: () => this.setState({ av: !this.state.av }),
-      rvPlace: [['public', 'Public'], ['private', 'Private, signed in'], ['stale', 'Private, not updated'], ['deleted', 'Private, deleted'], ['gone', 'No access']].map(([k, l]) => chip(s.place === k, l, () => this.setState({ place: k, av: false, br: 'main', brOpen: false }))),
+      rvPlace: [['public', 'Public'], ['private', 'Private, signed in'], ['stale', 'Private, not updated'], ['deleted', 'Private, deleted'], ['used', 'Private, AI used up'], ['q50', 'Private, 50 questions today'], ['paused', 'Private, AI paused'], ['gone', 'No access']].map(([k, l]) => chip(s.place === k && !(k === 'private' && /everything/.test(s.q || '')), l, () => this.setState({ place: k, av: false, br: 'main', brOpen: false, ans: null, pal: k === 'q50', q: '' })))
+        .concat([chip(s.place === 'private' && /everything/.test(s.q || ''), 'Private, a question too large', () => this.setState({ place: 'private', av: false, ans: null, pal: true, q: 'Explain everything about how immich works, end to end' }))]),
       ...(() => {
         // Branches: the default always; others when the project publishes them (Project settings › Branches). Each is documented on its own.
         const B = s.place === 'stale' ? [['main', 'default', '9 Oct, 40 days ago · 2d7f9a1']] : [['main', 'default', 'today, 2 hours ago · 9c3e7d1'], ['release', '', '3 days ago · 51b0a2e'], ['staging', '', 'yesterday · e81c40b']];

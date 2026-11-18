@@ -11,6 +11,12 @@
     dana: { id: 'dana', name: 'Dana Park', ini: 'DP', email: 'dana.park@gmail.com', role: 'Guest', guestOn: 'immich', ways: [['Email link', 'dana.park@gmail.com']], joined: 'joined 16 Nov', invitedAs: 'd.park@northwind.example' }
   };
   A.order = ['ana', 'ben', 'chen', 'dana'];
+  // The AI allowance (platform-plan §8.6b): $3 an organisation a calendar month, explanations and questions together.
+  A.month = {
+    now: { total: '2.41', ex: ['0.38', 31], q: ['2.03', 300, 96], proj: [['immich', 'GitHub', '1.92'], ['billing-api', 'GitLab', '0.41'], ['mobile-app', 'Bitbucket', '0.08']] },
+    near: { total: '2.62', ex: ['0.40', 32], q: ['2.22', 322, 99], proj: [['immich', 'GitHub', '2.09'], ['billing-api', 'GitLab', '0.44'], ['mobile-app', 'Bitbucket', '0.09']] },
+    used: { total: '3.00', ex: ['0.41', 33], q: ['2.59', 358, 101], proj: [['immich', 'GitHub', '2.38'], ['billing-api', 'GitLab', '0.52'], ['mobile-app', 'Bitbucket', '0.10']] }
+  };
   A.org = { name: 'Acme Labs', slug: 'acme-labs' };
   A.projects = [
     { id: 'immich', name: 'immich', prov: 'GitHub', repo: 'acme-labs/immich', repoId: '701458223', updated: 'Updated 2 hours ago', last: 'main · 9c3e7d1 · today, 12:04', versions: 14, pid: 'prj_7Kq2mX9vB4c', bound: '2 Oct' },
@@ -171,10 +177,13 @@
   };
   S.projects = c => {
     const n = A.can(c.role, 'allProjects') ? A.projects.length : 1;
+    const M = A.month[c.s.aiMonth || 'now'], aiLine = A.can(c.role, 'orgSettings') && (c.s.aiMonth === 'near' || c.s.aiMonth === 'used')
+      ? { t: 'line', s: c.s.aiMonth === 'used' ? 'Acme Labs’ AI for November is used up. It starts again on 1 Dec.' : '$' + M.total + ' of this month’s $3 of AI is spent.', l: 'The month’s AI', go: c.go('orgai') } : null;
     const head = c.role === 'Guest' ? 'You’re a Guest of Acme Labs, on one project: immich.'
       : 'Acme Labs documents ' + ['', 'one', 'two', 'three'][n] + ' private repositories. ' + (c.s.deleted ? 'immich is deleted and read-only.' : 'mobile-app hasn’t had an update in 40 days.');
     return { kind: 'app', nav: 'projects', crumb: [], blocks: [
       q('What does Acme Labs document?'), h(head),
+      aiLine,
       A.can(c.role, 'create') ? acts(btn('Create a project', c.go('create'), 'primary', 'plus')) : null,
       projCards(c),
       c.role === 'Member' ? p('Admins and Owners create projects. You can read every one of Acme Labs.', { small: true }) : null
@@ -224,16 +233,21 @@
   const projHead = (c, pr) => [q(pr.name + ' · private · ' + pr.prov), h(pr.updated + ', from ' + pr.repo + '.'), projTabs(c, c.screen)];
   S.publishes = c => {
     const pr = projBy(c.s.proj || 'immich'), f = c.s.fail ? A.fails[c.s.failKind || 'repo'] : null;
-    const items = A.versions.map(x => ({ l: 'Version ' + x[3], s: x[0] + ' · ' + x[1] + ' · ' + x[2], m: 'built in ' + x[4], tag: x[5], tagKind: 'mu' }));
+    const av = c.s.aiVer, vs = av ? [['Today, 13:20', 'main', '7c4d0e2', '15', '11 s', 'current']].concat(A.versions.map(x => x.slice(0, 5).concat(['']))) : A.versions;
+    const items = vs.map((x, i) => ({ l: 'Version ' + x[3], s: x[0] + ' · ' + x[1] + ' · ' + x[2], m: 'built in ' + x[4] + (av && i === 0 ? ' · not explained' : ''), tag: x[5], tagKind: 'mu' }));
+    const notExplained = !av ? null : notice(av === 'paused' ? 'Not explained: archdoc’s AI is paused for the rest of today. It comes back tomorrow.' : 'Not explained: Acme Labs’ AI for November is used up. It starts again on 1 Dec.',
+      (av === 'paused' ? ['That is archdoc’s own limit for the day, across everyone, not Acme Labs’: its allowance isn’t spent.'] : []).concat(['Version 15’s documentation is complete without it: everything proven is there, and the parts the AI writes are absent.']),
+      [btn('The month’s AI', c.go('orgai', { aiMonth: av === 'paused' ? 'now' : 'used' }), 'link')], { quiet: true });
     return { kind: 'app', nav: 'projects', banner: delBanner(c), crumb: [{ l: 'Projects', go: c.go('projects') }, { l: pr.name }, { l: 'Versions' }], blocks: [
       ...projHead(c, pr),
+      notExplained,
       f && f.logOnly ? { t: 'section', s: 'Only in the CI log' } : null,
       f && f.logOnly ? p('This refusal never reaches this page or anyone’s email. The token didn’t prove it came from acme-labs/immich, so archdoc can’t tell it’s yours, and anyone could send one. Only the run that sent it shows why, like this:', { small: true }) : null,
       f && !f.logOnly ? { t: 'section', s: 'The last publish was refused, an hour ago' } : null,
       f ? { t: 'refused', when: 'Today, 11:02', who: f.who, branch: f.branch, commit: f.commit, title: f.l, s: f.s, todo: f.todo,
         log: ['Run cruzambrociogl/archdoc@3f2a9c1 · publish', '##[group]Send the record', 'archdoc publish: record.json, 2.5 MB, gzipped to 236 KB', 'archdoc publish: project prj_7Kq2mX9vB4c, branch ' + f.branch + ', commit ' + f.commit].concat(f.log).concat(['##[endgroup]', '##[error]Process completed with exit code 1.']) } : null,
       f ? acts(btn('Open the run on GitHub', c.toastFn('Opens the run on GitHub, in a new tab'), 'secondary')) : null,
-      rows('Every version', 'the latest four of ' + pr.versions, items),
+      rows('Every version', av ? 'the latest five of ' + (pr.versions + 1) : 'the latest four of ' + pr.versions, items),
       p('A publish that changes nothing in the architecture makes no new version: the one of 12 Oct, for example.', { small: true })
     ].filter(Boolean) };
   };
@@ -344,6 +358,31 @@
     ].filter(Boolean) };
   };
 
+  // 16 · the month's AI: what Acme Labs' private projects spent, for Admins and Owners only
+  S.orgai = c => {
+    if (!A.can(c.role, 'orgSettings')) return S.projects(c);
+    const k = c.s.aiMonth || 'now', M = A.month[k], used = k === 'used', paid = M.q[1] - M.q[2];
+    return { kind: 'app', nav: 'orgsettings', crumb: [{ l: 'Settings', go: c.go('orgsettings') }, { l: 'The month’s AI' }], blocks: [
+      q('What has Acme Labs’ AI cost this month?'),
+      h(used ? '$3.00 of $3 this month: Acme Labs’ AI for November is used up.' : '$' + M.total + ' of $3 this month.'),
+      p(used ? 'It starts again on 1 Dec. Until then, versions publish and read without their explanations, questions wait, and answers already given still open, free.' : 'It starts again on 1 Dec, at $3. archdoc pays for it while there is no subscription.'),
+      { t: 'section', s: 'What it went on' },
+      rows('', '', [
+        { l: 'Explanations: $' + M.ex[0], s: M.ex[1] + ' versions explained. A version is explained when its architecture changes; one that changes nothing costs nothing.' },
+        { l: 'Questions: $' + M.q[0], s: M.q[1] + ' asked. ' + M.q[2] + ' were answered from memory, for free; the other ' + paid + ' cost $' + M.q[0] + '.' }
+      ]),
+      { t: 'section', s: 'By project' },
+      rows('', '', M.proj.map(x => ({ av: A.mono(x[1]), l: x[0], m: '$' + x[2] + ' this month' }))),
+      { t: 'section', s: 'Limits that aren’t Acme Labs’' },
+      notice('These don’t spend Acme Labs’ $3', [
+        'Each person asks up to 50 questions a day, in all their organisations.',
+        'A question that would cost more than 3¢ isn’t sent. archdoc asks for one part instead, and nothing is spent.',
+        'archdoc’s own AI pauses everywhere for the rest of a day when archdoc’s daily limit is reached. Acme Labs’ allowance isn’t touched.'
+      ], [], { quiet: true }),
+      p('Counted from what each explanation and question cost, never from estimates. Members and Guests don’t see these amounts.', { small: true })
+    ] };
+  };
+
   // 13 · the organisation's settings: its name for Admins and Owners; its Owners and deleting it for Owners
   S.orgsettings = c => {
     const own = A.can(c.role, 'deleteOrg');
@@ -352,6 +391,8 @@
       { t: 'section', s: 'Name' },
       field(c, 'orgName', 'Organisation name', { init: 'Acme Labs', hint: 'Its address stays app.archdoc.dev/o/acme-labs, so links already sent keep working.' }),
       acts(btn('Rename', c.toastFn('Renamed'), 'secondary')),
+      { t: 'section', s: 'AI' },
+      rows('', '', [{ l: 'The month’s AI', s: '$' + A.month[c.s.aiMonth || 'now'].total + ' of $3 this month. It starts again on 1 Dec.', acts: [btn('See the month', c.go('orgai'), 'link')] }]),
       own ? { t: 'section', s: 'Owner' } : null,
       own ? rows('', '', [{ av: 'AR', l: 'Ana Ruiz · you', s: 'The only Owner. An organisation always has one.', acts: [btn('Hand ownership over', c.go('people', { dialog: 'handover' }), 'link')] }]) : null,
       own ? { t: 'section', s: 'Delete Acme Labs' } : null,
@@ -532,6 +573,7 @@
     ['12 · Emails', [['emails', 'Three emails']]],
     ['13 · Organisation', [['orgsettings', 'Organisation settings'], ['delorg', 'Delete it'], ['orggone', 'Deleted']]],
     ['14 · Emails you get', [['notify', 'Email settings']]],
-    ['15 · Trust', [['trust', 'Trust page']]]
+    ['15 · Trust', [['trust', 'Trust page']]],
+    ['16 · The AI allowance', [['orgai', 'The month’s AI'], ['orgai-used', 'Used up'], ['ver-used', 'A version not explained'], ['ver-paused', 'Paused: a version'], ['near', 'Close to the limit']]]
   ];
 })();

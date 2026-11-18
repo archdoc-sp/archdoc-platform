@@ -64,6 +64,7 @@
 | Organisation settings: its name | ✓ | ✓ | — | — |
 | Hand ownership over; delete the organisation | ✓ | — | — | — |
 | Emails about refusals and stale projects | ✓ | ✓ | — | — |
+| The month's AI, and any amount of money | ✓ | ✓ | — | — |
 
 - **No access looks like nothing there.** A person without access gets the plain 404, word for word
   what a project that doesn't exist shows. It names no repository, no Private mark, no search
@@ -157,6 +158,28 @@ Each line names the screen and its review chip in `Accounts`.
   - **Members and Guests** are told nothing else comes.
 - **The three emails** (review 12): an invite, a sign-in link, a refused publish.
 
+**The AI allowance** (platform-plan §8.6b; review 16). archdoc pays until there is a subscription. Four
+limits: $3 an organisation a calendar month, 50 questions a person a day, a question refused above 3¢,
+$10 a day for the whole platform. Reaching one stops only the AI.
+- **The month's AI**, a page under the organisation's Settings, reached from a row there.
+  - It answers "What has Acme Labs' AI cost this month?" in words first: "$2.41 of $3 this month".
+  - "It starts again on 1 Dec, at $3."
+  - Explanations: $0.38, 31 versions explained.
+  - Questions: $2.03; 300 asked, 96 answered from memory for free, the other 204 paid.
+  - Each project's month.
+  - "Limits that aren't Acme Labs'": the person's 50, the 3¢ question and archdoc's own pause.
+  - Admins and Owners only; no amount shows to anyone else.
+  - Used up, it reads "$3.00 of $3 this month: Acme Labs' AI for November is used up".
+- **A version not explained** on Versions, as a quiet notice.
+  - **Used up:** "Not explained: Acme Labs' AI for November is used up. It starts again on 1 Dec."
+  - **Paused:** "Not explained: archdoc's AI is paused for the rest of today…", then "That is archdoc's own
+    limit for the day, across everyone, not Acme Labs': its allowance isn't spent."
+  - Both say the documentation is complete without it, and link to the month's AI. The list marks the
+    version "not explained".
+- **Close to the limit:** on Projects, past $2.50, one muted line with no box and no icon, quieter than
+  the stale warning: "$2.62 of this month's $3 of AI is spent. The month's AI". Used up, the line says
+  so instead.
+
 **B9 — The trust page** (review 15)
 - **Public:** read signed in or not.
 - **What it says:**
@@ -197,6 +220,22 @@ Each line names the screen and its review chip in `Accounts`.
 - **Private, deleted:** a banner on every screen, "immich was deleted by Ana Ruiz on 18 Nov…
   read-only until 18 Dec".
 - **No access:** the plain 404 (§2).
+- **The AI allowance** (Place: *Private, AI used up*, *Private, 50 questions today*, *Private, AI
+  paused*, *Private, a question too large*).
+  - **A version not explained** (used up, or paused) reads in the App design's **without-AI state**:
+    - a band on every screen with the reason;
+    - Home's first chapter in the template sentence, "“Self-hosted photo and video management
+      solution.” immich is made of seven parts…";
+    - the tag "Written from templates, because Acme Labs' AI for November was used up", or "…because
+      archdoc's AI was paused that day";
+    - no suggested questions.
+  - **The ask, when a limit is reached:** the reason on top, with when it comes back. Search still
+    works. Under the reason, "Answered before · they open free", where each opens in place, with its
+    claims and their files, no lines.
+  - **A question too large:** caught as it is typed, before anything is sent: "This question would read
+    too much of the architecture. Ask about one part, like immich-server or the albums. Nothing was sent
+    or spent." Two narrower questions are offered.
+  - Members and Guests see the same words, with no amounts.
 - **Branches** (decisions, 18 Nov: switching is allowed). The branch beside the name is a switcher:
   - its menu lists the branches documented, each with when and at which commit;
   - choosing one shows a band "You're reading release, as of 3 days ago · 51b0a2e. Every view shows
@@ -260,9 +299,10 @@ The full list is in `../design/App Findings.md`. These matter most:
 
 - SSO and billing: out by §8.1.
 - A subscription for the AI: later (decisions, 18 Nov).
-- The AI allowance (platform-plan §8.6b): the month's spending in Settings, and the "used up" and
-  refused states. To draw in the next round.
 - Rate limits, coalescing, the same commit twice, sealing: no screen needs them; the trust page names
   sealing.
-- The answer page of an asked question (`app-design.md` §8).
+- The answer page of an asked question (`app-design.md` §8). A remembered answer is drawn only in
+  compact form, inside the ask (§4).
+- Nav F's without-AI state beyond Home: the band and Home's first chapter are drawn; the rest follows the
+  App design's rules (App Findings, round 7, §6) without being redrawn.
 - Comparing two branches or two versions.
