@@ -711,7 +711,7 @@ and out. Local and published places have none.
 | Role | Where | May |
 |---|---|---|
 | **Owner** | organisation | everything, deleting the organisation included; at least one, always; ownership can be handed over |
-| **Admin** | organisation | create and delete projects; invite and remove people; change roles below Owner; project settings |
+| **Admin** | organisation | create and delete projects; invite and remove people; change roles below Owner; project and organisation settings, deleting the organisation excepted; export |
 | **Member** | organisation | read every project of the organisation |
 | **Guest** | one project | read that project only — a client, a manager |
 
@@ -801,7 +801,10 @@ deleting the organisation deletes its key, and every copy, backups included, bec
 The cost: a private model is not JSONB Postgres can query into; the API opens it to serve it.
 Private sites go to a **private bucket**, served only through the API after `authorize`.
 
-**Export:** an Owner downloads every version's model and site.
+**Export:** an Owner or an Admin downloads every version's model and site (decisions, 18 Nov).
+
+**No line references on a private project** (decisions, 18 Nov): its documentation names files, never
+lines, since archdoc never has the code to open.
 
 ### 8.8 The security analysis
 

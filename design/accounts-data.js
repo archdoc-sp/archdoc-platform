@@ -29,7 +29,7 @@
     Guest: 'Reads one project, and nothing else of Acme Labs. For a client or a manager.'
   };
   A.audit = [
-    ['18 Nov', '12:04', 'CI', 'GitHub Actions, for acme-labs/immich', 'published immich', 'main · 9c3e7d1', 'pub'],
+    ['18 Nov', '12:04', 'CI', 'GitHub Actions, for acme-labs/immich', 'published version 14 of immich', 'main · 9c3e7d1', 'pub'],
     ['18 Nov', '09:41', 'CI', 'GitHub Actions, for acme-labs/web-dashboard', 'bound web-dashboard to its repository', 'github.com/acme-labs/web-dashboard · id 812734551 · by its first publish', 'proj'],
     ['17 Nov', '16:20', 'BO', 'Ben Ortiz', 'changed Chen Li’s role', 'Admin → Member', 'people'],
     ['16 Nov', '10:02', 'DP', 'Dana Park', 'accepted an invite', 'Guest on immich · invited as d.park@northwind.example · signed in as dana.park@gmail.com, with an email link', 'people'],
@@ -62,7 +62,7 @@
     { n: '2', title: 'publish', s: 'Takes only that file, gets a token from ' + prov + ' that says which repository it comes from, and sends it to archdoc.' }
   ];
 
-  // ---------- publishes, and the four refusals ----------
+  // ---------- versions, and the refusals, in §8.5's order of checks ----------
   A.fails = {
     repo: { l: 'Another repository', s: 'The token came from acme-labs/immich-experiments, and this project is bound to acme-labs/immich.', todo: 'Publish from acme-labs/immich, or create a project for acme-labs/immich-experiments.', who: 'acme-labs/immich-experiments', branch: 'main', commit: 'a41f0c2',
       log: ['archdoc publish: refused (403)', '  The token is from github.com/acme-labs/immich-experiments.', '  Project prj_7Kq2mX9vB4c is bound to github.com/acme-labs/immich.', '  Publish from that repository, or create a project for this one.'] },
@@ -71,13 +71,26 @@
     large: { l: 'Too large', s: 'The model is 61 MB once unzipped, and the limit is 50 MB.', todo: 'Write to us with the run’s link. The limit is set from the largest models we’ve measured, and yours is larger.', who: 'acme-labs/immich', branch: 'main', commit: 'f02d8b5',
       log: ['archdoc publish: refused (413)', '  The model is 61.2 MB uncompressed; the limit is 50 MB.', '  Nothing was stored.'] },
     branch: { l: 'A branch that doesn’t publish', s: 'The push was to feature/ocr-off, and this project publishes only main.', todo: 'Switch on feature/ocr-off in Project settings › Branches, or leave it: pushes to main still publish.', who: 'acme-labs/immich', branch: 'feature/ocr-off', commit: '7be4a90',
-      log: ['archdoc publish: refused (409)', '  Branch feature/ocr-off does not publish to project prj_7Kq2mX9vB4c.', '  It publishes: main.', '  To add a branch: Project settings › Branches.'] }
+      log: ['archdoc publish: refused (409)', '  Branch feature/ocr-off does not publish to project prj_7Kq2mX9vB4c.', '  It publishes: main.', '  To add a branch: Project settings › Branches.'] },
+    invalid: { l: 'A model archdoc can’t read', s: 'The model has a field archdoc doesn’t know, components[3].note. archdoc reads only what its own engine writes, exactly.', todo: 'Don’t change the model between the two jobs. If nothing did, the workflow may not run the pinned archdoc: check the commit in .github/workflows/archdoc.yml.', who: 'acme-labs/immich', branch: 'main', commit: '3d8e1f6',
+      log: ['archdoc publish: refused (422)', '  The model could not be read: unknown field components[3].note.', '  The platform reads models exactly as archdoc writes them.', '  Nothing was stored.'] },
+    expired: { l: 'An expired token', s: 'The token from GitHub was 7 minutes old when it reached archdoc, and archdoc takes them for 5.', todo: 'Run the publish job again: it asks GitHub for a fresh token. If it keeps happening, write to us with the run’s link.', who: 'acme-labs/immich', branch: 'main', commit: 'b52c0e9',
+      log: ['archdoc publish: refused (401)', '  The token expired 2 minutes before it arrived.', '  Run the publish job again for a fresh one.'] },
+    seen: { l: 'A token used twice', s: 'This token already published once, at 10:58. Each token works once.', todo: 'Run the publish job again: a new run gets a new token. If nobody sent it twice, someone may have copied it from the run, so check who can read your CI’s logs.', who: 'acme-labs/immich', branch: 'main', commit: '9a7f4c1',
+      log: ['archdoc publish: refused (401)', '  This token was already used, at 10:58:12.', '  Each token publishes once. Run the publish job again for a new one.'] },
+    issuer: { l: 'A CI archdoc doesn’t take', s: 'The token came from github.acme.internal, and archdoc takes tokens only from github.com, gitlab.com and Bitbucket Cloud.', todo: 'Run the workflow on github.com. A CI you host yourself can’t publish yet.', who: 'acme-labs/immich', branch: 'main', commit: '0e6b3d2', logOnly: true,
+      log: ['archdoc publish: refused (401)', '  Tokens from https://github.acme.internal/_services/token are not accepted.', '  archdoc accepts github.com, gitlab.com and Bitbucket Cloud.'] },
+    audience: { l: 'A token meant for someone else', s: 'The token was made for sts.amazonaws.com, not for archdoc.', todo: 'Leave the archdoc step’s token as the workflow asks for it. Another step that needs a token gets its own.', who: 'acme-labs/immich', branch: 'main', commit: '6c1a8f0', logOnly: true,
+      log: ['archdoc publish: refused (401)', '  The token’s audience is sts.amazonaws.com; archdoc needs https://archdoc.dev.', '  Use the token the archdoc step requests.'] },
+    signature: { l: 'A token GitHub didn’t sign', s: 'The token says it’s from GitHub, but GitHub’s keys don’t match its signature.', todo: 'Nothing to change in your workflow. Someone may be trying to publish as your repository: write to us with the run’s link.', who: 'acme-labs/immich', branch: 'main', commit: '—', logOnly: true,
+      log: ['archdoc publish: refused (401)', '  The token’s signature does not match token.actions.githubusercontent.com.', '  Nothing was read.'] }
   };
-  A.publishes = [
-    ['Today, 12:04', 'main', '9c3e7d1', 'Published', '14 s'],
-    ['16 Oct', 'main', '51b0a2e', 'Published', '12 s'],
-    ['14 Oct', 'main', 'e4d19f3', 'Published', '13 s'],
-    ['12 Oct', 'main', 'b8d2a40', 'Same as before', '—']
+  A.failOrder = ['repo', 'branch', 'old', 'invalid', 'large', 'expired', 'seen', 'issuer', 'audience', 'signature'];
+  A.versions = [
+    ['Today, 12:04', 'main', '9c3e7d1', '14', '14 s', 'current'],
+    ['16 Oct', 'main', '51b0a2e', '13', '12 s', ''],
+    ['14 Oct', 'main', 'e4d19f3', '12', '13 s', ''],
+    ['9 Oct', 'main', '2fa6c3b', '11', '12 s', '']
   ];
 
   // ---------- small builders ----------
@@ -96,7 +109,8 @@
   // what each role may do, as §8.4 says it
   A.can = (role, what) => ({
     manage: role === 'Owner' || role === 'Admin', invite: role === 'Owner' || role === 'Admin', create: role === 'Owner' || role === 'Admin',
-    audit: role === 'Owner' || role === 'Admin', people: role !== 'Guest', export: role === 'Owner', allProjects: role !== 'Guest'
+    audit: role === 'Owner' || role === 'Admin', people: role !== 'Guest', export: role === 'Owner' || role === 'Admin', allProjects: role !== 'Guest',
+    orgSettings: role === 'Owner' || role === 'Admin', deleteOrg: role === 'Owner'
   })[what];
 
   // ---------- screens ----------
@@ -203,20 +217,22 @@
   };
 
   // the project's own pages, for Admins and Owners: publishes, setup, settings
-  const projTabs = (c, on) => ({ t: 'tabs', items: [['publishes', 'Publishes'], ['psetup', 'Setup'], ['psettings', 'Settings']].map(([id, l]) => ({ l, on: id === on, go: c.go(id, { proj: c.s.proj || 'immich' }) })) });
+  const projTabs = (c, on) => ({ t: 'tabs', items: [['publishes', 'Versions'], ['psetup', 'Setup'], ['psettings', 'Settings']].map(([id, l]) => ({ l, on: id === on, go: c.go(id, { proj: c.s.proj || 'immich' }) })) });
   const delBanner = c => c.s.deleted && (c.s.proj || 'immich') === 'immich' ? { title: 'immich was deleted by Ana Ruiz on 18 Nov.', s: 'Its documentation is read-only until 18 Dec, when it and its 14 versions are deleted. New publishes are refused.' } : null;
   const projHead = (c, pr) => [q(pr.name + ' · private · ' + pr.prov), h(pr.updated + ', from ' + pr.repo + '.'), projTabs(c, c.screen)];
   S.publishes = c => {
     const pr = projBy(c.s.proj || 'immich'), f = c.s.fail ? A.fails[c.s.failKind || 'repo'] : null;
-    const items = A.publishes.map(x => ({ l: x[0], s: x[1] + ' · ' + x[2], m: x[3] === 'Same as before' ? 'the architecture didn’t change, so no new version' : 'built in ' + x[4], tag: x[3], tagKind: 'mu' }));
-    return { kind: 'app', nav: 'projects', banner: delBanner(c), crumb: [{ l: 'Projects', go: c.go('projects') }, { l: pr.name }, { l: 'Publishes' }], blocks: [
+    const items = A.versions.map(x => ({ l: 'Version ' + x[3], s: x[0] + ' · ' + x[1] + ' · ' + x[2], m: 'built in ' + x[4], tag: x[5], tagKind: 'mu' }));
+    return { kind: 'app', nav: 'projects', banner: delBanner(c), crumb: [{ l: 'Projects', go: c.go('projects') }, { l: pr.name }, { l: 'Versions' }], blocks: [
       ...projHead(c, pr),
-      f ? { t: 'section', s: 'The last publish was refused, an hour ago' } : null,
+      f && f.logOnly ? { t: 'section', s: 'Only in the CI log' } : null,
+      f && f.logOnly ? p('This refusal never reaches this page or anyone’s email. The token didn’t prove it came from acme-labs/immich, so archdoc can’t tell it’s yours, and anyone could send one. Only the run that sent it shows why, like this:', { small: true }) : null,
+      f && !f.logOnly ? { t: 'section', s: 'The last publish was refused, an hour ago' } : null,
       f ? { t: 'refused', when: 'Today, 11:02', who: f.who, branch: f.branch, commit: f.commit, title: f.l, s: f.s, todo: f.todo,
         log: ['Run cruzambrociogl/archdoc@3f2a9c1 · publish', '##[group]Send the model', 'archdoc publish: model.json, 1.8 MB, gzipped to 214 KB', 'archdoc publish: project prj_7Kq2mX9vB4c, branch ' + f.branch + ', commit ' + f.commit].concat(f.log).concat(['##[endgroup]', '##[error]Process completed with exit code 1.']) } : null,
       f ? acts(btn('Open the run on GitHub', c.toastFn('Opens the run on GitHub, in a new tab'), 'secondary')) : null,
-      rows('Every publish', 'the latest four of 15', items),
-      p('A publish that changes nothing in the architecture makes no new version.', { small: true })
+      rows('Every version', 'the latest four of ' + pr.versions, items),
+      p('A publish that changes nothing in the architecture makes no new version: the one of 12 Oct, for example.', { small: true })
     ].filter(Boolean) };
   };
   S.psetup = c => {
@@ -324,9 +340,24 @@
     ].filter(Boolean) };
   };
 
+  // 13 · the organisation's settings: its name for Admins and Owners; its Owners and deleting it for Owners
+  S.orgsettings = c => {
+    const own = A.can(c.role, 'deleteOrg');
+    return { kind: 'app', nav: 'orgsettings', crumb: [], blocks: [
+      q('What is Acme Labs, on archdoc?'), h('Acme Labs, since 2 Oct. Four people, three projects, 51 versions.'),
+      { t: 'section', s: 'Name' },
+      field(c, 'orgName', 'Organisation name', { init: 'Acme Labs', hint: 'Its address stays archdoc.dev/acme-labs, so links already sent keep working.' }),
+      acts(btn('Rename', c.toastFn('Renamed'), 'secondary')),
+      own ? { t: 'section', s: 'Owner' } : null,
+      own ? rows('', '', [{ av: 'AR', l: 'Ana Ruiz · you', s: 'The only Owner. An organisation always has one.', acts: [btn('Hand ownership over', c.go('people', { dialog: 'handover' }), 'link')] }]) : null,
+      own ? { t: 'section', s: 'Delete Acme Labs' } : null,
+      own ? rows('', '', [{ l: 'Delete Acme Labs', s: 'Everything in it goes at once: its three projects and their versions, its invites and its audit log. Unlike a project, there is no read-only month.', acts: [btn('Delete…', c.dlg('delorg'), 'danger')] }]) : null
+    ].filter(Boolean) };
+  };
+
   // 10 · the audit log
   S.audit = c => {
-    const kinds = [['all', 'Everything'], ['people', 'People'], ['proj', 'Projects'], ['pub', 'Publishes']], k = c.s.auditKind || 'all';
+    const kinds = [['all', 'Everything'], ['people', 'People'], ['proj', 'Projects'], ['pub', 'Versions']], k = c.s.auditKind || 'all';
     return { kind: 'app', nav: 'audit', crumb: [], blocks: [
       q('Who changed what in Acme Labs?'), h('Every invite, removal, role change, binding, publish and deletion, newest first.'),
       { t: 'tabs', small: true, items: kinds.map(([id, l]) => ({ l, on: id === k, go: () => c.set({ auditKind: id }) })) },
@@ -335,7 +366,8 @@
     ] };
   };
 
-  // 12 · three emails
+  // 12 · three emails. A refusal only the CI log shows sends no email, so the email shows the last one that did.
+  const mailFail = c => { const k = c.s.failKind || 'repo'; return A.fails[A.fails[k].logOnly ? 'repo' : k]; };
   S.emails = c => ({ kind: 'mail', blocks: [
     { t: 'mail', label: 'An invite', from: 'archdoc', when: '14 Nov, 11:15', to: 'd.park@northwind.example', subject: 'Ana Ruiz invited you to Acme Labs on archdoc',
       q: 'An invite', h: 'Ana Ruiz invited you to read immich’s documentation, as a Guest of Acme Labs.', ps: ['immich is a private project: its architecture, drawn from the code and every part cited.', 'Sign in any way to accept: GitHub, GitLab, Bitbucket, or a link sent to this address.'], btn: 'Accept the invite', btnGo: c.go('accept'),
@@ -344,7 +376,7 @@
       q: 'Sign in', h: 'Here is the link you asked for.', ps: ['It opens a page with one button. Press it to sign in.'], btn: 'Sign in to archdoc', btnGo: c.go('link'),
       small: ['The link works once, for fifteen minutes.', 'Didn’t ask for it? Ignore this email: nothing changes, and no one is signed in.'] },
     { t: 'mail', label: 'A failed publish', from: 'archdoc', when: 'Today, 11:03', to: 'ben@acme.dev', subject: 'immich: a publish was refused',
-      q: 'A publish was refused', h: A.fails[c.s.failKind || 'repo'].s, ps: ['What to do: ' + A.fails[c.s.failKind || 'repo'].todo, 'The documentation still shows the 18 Nov push · 9c3e7d1. Nothing changed for its readers.'], btn: 'See the publish', btnGo: c.go('publishes', { who: 'ben', proj: 'immich', fail: true }),
+      q: 'A publish was refused', h: mailFail(c).s, ps: ['What to do: ' + mailFail(c).todo, 'The documentation still shows the 18 Nov push · 9c3e7d1. Nothing changed for its readers.'], btn: 'See why it was refused', btnGo: c.go('publishes', { who: 'ben', proj: 'immich', fail: true }),
       small: ['You get this because you’re an Admin of Acme Labs, and the refusal was the first in a row for immich.', 'Stop these emails for immich · All notification settings'] }
   ] });
 
@@ -391,10 +423,19 @@
       acts: [btn('Remove ' + c.s.way, c.closeToast(c.s.way + ' was removed from this account'), 'danger'), btn('Cancel', c.close, 'link')] }),
     signoutall: c => ({ title: 'Sign out everywhere?', blocks: [p('Every session of this account ends, on all 3 devices, this one included.')],
       acts: [btn('Sign out everywhere', c.go('signin', { toast: 'Signed out everywhere' }), 'primary'), btn('Cancel', c.close, 'link')] }),
-    delacct: c => c.role === 'Owner'
-      ? { title: 'You can’t delete your account yet', blocks: [p('You’re the only Owner of Acme Labs, and an organisation always has one.'), p('Hand ownership over in People, or delete Acme Labs, then come back.')],
-        acts: [btn('Go to People', c.go('people'), 'primary'), btn('Close', c.close, 'link')] }
-      : { title: 'Delete your account?', blocks: [p('Your sessions, ways in and memberships are deleted at once. Acme Labs and its projects stay.'), field(c, 'confirmMe', 'Type your email to confirm', { mono: true, ph: c.me.email })],
+    delorg: c => {
+      const ok = c.F('confirmOrg', '') === 'Acme Labs';
+      return { title: 'Delete Acme Labs?', blocks: [
+        p('Its three projects and their 51 versions, its invites and its audit log are deleted now, not in 30 days. Its key goes with them, so no copy can be read again, backups included.'),
+        p('Ben Ortiz, Chen Li and Dana Park lose access on their next request. Their accounts stay.'),
+        p('To keep anything, export it first: each project’s Settings › Export.', { small: true }),
+        field(c, 'confirmOrg', 'Type Acme Labs to confirm', { ph: 'Acme Labs' })
+      ], acts: [ok ? btn('Delete Acme Labs', () => c.set({ dialog: null, orgGone: true, org: 'personal', screen: 'empty', f: { ...c.s.f, confirmOrg: '' }, toast: 'Acme Labs was deleted, with everything in it' }), 'danger') : { l: 'Delete Acme Labs', kind: 'off', go: null }, btn('Cancel', c.close, 'link')] };
+    },
+    delacct: c => c.role === 'Owner' && !c.s.orgGone
+      ? { title: 'You can’t delete your account yet', blocks: [p('You’re the only Owner of Acme Labs, and an organisation always has one.'), p('Hand it over to someone else, or delete Acme Labs with everything in it. Then come back.')],
+        acts: [btn('Hand ownership over', c.go('people', { dialog: 'handover' }), 'primary'), btn('Delete Acme Labs…', c.go('orgsettings', { dialog: 'delorg' }), 'danger'), btn('Close', c.close, 'link')] }
+      : { title: 'Delete your account?', blocks: [p(c.s.orgGone ? 'Your sessions, ways in and personal space are deleted at once.' : 'Your sessions, ways in and memberships are deleted at once. Acme Labs and its projects stay.'), field(c, 'confirmMe', 'Type your email to confirm', { mono: true, ph: c.me.email })],
         acts: [btn('Delete my account', c.go('signin', { toast: 'Your account was deleted' }), 'danger'), btn('Cancel', c.close, 'link')] }
   };
 
@@ -410,6 +451,7 @@
     ['8 · Invites', [['inv-mail', 'The email'], ['accept', 'Accept'], ['joined', 'Landing'], ['gone', 'Expired or revoked']]],
     ['9 · Settings', [['psettings', 'Project settings'], ['delproj', 'Delete'], ['deleted', 'Deleted']]],
     ['10 · Audit', [['audit', 'Audit log']]],
-    ['12 · Emails', [['emails', 'Three emails']]]
+    ['12 · Emails', [['emails', 'Three emails']]],
+    ['13 · Organisation', [['orgsettings', 'Organisation settings'], ['delorg', 'Delete it'], ['orggone', 'Deleted']]]
   ];
 })();

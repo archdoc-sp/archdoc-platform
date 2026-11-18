@@ -476,3 +476,13 @@ without those accounts. No passwords, no provider token kept; sessions in Postgr
 project is archdoc's own roles and invites, not the repository's permissions. Linking a second way in
 only from inside a session. SSO, if companies ask, is added beside it (WorkOS), never instead.
 → `docs/platform-plan.md` §8 (rewritten for CI the same day; the cloning plan is §8 at `ad5f2f5`)
+
+**2026-11-18 — Accounts design reviewed: Owner pages, Admins export, no lines on private, "Versions"**
+The user's answers to the accounts round (`design/App Findings.md`, Accounts, "After review"):
+- The organisation gets its Settings page, with deleting it.
+- **Admins export**, not only Owners.
+- Guests see no People page.
+- **A private project's documentation names files, never lines**, since archdoc never has the code. Line references may come back later; that is not decided.
+- **"Versions"**, not "Publishes", is the noun.
+- Every refusal of §8.5 gets a screen. Those whose token proves nothing appear only in the CI log.
+→ `docs/platform-plan.md` §8.4, §8.7

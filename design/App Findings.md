@@ -338,8 +338,8 @@ Three separate files on shared sample content (`nav-data.js`); each lands on the
 A new page, `Accounts.dc.html` with `accounts-data.js`, draws the twelve parts of the brief (`docs/design-accounts-prompt.md`) from `docs/platform-plan.md` §8. Its review bar picks who is signed in (Ana · Owner, Ben · Admin, Chen · Member, Dana · Guest), the theme and the width (desktop or a 390 phone), and jumps to each screen by part. Every screen asks one question, written as a small capital line above the answer. What a role may not do is absent, never disabled: Chen sees People with no buttons, and Dana sees immich alone, with no People and no Audit log. Part 11 is drawn in `Nav F - Sections.dc.html`. Its review bar gained a Place row (Public · Private, signed in · Private, deleted · No access), and "Read the documentation" on the Accounts page opens immich there as Private.
 
 ### 1. What §8 asked that didn't fit on a screen
-- **Deleting an organisation** (§8.7: "at once, after its name is typed"). The brief listed no screen for it. Delete my account points to handing over ownership, not to deleting Acme Labs.
-- **SSO, billing, AI on private projects.** These are out by §8.1 and drawn nowhere. The private Nav F keeps its ⌘K search and the "Written by AI" line as they are, because the brief said "Nav F as it is". See §2 below.
+- **Deleting an organisation** was missing from the brief. After review it is drawn: the organisation's Settings, part 13 (see the review below).
+- **SSO, billing, AI on private projects.** These are out by §8.1 and drawn nowhere. The private Nav F keeps its ⌘K search and the "Written by AI" line, because the brief said "Nav F as it is". §8.1 still lists AI on private projects as out, so this stays open.
 - **The trust page.** The promise links to it, and the link toasts that the trust page isn't drawn in this round. The list of fields that carry the repository's own words (§8.5) lives there.
 - **Behaviour no screen shows:**
   - rate limits per project;
@@ -349,19 +349,15 @@ A new page, `Accounts.dc.html` with `accounts-data.js`, draws the twelve parts o
   - sealing per organisation;
   - the River jobs (the deletion job, pruning tokens);
   - sessions' 14/30 days, except in the sign-in link email's "15 minutes, once".
-- **Two of §8.5's checks have no failure drawn.** The brief named four failures: another repository, archdoc too old, too large, a branch that doesn't publish. Not drawn:
-  - a bad token (wrong issuer, audience, signature, expired, seen);
-  - a model that fails decoding or validation.
-
-  Each would be one more line in `A.fails`.
+- **The other refusals of §8.5** were missing from the brief. After review they are drawn: a model archdoc can't read, an expired token, a token used twice, a CI archdoc doesn't take, a token meant for someone else, a token GitHub didn't sign.
 - **The model's version needs the engine** (§8.5 item 6). "An archdoc too old" is drawn as if the model carried its version, which it doesn't yet.
 - **Bitbucket's audience question** (§8.6, §8.11 item 7). Bitbucket is drawn exactly like the others. Nothing tells the person its audience check is weaker.
 - **`harden-runner`.** Blocking the generate job's network is documented, not drawn. Setup has no "optional: block the network" step.
-- **GitLab self-managed is out.** Create a project offers "GitLab" without saying gitlab.com only.
+- **GitLab self-managed is out.** Create a project offers "GitLab" without saying gitlab.com only. The refusal "A CI archdoc doesn't take" says it, but only once a publish is tried.
 
 ### 2. Where the organisation and the project collided: who sees what, and from where
 - **Two places for one project.**
-  - The organisation's pages (Projects, a project's Publishes, Setup and Settings) are the manage side, in the app frame with the org switcher and the org menu (Projects · People · Audit log).
+  - The organisation's pages (Projects, a project's Versions, Setup and Settings; the organisation's Settings) are the manage side, in the app frame with the org switcher and the org menu (Projects · People · Audit log).
   - The documentation is Nav F with a signed-in bar.
   - They meet at each project card: "Read the documentation →" and "Manage". Members and Guests have no "Manage" at all.
 - **Guests.**
@@ -369,15 +365,15 @@ A new page, `Accounts.dc.html` with `accounts-data.js`, draws the twelve parts o
   - She has no People and no Audit log, so she can't see who else reads immich. That follows "Guest: read that project only", but it means a Guest never sees who invited them, beyond the invite email.
 - **Members** see People (names and roles) but not pending invites, and not who accepted with another email. I read §8.4's "Admins see who accepted" as Admins and up.
 - **The audit log is Admin and Owner.** §8.4 says "Admins read it". I read Owner as included.
-- **Export is Owner-only** (§8.7), but Project settings is open to Admins. So an Admin sees Settings without the Export row. Absent, not disabled, as the brief asks, though an Admin may wonder where it is.
-- **Delete my account** is refused while you are the last Owner of any organisation (§8.7). The refusal names Acme Labs and offers "Hand ownership over". It can't offer "Delete Acme Labs", which isn't drawn.
+- **Export** was Owner-only in §8.7, so an Admin would have seen Project settings without it. After review, Admins export too.
+- **Delete my account** is refused while you are the last Owner of any organisation (§8.7). The refusal names Acme Labs and offers both ways out: "Hand ownership over" and "Delete Acme Labs…".
 - **Share.**
   - Private Nav F keeps "Copy link" and drops "Share": the link works only for people with access, and share links to private projects aren't in §8.
   - On No access the bar keeps only the wordmark and the avatar: no repository, no Private mark, no search. The page is the plain 404, word for word what a project that doesn't exist would show.
 - **The personal space** comes first in the switcher ("Ana Ruiz · Personal · no projects"). Its empty Projects page is drawn; nothing else in it is.
 
 ### 3. Words that didn't fit
-- **"Publish"** is fine as a verb ("the first publish arrived", "a publish was refused"). But the project's history page needed a noun for the list, so I called the page "Publishes". "Versions" is the word in Export ("14 versions"). Two words for nearly one thing; one should win.
+- **"Publish"** stays the verb ("the first publish arrived", "a publish was refused"). The project's history needed a noun. I drew "Publishes" first, beside "versions" in Export; after review **Versions** won: the tab, the list ("Version 14 · current"), the audit filter.
 - **"Bind" / "Bound to"** (§8.2) is plain enough on a project's Setup page ("Bound to github.com/acme-labs/immich · id 701458223"). But "bound" in the arrival card needed its explanation: "Renaming or moving it keeps the binding."
 - **"Ways in"** for the sign-in methods on Account settings, under the heading "How do you sign in to archdoc?". It reads better than "identities" (§8.3's word) but isn't §8's word.
 - **"Organisation" vs "personal space".** The personal organisation of §8.4 reads as "your personal space". Calling it an organisation in the switcher felt wrong for one person.
@@ -396,7 +392,8 @@ A new page, `Accounts.dc.html` with `accounts-data.js`, draws the twelve parts o
 - **Limits and versions.**
   - The size limit: 50 MB decompressed, a model of 61.2 MB refused.
   - The engine window: 0.5.0 to 0.6.x, a model from 0.3.1 refused.
-  - The HTTP codes in the CI log: 403 another repository, 422 too old, 413 too large, 409 a branch that doesn't publish.
+  - The HTTP codes in the CI log: 403 another repository, 422 too old or unreadable, 413 too large, 409 a branch that doesn't publish, 401 every token refusal.
+  - Token lifetime: 5 minutes; the audience `https://archdoc.dev`; the GitHub Enterprise issuer `github.acme.internal`.
   - The log's wording and its `##[group]` lines.
 - **Ids.**
   - Project ids `prj_…`.
@@ -429,13 +426,28 @@ A new page, `Accounts.dc.html` with `accounts-data.js`, draws the twelve parts o
   - The Accounts page hands Nav F its place through `localStorage` (`archdoc-navf-place`), read once and cleared. Opened directly, Nav F is Public.
   - The landing after accepting an invite is a stub with the tour strip, the AI line and a button to the full Nav F, not a second copy of Nav F.
 
+### After review (18 Nov)
+The user's answers to the six open points, and what changed.
+1. **The missing Owner pages are needed.** The organisation's menu gains **Settings**, for Admins and Owners:
+   - its name;
+   - for an Owner only, its Owner with "Hand ownership over", and **Delete Acme Labs**.
+
+   Delete asks for the name to be typed and says what goes at once: the projects and their 51 versions, the invites, the audit log and its key. After it, the switcher holds only the personal space. Review part 13.
+2. **Admins export too.** Project settings shows Export to Admins and Owners.
+3. **Guests stay as drawn.** No People page, no list of other readers.
+4. **On a private project, no reference to lines.** archdoc never has the code, so Nav F's private place strips every `file:line` to its file path. The thesis line reads "Written by AI from the facts · each sentence names the file it comes from". The change is in one place, a wrapper around `renderVals`, so every view follows. Bringing line references back is noted for a later update, not decided.
+5. **Versions wins** over Publishes as the noun.
+6. **Every refusal gets its screen.** The Refusal row now holds ten kinds, in §8.5's order.
+   - Three of them (another CI, another audience, a bad signature) never reach the project's page or anyone's email. Their token doesn't prove which repository sent them, so anyone could send one. They show **only in the CI log**, and the page says so.
+   - The email for a refusal falls back to the last refusal that did send one.
+
 ### 5. The files saved, with their sizes
 | File | Bytes | |
 |---|---|---|
-| `Accounts.dc.html` | 138,257 | new |
-| `accounts-data.js` | 38,801 | new |
-| `Nav F - Sections.dc.html` | 133,527 | Place row, signed-in bar, Private mark, deleted banner, No access |
-| `App Findings.md` | 49,922 | this section |
+| `Accounts.dc.html` | 139,047 | new; Settings and delete for the organisation, ten refusals, Versions |
+| `accounts-data.js` | 45,191 | new |
+| `Nav F - Sections.dc.html` | 134,426 | Place row, signed-in bar, Private mark, deleted banner, No access; no line references when private |
+| `App Findings.md` | 51,643 | this section |
 | `compat.json` (the canvas's page list) | 4,804 | Accounts after Nav F; report kept |
 
 Every file is under 256 KB.

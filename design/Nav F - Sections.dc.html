@@ -129,7 +129,7 @@
             <div id="navF-c1" style="scroll-margin-top:60px; display:grid; gap:14px">
               <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">1 · What is it?</div>
               <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.55; text-wrap:pretty; max-width:820px">{{ D.thesis }}</div>
-              <div style="display:flex; align-items:center; gap:9px"><div style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div><span style="font-size:12px; color:var(--ip)">Written by AI from the facts · every sentence opens onto its lines</span><button onClick="{{ goTrust }}" style="font-size:12px; color:var(--ac); margin-left:6px">How much can you trust it? →</button></div>
+              <div style="display:flex; align-items:center; gap:9px"><div style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></div><span style="font-size:12px; color:var(--ip)">{{ aiNote }}</span><button onClick="{{ goTrust }}" style="font-size:12px; color:var(--ac); margin-left:6px">How much can you trust it? →</button></div>
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:4px">
                 <span style="font-size:12.5px; color:var(--mu)">Or ask it something:</span>
                 <sc-for list="{{ asks }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.pick }}" style="padding:6px 11px; border:1px solid var(--ln); background:var(--cv); font-size:12.5px" style-hover="border-color:var(--ink)">{{ a.l }}</button></sc-for>
@@ -711,7 +711,22 @@ class Component extends DCLogic {
       }
     };
   }
+  // A private project: archdoc never has its code, so no citation points at lines. File paths stay; line numbers go.
   renderVals() {
+    const o = this.renderVals0(), pub = this.state.place === 'public';
+    o.aiNote = pub ? 'Written by AI from the facts · every sentence opens onto its lines' : 'Written by AI from the facts · each sentence names the file it comes from';
+    if (pub) return o;
+    const seen = new WeakMap(), strip = x => {
+      if (typeof x === 'string') return x.replace(/(\.[A-Za-z]{1,5}):\d+(?:[-–]\d+)?/g, '$1');
+      if (!x || typeof x !== 'object' || typeof x === 'function') return x;
+      if (seen.has(x)) return seen.get(x);
+      if (Array.isArray(x)) { const a = []; seen.set(x, a); x.forEach(y => a.push(strip(y))); return a; }
+      if (Object.getPrototypeOf(x) !== Object.prototype) return x;
+      const r = {}; seen.set(x, r); for (const k in x) r[k] = strip(x[k]); return r;
+    };
+    return strip(o);
+  }
+  renderVals0() {
     if (!window.NAV) return {};
     const N = window.NAV, D = N.data, s = this.state, set = o => this.setState(o), X = this.sample();
     const v = N.vals(this);

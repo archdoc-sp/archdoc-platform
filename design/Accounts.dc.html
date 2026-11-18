@@ -72,7 +72,7 @@
           <sc-if value="{{ hasOrgNav }}" hint-placeholder-val="{{ true }}">
             <div style="flex:0 0 auto; width:{{ navW }}; display:flex; flex-direction:{{ navDir }}; gap:{{ navGap }}; padding:{{ navPad }}; background:var(--pn); border-right:{{ navBr }}; border-bottom:{{ navBb }}; box-sizing:border-box; overflow-x:auto">
               <sc-if value="{{ notPhone }}" hint-placeholder-val="{{ true }}"><div style="padding:4px 16px 10px; font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ orgLabel }}</div></sc-if>
-              <sc-for list="{{ orgNav }}" as="n" hint-placeholder-count="3"><button onClick="{{ n.go }}" style="display:flex; align-items:center; gap:10px; height:34px; padding:0 {{ n.px }}; white-space:nowrap; font-size:13.5px; font-weight:{{ n.w }}; color:{{ n.fg }}; background:{{ n.bg }}; border-left:{{ n.bl }}; border-bottom:{{ n.bb }}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:0 0 auto"><path d="{{ n.icon }}"></path></svg>{{ n.l }}</button></sc-for>
+              <sc-for list="{{ orgNav }}" as="n" hint-placeholder-count="3"><button onClick="{{ n.go }}" style="display:flex; align-items:center; gap:{{ n.gap }}; flex:0 0 auto; height:34px; padding:0 {{ n.px }}; white-space:nowrap; font-size:13.5px; font-weight:{{ n.w }}; color:{{ n.fg }}; background:{{ n.bg }}; border-left:{{ n.bl }}; border-bottom:{{ n.bb }}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:0 0 auto"><path d="{{ n.icon }}"></path></svg>{{ n.l }}</button></sc-for>
             </div>
           </sc-if>
           <div id="acc-main" style="flex:1 1 auto; min-width:0; min-height:0; overflow:auto">
@@ -206,7 +206,7 @@ class Component extends DCLogic {
       : { sf: '#FBFCFC', pn: '#F5F7F6', ln: '#C8CFCD', ln2: '#E3E6E5', ink: '#15201E', mu: '#46514F', fa: '#7E8886', ac: '#A31F62', ip: '#2C4658', ipl: '#3F5B72', inv: '#15201E', invf: '#FBFCFC', sel: 'rgba(163,31,98,.07)', cv: '#FFFFFF', code: '#15201E', codef: '#E3E6E5', codem: '#98A2A0' };
 
     // ---- the context the screens are written against ----
-    const base = { dialog: null, menu: '', fail: false, deleted: false, live: 'wait' };
+    const base = { dialog: null, menu: '', fail: false, deleted: false, live: 'wait', orgGone: false, toast: '' };
     const c = {
       s, set, me, role, tick: s.tick, screen: s.screen,
       go: (screen, extra) => () => this.setState({ screen, dialog: null, menu: '', ...(screen === 'setup' && (!extra || !extra.live) ? { live: 'wait', waitAt: Date.now() } : {}), ...(extra || {}) }),
@@ -261,15 +261,15 @@ class Component extends DCLogic {
 
     // ---- the bar, the organisation's menu ----
     const personal = s.org === 'personal' || L.org === 'personal', newOrg = L.org === 'new';
-    const NAVI = { projects: 'M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z', people: 'M5.5 7a2.2 2.2 0 100-4.4 2.2 2.2 0 000 4.4zM1.5 13.5c0-2.4 1.8-4 4-4s4 1.6 4 4M11 7a1.8 1.8 0 100-3.6M11.5 9.6c1.7.3 3 1.7 3 3.9', audit: 'M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3' };
-    const navItems = [['projects', 'Projects', ['projects', 'empty', 'create', 'setup', 'publishes', 'psetup', 'psettings']], ['people', 'People', ['people']], ['audit', 'Audit log', ['audit']]]
-      .filter(([id]) => id === 'projects' || (!personal && (id === 'people' ? A.can(role, 'people') : A.can(role, 'audit'))));
-    const orgNav = navItems.map(([id, l, sc]) => { const on = sc.includes(s.screen); return { l, icon: NAVI[id], go: c.go(id === 'projects' ? (personal || newOrg ? 'empty' : 'projects') : id), fg: on ? 'var(--ink)' : 'var(--mu)', w: on ? 600 : 400, bg: on && !phone ? 'var(--sf)' : 'transparent', bl: phone ? '0' : '2px solid ' + (on ? 'var(--ac)' : 'transparent'), bb: phone ? '2px solid ' + (on ? 'var(--ac)' : 'transparent') : '0', px: phone ? '10px' : '16px' }; });
+    const NAVI = { projects: 'M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z', people: 'M5.5 7a2.2 2.2 0 100-4.4 2.2 2.2 0 000 4.4zM1.5 13.5c0-2.4 1.8-4 4-4s4 1.6 4 4M11 7a1.8 1.8 0 100-3.6M11.5 9.6c1.7.3 3 1.7 3 3.9', audit: 'M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3', orgsettings: 'M8 5.6a2.4 2.4 0 100 4.8 2.4 2.4 0 000-4.8zM8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4' };
+    const navItems = [['projects', 'Projects', ['projects', 'empty', 'create', 'setup', 'publishes', 'psetup', 'psettings']], ['people', 'People', ['people']], ['audit', 'Audit log', ['audit']], ['orgsettings', 'Settings', ['orgsettings']]]
+      .filter(([id]) => id === 'projects' || (!personal && A.can(role, id === 'people' ? 'people' : id === 'audit' ? 'audit' : 'orgSettings')));
+    const orgNav = navItems.map(([id, l, sc]) => { const on = sc.includes(s.screen); return { l, icon: NAVI[id], go: c.go(id === 'projects' ? (personal || newOrg ? 'empty' : 'projects') : id), fg: on ? 'var(--ink)' : 'var(--mu)', w: on ? 600 : 400, bg: on && !phone ? 'var(--sf)' : 'transparent', bl: phone ? '0' : '2px solid ' + (on ? 'var(--ac)' : 'transparent'), bb: phone ? '2px solid ' + (on ? 'var(--ac)' : 'transparent') : '0', px: phone ? '7px' : '16px', gap: phone ? '6px' : '10px' }; });
     const orgName = personal ? me.name : 'Acme Labs';
     const orgs = [
       { ini: me.ini, l: me.name, s: 'Personal · no projects', on: personal, go: () => set({ org: 'personal', screen: 'empty', menu: '' }), bg: 'var(--pn)', fg: 'var(--ink)' },
       { ini: 'AL', l: 'Acme Labs', s: role === 'Guest' ? 'Guest on immich' : role + ' · ' + (newOrg ? 'no projects yet' : '3 projects'), on: !personal, go: () => set({ org: 'acme', screen: newOrg ? 'empty' : 'projects', menu: '' }), bg: 'var(--inv)', fg: 'var(--invf)' }
-    ].map(o => ({ ...o, rowBg: o.on ? 'var(--sel)' : 'transparent' }));
+    ].filter(o => !(s.orgGone && o.l === 'Acme Labs')).map(o => ({ ...o, rowBg: o.on ? 'var(--sel)' : 'transparent' }));
     const crumb = (L.crumb || []).map((k, i, a) => ({ l: k.l, link: !!k.go && i < a.length - 1, here: !k.go || i === a.length - 1, sep: i < a.length - 1, go: k.go }));
 
     // ---- Nav F's menu, drawn for the docs bar ----
@@ -285,10 +285,11 @@ class Component extends DCLogic {
       invite: { screen: 'people', dialog: 'invite' }, role: { screen: 'people', dialog: 'role', target: 'chen' }, remove: { screen: 'people', dialog: 'remove', target: 'chen' }, handover: { screen: 'people', who: 'ana', dialog: 'handover' },
       gone: { screen: 'inviteGone' }, joined: { screen: 'joined', who: 'dana', proj: 'immich', jtoast: true },
       delproj: { screen: 'psettings', proj: 'immich', dialog: 'delproj', deleted: false }, deleted: { screen: 'psettings', proj: 'immich', deleted: true }, psettings: { screen: 'psettings', proj: 'immich', deleted: false },
-      empty: { screen: 'empty', org: 'acme' }, projects: { screen: 'projects', org: 'acme' }
+      empty: { screen: 'empty', org: 'acme' }, projects: { screen: 'projects', org: 'acme' },
+      orgsettings: { screen: 'orgsettings', org: 'acme', orgGone: false }, delorg: { screen: 'orgsettings', who: 'ana', org: 'acme', orgGone: false, dialog: 'delorg' }, orggone: { screen: 'empty', who: 'ana', org: 'personal', orgGone: true, menu: 'orgs', toast: 'Acme Labs was deleted, with everything in it' }
     };
     const curKey = () => {
-      if (s.dialog === 'delacct') return 'acct-refused'; if (s.menu === 'avatar') return 'bar-avatar'; if (s.menu === 'orgs') return 'bar-orgs';
+      if (s.dialog === 'delacct') return 'acct-refused'; if (s.dialog === 'delorg') return 'delorg'; if (s.orgGone) return 'orggone'; if (s.menu === 'avatar') return 'bar-avatar'; if (s.menu === 'orgs') return 'bar-orgs';
       if (s.screen === 'people' && s.dialog) return s.dialog; if (s.screen === 'psettings') return s.dialog === 'delproj' ? 'delproj' : s.deleted ? 'deleted' : 'psettings';
       if (s.screen === 'setup') return s.live === 'done' ? 'setup-done' : 'setup'; if (s.screen === 'publishes' && s.fail) return 'fail'; if (s.screen === 'inviteGone') return 'gone';
       return s.screen;
@@ -297,7 +298,7 @@ class Component extends DCLogic {
     const groups = A.review.map(([l, items]) => ({ l, items: items.map(([id, label]) => chip(ck === id, label, () => set({ dialog: null, menu: '', ...base, ...(R[id] || { screen: id }), ...(id === 'deleted' ? { deleted: true } : {}), ...(id === 'fail' ? { fail: true } : {}) }))) }));
     const whoChips = A.order.map(id => chip(s.who === id, A.people[id].name.split(' ')[0] + ' · ' + A.people[id].role, () => set({ who: id, dialog: null, menu: '' })));
     let vars = [], varL = '';
-    if (s.screen === 'publishes' && s.fail || s.screen === 'emails') { varL = 'Refusal'; vars = Object.keys(A.fails).map(k => chip((s.failKind || 'repo') === k, A.fails[k].l, () => set({ failKind: k }))); }
+    if (s.screen === 'publishes' && s.fail || s.screen === 'emails') { varL = 'Refusal'; vars = A.failOrder.filter(k => s.screen !== 'emails' || !A.fails[k].logOnly).map(k => chip((s.failKind || 'repo') === k, A.fails[k].l, () => set({ failKind: k }))); }
     if (s.screen === 'inviteGone') { varL = 'Ended by'; vars = [['expired', 'Time'], ['revoked', 'Withdrawn']].map(([k, l]) => chip(s.gone === k, l, () => set({ gone: k }))); }
 
     const auth = kind === 'auth', app = kind === 'app', docs = kind === 'docs', mail = kind === 'mail';
