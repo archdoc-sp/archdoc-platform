@@ -82,7 +82,7 @@ Pushed on 2 Nov: this repository to `59c80b9`, the engine to `0a4d019`. Not push
 | S3.5 | One part, three questions | `archdoc` | `~` What it touches, what depends on it: built and tested. What breaks: S3.5b |
 | S3.5b | What breaks without it: the engine records how each arrow depends, then the third tab | `archdoc` | `·` |
 | S3.6 | The honesty map | `archdoc` | `✓` What was read, what the AI wrote, the report one step away; built and tested |
-| S3.7 | Usage, four faces | `archdoc` | `·` |
+| S3.7 | Usage, four faces | `archdoc` | `✓` A face per way and part, from the facts; built and tested |
 | S3.8 | Changes on the diagram; Home's return visit | `archdoc` | `·` |
 | S3.9 | Scenarios and the playhead; the dynamic diagram — on S1 | `archdoc` | `·` |
 | S3.10 | Features, the tour, the review — on S1 | `archdoc` | `·` |

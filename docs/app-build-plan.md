@@ -275,6 +275,28 @@ with the tool's name beneath (point 7). Reference keeps the complete list of ent
 **Done when:** Immich shows its faces from the facts; a repository with only an API shows one face;
 every entry cites its line; an entry's link is its own address.
 
+**As built:** at `/usage/<screens|api|cli>/<part>?entry=…`, one face for each way and each part —
+on Immich, five: the screens of immich-web (55 pages), the APIs of immich-server (301 routes) and
+immich-machine-learning (3), the command lines of immich-server (13) and @immich/cli (4). Background
+jobs are not a face; the complete list of entry points stays in Reference
+(`/reference/entry-points`). Where it differs from the drawing, because of what the facts hold:
+
+- **The three facts** are what the engine records, each cited: *Handled by*, *Uses* (what the handler
+  is given), *Sets off* (the tables it reads and changes, the jobs it queues, as the engine followed
+  it). The drawing's *Sends / Gets back / Called by*, *Asks for / Prints / Changes* and *Leads to /
+  Calls* are not in the facts: no request or response shapes, no page markup, no page's calls on
+  Immich.
+- **An entry's name** is its code's own summary (291 of Immich's 442 entries state one); else its
+  address.
+- **The small map** lights only the part the entry runs in: which other parts each entry reaches is
+  not recorded — the same gap as S3.5b.
+- **Its feature, What happens next, and the API's usual order of calls** are the interpretation's;
+  they come with S3.10.
+
+Found by its tests: since the addresses were rewritten (S3.1), a link to one entry in the complete
+list opened the list at the top; fixed. Tested: `web/app/test/usage.test.ts`; 21 more checks in
+`browser.mjs` (73 in all).
+
 ### S3.8 — Changes, and Home's return visit
 
 - **One change, where it landed:** the change on *Apps and services*, with the highlight and tags
