@@ -60,6 +60,21 @@ and the services — Postgres, storage, the worker — are only inside. So edit 
 and use `task` in the container's terminal. Closing the container window stops the stack; its data
 stays for next time.
 
+**Without opening the container.** From the Mac's own terminal, in this repository:
+
+```
+scripts/platform up        start the stack, the API and the web app, and open http://localhost:5173
+scripts/platform down      stop it all; the data stays
+scripts/platform status    what is running
+scripts/platform logs api|web|worker
+```
+
+It starts the same containers (never recreating one, so the worker keeps the `ANTHROPIC_API_KEY` it
+was created with) and makes the app (:5173), the sites' storage (:8333) and Mailpit (:8025) reachable
+on the Mac through one small container, `archdoc-ports` — what VS Code's port forwarding does when the
+window is open. With the window open it leaves running things alone; a `task web` started in the
+container's terminal listens for the container only, so stop it before `up`.
+
 Inside the container's terminal:
 
 ```

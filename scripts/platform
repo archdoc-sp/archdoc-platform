@@ -1,0 +1,149 @@
+#!/usr/bin/env sh
+# The platform from the Mac's own terminal, without opening the Dev Container in VS Code.
+#
+#   scripts/platform up       start everything, and open the app in the browser
+#   scripts/platform down     stop everything; the data stays for next time
+#   scripts/platform status   what is running
+#   scripts/platform logs api|web|worker    follow one of them
+#
+# It starts the same containers the Dev Container does (never recreating one that exists), runs the
+# API and the web app inside the workspace, and makes the three addresses a browser needs reachable
+# on the Mac: the app on :5173, the documentation's storage on :8333, and the emails on :8025 —
+# what VS Code's port forwarding does when the window is open. With the window open it changes
+# nothing that is already running.
+set -eu
+
+here=$(cd "$(dirname "$0")/.." && pwd)
+ws=archdoc-workspace-1
+relay=archdoc-ports
+socat=alpine/socat:1.8.0.3
+services="postgres seaweedfs mailpit proxy worker workspace"
+
+compose() {
+  docker compose -f "$here/compose.yaml" -f "$here/.devcontainer/compose.devcontainer.yaml" "$@"
+}
+inside() { docker exec -u dev "$ws" bash -lc "cd /workspaces/archdoc-platform && $1"; }
+running() { [ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" = true ]; }
+answers() { curl -s -m 2 -o /dev/null "$1"; }
+api_up() { inside 'curl -fsS -m 2 localhost:8080/healthz' >/dev/null 2>&1; }
+# The web app as the relay sees it: on the container's own address, not only its localhost.
+web_shared() { inside 'curl -fsS -m 2 -o /dev/null "http://$(hostname -i | cut -d" " -f1):5173/"' >/dev/null 2>&1; }
+web_local() { inside 'curl -fsS -m 2 -o /dev/null localhost:5173/' >/dev/null 2>&1; }
+mac_app() { answers http://localhost:5173/; }
+
+wait_for() { # what, a check, seconds
+  i=0
+  until "$2"; do
+    i=$((i + 1))
+    if [ "$i" -ge "$3" ]; then
+      echo "  $1 did not start — scripts/platform logs to see why"
+      return 1
+    fi
+    sleep 1
+  done
+}
+
+up() {
+  echo "Containers"
+  # --no-recreate: a workspace VS Code made keeps its own settings, and a worker keeps the
+  # ANTHROPIC_API_KEY it was created with.
+  compose up -d --no-recreate $services >/dev/null 2>&1 || compose up -d --no-recreate $services
+  echo "  running"
+
+  if ! inside 'test -f go.work' 2>/dev/null; then
+    echo "First time: task setup (modules, the engine's app, the schema)"
+    inside 'task setup'
+  fi
+
+  echo "API"
+  if api_up; then
+    echo "  already running"
+  else
+    docker exec -d -u dev "$ws" bash -lc 'cd /workspaces/archdoc-platform && exec task api > /tmp/archdoc-api.log 2>&1'
+    wait_for "The API" api_up 120
+    echo "  on :8080"
+  fi
+
+  echo "Web app"
+  if mac_app; then
+    echo "  already reachable at http://localhost:5173 (VS Code's window, or an earlier up)"
+  else
+    if ! web_shared; then
+      if web_local; then
+        echo "  a task web from the container's terminal holds :5173 for the container alone —"
+        echo "  stop it there (Ctrl-C), then run this again"
+        exit 1
+      fi
+      # On every address, so the relay below reaches it — task web listens for the container alone.
+      docker exec -d -u dev "$ws" bash -lc 'cd /workspaces/archdoc-platform/web && exec npx vite --host 0.0.0.0 > /tmp/archdoc-web.log 2>&1'
+      wait_for "The web app" web_shared 60
+    fi
+
+    # The three addresses, on the Mac. Created here, so removed by name in down.
+    if ! running "$relay"; then
+      docker rm -f "$relay" >/dev/null 2>&1 || true
+      docker run -d --rm --name "$relay" --network archdoc_egress \
+        -p 127.0.0.1:5173:5173 -p 127.0.0.1:8333:8333 -p 127.0.0.1:8025:8025 \
+        --entrypoint sh "$socat" -c '
+          socat tcp-listen:5173,fork,reuseaddr tcp-connect:workspace:5173 &
+          socat tcp-listen:8333,fork,reuseaddr tcp-connect:seaweedfs:8333 &
+          socat tcp-listen:8025,fork,reuseaddr tcp-connect:mailpit:8025 &
+          wait' >/dev/null
+      docker network connect archdoc_services "$relay"
+    fi
+    wait_for "The web app" mac_app 30
+    echo "  on :5173"
+  fi
+
+  echo
+  echo "  The app        http://localhost:5173"
+  echo "  Emails         http://localhost:8025   (sign-in links land here)"
+  echo
+  echo "  scripts/platform down   stops it"
+  command -v open >/dev/null && open http://localhost:5173 || true
+}
+
+down() {
+  if running "$relay" || docker inspect "$relay" >/dev/null 2>&1; then
+    docker rm -f "$relay" >/dev/null
+  fi
+  if running "$ws"; then
+    # The brackets keep each pattern from matching this command's own shell.
+    inside 'pkill -f "[v]ite --host 0.0.0.0"; pkill -f "[t]ask api"; pkill -f "[g]o run ./cmd/api"; pkill -f "/exe/[a]pi( |$)"; true' >/dev/null 2>&1 || true
+  fi
+  compose stop $services >/dev/null 2>&1 || compose stop $services
+  echo "Stopped. The data stays: scripts/platform up starts it again."
+}
+
+status() {
+  for c in postgres seaweedfs mailpit proxy worker workspace; do
+    if running "archdoc-$c-1"; then s=running; else s=stopped; fi
+    printf '  %-10s %s\n' "$c" "$s"
+  done
+  if running "$ws" && api_up; then s=running; else s=stopped; fi
+  printf '  %-10s %s\n' api "$s"
+  if mac_app; then s="http://localhost:5173"; else s="not reachable"; fi
+  printf '  %-10s %s\n' app "$s"
+  if answers http://localhost:8025/; then s="http://localhost:8025"; else s="not reachable"; fi
+  printf '  %-10s %s\n' emails "$s"
+}
+
+logs() {
+  case "${1:-}" in
+    api) docker exec "$ws" tail -n 50 -f /tmp/archdoc-api.log ;;
+    web) docker exec "$ws" tail -n 50 -f /tmp/archdoc-web.log ;;
+    worker) docker logs --tail 50 -f archdoc-worker-1 ;;
+    *) echo "scripts/platform logs api|web|worker"; exit 2 ;;
+  esac
+}
+
+case "${1:-}" in
+  up) up ;;
+  down) down ;;
+  status) status ;;
+  logs) shift; logs "$@" ;;
+  *)
+    sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2
+    ;;
+esac
