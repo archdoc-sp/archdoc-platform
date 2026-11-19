@@ -700,8 +700,11 @@ user: "yes go"), each generic, from the facts any repository gives:
 - **A job's story is in the background**, every step — set in the engine for new explanations and
   read so in the app for stored ones.
 - **How data moves is not drawn** until it is designed (it was a placeholder there); Data opens on
-  what is stored. The engine still writes it into the Markdown documents, left while another session
-  works on that code.
+  what is stored. The same day, at the user's word ("update the md thing"), the engine leaves it out
+  of the Markdown documents, the exported site and the explanation's notes too (engine `3340367`).
+- **A long sequence scrolls in its own box**, sized to the window below the player, the lifelines'
+  heads pinned; playing or stepping scrolls the current step's messages into view (the user: "include
+  autoscroll in the animation").
 - Found on the way, an engine bug: a Go package two programs share was in one program's component
   only, so the API's flows ran through the worker's `queries`. Now a part of each.
 Checked on Immich (free, its explanation stored): the upload reads User · immich-server · database ·

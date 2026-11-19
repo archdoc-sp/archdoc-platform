@@ -6,7 +6,7 @@ toolchain go1.27.4
 
 require (
 	github.com/coreos/go-oidc/v3 v3.21.0
-	github.com/cruzambrociogl/archdoc v0.0.0-20261119172259-ebfc38533033
+	github.com/cruzambrociogl/archdoc v0.0.0-20261119175023-3340367fd9c1
 	github.com/go-jose/go-jose/v4 v4.1.4
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/minio/minio-go/v7 v7.4.1
