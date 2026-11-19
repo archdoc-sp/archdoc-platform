@@ -124,6 +124,12 @@ Chrome. **The worker explains each new version, and pays**, when it has `ANTHROP
 check, start it with the key blanked (`-e ANTHROPIC_API_KEY=`). The AI allowance is set by `AI_*` in
 `.env.example`.
 
+**What is kept, and how long.** The API runs a daily sweep (`internal/retention`), on start too: expired
+sessions, sign-in links and invites, the audit log past 12 months, a deleted project after its
+read-only month with its files, and the 40-day notice of a project that stopped updating — its
+emails in Mailpit. `task security` runs the vulnerability scan CI runs; the secret scan runs from the
+Mac (`.gitleaks.toml` says how).
+
 **Limits on a run** (`compose.yaml`, the worker's environment): 4096 MB as GitHub reports the
 repository — its whole history — checked before cloning; 2048 MB on disk, enforced while cloning;
 10 minutes for the whole run. The engine runs as a child process, killed at the limit.
@@ -159,6 +165,7 @@ hold, the worker does not start — and then one line per run and per phase.
 | `localhost:8333` does not open | The container predates the port forward | "Dev Containers: Rebuild Container" |
 | `localhost:8025` does not open, or `task api` says `MAIL_SMTP is not set` | The container predates Mailpit | "Dev Containers: Rebuild Container" (`task api` gives the development values meanwhile) |
 | `MASTER_KEY is not set`, from the API or the worker | The container predates private projects | `task api` gives the development key meanwhile; recreate the worker (`docker compose up -d worker`), or rebuild the container |
+| `bind: address already in use` from `task api` | An earlier API still runs — Go names its binary `…-d/api` | Stop it by its process id, then start again |
 | A sign-in link never arrives during checks | Twenty links an hour from one network address — and behind the development server everyone is one | Restart `task api` |
 | Signing in seems to work, but the next page is signed out | The browser refused the `__Host-` cookie: it needs `localhost` or HTTPS | Open the app as `http://localhost:5173`, not by an IP address |
 | The build fails partway, or Docker stops answering | Usually a full disk | Free space; restart Docker Desktop from its menu |

@@ -6,11 +6,13 @@ import { AccountSettings, LinkPage, SignIn } from './signin'
 import { Audit, InvitePage, NewOrg, NewProject, OrgAI, OrgSettings, People, Projects } from './org'
 import { ProjectDocs, ProjectSettings, ProjectSetup, ProjectVersions } from './project'
 import { NothingHere } from './ui'
+import { EmailSettings } from './emails'
+import { Trust } from './trust'
 import './accounts.css'
 
 /** Whether a path is one of these pages rather than the shared app's. */
 export function isAccountsPath(path: string): boolean {
-  return /^\/(signin|account|invite|o)(\/|$)/.test(path)
+  return /^\/(signin|account|invite|o|trust)(\/|$)/.test(path)
 }
 
 export function Accounts() {
@@ -20,7 +22,9 @@ export function Accounts() {
     case 'signin':
       return parts[1] === 'link' ? <LinkPage /> : <SignIn />
     case 'account':
-      return <AccountSettings />
+      return parts[1] === 'emails' ? <EmailSettings /> : <AccountSettings />
+    case 'trust':
+      return <Trust />
     case 'invite':
       return <InvitePage />
   }

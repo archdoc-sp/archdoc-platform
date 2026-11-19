@@ -10,6 +10,21 @@ Last updated: 2026-11-18
 
 ---
 
+## Where this stands — 18 Nov 2026, running it for real
+
+**Retention, deletion, export, notices and the security review are done** (`docs/platform-plan.md`
+§8.10, the last two steps). Checked by the Go tests and in Chrome (`web/test/private.browser.mjs`, now
+31 checks).
+
+| Step | What | State |
+|---|---|---|
+| B8 | Retention, deletion, export, stale notices, emails | `✓` A daily sweep keeps each thing as long as §8.7 says — sessions, sign-in links, invites, the audit log's 12 months, spent token ids — and purges a deleted project after its read-only month, files included; files of a deleted organisation go at once, and any left behind with the sweep. A project with no new version for 40 days is told once to its Admins and Owners, and its documentation says so on every screen. Export downloads every version's record and documentation. Email settings: two switches and Stop per project for Admins and Owners; sign-in links, invites and changes to an account always come. Each rule tested against a clock |
+| B9 | The security review | `✓` §8.8 row by row, each with its tests, checked off in `docs/decisions.md`. `govulncheck` and a secret scan in both repositories' CI; the image library and the Go toolchain updated for the advisories they found. The trust page, public, every claim one the code holds to |
+
+**Not yet:** the runs on GitHub, GitLab and Bitbucket themselves (they wait for the user's test
+repositories); asking questions on the website; the trust page's line on the AI provider's training,
+until checked against its terms.
+
 ## Where this stands — 18 Nov 2026, private repositories through CI
 
 **Private repositories publish from their own CI** (`docs/platform-plan.md` §8.10, the publishing

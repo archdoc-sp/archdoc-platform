@@ -46,10 +46,11 @@ tasks:
       - npm run dev
 
   web-check:
-    desc: Typecheck and build the web app — CI runs it (step 8).
+    desc: Typecheck and build the web app, and check its page carries its Content-Security-Policy — CI runs it (step 8).
     dir: web
     cmds:
       - npm run build
+      - grep -q 'http-equiv="Content-Security-Policy"' dist/index.html
 
   seed:
     desc: Queue the gallery's repositories, skipping any documented or on the way.
@@ -121,6 +122,12 @@ tasks:
       - test -z "$(gofmt -l .)"
       - go vet ./...
       - go test -race -count=1 ./...
+
+  security:
+    desc: The security checks CI runs (platform-plan §8.8 #14) — known vulnerabilities, and secrets in the history.
+    cmds:
+      - go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - echo "the secret scan runs from the Mac — docker run --rm -v \"$PWD:/repo:ro\" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --config /repo/.gitleaks.toml"
 
   psql:
     desc: A Postgres prompt.

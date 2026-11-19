@@ -2,6 +2,12 @@
 // state: the run's row is the truth, read when the job starts.
 package jobs
 
+import (
+	"time"
+
+	"github.com/riverqueue/river"
+)
+
 // Generate documents a run's repository: clone, generate, store (platform-plan step 6).
 type Generate struct {
 	RunID int64 `json:"run_id"`
@@ -33,3 +39,34 @@ func (Build) Kind() string { return "build" }
 type CatchUp struct{}
 
 func (CatchUp) Kind() string { return "catch_up" }
+
+// Retention applies platform-plan §8.7's rules: what is kept, how long, then gone (internal/retention).
+// Periodic, daily.
+type Retention struct{}
+
+func (Retention) Kind() string { return "retention" }
+
+// MaintenanceQueue is the API's queue: the retention sweep, which sends email and so runs where email
+// can be sent. The worker never takes from it.
+const MaintenanceQueue = "maintenance"
+
+// Periodic is every periodic job, for every River client that runs jobs — the worker's and the API's.
+// River schedules periodic jobs from one leader, whichever client that is, and only those configured on
+// it: so each client declares them all, and works only the queues it has.
+func Periodic() []*river.PeriodicJob {
+	every := func(d time.Duration, args river.JobArgs, queue string) *river.PeriodicJob {
+		return river.NewPeriodicJob(river.PeriodicInterval(d), func() (river.JobArgs, *river.InsertOpts) {
+			// One per interval, however often a client restarts and runs it on start.
+			return args, &river.InsertOpts{Queue: queue, UniqueOpts: river.UniqueOpts{ByPeriod: d}}
+		}, &river.PeriodicJobOpts{RunOnStart: true})
+	}
+	return []*river.PeriodicJob{
+		// Each hour, a batch of the public repositories kept here is asked about again: one made private or
+		// deleted is hidden, and deleted a day later (decisions, 23 Oct).
+		every(time.Hour, Recheck{}, RecheckQueue),
+		// Each hour, the versions the AI allowance stopped are explained, if it allows now (decisions, 18 Nov).
+		every(time.Hour, CatchUp{}, RecheckQueue),
+		// Each day, what is kept and how long (platform-plan §8.7).
+		every(24*time.Hour, Retention{}, MaintenanceQueue),
+	}
+}

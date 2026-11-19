@@ -247,6 +247,13 @@ export function AccountSettings() {
         actions={<Btn kind="secondary" onClick={() => setDialog({ kind: 'everywhere' })}>Sign out everywhere</Btn>}
       />
 
+      <Section>Emails</Section>
+      <Row
+        label="Emails archdoc sends you"
+        sub="Sign-in links, invites and changes to your account always come. Refused publishes and stale projects, if you manage them, you choose."
+        actions={<Btn kind="secondary" href="/account/emails">Choose…</Btn>}
+      />
+
       <Section>Delete my account</Section>
       <Row
         label="Delete my account"

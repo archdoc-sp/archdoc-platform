@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/cruzambrociogl/archdoc-platform/internal/mail"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 )
 
@@ -91,6 +92,12 @@ func (s *Service) removeWay(w http.ResponseWriter, r *http.Request) {
 		reply(w, http.StatusConflict, errorBody("This is your only way in. Add another before you remove it."))
 		return
 	}
+	for _, i := range ids {
+		if i.ID == id {
+			s.tell(r.Context(), p.ID, "A way into your archdoc account was removed",
+				"You can no longer sign in to archdoc with "+wayWords(i)+". Your other ways in still work.")
+		}
+	}
 	reply(w, http.StatusOK, map[string]bool{"removed": true})
 }
 
@@ -105,6 +112,7 @@ func (s *Service) deleteAccount(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	now := s.cfg.Now()
 	var sole []queries.SoleOwnerOfRow
+	var gone []int64
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
 		orgs, err := q.UserOrganisations(ctx, p.ID)
@@ -133,6 +141,11 @@ func (s *Service) deleteAccount(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		for _, id := range personal {
+			if rows, err := q.OrganisationProjects(ctx, id); err == nil {
+				for _, p := range rows {
+					gone = append(gone, p.ID)
+				}
+			}
 			if err := q.DeleteOrganisation(ctx, id); err != nil {
 				return err
 			}
@@ -150,6 +163,11 @@ func (s *Service) deleteAccount(w http.ResponseWriter, r *http.Request) {
 		}
 		reply(w, http.StatusConflict, map[string]any{"error": "You’re the only Owner of " + sole[0].Name + ". Hand ownership over, or delete it, first.", "organisations": names})
 		return
+	}
+	s.purge(ctx, gone)
+	if p.Email != "" {
+		s.cfg.Mail.Send(ctx, mail.Message{To: p.Email, Subject: "Your archdoc account was deleted",
+			Text: "Your archdoc account, its sessions, its ways in, its memberships and its personal space were deleted, as you asked. Nothing of it can be brought back.\n"})
 	}
 	clearCookie(w, SessionCookie)
 	reply(w, http.StatusOK, map[string]bool{"deleted": true})
@@ -179,4 +197,15 @@ func RoleName(role string) string {
 		return "Member"
 	}
 	return "Guest"
+}
+
+// wayWords is a way in as an email names it: "GitHub (ana-ruiz)", "an email link to ana@acme.dev".
+func wayWords(i queries.Identity) string {
+	if i.Provider == queries.WayInEmail {
+		return "an email link to " + i.Email
+	}
+	if i.Login != "" {
+		return wayName[string(i.Provider)] + " (" + i.Login + ")"
+	}
+	return wayName[string(i.Provider)]
 }

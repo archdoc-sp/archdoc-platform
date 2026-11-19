@@ -11,6 +11,7 @@ package publish
 
 import (
 	"bytes"
+	"cmp"
 	"compress/gzip"
 	"context"
 	"encoding/json"
@@ -56,6 +57,8 @@ type Config struct {
 	Log    *slog.Logger
 	// HTTP fetches the issuers' keys; nil is a client of its own.
 	HTTP *http.Client
+	// PerProject is how many publishes one project takes in ten minutes; 0 is 30.
+	PerProject int
 }
 
 // Publisher takes publishes.
@@ -86,7 +89,7 @@ func New(db *pgxpool.Pool, cfg Config) (*Publisher, error) {
 	}
 	return &Publisher{cfg: cfg, db: db, q: queries.New(db), river: client,
 		tokens:     &tokens{audience: cfg.Audience, extra: cfg.Extra, now: cfg.Now, client: cfg.HTTP, providers: map[string]*oidc.Provider{}},
-		perProject: &limit.PerAddress{N: 30, Window: 10 * time.Minute}}, nil
+		perProject: &limit.PerAddress{N: cmp.Or(cfg.PerProject, 30), Window: 10 * time.Minute}}, nil
 }
 
 // Routes adds POST /publish?project=prj_….
@@ -344,7 +347,7 @@ func (p *Publisher) keepRefusal(ctx context.Context, pr queries.ProjectByPublicI
 	if !first || p.cfg.Mail == nil {
 		return
 	}
-	managers, err := p.q.OrganisationManagers(ctx, pr.OrganisationID)
+	managers, err := p.q.TellAboutProject(ctx, queries.TellAboutProjectParams{OrganisationID: pr.OrganisationID, ProjectID: pr.ID, Kind: "refused"})
 	if err != nil {
 		p.cfg.Log.Error("could not find who to tell", "error", err.Error())
 		return
@@ -354,7 +357,8 @@ func (p *Publisher) keepRefusal(ctx context.Context, pr queries.ProjectByPublicI
 		msg := mail.Message{To: m.Email, Subject: "A publish to " + pr.Name + " was refused",
 			Text: "A publish to " + pr.Name + ", in " + pr.OrganisationName + ", was refused.\n\n" + no.Message + "\n\nWhat to do: " + no.Todo + "\n\n" +
 				"The project's versions: " + link + "\n\n" +
-				"You get this as an Admin or Owner of " + pr.OrganisationName + ", once for each run of refusals: the next comes only after a publish succeeds.\n"}
+				"You get this as an Admin or Owner of " + pr.OrganisationName + ", once for each run of refusals: the next comes only after a publish succeeds.\n" +
+				"Stop these emails: " + p.cfg.AppURL + "/account/emails\n"}
 		if err := p.cfg.Mail.Send(ctx, msg); err != nil {
 			p.cfg.Log.Error("could not email a refusal", "error", err.Error())
 		}

@@ -37,9 +37,6 @@ SELECT data_key FROM organisations WHERE id = @id;
 INSERT INTO seen_tokens (issuer, token_id, expires_at) VALUES (@issuer, @token_id, @expires_at)
 ON CONFLICT DO NOTHING;
 
--- name: PruneTokens :exec
-DELETE FROM seen_tokens WHERE expires_at < @now;
-
 -- name: RunAtCommit :one
 -- A version of this line at this commit already, or one on its way: the same commit sent twice is one.
 SELECT id FROM runs
@@ -161,12 +158,6 @@ FROM ai_spend s JOIN projects p ON p.id = s.project_id
 WHERE s.organisation_id = @organisation_id AND s.at >= @since
 GROUP BY p.id, p.name, p.provider
 ORDER BY cost DESC, p.name;
-
--- name: OrganisationManagers :many
--- Who hears of a refused publish: the organisation's Owners and Admins.
-SELECT u.id, u.name, u.email FROM memberships m JOIN users u ON u.id = m.user_id
-WHERE m.organisation_id = @organisation_id AND m.role IN ('owner', 'admin') AND u.email <> ''
-ORDER BY u.id;
 
 -- name: ProjectBoundTo :one
 -- The project a repository already publishes to: one at a time.

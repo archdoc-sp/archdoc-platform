@@ -279,3 +279,43 @@ func TestGitLabAndBitbucket(t *testing.T) {
 	w.send("prj_billing-copy", w.gl.Mint(oidctest.GitLab(aud, "acme/platform/billing-api", "58210944", "main", commitA)), recordtest.Gzip(rec)).
 		want(t, http.StatusConflict, "refused", "repository", "a repository another project has")
 }
+
+// §8.8 #12 and #13: nothing of a token or a record reaches the log, whatever is decided; and one
+// project takes only so many publishes in ten minutes.
+func TestLogsCarryNoTokenAndPublishesAreLimited(t *testing.T) {
+	var logged bytes.Buffer
+	w := newWorld(t)
+	master, _ := seal.NewKey()
+	p, err := New(w.db, Config{Audience: aud, AppURL: "https://app.archdoc.test", Vault: &vault.Vault{Master: master, Q: w.q}, Mail: w.out,
+		Extra: []Issuer{{w.gh.URL, "github"}}, Now: time.Now, Log: slog.New(slog.NewJSONHandler(&logged, nil)), PerProject: 3})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	p.Routes(mux)
+	w.api.Config.Handler = mux
+	w.project("shop", "github", "acme-labs", "shop")
+	rec := recordtest.Record(t, commitA, "secretservice", "db")
+	var tokens []string
+	send := func(c map[string]any, body []byte) answer {
+		tok := w.gh.Mint(c)
+		tokens = append(tokens, tok)
+		return w.send("prj_shop", tok, body)
+	}
+	send(oidctest.GitHub(aud, "acme-labs/shop", "701458223", "main", commitA), recordtest.Gzip(rec)).want(t, http.StatusAccepted, "accepted", "", "taken")
+	send(oidctest.GitHub(aud, "acme-labs/shop", "701458223", "feature", commitA), recordtest.Gzip(rec)).want(t, http.StatusConflict, "refused", "branch", "refused")
+	send(oidctest.GitHub(aud, "acme-labs/shop", "701458223", "main", commitA), []byte("not gzip")).want(t, http.StatusUnprocessableEntity, "refused", "unreadable", "unreadable")
+	send(oidctest.GitHub(aud, "acme-labs/shop", "701458223", "main", commitA), recordtest.Gzip(rec)).want(t, http.StatusTooManyRequests, "refused", "rate", "the fourth in ten minutes")
+	out := logged.String()
+	if out == "" {
+		t.Fatal("nothing was logged")
+	}
+	for _, tok := range tokens {
+		if strings.Contains(out, tok) || strings.Contains(out, tok[strings.LastIndex(tok, ".")+1:]) {
+			t.Error("a token reached the log")
+		}
+	}
+	if strings.Contains(out, "secretservice") || strings.Contains(out, `"model"`) {
+		t.Errorf("the record reached the log:\n%s", out)
+	}
+}

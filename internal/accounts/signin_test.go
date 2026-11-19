@@ -1,6 +1,7 @@
 package accounts
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"testing"
@@ -337,5 +338,37 @@ func TestWaysAndDeletingTheAccount(t *testing.T) {
 	again.signInByEmail("ana@acme.dev")
 	if again.personal() != "ana-2" && again.personal() != "ana" {
 		t.Errorf("a new account after deletion: %s", again.me().raw)
+	}
+}
+
+// §8.8 #3, #5, #7: a session, a sign-in link and an invite are kept only as their SHA-256 — a leaked
+// table signs no one in and opens no invite.
+func TestTokensAreKeptOnlyAsHashes(t *testing.T) {
+	a := newAcme(t)
+	session := a.ana.cookies[SessionCookie]
+	a.ana.post("/orgs/acme-labs/invites", map[string]string{"email": "farah@acme.dev", "role": "member"}).want(t, http.StatusCreated, "invite")
+	invite := a.w.tokenIn("farah@acme.dev")
+	a.w.pass(2 * time.Minute)
+	a.w.browser().post("/auth/email", map[string]string{"email": "gus@acme.dev"}).want(t, http.StatusAccepted, "a link")
+	link := a.w.tokenIn("gus@acme.dev")
+	db := a.w.svc.db
+	for what, tok := range map[string]string{"session": session, "invite": invite, "link": link} {
+		if tok == "" {
+			t.Fatalf("no %s token", what)
+		}
+		var raw, hashed int
+		db.QueryRow(context.Background(), `SELECT
+			(SELECT count(*) FROM sessions WHERE token_hash = convert_to($1, 'UTF8')) + (SELECT count(*) FROM invites WHERE token_hash = convert_to($1, 'UTF8'))
+			  + (SELECT count(*) FROM email_links WHERE token_hash = convert_to($1, 'UTF8')),
+			(SELECT count(*) FROM sessions WHERE token_hash = $2) + (SELECT count(*) FROM invites WHERE token_hash = $2)
+			  + (SELECT count(*) FROM email_links WHERE token_hash = $2)`, tok, hash(tok)).Scan(&raw, &hashed)
+		if raw != 0 || hashed != 1 {
+			t.Errorf("the %s token: %d kept as it is, %d as its hash", what, raw, hashed)
+		}
+		var anywhere int
+		db.QueryRow(context.Background(), `SELECT count(*) FROM audit WHERE action LIKE '%' || $1 || '%' OR detail LIKE '%' || $1 || '%'`, tok).Scan(&anywhere)
+		if anywhere != 0 {
+			t.Errorf("the %s token is in the audit log", what)
+		}
 	}
 }

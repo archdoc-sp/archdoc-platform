@@ -24,6 +24,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 
 	"github.com/cruzambrociogl/archdoc"
 
@@ -31,11 +33,13 @@ import (
 	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
 	"github.com/cruzambrociogl/archdoc-platform/internal/limit"
 	"github.com/cruzambrociogl/archdoc-platform/internal/mail"
 	"github.com/cruzambrociogl/archdoc-platform/internal/private"
 	"github.com/cruzambrociogl/archdoc-platform/internal/publish"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
+	"github.com/cruzambrociogl/archdoc-platform/internal/retention"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
 	"github.com/cruzambrociogl/archdoc-platform/internal/vault"
@@ -75,14 +79,41 @@ func run(log *slog.Logger) error {
 		return err
 	}
 
-	acc, err := accountsFromEnv(db, log)
+	privateBucket, err := sites.OpenPrivate()
 	if err != nil {
 		return err
 	}
-	pub, rd, err := privateFromEnv(db, acc, log)
+	// A deleted organisation's files go at once; the daily sweep removes any left behind.
+	purge := func(ctx context.Context, projects []int64) {
+		for _, id := range projects {
+			if err := privateBucket.Remove(ctx, retention.ProjectPrefix(id)); err != nil {
+				log.Error("could not remove a deleted project's files; the sweep will", "project", id, "error", err.Error())
+			}
+		}
+	}
+	acc, err := accountsFromEnv(db, log, purge)
 	if err != nil {
 		return err
 	}
+	pub, rd, err := privateFromEnv(db, acc, privateBucket, log)
+	if err != nil {
+		return err
+	}
+	// What is kept, and how long (platform-plan §8.7): a daily sweep, run here rather than in the
+	// worker because it sends email, which the worker's lockdown can't reach. On a queue of its own, which
+	// the worker never takes; River runs a periodic job on one instance of the API at a time.
+	maintenance, err := maintenanceFromEnv(db, privateBucket, acc, log)
+	if err != nil {
+		return err
+	}
+	if err := maintenance.Start(ctx); err != nil {
+		return err
+	}
+	defer func() {
+		stopping, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		maintenance.Stop(stopping)
+	}()
 
 	mux := http.NewServeMux()
 	// Sign-in, organisations, people, roles, invites, projects and the audit log (platform-plan §8.3–§8.4).
@@ -491,7 +522,7 @@ func repository(w http.ResponseWriter, r *http.Request, st *store.Store, log *sl
 
 // accountsFromEnv is sign-in as the environment configures it. The API refuses to start
 // half-configured (platform-plan §8.9): GitHub's client id without its secret, or no way to send mail.
-func accountsFromEnv(db *pgxpool.Pool, log *slog.Logger) (*accounts.Service, error) {
+func accountsFromEnv(db *pgxpool.Pool, log *slog.Logger, purge func(context.Context, []int64)) (*accounts.Service, error) {
 	appURL, err := config.Must("APP_URL")
 	if err != nil {
 		return nil, err
@@ -504,7 +535,8 @@ func accountsFromEnv(db *pgxpool.Pool, log *slog.Logger) (*accounts.Service, err
 		AppURL: appURL,
 		Mail: mail.SMTP{Addr: smtpAddr, From: config.Get("MAIL_FROM", "archdoc <signin@archdoc.dev>"),
 			User: config.Get("MAIL_USER", ""), Password: config.Get("MAIL_PASSWORD", "")},
-		Log: log,
+		Log:   log,
+		Purge: purge,
 	}
 	for _, p := range []struct {
 		name string
@@ -525,12 +557,8 @@ func accountsFromEnv(db *pgxpool.Pool, log *slog.Logger) (*accounts.Service, err
 }
 
 // privateFromEnv is publishing and the private reads, as the environment configures them.
-func privateFromEnv(db *pgxpool.Pool, acc *accounts.Service, log *slog.Logger) (*publish.Publisher, *private.Reader, error) {
+func privateFromEnv(db *pgxpool.Pool, acc *accounts.Service, bucket *sites.Store, log *slog.Logger) (*publish.Publisher, *private.Reader, error) {
 	master, err := vault.MasterFromEnv(config.Must)
-	if err != nil {
-		return nil, nil, err
-	}
-	bucket, err := sites.OpenPrivate()
 	if err != nil {
 		return nil, nil, err
 	}
@@ -579,4 +607,20 @@ func positive(name string, def int) (int, error) {
 		return 0, fmt.Errorf("%s: want a whole number above 0, got %q", name, raw)
 	}
 	return n, nil
+}
+
+// maintenanceFromEnv is the API's own jobs: the daily retention sweep.
+func maintenanceFromEnv(db *pgxpool.Pool, bucket *sites.Store, acc *accounts.Service, log *slog.Logger) (*river.Client[pgx.Tx], error) {
+	appURL, _ := config.Must("APP_URL")
+	workers := river.NewWorkers()
+	river.AddWorker(workers, &retention.Worker{Sweeper: &retention.Sweeper{Q: queries.New(db), Bucket: bucket, Mail: acc.Mail(), AppURL: appURL,
+		Log: log.With("from", "retention")}})
+	return river.NewClient(riverpgxv5.New(db), &river.Config{
+		Queues:       map[string]river.QueueConfig{jobs.MaintenanceQueue: {MaxWorkers: 1}},
+		Workers:      workers,
+		PeriodicJobs: jobs.Periodic(),
+		// It schedules jobs the other client works: their kinds aren't registered here.
+		SkipUnknownJobCheck: true,
+		Logger:              log.With("from", "river"),
+	})
 }

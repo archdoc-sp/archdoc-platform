@@ -149,18 +149,12 @@ func run(ctx context.Context, log *slog.Logger) error {
 		},
 		// Each hour, a batch of the public repositories kept here is asked about again: one made
 		// private or deleted is hidden, and deleted a day later (decisions, 23 Oct).
-		PeriodicJobs: []*river.PeriodicJob{river.NewPeriodicJob(river.PeriodicInterval(time.Hour),
-			func() (river.JobArgs, *river.InsertOpts) {
-				return jobs.Recheck{}, &river.InsertOpts{Queue: jobs.RecheckQueue}
-			}, &river.PeriodicJobOpts{RunOnStart: true}),
-			// Each hour, the versions the AI allowance stopped are explained, if it allows now: on the 1st,
-			// a new month; after midnight UTC, a new day for the platform (decisions, 18 Nov).
-			river.NewPeriodicJob(river.PeriodicInterval(time.Hour),
-				func() (river.JobArgs, *river.InsertOpts) {
-					return jobs.CatchUp{}, &river.InsertOpts{Queue: jobs.RecheckQueue}
-				}, &river.PeriodicJobOpts{RunOnStart: true})},
-		Workers: workers,
-		Logger:  log.With("from", "river"),
+		// Every periodic job, the API's too: River schedules them from whichever client leads.
+		PeriodicJobs: jobs.Periodic(),
+		// It schedules jobs the other client works: their kinds aren't registered here.
+		SkipUnknownJobCheck: true,
+		Workers:             workers,
+		Logger:              log.With("from", "river"),
 		// A job still running past its limit belongs to a worker that died — killed, or out of
 		// memory. River gives it back, and Work records its run as failed.
 		RescueStuckJobsAfter: limits.Time + 2*time.Minute,

@@ -437,6 +437,17 @@ type EmailLink struct {
 	UsedAt    *time.Time
 }
 
+type EmailMuted struct {
+	UserID    int64
+	ProjectID int64
+}
+
+type EmailSetting struct {
+	UserID  int64
+	Refused bool
+	Stale   bool
+}
+
 type Guest struct {
 	ProjectID int64
 	UserID    int64
@@ -493,21 +504,22 @@ type OrganisationAddress struct {
 }
 
 type Project struct {
-	ID             int64
-	PublicID       string
-	OrganisationID int64
-	Name           string
-	Slug           string
-	Provider       RepoProvider
-	RepoOwner      string
-	RepoName       string
-	RepoID         *string
-	BoundAt        *time.Time
-	CreatedBy      *int64
-	CreatedAt      time.Time
-	DeletedAt      *time.Time
-	DeletedBy      *int64
-	OtherBranches  []string
+	ID               int64
+	PublicID         string
+	OrganisationID   int64
+	Name             string
+	Slug             string
+	Provider         RepoProvider
+	RepoOwner        string
+	RepoName         string
+	RepoID           *string
+	BoundAt          *time.Time
+	CreatedBy        *int64
+	CreatedAt        time.Time
+	DeletedAt        *time.Time
+	DeletedBy        *int64
+	OtherBranches    []string
+	StaleNotifiedRun *int64
 }
 
 type Publish struct {

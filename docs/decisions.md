@@ -641,3 +641,31 @@ The browser check of publishing ran a worker meant to have no AI key; `docker co
 key from the shell that started it, and it explained one version: $0.0018. Checks now blank the key
 explicitly and confirm the worker's log says it has none before publishing (memory: ask before paid
 runs).
+
+**2026-11-18 — The security review, row by row (platform-plan §8.8, B9)**
+Each threat, its control, and the test that proves it — all passing:
+1. ✓ Reading another's documentation by changing an id or address — one `Authorize`; byte-identical 404s for outsiders, no session, a Guest's other projects, and another project's run ids: `TestOutsidersSeeNothing`, `TestGuestReadsOneProject`, `TestAPublishedVersionIsReadOnlyByThoseWhoMay`, `TestExportAndHeaders`, `TestAPrivateRunIsNotReadByItsID`.
+2. ✓ Keeping access after removal — membership read each request: `TestRemovedMemberLosesAccess`, `TestDeleteOrganisation`.
+3. ✓ A session stolen or ridden — `__Host-`, HttpOnly, Secure, Lax, hashed at rest, expiring; POST of JSON from the app's origin; the page's CSP: the cookie check in every accounts test, `TestSessionsEnd`, `TestOnlyFromTheApp`, `TestTokensAreKeptOnlyAsHashes`, `task web-check`'s CSP grep, CI's.
+4. ✓ A forged sign-in — state cookie, PKCE, exact callback, one provider's return refused at another's: `TestForgedCallback`, `TestGitLabAndBitbucketSignIn`.
+5. ✓ Email links spent, intercepted, or used to learn who has an account — a POST to spend, once, fifteen minutes, hashed, the same answer, limits: `TestEmailLink`, `TestTokensAreKeptOnlyAsHashes`.
+6. ✓ An account taken over through linking — only from inside a session, never by email: `TestLinkingNeverByEmail`.
+7. ✓ An invite forwarded or stolen — once, seven days, revocable, Admins only, who accepted shown, hashed: `TestInvites`, `TestRoles`, `TestGuestReadsOneProject`, `TestTokensAreKeptOnlyAsHashes`.
+8. ✓ A forged or replayed publish — issuer allowlist, signature, audience, expiry, once: `TestEveryRefusal`, `TestGitLabAndBitbucket`.
+9. ✓ Publishing into someone else's project — binding by the repository's id, one repository one project: `TestAPublishBindsAndIsKeptSealed`, `TestEveryRefusal`, `TestGitLabAndBitbucket`.
+10. ✓ A crafted record — size before reading, a gzip bomb, the engine's strict `ReadRecord` (unknown fields, a path for a document, formats), files served sandboxed and unsniffed: `TestEveryRefusal`, engine `record_test.go`, `TestExportAndHeaders`; the app renders text as text and sanitises Markdown (engine).
+11. ✓ A leaked database, bucket or backup — sealed per organisation, nothing in the clear, the key gone with the organisation: `TestSealOpens`, `TestOrganisationKey`, `TestAPublishBindsAndIsKeptSealed`, `TestAPublishedVersionIsReadOnlyByThoseWhoMay`, `TestDeletingRemovesFiles`, `TestDeletedProjectsAndOrphans`.
+12. ✓ A token or a model in a log — `TestLogsCarryNoTokenAndPublishesAreLimited`.
+13. ✓ Too many publishes — per project, and a later publish of a line wins: `TestLogsCarryNoTokenAndPublishesAreLimited`; coalescing in `build.Worker`.
+14. ✓ A dependency gone bad — pinned versions; `govulncheck` and a gitleaks history scan in both repositories' CI. Found and fixed: `golang.org/x/image` 0.21 → 0.43 (six advisories, through the engine's SVG fonts) and Go 1.27.3's `net/http` advisory, by naming toolchain 1.27.4. The development master key is allowed in `.gitleaks.toml`, and nothing else.
+Left for the trust page before anything is published: whether to say the AI's provider doesn't train on what it is sent — checked against Anthropic's terms first (accounts-design §6).
+
+**2026-11-18 — Retention runs in the API, and every periodic job is declared once**
+The daily sweep (internal/retention) sends the stale notice, and the worker's lockdown reaches no mail
+server, so it runs in the API, on a queue the worker never takes. River schedules periodic jobs from one
+leader and only those configured on it, so both clients declare every periodic job (jobs.Periodic), each
+unique per its interval, and skip River's unknown-kind check. Deleting an organisation removes its
+projects' files at once; the sweep removes any left behind. A stale project is told once per version
+that goes stale; Admins and Owners choose both emails and can stop either per project; changes to an
+account are always emailed.
+→ `internal/retention`, `internal/jobs`, `cmd/api`; `internal/accounts/emails.go`; `internal/private/export.go`

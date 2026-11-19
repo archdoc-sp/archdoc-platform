@@ -362,6 +362,10 @@ func (s *Service) arrive(ctx context.Context, w http.ResponseWriter, way queries
 		if err != nil {
 			return "", err
 		}
+		if !found {
+			s.tell(ctx, adding.ID, "A way into your archdoc account was added",
+				"You can now sign in to archdoc with "+wayWords(queries.Identity{Provider: way, Login: who.Login, Email: who.Email})+".")
+		}
 		return "/account?added=" + string(way), nil
 	}
 	if found {
@@ -589,6 +593,7 @@ func (s *Service) emailConfirm(w http.ResponseWriter, r *http.Request) {
 			s.fail(w, "email identity", err)
 			return
 		}
+		s.tell(ctx, owner, "A way into your archdoc account was added", "You can now sign in to archdoc with an email link to "+email+".")
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		s.fail(w, "email owner", err)
 		return
@@ -631,6 +636,8 @@ func (s *Service) signOutEverywhere(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, "sign out everywhere", err)
 		return
 	}
+	s.tell(r.Context(), p.ID, "You were signed out of archdoc everywhere",
+		"Every session of your archdoc account ended, as asked. Sign in again on each device you use.")
 	clearCookie(w, SessionCookie)
 	reply(w, http.StatusOK, map[string]bool{"signed_in": false})
 }

@@ -900,7 +900,7 @@ The screens for each step are designed: `accounts-design.md` §3.
 
 **Built, 18 Nov:** B1, B2 and B3 (`PROGRESS.md`, "accounts"); B4 and B4b; B5–B7 but for runs on the
 providers themselves, which wait for the user's test repositories (`PROGRESS.md`, "private
-repositories through CI"). Email settings wait for B8.
+repositories through CI"); B8 and B9 (`PROGRESS.md`, "running it for real").
 
 ### 8.11 For the user to decide
 

@@ -89,6 +89,12 @@ export function ProjectDocs({ org, project, branch }: { org: string; project: st
           it and every version are gone.
         </div>
       )}
+      {!deleted && Date.now() - new Date(shown![0].created_at).getTime() > 40 * 86400e3 && (
+        <div className="acc-banner" role="status">
+          No update in 40 days. This is {v.project.name}’s {branch || v.default_branch} as of {day(shown![0].created_at)}: its CI may have stopped running.{' '}
+          {manages(v.organisation.role) && <a href={`/o/${org}/${project}/setup`}>Check its setup →</a>}
+        </div>
+      )}
       {branch && (
         <div className="acc-banner quiet" role="status">
           You’re reading {branch}, as of {ago(shown![0].created_at)} · {shown![0].commit.slice(0, 7)}. Every view shows this branch.{' '}
@@ -309,7 +315,9 @@ export function ProjectSetup({ org, project }: { org: string; project: string })
         <Row label="generate" sub="Checks out the code with read-only access and runs archdoc on it, offline. It keeps .archdoc/record.json as an artifact of the run; it can send nothing anywhere." />
         <Row label="publish" sub="Checks out nothing. It takes that file, asks the CI for a token made for archdoc alone, and sends the file with it." />
       </Rows>
-      <P small>{promise}</P>
+      <P small>
+        {promise} <a href="/trust">What the file holds, field by field</a>
+      </P>
       <Row label="The project id" sub={<span className="mono">{s.project}</span>} meta="The workflow names it. An address, not a secret: it grants nothing." />
     </Manage>
   )
@@ -393,11 +401,28 @@ export function ProjectSettings({ org, project }: { org: string; project: string
               <Btn kind="secondary" type="submit">Rename</Btn>
             </Actions>
           </form>
+          <Section>Export</Section>
+          <Row
+            label="Every version"
+            sub={`${v.versions.length} ${v.versions.length === 1 ? 'version' : 'versions'}, each its record and its documentation, in one archive.`}
+            actions={<Btn kind="secondary" href={`/api${base}/export`}>Download</Btn>}
+          />
           <Section>Delete</Section>
           <Row
             label={`Delete ${v.project.name}`}
             sub="Its documentation turns read-only for 30 days, then it and every version are deleted. New publishes are refused at once."
             actions={<Btn kind="danger" onClick={() => setDialog(true)}>Delete…</Btn>}
+          />
+        </>
+      )}
+      {del && (
+        <>
+          <P>Its versions can still be exported until it is gone.</P>
+          <Section>Export</Section>
+          <Row
+            label="Every version"
+            sub={`${v.versions.length} ${v.versions.length === 1 ? 'version' : 'versions'}, each its record and its documentation, in one archive.`}
+            actions={<Btn kind="secondary" href={`/api${base}/export`}>Download</Btn>}
           />
         </>
       )}

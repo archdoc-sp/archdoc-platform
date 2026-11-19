@@ -7,8 +7,8 @@ that span them, and everything confidential. Private and closed.
 **Phase:** steps 4–9 are built, and the app's redesign and the views that explain since; the licence
 and tag (step 3) and CI enforcing are open. Phase B (`docs/platform-plan.md` §8): accounts are built —
 sign-in, organisations, roles, invites, the audit log, and private repositories published from CI
-with the AI allowance (B1–B7, but for runs on the providers themselves). **Next:** retention,
-deletion, export and notices (B8), then the security review (B9). Nothing is pushed until the user asks.
+with the AI allowance, retention and the security review (B1–B9, but for runs on the providers
+themselves, which wait for the user's test repositories). Nothing is pushed until the user asks.
 
 **Where work runs: the Dev Container** (`README.md`, "Working"). Postgres, storage, the worker and
 the pinned tools exist only inside it; from the Mac, run commands there —

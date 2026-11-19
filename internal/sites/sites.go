@@ -151,6 +151,32 @@ func (s *Store) Remove(ctx context.Context, prefix string) error {
 	return nil
 }
 
+// Prefixes are the "folders" directly under prefix.
+func (s *Store) Prefixes(ctx context.Context, prefix string) ([]string, error) {
+	var out []string
+	for o := range s.c.ListObjects(ctx, s.bucket, minio.ListObjectsOptions{Prefix: prefix, Recursive: false}) {
+		if o.Err != nil {
+			return out, o.Err
+		}
+		if strings.HasSuffix(o.Key, "/") {
+			out = append(out, o.Key)
+		}
+	}
+	return out, nil
+}
+
+// List is every object's key under prefix.
+func (s *Store) List(ctx context.Context, prefix string) ([]string, error) {
+	var out []string
+	for o := range s.c.ListObjects(ctx, s.bucket, minio.ListObjectsOptions{Prefix: prefix, Recursive: true}) {
+		if o.Err != nil {
+			return out, o.Err
+		}
+		out = append(out, o.Key)
+	}
+	return out, nil
+}
+
 // Count is how many objects are under prefix — for tests, and for checking nothing was left.
 func (s *Store) Count(ctx context.Context, prefix string) (int, error) {
 	n := 0

@@ -114,6 +114,28 @@ jobs:
         working-directory: archdoc-platform/web
         run: npm run build
 
+      # §8.8 #3: the page renders other people's text; its Content-Security-Policy is the second line.
+      - name: The built page carries its Content-Security-Policy
+        working-directory: archdoc-platform/web
+        run: grep -q 'http-equiv="Content-Security-Policy"' dist/index.html
+
+  # §8.8 #14, a dependency gone bad: known vulnerabilities in what the code calls, the standard library
+  # included, and secrets anywhere in the history.
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - name: Secrets in the history
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --config /repo/.gitleaks.toml
+
   # The workspace every developer opens, and the images that would be deployed — the worker's with
   # the engine's web app built in.
   images:

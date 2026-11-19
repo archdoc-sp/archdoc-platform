@@ -29,6 +29,7 @@ import (
 // Bucket is the private bucket, read.
 type Bucket interface {
 	GetBytes(ctx context.Context, key string) ([]byte, error)
+	List(ctx context.Context, prefix string) ([]string, error)
 }
 
 // Reader serves private projects.
@@ -54,6 +55,7 @@ func (rd *Reader) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /orgs/{org}/projects/{project}/setup", rd.setup)
 	mux.HandleFunc("POST /orgs/{org}/projects/{project}/branches", rd.Accounts.Post(rd.branches))
 	mux.HandleFunc("GET /orgs/{org}/ai", rd.month)
+	mux.HandleFunc("GET /orgs/{org}/projects/{project}/export", rd.export)
 }
 
 func reply(w http.ResponseWriter, code int, v any) {

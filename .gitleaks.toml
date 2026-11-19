@@ -1,0 +1,12 @@
+# The secret scan (platform-plan §8.8 #14): gitleaks' own rules, in CI and by hand —
+#   docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact
+# Allowed, and only these: the development master key, which seals development data and nothing else
+# (compose.yaml says so), and .env.example, which names every variable empty.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "development-only values"
+paths = ['''(^|/)\.env\.example$''']
+regexTarget = "line"
+regexes = ['''MASTER_KEY: eDkFya96LXtQqIFGsaamQ1BFSDlXIbD2PijeoNtNSnI=''', '''MASTER_KEY:-eDkFya96LXtQqIFGsaamQ1BFSDlXIbD2PijeoNtNSnI=''']

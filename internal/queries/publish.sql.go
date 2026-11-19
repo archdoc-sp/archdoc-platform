@@ -208,39 +208,6 @@ func (q *Queries) OrganisationKey(ctx context.Context, id int64) ([]byte, error)
 	return data_key, err
 }
 
-const organisationManagers = `-- name: OrganisationManagers :many
-SELECT u.id, u.name, u.email FROM memberships m JOIN users u ON u.id = m.user_id
-WHERE m.organisation_id = $1 AND m.role IN ('owner', 'admin') AND u.email <> ''
-ORDER BY u.id
-`
-
-type OrganisationManagersRow struct {
-	ID    int64
-	Name  string
-	Email string
-}
-
-// Who hears of a refused publish: the organisation's Owners and Admins.
-func (q *Queries) OrganisationManagers(ctx context.Context, organisationID int64) ([]OrganisationManagersRow, error) {
-	rows, err := q.db.Query(ctx, organisationManagers, organisationID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []OrganisationManagersRow
-	for rows.Next() {
-		var i OrganisationManagersRow
-		if err := rows.Scan(&i.ID, &i.Name, &i.Email); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const organisationMonth = `-- name: OrganisationMonth :many
 SELECT kind, COALESCE(sum(cost), 0)::float8 AS cost, count(*) AS n, count(*) FILTER (WHERE from_memory) AS from_memory
 FROM ai_spend WHERE organisation_id = $1 AND at >= $2
@@ -538,7 +505,7 @@ func (q *Queries) ProjectBoundTo(ctx context.Context, arg ProjectBoundToParams) 
 
 const projectByPublicID = `-- name: ProjectByPublicID :one
 
-SELECT p.id, p.public_id, p.organisation_id, p.name, p.slug, p.provider, p.repo_owner, p.repo_name, p.repo_id, p.bound_at, p.created_by, p.created_at, p.deleted_at, p.deleted_by, p.other_branches, o.name AS organisation_name, o.slug AS organisation_slug
+SELECT p.id, p.public_id, p.organisation_id, p.name, p.slug, p.provider, p.repo_owner, p.repo_name, p.repo_id, p.bound_at, p.created_by, p.created_at, p.deleted_at, p.deleted_by, p.other_branches, p.stale_notified_run, o.name AS organisation_name, o.slug AS organisation_slug
 FROM projects p JOIN organisations o ON o.id = p.organisation_id
 WHERE p.public_id = $1
 `
@@ -559,6 +526,7 @@ type ProjectByPublicIDRow struct {
 	DeletedAt        *time.Time
 	DeletedBy        *int64
 	OtherBranches    []string
+	StaleNotifiedRun *int64
 	OrganisationName string
 	OrganisationSlug string
 }
@@ -585,6 +553,7 @@ func (q *Queries) ProjectByPublicID(ctx context.Context, publicID string) (Proje
 		&i.DeletedAt,
 		&i.DeletedBy,
 		&i.OtherBranches,
+		&i.StaleNotifiedRun,
 		&i.OrganisationName,
 		&i.OrganisationSlug,
 	)
@@ -708,15 +677,6 @@ func (q *Queries) ProjectVersions(ctx context.Context, repositoryID int64) ([]Pr
 		return nil, err
 	}
 	return items, nil
-}
-
-const pruneTokens = `-- name: PruneTokens :exec
-DELETE FROM seen_tokens WHERE expires_at < $1
-`
-
-func (q *Queries) PruneTokens(ctx context.Context, now time.Time) error {
-	_, err := q.db.Exec(ctx, pruneTokens, now)
-	return err
 }
 
 const recordPrivateUnchanged = `-- name: RecordPrivateUnchanged :execrows

@@ -1,6 +1,7 @@
 package private
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -65,6 +66,18 @@ func (m *memory) GetBytes(_ context.Context, key string) ([]byte, error) {
 	}
 	return b, nil
 }
+func (m *memory) List(_ context.Context, prefix string) ([]string, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []string
+	for k := range m.files {
+		if strings.HasPrefix(k, prefix) {
+			out = append(out, k)
+		}
+	}
+	return out, nil
+}
+
 func (m *memory) Remove(_ context.Context, prefix string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -446,4 +459,64 @@ type testLog struct{ t *testing.T }
 func (l testLog) Write(b []byte) (int, error) {
 	l.t.Log(strings.TrimSpace(string(b)))
 	return len(b), nil
+}
+
+// Export: every version's record and site, opened, in one archive, for Admins and Owners only; and
+// what the private reads answer carries the headers that keep a stranger's text from running.
+func TestExportAndHeaders(t *testing.T) {
+	fakeClaude(t)
+	w := newWorld(t)
+	w.publish(commitA, "main", "api", "db")
+	w.publish(commitC, "main", "api", "db", "cache")
+	base := "/orgs/acme-labs/projects/shop"
+	code, b := w.get(w.owner, base+"/export")
+	if code != 200 {
+		t.Fatalf("export: %d %s", code, b)
+	}
+	zr, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]*zip.File{}
+	for _, f := range zr.File {
+		files[f.Name] = f
+	}
+	for _, want := range []string{"README.txt", "version-1/record.json", "version-2/record.json", "version-1/site/index.html", "version-2/site/data/summary.json"} {
+		if files[want] == nil {
+			t.Errorf("the archive lacks %s", want)
+		}
+	}
+	if f := files["version-2/record.json"]; f != nil {
+		r, _ := f.Open()
+		rec, _ := io.ReadAll(r)
+		if !bytes.Contains(rec, []byte(`"format"`)) || !bytes.Contains(rec, []byte("cache")) {
+			t.Errorf("the record, opened: %.200s", rec)
+		}
+	}
+	if code, _ := w.get(w.member, base+"/export"); code != http.StatusForbidden {
+		t.Errorf("a member's export: %d", code)
+	}
+	_, none := w.get(w.owner, "/orgs/acme-labs/projects/nothing/export")
+	for _, s := range []string{w.outsider, w.guest, ""} {
+		if code, b := w.get(s, base+"/export"); code != 404 || !bytes.Equal(b, none) {
+			t.Errorf("an export asked from outside: %d %s", code, b)
+		}
+	}
+
+	// The headers on a private file: sandboxed, never sniffed, kept by no shared cache.
+	var vs struct {
+		Versions []struct{ ID int64 } `json:"versions"`
+	}
+	json.Unmarshal(mustGet(w, w.member, base+"/versions"), &vs)
+	req, _ := http.NewRequest(http.MethodGet, w.api.URL+base+"/runs/"+itoa(vs.Versions[0].ID)+"/data/summary.json", nil)
+	req.AddCookie(&http.Cookie{Name: accounts.SessionCookie, Value: w.member})
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	h := res.Header
+	if !strings.Contains(h.Get("Content-Security-Policy"), "sandbox") || h.Get("X-Content-Type-Options") != "nosniff" || !strings.HasPrefix(h.Get("Cache-Control"), "private") {
+		t.Errorf("a private file's headers: %v", h)
+	}
 }

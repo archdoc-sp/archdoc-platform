@@ -279,10 +279,13 @@ func (s *Service) deleteOrg(w http.ResponseWriter, r *http.Request) {
 		reply(w, http.StatusBadRequest, errorBody("Type "+a.Org.Name+" to confirm."))
 		return
 	}
+	projects := s.projectIDs(r.Context(), a.Org.ID)
 	if err := s.q.DeleteOrganisation(r.Context(), a.Org.ID); err != nil {
 		s.fail(w, "delete organisation", err)
 		return
 	}
+	// Its key went with its row, so nothing of it can be opened; its files go too.
+	s.purge(r.Context(), projects)
 	reply(w, http.StatusOK, map[string]bool{"deleted": true})
 }
 

@@ -576,3 +576,41 @@
   border-left-color: var(--rule);
   background: var(--panel);
 }
+
+/* A switch: on is ink, off is a rule. */
+.acc-switch-row {
+  align-items: center;
+}
+.acc-rows-list > .acc-switch-row + .acc-switch-row {
+  border-top: 1px solid var(--rule-soft);
+}
+.acc-switch {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.acc-switch span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.12s;
+}
+.acc-switch.on {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.acc-switch.on span {
+  background: var(--page);
+  transform: translateX(16px);
+}
+/* The trust page reads wider than a sign-in card. */
+.acc-auth:has(.acc-trust) {
+  max-width: 760px;
+}

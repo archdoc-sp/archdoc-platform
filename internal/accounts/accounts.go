@@ -67,6 +67,9 @@ type Config struct {
 	GitLab    *Provider
 	Bitbucket *Provider
 	Mail      mail.Sender
+	// Purge removes the files of projects whose rows just went — an organisation deleted at once —
+	// so nothing of it is left to read; the daily sweep does it too, should this fail. nil: the sweep alone.
+	Purge func(ctx context.Context, projects []int64)
 	// Now is the clock — time.Now unless a test sets it.
 	Now func() time.Time
 	Log *slog.Logger
@@ -116,6 +119,9 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /me", s.me)
 	mux.HandleFunc("POST /me/ways/{id}/remove", s.post(s.removeWay))
 	mux.HandleFunc("POST /me/delete", s.post(s.deleteAccount))
+	mux.HandleFunc("GET /me/emails", s.emails)
+	mux.HandleFunc("POST /me/emails", s.post(s.setEmails))
+	mux.HandleFunc("POST /me/emails/projects/{project}", s.post(s.muteProject))
 
 	mux.HandleFunc("POST /orgs", s.post(s.createOrg))
 	mux.HandleFunc("GET /orgs/{org}", s.org)
@@ -333,3 +339,37 @@ func (s *Service) Post(h http.HandlerFunc) http.HandlerFunc { return s.post(h) }
 
 // Mail is the sender the service sends with: for the endpoints beside it.
 func (s *Service) Mail() mail.Sender { return s.cfg.Mail }
+
+// tell emails a person that their account changed: always sent, whatever they chose (accounts-design
+// §3, Emails).
+func (s *Service) tell(ctx context.Context, user int64, subject, text string) {
+	u, err := s.q.GetUser(ctx, user)
+	if err != nil || u.Email == "" {
+		return
+	}
+	msg := mail.Message{To: u.Email, Subject: subject, Text: text + "\n\nNot you? Sign in, and in Account settings remove the ways in you don’t know, then sign out everywhere: " +
+		s.cfg.AppURL + "/account\n"}
+	if err := s.cfg.Mail.Send(ctx, msg); err != nil {
+		s.cfg.Log.Error("could not tell of an account change", "error", err.Error())
+	}
+}
+
+// purge removes the files of projects just deleted with their organisation.
+func (s *Service) purge(ctx context.Context, projects []int64) {
+	if s.cfg.Purge != nil && len(projects) > 0 {
+		s.cfg.Purge(context.WithoutCancel(ctx), projects)
+	}
+}
+
+// projectIDs are an organisation's projects, deleted or not.
+func (s *Service) projectIDs(ctx context.Context, org int64) []int64 {
+	rows, err := s.q.OrganisationProjects(ctx, org)
+	if err != nil {
+		return nil
+	}
+	ids := make([]int64, 0, len(rows))
+	for _, p := range rows {
+		ids = append(ids, p.ID)
+	}
+	return ids
+}
