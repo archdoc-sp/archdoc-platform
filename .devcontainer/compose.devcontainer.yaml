@@ -26,6 +26,10 @@ services:
       # Where browsers fetch generated sites: SeaweedFS, forwarded to the host — another origin than
       # the app's (platform-plan step 7).
       SITES_URL: http://localhost:8333/sites
+      # Where people use the app: sign-in links start with it, and a change must come from its origin.
+      APP_URL: http://localhost:5173
+      # Mailpit catches every email (platform-plan §8.9).
+      MAIL_SMTP: mailpit:1025
     networks: [services, egress]
     depends_on:
       postgres: { condition: service_healthy }

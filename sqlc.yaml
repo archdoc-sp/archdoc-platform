@@ -13,6 +13,7 @@ sql:
       - db/migrations/00007_run_lines.sql
       - db/migrations/00008_run_failure_nothing.sql
       - db/migrations/00009_run_interpretation.sql
+      - db/migrations/00010_accounts.sql
     queries: db/queries
     gen:
       go:

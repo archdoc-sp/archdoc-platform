@@ -1,5 +1,6 @@
-// Command api is the platform's HTTP API (platform-plan steps 4 and 6): whether it is up, and the
-// runs — ask for a public GitHub repository to be documented, then follow the run to its site.
+// Command api is the platform's HTTP API (platform-plan steps 4 and 6, §8): whether it is up; the
+// runs — ask for a public GitHub repository to be documented, then follow the run to its site; and
+// accounts — signing in, organisations, people, roles, invites, projects (internal/accounts).
 //
 // The API never serves a site as a page. The shared app renders a run's documentation itself,
 // reading the site's data files through /runs/{id}/data/ — served sandboxed, never to be run
@@ -26,9 +27,11 @@ import (
 
 	"github.com/cruzambrociogl/archdoc"
 
+	"github.com/cruzambrociogl/archdoc-platform/internal/accounts"
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
 	"github.com/cruzambrociogl/archdoc-platform/internal/limit"
+	"github.com/cruzambrociogl/archdoc-platform/internal/mail"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
@@ -68,7 +71,14 @@ func run(log *slog.Logger) error {
 		return err
 	}
 
+	acc, err := accountsFromEnv(db, log)
+	if err != nil {
+		return err
+	}
+
 	mux := http.NewServeMux()
+	// Sign-in, organisations, people, roles, invites, projects and the audit log (platform-plan §8.3–§8.4).
+	acc.Routes(mux)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
@@ -466,6 +476,35 @@ func repository(w http.ResponseWriter, r *http.Request, st *store.Store, log *sl
 		return store.Repository{}, false
 	}
 	return repo, true
+}
+
+// accountsFromEnv is sign-in as the environment configures it. The API refuses to start
+// half-configured (platform-plan §8.9): GitHub's client id without its secret, or no way to send mail.
+func accountsFromEnv(db *pgxpool.Pool, log *slog.Logger) (*accounts.Service, error) {
+	appURL, err := config.Must("APP_URL")
+	if err != nil {
+		return nil, err
+	}
+	smtpAddr, err := config.Must("MAIL_SMTP")
+	if err != nil {
+		return nil, err
+	}
+	cfg := accounts.Config{
+		AppURL: appURL,
+		Mail: mail.SMTP{Addr: smtpAddr, From: config.Get("MAIL_FROM", "archdoc <signin@archdoc.dev>"),
+			User: config.Get("MAIL_USER", ""), Password: config.Get("MAIL_PASSWORD", "")},
+		Log: log,
+	}
+	id, secret := config.Get("GITHUB_CLIENT_ID", ""), config.Get("GITHUB_CLIENT_SECRET", "")
+	switch {
+	case id != "" && secret != "":
+		cfg.GitHub = accounts.GitHub(id, secret)
+	case id != "" || secret != "":
+		return nil, errors.New("GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET: set both, or neither — .env.example says what they are")
+	default:
+		log.Info("GitHub sign-in is off: no OAuth app configured; email links still sign in")
+	}
+	return accounts.New(db, cfg)
 }
 
 // positive is a whole number from the environment, def when unset; anything else stops the API, as

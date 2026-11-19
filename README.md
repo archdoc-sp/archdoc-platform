@@ -100,6 +100,16 @@ for a large repository, under `EXPLAIN_CAP` (5¢) a run. An architecture already
 for again. The API serves it at `/runs/{id}/interpretation`, with the facts each claim cites; a run with
 no key, over the cap, or whose explaining failed is documented as before, and says why it has none.
 
+**Signing in.** `localhost:5173/signin`: an email link works out of the box — every email the
+platform sends is caught by Mailpit, never delivered; read it at `localhost:8025` and open the link
+there. Signed in, you land in your personal space (`/o/{you}`); create an organisation from the
+switcher, then projects, people and invites under it. Signing in with GitHub needs an OAuth app of your
+own (GitHub → Settings → Developer settings → OAuth Apps, callback
+`http://localhost:5173/api/auth/github/callback`): put `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in
+`.env` (named in `.env.example`, never committed) and restart `task api`. Without them, GitHub is not
+offered. The API refuses to start with one and not the other. `web/test/accounts.browser.mjs` drives
+two people through it all in Chrome.
+
 **Limits on a run** (`compose.yaml`, the worker's environment): 4096 MB as GitHub reports the
 repository — its whole history — checked before cloning; 2048 MB on disk, enforced while cloning;
 10 minutes for the whole run. The engine runs as a child process, killed at the limit.
@@ -133,6 +143,8 @@ hold, the worker does not start — and then one line per run and per phase.
 | A run fails with "the worker was stopped partway through" | The worker restarted mid-run — a save, with hot reload | Ask again |
 | `task: Task "15" does not exist` | Task reads words after a task's name as more tasks | Put arguments after `--`: `task status -- 15` |
 | `localhost:8333` does not open | The container predates the port forward | "Dev Containers: Rebuild Container" |
+| `localhost:8025` does not open, or `task api` says `MAIL_SMTP is not set` | The container predates Mailpit | "Dev Containers: Rebuild Container" (`task api` gives the development values meanwhile) |
+| Signing in seems to work, but the next page is signed out | The browser refused the `__Host-` cookie: it needs `localhost` or HTTPS | Open the app as `http://localhost:5173`, not by an IP address |
 | The build fails partway, or Docker stops answering | Usually a full disk | Free space; restart Docker Desktop from its menu |
 
 ## What runs
@@ -142,6 +154,7 @@ hold, the worker does not start — and then one line per run and per phase.
 | workspace | Your tools and terminal; the API while you run it | services + internet |
 | postgres | Postgres 18 | services only |
 | seaweedfs | S3-compatible storage for generated sites | services only |
+| mailpit | Catches every email the platform sends; read them on :8025 | services only |
 | proxy | The worker's only way out: GitHub, nothing else | services + internet |
 | worker | Runs — locked down: non-root, read-only, CPU and memory limits, the engine as a child it can kill | services only |
 

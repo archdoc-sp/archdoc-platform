@@ -467,7 +467,7 @@ SELECT COALESCE(v.interpretation, r.interpretation)::jsonb AS interpretation,
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = r.same_as
-WHERE r.id = $1 AND repo.unseen_since IS NULL
+WHERE r.id = $1 AND repo.unseen_since IS NULL AND repo.visibility = 'public'
 `
 
 type RunInterpretationRow struct {
@@ -476,7 +476,7 @@ type RunInterpretationRow struct {
 }
 
 // A run's explanation as the API serves it: its version's, or its own while it has no version; and
-// why there is none.
+// why there is none. A public repository's only, as ViewRun.
 func (q *Queries) RunInterpretation(ctx context.Context, id int64) (RunInterpretationRow, error) {
 	row := q.db.QueryRow(ctx, runInterpretation, id)
 	var i RunInterpretationRow
@@ -642,7 +642,7 @@ SELECT r.id, r.status, r.ref, r.phase, r.failure, r.commit_sha, r.error, r.queue
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
-WHERE r.id = $1 AND repo.unseen_since IS NULL
+WHERE r.id = $1 AND repo.unseen_since IS NULL AND repo.visibility = 'public'
 `
 
 type ViewRunRow struct {
@@ -667,7 +667,8 @@ type ViewRunRow struct {
 }
 
 // A run as the API shows it, with the site of the version it is, once it is one. A run of a
-// repository hidden as gone from GitHub is not found.
+// repository hidden as gone from GitHub is not found, nor one of a private project's: those are read
+// only through its project, after authorize (platform-plan §8.4).
 func (q *Queries) ViewRun(ctx context.Context, id int64) (ViewRunRow, error) {
 	row := q.db.QueryRow(ctx, viewRun, id)
 	var i ViewRunRow

@@ -5,7 +5,7 @@
 // the platform's history. A visitor's place: nothing to save, citations that open on GitHub at the
 // commit.
 
-import type { At, Capabilities, HostedRepository, Runs, Source } from '@archdoc/app'
+import type { Account, At, Capabilities, HostedRepository, Runs, SignedIn, Source } from '@archdoc/app'
 import { Refusal, staticName } from '@archdoc/app'
 
 const capabilities: Capabilities = { place: 'hosted', history: false, edit: false, runDetails: false, links: 'host', ask: false, update: false }
@@ -14,7 +14,49 @@ const none = () => Promise.reject(new Error('no repository is open yet'))
 
 /** The website's Source: no repository of its own until one is opened. */
 export function website(): Source {
-  return { capabilities, get: none, url: (path) => path, act: none, link: () => undefined, runs }
+  return { capabilities, get: none, url: (path) => path, act: none, link: () => undefined, runs, account }
+}
+
+/** Who is signed in to the website, as /api/me says; the same answer for every caller on a page. */
+let meOnce: Promise<Me> | undefined
+export interface Me {
+  signed_in: boolean
+  user?: { id: number; name: string; email: string; avatar: string; initials: string }
+  ways?: { id: number; provider: 'github' | 'gitlab' | 'bitbucket' | 'email'; login: string; email: string; since: string }[]
+  organisations?: { slug: string; name: string; personal: boolean; role: 'owner' | 'admin' | 'member' | 'guest' }[]
+  sessions?: number
+  sole_owner_of?: { slug: string; name: string }[]
+}
+export function me(fresh = false): Promise<Me> {
+  if (fresh || !meOnce) meOnce = fetch('/api/me').then((r) => (r.ok ? r.json() : { signed_in: false }), () => ({ signed_in: false }))
+  return meOnce
+}
+
+const roleName = { owner: 'Owner', admin: 'Admin', member: 'Member', guest: 'Guest' }
+
+// The account under the avatar (accounts-design §3, "The signed-in bar"): Account settings, then the
+// organisations, the personal space first.
+const account: Account = {
+  async me() {
+    const m = await me()
+    if (!m.signed_in || !m.user) return null
+    const out: SignedIn = {
+      name: m.user.name,
+      email: m.user.email,
+      initials: m.user.initials,
+      avatar: m.user.avatar || undefined,
+      links: [
+        ...(m.organisations ?? []).map((o) => ({ label: o.personal ? 'Your personal space' : o.name, href: `/o/${o.slug}`, note: o.personal ? undefined : roleName[o.role] })),
+        { label: 'Account settings', href: '/account' },
+      ],
+    }
+    return out
+  },
+  signIn: (back) => `/signin?next=${encodeURIComponent(back)}`,
+  async signOut() {
+    await fetch('/api/auth/signout', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+    meOnce = undefined
+  },
 }
 
 async function json<T>(res: Response): Promise<T> {

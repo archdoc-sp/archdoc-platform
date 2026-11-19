@@ -72,7 +72,7 @@ INSERT INTO repositories (host, owner, name, visibility)
 VALUES ($1, $2, $3, 'public')
 ON CONFLICT (host, lower(owner), lower(name)) WHERE visibility = 'public'
 DO UPDATE SET host = excluded.host, unseen_since = NULL
-RETURNING id, host, owner, name, url, visibility, created_at, checked_at, unseen_since, default_branch
+RETURNING id, host, owner, name, url, visibility, created_at, checked_at, unseen_since, default_branch, project_id
 `
 
 type EnsurePublicRepositoryParams struct {
@@ -98,6 +98,7 @@ func (q *Queries) EnsurePublicRepository(ctx context.Context, arg EnsurePublicRe
 		&i.CheckedAt,
 		&i.UnseenSince,
 		&i.DefaultBranch,
+		&i.ProjectID,
 	)
 	return i, err
 }

@@ -6,13 +6,30 @@ because the plan spans all three.
 
 **Status key:** `·` not started · `~` in progress · `✓` done
 
-Last updated: 2026-11-17
+Last updated: 2026-11-18
 
 ---
 
+## Where this stands — 18 Nov 2026, accounts
+
+**Accounts are built** (`docs/platform-plan.md` §8.10, the first three steps): people sign in with
+GitHub or an email link, belong to organisations with archdoc's own roles, invite others, and see what
+their role allows — every endpoint behind one door, `authorize`, which answers 404 to anyone without
+access. Checked by the Go tests and in Chrome (`web/test/accounts.browser.mjs`, 24 checks).
+
+| Step | What | State |
+|---|---|---|
+| B1 | The schema and sealing | `✓` Migration 00010: people, ways in, sessions, sign-in links, organisations and every address they have had, memberships, projects, Guests, invites, the audit log, spent token ids; a private repository belongs to its project. `internal/seal`: a key per organisation sealed by the master key, AES-256-GCM, each value bound to its purpose. Migrations up, down, up; a sealed value round-trips, and any changed byte, other key or other purpose fails |
+| B2 | Sign-in | `✓` GitHub (state cookie, PKCE, identity only) and email links through Mailpit (hashed, fifteen minutes, once, a POST to spend, the same answer for any address, limits per address and per network address); sessions in `__Host-archdoc`, 14 days idle and 30 in all; linking only from inside a session; Sign out everywhere; removing a way in, never the last; deleting the account, refused while an organisation's only Owner. The shared app's bar shows Sign in or the person (`account` on the Source). GitHub needs the user's own OAuth app in `.env` to try for real; the tests use a fake GitHub |
+| B3 | Organisations, people, roles, invites, the audit log | `✓` Owner, Admin, Member, Guest as §8.4 has them; invites by email, seven days, resent with a new link, revocable, accepted with any account; ownership handed over, never left without an Owner; a renamed organisation's old address still opens it; projects created, renamed, deleted read-only for 30 days. Outsider tests on every endpoint: signed in elsewhere or not at all, each answers exactly what an organisation that does not exist answers. The screens: sign-in, the link's page, Account settings, Projects, a project, People, the audit log, Settings, an invite |
+
+**Not yet:** GitLab and Bitbucket sign-in come with their CI steps; email settings and the stale and
+refused-publish emails with retention; a project's setup page and its versions with the publish
+endpoint, which is next.
+
 ## Where this stands — 18 Nov 2026
 
-**Phase B's screens are designed, and not built.** Private repositories now go through the customer's
+**Phase B's screens are designed, and now built for sign-in and organisations (above).** Private repositories now go through the customer's
 CI, which sends the record (`docs/platform-plan.md` §8, rewritten 18 Nov). The design round
 "Accounts and private projects" drew every screen around the documentation as the canvas's
 `Accounts` page:

@@ -12,6 +12,135 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type InviteRole string
+
+const (
+	InviteRoleAdmin  InviteRole = "admin"
+	InviteRoleMember InviteRole = "member"
+	InviteRoleGuest  InviteRole = "guest"
+)
+
+func (e *InviteRole) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = InviteRole(s)
+	case string:
+		*e = InviteRole(s)
+	default:
+		return fmt.Errorf("unsupported scan type for InviteRole: %T", src)
+	}
+	return nil
+}
+
+type NullInviteRole struct {
+	InviteRole InviteRole
+	Valid      bool // Valid is true if InviteRole is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullInviteRole) Scan(value interface{}) error {
+	if value == nil {
+		ns.InviteRole, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.InviteRole.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullInviteRole) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.InviteRole), nil
+}
+
+type OrgRole string
+
+const (
+	OrgRoleOwner  OrgRole = "owner"
+	OrgRoleAdmin  OrgRole = "admin"
+	OrgRoleMember OrgRole = "member"
+)
+
+func (e *OrgRole) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = OrgRole(s)
+	case string:
+		*e = OrgRole(s)
+	default:
+		return fmt.Errorf("unsupported scan type for OrgRole: %T", src)
+	}
+	return nil
+}
+
+type NullOrgRole struct {
+	OrgRole OrgRole
+	Valid   bool // Valid is true if OrgRole is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullOrgRole) Scan(value interface{}) error {
+	if value == nil {
+		ns.OrgRole, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.OrgRole.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullOrgRole) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.OrgRole), nil
+}
+
+type RepoProvider string
+
+const (
+	RepoProviderGithub    RepoProvider = "github"
+	RepoProviderGitlab    RepoProvider = "gitlab"
+	RepoProviderBitbucket RepoProvider = "bitbucket"
+)
+
+func (e *RepoProvider) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = RepoProvider(s)
+	case string:
+		*e = RepoProvider(s)
+	default:
+		return fmt.Errorf("unsupported scan type for RepoProvider: %T", src)
+	}
+	return nil
+}
+
+type NullRepoProvider struct {
+	RepoProvider RepoProvider
+	Valid        bool // Valid is true if RepoProvider is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullRepoProvider) Scan(value interface{}) error {
+	if value == nil {
+		ns.RepoProvider, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.RepoProvider.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullRepoProvider) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.RepoProvider), nil
+}
+
 type RunFailure string
 
 const (
@@ -190,6 +319,141 @@ func (ns NullVisibility) Value() (driver.Value, error) {
 	return string(ns.Visibility), nil
 }
 
+type WayIn string
+
+const (
+	WayInGithub    WayIn = "github"
+	WayInGitlab    WayIn = "gitlab"
+	WayInBitbucket WayIn = "bitbucket"
+	WayInEmail     WayIn = "email"
+)
+
+func (e *WayIn) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = WayIn(s)
+	case string:
+		*e = WayIn(s)
+	default:
+		return fmt.Errorf("unsupported scan type for WayIn: %T", src)
+	}
+	return nil
+}
+
+type NullWayIn struct {
+	WayIn WayIn
+	Valid bool // Valid is true if WayIn is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullWayIn) Scan(value interface{}) error {
+	if value == nil {
+		ns.WayIn, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.WayIn.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullWayIn) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.WayIn), nil
+}
+
+type Audit struct {
+	ID             int64
+	OrganisationID int64
+	ActorID        *int64
+	ActorName      string
+	Kind           string
+	Action         string
+	Detail         string
+	At             time.Time
+}
+
+type EmailLink struct {
+	TokenHash []byte
+	Email     string
+	CreatedAt time.Time
+	ExpiresAt time.Time
+	UsedAt    *time.Time
+}
+
+type Guest struct {
+	ProjectID int64
+	UserID    int64
+	InvitedAs string
+	CreatedAt time.Time
+}
+
+type Identity struct {
+	ID            int64
+	UserID        int64
+	Provider      WayIn
+	Subject       string
+	Login         string
+	Email         string
+	EmailVerified bool
+	CreatedAt     time.Time
+}
+
+type Invite struct {
+	ID             int64
+	OrganisationID int64
+	Email          string
+	Role           InviteRole
+	ProjectID      *int64
+	TokenHash      []byte
+	InvitedBy      *int64
+	CreatedAt      time.Time
+	SentAt         time.Time
+	ExpiresAt      time.Time
+	AcceptedBy     *int64
+	AcceptedAt     *time.Time
+	RevokedAt      *time.Time
+}
+
+type Membership struct {
+	OrganisationID int64
+	UserID         int64
+	Role           OrgRole
+	CreatedAt      time.Time
+}
+
+type Organisation struct {
+	ID        int64
+	Name      string
+	Slug      string
+	Personal  bool
+	DataKey   []byte
+	CreatedAt time.Time
+}
+
+type OrganisationAddress struct {
+	Slug           string
+	OrganisationID int64
+}
+
+type Project struct {
+	ID             int64
+	PublicID       string
+	OrganisationID int64
+	Name           string
+	Slug           string
+	Provider       RepoProvider
+	RepoOwner      string
+	RepoName       string
+	RepoID         *string
+	BoundAt        *time.Time
+	CreatedBy      *int64
+	CreatedAt      time.Time
+	DeletedAt      *time.Time
+	DeletedBy      *int64
+}
+
 type Repository struct {
 	ID            int64
 	Host          string
@@ -201,6 +465,7 @@ type Repository struct {
 	CheckedAt     *time.Time
 	UnseenSince   *time.Time
 	DefaultBranch *string
+	ProjectID     *int64
 }
 
 type Run struct {
@@ -229,4 +494,26 @@ type Run struct {
 	AiTokensIn          *int32
 	AiTokensOut         *int32
 	AiModels            *string
+}
+
+type SeenToken struct {
+	Issuer    string
+	TokenID   string
+	ExpiresAt time.Time
+}
+
+type Session struct {
+	TokenHash  []byte
+	UserID     int64
+	CreatedAt  time.Time
+	LastSeenAt time.Time
+	ExpiresAt  time.Time
+}
+
+type User struct {
+	ID        int64
+	Name      string
+	Email     string
+	AvatarUrl *string
+	CreatedAt time.Time
 }

@@ -898,6 +898,9 @@ The screens for each step are designed: `accounts-design.md` §3.
 | B8 | Retention, deletion, export, stale-docs notices | each job tested against a clock; a deleted organisation leaves nothing readable |
 | B9 | The review: §8.8 row by row, each with its test; `govulncheck` and a secret scan in CI; the trust page's text | every row checked off in `decisions.md` |
 
+**Built, 18 Nov:** B1, B2 and B3 (`PROGRESS.md`, "accounts"). GitLab and Bitbucket sign-in wait for
+B6 and B7; email settings for B8.
+
 ### 8.11 For the user to decide
 
 > **Accepted 18 Nov, all eight as recommended** ("you have my yes").

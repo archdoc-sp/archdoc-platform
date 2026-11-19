@@ -4,11 +4,10 @@ The hosted side of archdoc — API, worker, hosted app, the development environm
 source for the three repositories**: the product's direction, the plan across all three, decisions
 that span them, and everything confidential. Private and closed.
 
-**Phase:** steps 4–9 are built, and the app's redesign since; the licence and tag (step 3) and CI
-enforcing are open. The app's design after round 7 is settled and **not built**
-(`docs/app-design.md`; the spec's revision 8). **Next:** the first slice of `docs/platform-plan.md`
-§9.6 — hosted public with the interpretation, in the Dev Container, facts only — and its S3 in the
-order of `docs/app-build-plan.md`. Nothing is pushed until the user asks.
+**Phase:** steps 4–9 are built, and the app's redesign and the views that explain since; the licence
+and tag (step 3) and CI enforcing are open. Phase B (`docs/platform-plan.md` §8): accounts are built —
+sign-in, organisations, roles, invites, the audit log (B1–B3). **Next:** the publish endpoint, the
+private bucket and the build job (B4), then the AI allowance (B4b). Nothing is pushed until the user asks.
 
 **Where work runs: the Dev Container** (`README.md`, "Working"). Postgres, storage, the worker and
 the pinned tools exist only inside it; from the Mac, run commands there —

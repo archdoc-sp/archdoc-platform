@@ -8,6 +8,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/cruzambrociogl/archdoc"
@@ -510,5 +511,46 @@ func TestAnExplanationIsKeptAndFoundAgain(t *testing.T) {
 	}
 	if _, ok, _ := s.ExplainedAt(ctx, j.Repository, "another architecture"); ok {
 		t.Error("an explanation found for another architecture")
+	}
+}
+
+// A private project's versions are never read by run id, as a pasted public repository's are: those
+// reads answer only for public repositories, and a private one is read through its project, after
+// authorize (platform-plan §8.4). Turned private, the same run is not found.
+func TestAPrivateRunIsNotReadByItsID(t *testing.T) {
+	s, pool := newStore(t)
+	ctx := context.Background()
+	id := requested(t, s)
+	if err := s.Explained(ctx, id, store.Explanation{Interpretation: []byte(`{"thesis":{"text":"A shop."}}`)}); err != nil {
+		t.Fatal(err)
+	}
+	complete(t, s, id, encoded(t, shop("api", 3)))
+	if _, err := s.View(ctx, id); err != nil {
+		t.Fatalf("the public run: %v", err)
+	}
+	if _, err := s.Interpretation(ctx, id); err != nil {
+		t.Fatalf("the public run's explanation: %v", err)
+	}
+	_, err := pool.Exec(ctx, `
+		WITH o AS (INSERT INTO organisations (name, slug) VALUES ('Acme Labs', 'acme-labs') RETURNING id),
+		     p AS (INSERT INTO projects (public_id, organisation_id, name, slug, provider, repo_owner, repo_name)
+		           SELECT 'prj_test', o.id, 'shop', 'shop', 'github', 'acme', 'shop' FROM o RETURNING id)
+		UPDATE repositories SET visibility = 'private', project_id = (SELECT id FROM p)
+		WHERE id = (SELECT repository_id FROM runs WHERE id = $1)`, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.View(ctx, id); !errors.Is(err, pgx.ErrNoRows) {
+		t.Errorf("a private run by its id: %v, want not found", err)
+	}
+	if _, err := s.Interpretation(ctx, id); !errors.Is(err, pgx.ErrNoRows) {
+		t.Errorf("a private run's explanation by its id: %v, want not found", err)
+	}
+	if _, err := s.PublicRepository(ctx, "acme", "shop"); !errors.Is(err, store.ErrNoRepository) {
+		t.Errorf("a private repository by its name: %v, want none", err)
+	}
+	// A private repository must belong to a project, and a public one to none.
+	if _, err := pool.Exec(ctx, `UPDATE repositories SET project_id = NULL WHERE project_id IS NOT NULL`); err == nil {
+		t.Error("a private repository without its project was stored")
 	}
 }

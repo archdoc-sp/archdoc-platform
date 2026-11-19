@@ -606,3 +606,18 @@ boxes, not the arrows, and does not export; the tour offers one question. The we
 dropped the `plans` capability the redesign had removed, so its build passes again.
 → engine `web/app/src/screens/explained`, `explain.ts`; `web/src/hosted.ts`; `PROGRESS.md` S3.9–S3.10
 
+
+**2026-11-18 — Accounts are built: what the building decided**
+Sign-in, organisations, roles, invites and the audit log (`platform-plan.md` §8.10, B1–B3), with these
+choices the plan left open. Tokens travel after `#` (`/signin/link#t=…`, `/invite#t=…`), so no server
+or log ever sees them, and a page spends nothing: peeking is its own POST. Sign-in links: one a minute
+and five an hour per address (beyond that, nothing is sent and the answer is the same), twenty an hour
+per network address. Someone who belongs but whose role is too low is told so (403); everyone else
+gets the 404 of nothing there. An Owner's role changes only by handing ownership over, which makes the
+old Owner an Admin. A personal space has no other people, keeps its name, and goes only with its
+account. Accepting an invite never lowers a role, and a Guest made a Member stops being a Guest. A
+renamed organisation keeps every address it had, and no other organisation can take one. Each
+organisation's data key is made with its first private version. The run endpoints of "paste a link"
+now answer only for public repositories: a private project's versions are read only through it.
+→ `internal/accounts`, `internal/seal`, `internal/mail`, migration 00010; `web/src/accounts/`; engine
+`web/app/src/shell/AccountButton.tsx`

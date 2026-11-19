@@ -77,14 +77,15 @@ LIMIT 1;
 
 -- name: ViewRun :one
 -- A run as the API shows it, with the site of the version it is, once it is one. A run of a
--- repository hidden as gone from GitHub is not found.
+-- repository hidden as gone from GitHub is not found, nor one of a private project's: those are read
+-- only through its project, after authorize (platform-plan §8.4).
 SELECT r.id, r.status, r.ref, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
     r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
     v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
-WHERE r.id = @id AND repo.unseen_since IS NULL;
+WHERE r.id = @id AND repo.unseen_since IS NULL AND repo.visibility = 'public';
 
 -- name: RepositoryCovered :one
 -- Whether a public repository has a result, or a run on the way to one. Failed runs do not count.
@@ -149,10 +150,10 @@ WHERE runs.id = @version AND runs.interpretation IS NULL
 
 -- name: RunInterpretation :one
 -- A run's explanation as the API serves it: its version's, or its own while it has no version; and
--- why there is none.
+-- why there is none. A public repository's only, as ViewRun.
 SELECT COALESCE(v.interpretation, r.interpretation)::jsonb AS interpretation,
     COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = r.same_as
-WHERE r.id = @id AND repo.unseen_since IS NULL;
+WHERE r.id = @id AND repo.unseen_since IS NULL AND repo.visibility = 'public';

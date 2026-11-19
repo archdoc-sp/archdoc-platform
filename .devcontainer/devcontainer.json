@@ -2,15 +2,16 @@
   "name": "archdoc",
   "dockerComposeFile": ["../compose.yaml", "compose.devcontainer.yaml"],
   "service": "workspace",
-  "runServices": ["postgres", "seaweedfs", "proxy", "worker", "workspace"],
+  "runServices": ["postgres", "seaweedfs", "mailpit", "proxy", "worker", "workspace"],
   "workspaceFolder": "/workspaces/archdoc-platform",
   "shutdownAction": "stopCompose",
   "remoteUser": "dev",
-  "forwardPorts": [8080, 5173, "seaweedfs:8333"],
+  "forwardPorts": [8080, 5173, "seaweedfs:8333", "mailpit:8025"],
   "portsAttributes": {
     "8080": { "label": "API" },
     "5173": { "label": "Web app — task web" },
-    "seaweedfs:8333": { "label": "Generated sites" }
+    "seaweedfs:8333": { "label": "Generated sites" },
+    "mailpit:8025": { "label": "Emails — Mailpit" }
   },
   "postCreateCommand": "task setup",
   "customizations": {

@@ -1,6 +1,10 @@
 # The few commands anyone needs (platform-plan step 4). Run inside the Dev Container's workspace.
 version: '3'
 
+# Your own development secrets — GitHub's OAuth app, an Anthropic key — named in .env.example, kept in
+# .env, never committed. What the environment already sets wins.
+dotenv: ['.env']
+
 tasks:
   setup:
     desc: First start — modules, the engine's app, the schema, the storage bucket, the seed runs, then the Go workspace. Run by the Dev Container.
@@ -101,7 +105,8 @@ tasks:
   api:
     desc: Run the API on :8080, in this terminal — breakpoints work.
     cmds:
-      - go run ./cmd/api
+      # The Dev Container sets both; a container made before accounts did not, so they are given here too.
+      - APP_URL="${APP_URL:-http://localhost:5173}" MAIL_SMTP="${MAIL_SMTP:-mailpit:1025}" go run ./cmd/api
 
   health:
     desc: Ask the running API whether it is up and reaches its database.

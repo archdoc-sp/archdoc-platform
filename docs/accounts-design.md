@@ -3,7 +3,10 @@
 > **What this is:** the design of Phase B's screens (`platform-plan.md` §8), as it stands on 18 Nov
 > 2026, written so a session building B1–B9 knows every screen and rule without opening the canvas.
 >
-> **A design, not code.** Nothing here is built. It is two pages of the design canvas,
+> **Built so far** (18 Nov): §3's B2 and B3 screens, in `web/src/accounts/`, but for GitLab and
+> Bitbucket sign-in and the Emails page. What follows is still the design they were built from.
+>
+> **A design, not code.** It is two pages of the design canvas,
 > https://claude.ai/artifact/NegMAjEcWMkh7N7X6oRZJQ:
 > - **`Accounts`**, a clickable prototype of every screen around the documentation, on sample content
 >   (Acme Labs; its people Ana, Ben, Chen and Dana; its projects immich, billing-api and mobile-app);

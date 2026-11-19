@@ -21,6 +21,10 @@ vet and every test, inside the Dev Container.
 | The web app typechecks and builds (`task web-check`), against the engine `go.mod` pins — one engine version | Locally and CI | 7, 8 |
 | A migration that changes existing rows or adds a constraint, against the development database too (`task migrate`) — the tests' databases start empty, so they miss what existing rows break | Locally, before committing | 5 |
 | The workspace and production images build — the worker's with the engine's web app | CI | 8 |
+| Sealing: a value round-trips; any changed byte, another key, another purpose or another organisation fails (`internal/seal`) | Tests | B1 |
+| Sign-in against a fake GitHub (state, PKCE, a forged or cancelled return) and email links (spent once, by a POST only, never after fifteen minutes, the same answer for any address); sessions ending idle, in all and everywhere; linking never by email; every change only as JSON from the app's origin (`internal/accounts`) | Tests, with a clock | B2 |
+| **Outsider tests:** every organisation and project endpoint, asked by someone signed in elsewhere or by no one, answers byte for byte what an organisation that does not exist answers; a Guest's other projects look like none; a removed member's next request finds nothing; a private project's runs are not read by id (`internal/accounts`, `internal/store`) | Tests | B3 |
+| Two people in Chrome: an email link from Mailpit, the `__Host-` cookie, an organisation, a project, an invite accepted with another address, the audit log, signing out (`web/test/accounts.browser.mjs`, 24 checks) | By hand: the stack, `task web`, Chrome — see the file's head | B3 |
 | One engine version: `go.mod` and the app package name the same engine tag | CI | 8 |
 
 ## Test data

@@ -33,6 +33,12 @@ services:
       - seaweedfs:/data
     networks: [services]
 
+  # Every email the platform sends — sign-in links, invites — caught, never delivered: read them on
+  # :8025 (platform-plan §8.9). The API sends to it on :1025.
+  mailpit:
+    image: axllent/mailpit:v1.29.0
+    networks: [services]
+
   proxy:
     build: deploy/proxy
     networks: [services, egress]
