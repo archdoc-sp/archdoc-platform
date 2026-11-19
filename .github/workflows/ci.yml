@@ -53,9 +53,31 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      # Against the engine go.mod pins, fetched as a module: no go.work here.
+      # The tests run against the engine go.mod pins — and with its web app built, because building a
+      # site needs it and the module Go downloads carries none. The worker image does the same
+      # (Dockerfile, the engine stage). `_engine` is outside ./..., so vet and the tests skip it.
+      - name: The engine go.mod pins, with its web app
+        run: |
+          version=$(awk '$1 == "github.com/cruzambrociogl/archdoc" { print $2 }' go.mod)
+          test -n "$version"
+          git clone --quiet https://github.com/cruzambrociogl/archdoc _engine
+          git -C _engine checkout --quiet "${version##*-}"
+          echo "go.mod pins the engine at $version"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: _engine/web/package-lock.json
+
+      - name: Build the engine's web app
+        working-directory: _engine/web
+        run: npm ci --no-audit --no-fund && npm run build
+
       - name: Test
-        run: go test -race -count=1 ./...
+        run: |
+          go work init . ./_engine
+          go test -race -count=1 ./...
 
       - name: Generated queries match the SQL
         run: |
