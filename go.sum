@@ -12,8 +12,8 @@ github.com/coreos/go-oidc/v3 v3.21.0 h1:wZo4Q9Pum8dYEj0eMUPrqR+kvuGkeUplbLpNCkBq
 github.com/coreos/go-oidc/v3 v3.21.0/go.mod h1:DYCf24+ncYi+XkIH97GY1+dqoRlbaSI26KVTCI9SrY4=
 github.com/corona10/goimagehash v1.1.0 h1:teNMX/1e+Wn/AYSbLHX8mj+mF9r60R1kBeqE9MkoYwI=
 github.com/corona10/goimagehash v1.1.0/go.mod h1:VkvE0mLn84L4aF8vCb6mafVajEb6QYMHl2ZJLn0mOGI=
-github.com/cruzambrociogl/archdoc v0.0.0-20261119065129-8e91a2f620e5 h1:3n9PeMiZaSBNa59YzB/Wk/iFZmdZKx9a0kVEPXcSyQc=
-github.com/cruzambrociogl/archdoc v0.0.0-20261119065129-8e91a2f620e5/go.mod h1:uZoO3dPrsofg7/NU0/t3biTRJfdUaw6ofRdHZxoXfJU=
+github.com/cruzambrociogl/archdoc v0.0.0-20261119071400-737a759bdb02 h1:gfnQ2oeWTCkgFmnLNMejItABZJX5cP5oz0RvKDLqp8s=
+github.com/cruzambrociogl/archdoc v0.0.0-20261119071400-737a759bdb02/go.mod h1:uZoO3dPrsofg7/NU0/t3biTRJfdUaw6ofRdHZxoXfJU=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/disintegration/imaging v1.6.2 h1:w1LecBlG2Lnp8B3jk5zSuNqd7b4DXhcjwek1ei82L+c=
