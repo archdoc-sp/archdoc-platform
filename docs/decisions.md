@@ -683,3 +683,27 @@ the shapes (`SignedIn.start`, `signOut` naming where to go); the platform fills 
 `web/test/accounts.browser.mjs` checks both, 33 checks. Found on the way: a restart of the API left
 the old one serving, as `go run` names its binary `…-d/api` here; `scripts/platform down` stops it now.
 → engine `a5f1489`; `internal/accounts/me.go`, `db/queries/accounts.sql` (`ProjectCounts`), `web/src/hosted.ts`
+
+**2026-11-19 — Scenarios drawn as the design draws them; How data moves taken out**
+The user, generating `archdoc-platform`: the sequence, the scenario played and the data flow "are not
+even close" to the design — "a normal diagram rearranged". They were: a scenario's steps were drawn at
+the level of what each step crosses, so a worker's story was two boxes and five arrows labelled with
+the AI's sentence cut short, and the data flow was October's container view regrouped. Decided (the
+user: "yes go"), each generic, from the facts any repository gives:
+- **As a sequence** is built from the flow the story follows (`web/app/src/sequence.ts`): a lifeline
+  per app or service its calls cross — the design's level — and, where those would be two or fewer,
+  the parts of the one app it runs in. A message per call between lifelines, with its step's number
+  and what it does; the answer dashed and unnumbered once the steps while you wait are done; a part's
+  own work a note; the background a grey group, dashed. Without a stored flow, the old drawing stays.
+- **Played on the parts** frames the parts the story crosses; the arrows its steps used carry their
+  numbers, the current one magenta, thicker and moving, with a few words; unused ones faint.
+- **A job's story is in the background**, every step — set in the engine for new explanations and
+  read so in the app for stored ones.
+- **How data moves is not drawn** until it is designed (it was a placeholder there); Data opens on
+  what is stored. The engine still writes it into the Markdown documents, left while another session
+  works on that code.
+- Found on the way, an engine bug: a Go package two programs share was in one program's component
+  only, so the API's flows ran through the worker's `queries`. Now a part of each.
+Checked on Immich (free, its explanation stored): the upload reads User · immich-server · database ·
+redis, its writes and queued jobs, the answer, and three steps in the background — as the design.
+→ engine `ebfc385`
