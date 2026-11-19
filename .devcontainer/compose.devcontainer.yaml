@@ -30,6 +30,8 @@ services:
       APP_URL: http://localhost:5173
       # Mailpit catches every email (platform-plan §8.9).
       MAIL_SMTP: mailpit:1025
+      # The development master key, the worker's too (compose.yaml): development data only.
+      MASTER_KEY: eDkFya96LXtQqIFGsaamQ1BFSDlXIbD2PijeoNtNSnI=
     networks: [services, egress]
     depends_on:
       postgres: { condition: service_healthy }

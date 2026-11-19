@@ -3,8 +3,9 @@
 > **What this is:** the design of Phase B's screens (`platform-plan.md` §8), as it stands on 18 Nov
 > 2026, written so a session building B1–B9 knows every screen and rule without opening the canvas.
 >
-> **Built so far** (18 Nov): §3's B2 and B3 screens, in `web/src/accounts/`, but for GitLab and
-> Bitbucket sign-in and the Emails page. What follows is still the design they were built from.
+> **Built so far** (18 Nov): §3's B2–B5 screens and B4b's, in `web/src/accounts/`, and §4's private
+> documentation (Private in the bar, no Share, files without lines, another branch at /tree/), but for
+> the Emails page, Export and the trust page. What follows is still the design they were built from.
 >
 > **A design, not code.** It is two pages of the design canvas,
 > https://claude.ai/artifact/NegMAjEcWMkh7N7X6oRZJQ:
@@ -301,8 +302,8 @@ The full list is in `../design/App Findings.md`. These matter most:
   - The action's home and inputs, the pinned SHA, the GitLab component path, the Bitbucket pipe names.
   - They become real at B5–B7, from the engine's Action (`../archdoc/action.yml`).
 - **Limits.**
-  - 25 MB decompressed, a record of 31 MB refused. §8.5 sets it from the largest records measured;
-    Immich's is 2.5 MB.
+  - ~~25 MB decompressed, a record of 31 MB refused.~~ Built: 8 MB gzipped, 25 MB decompressed (Immich's
+    record is 2.5 MB, 0.23 MB gzipped).
   - ~~The format window, 2 to 3.~~ Known: the engine's record format is 1, so the sample window is 1
     to 1; "too old" is format 0, "too new" format 2.
   - Tokens taken for 5 minutes.

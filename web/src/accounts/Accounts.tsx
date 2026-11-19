@@ -3,7 +3,8 @@
 // its own, which the shared app leaves to the website (its reserved first segments).
 
 import { AccountSettings, LinkPage, SignIn } from './signin'
-import { Audit, InvitePage, NewOrg, NewProject, OrgSettings, People, ProjectPage, Projects } from './org'
+import { Audit, InvitePage, NewOrg, NewProject, OrgAI, OrgSettings, People, Projects } from './org'
+import { ProjectDocs, ProjectSettings, ProjectSetup, ProjectVersions } from './project'
 import { NothingHere } from './ui'
 import './accounts.css'
 
@@ -23,8 +24,8 @@ export function Accounts() {
     case 'invite':
       return <InvitePage />
   }
-  // /o/{org}[/people|/audit|/settings|/new|/{project}]
-  const [, org, page] = parts
+  // /o/{org}[/people|/audit|/settings[/ai]|/new|/{project}[/versions|/setup|/settings|/tree/{branch}]]
+  const [, org, page, sub, ...rest] = parts
   if (!org) return <NothingHere />
   if (org === 'new' && !page) return <NewOrg />
   switch (page) {
@@ -35,10 +36,21 @@ export function Accounts() {
     case 'audit':
       return <Audit slug={org} />
     case 'settings':
-      return <OrgSettings slug={org} />
+      return sub === 'ai' ? <OrgAI slug={org} /> : sub ? <NothingHere /> : <OrgSettings slug={org} />
     case 'new':
       return <NewProject slug={org} />
-    default:
-      return parts.length === 3 ? <ProjectPage slug={org} project={page} /> : <NothingHere />
   }
+  switch (sub) {
+    case undefined:
+      return <ProjectDocs org={org} project={page} />
+    case 'tree':
+      return rest.length ? <ProjectDocs org={org} project={page} branch={rest.join('/')} /> : <NothingHere />
+    case 'versions':
+      return <ProjectVersions org={org} project={page} />
+    case 'setup':
+      return <ProjectSetup org={org} project={page} />
+    case 'settings':
+      return <ProjectSettings org={org} project={page} />
+  }
+  return <NothingHere />
 }

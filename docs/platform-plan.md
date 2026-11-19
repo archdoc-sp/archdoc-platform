@@ -777,7 +777,7 @@ list of fields that carry the repository's own words, for the trust page.
 |---|---|---|---|
 | **GitHub** | A publish mode in the existing Action (`../archdoc/action.yml`); pinned by commit SHA | `permissions: id-token: write`; audience ours; issuer `token.actions.githubusercontent.com` | — |
 | **GitLab** | A CI/CD component, in the CI/CD Catalog | `id_tokens` with our audience; issuer `gitlab.com` only, self-managed out | the claims: `project_id`, `project_path`, `ref`, `sha` |
-| **Bitbucket** | A Pipe: a Docker image and `pipe.yml` | `oidc: true`; an issuer **per workspace** | the token carries UUIDs, not names — so binding by the repository's UUID; and whether its audience can be ours, or is fixed per workspace, which weakens the audience check |
+| **Bitbucket** | A Pipe: a Docker image and `pipe.yml` | `oidc:` with `audiences` naming ours; an issuer **per workspace** | the token carries UUIDs, not names — so binding by the repository's UUID, its workspace from the issuer. *Answered 18 Nov: a step can name its own audience (up to ten), so the audience check holds as on the others* |
 
 **The engine's builds.** The Action builds the engine from source at the pinned commit, as today.
 Prebuilt binaries (GoReleaser), checksums and signed provenance wait for release tags, which wait
@@ -898,8 +898,9 @@ The screens for each step are designed: `accounts-design.md` §3.
 | B8 | Retention, deletion, export, stale-docs notices | each job tested against a clock; a deleted organisation leaves nothing readable |
 | B9 | The review: §8.8 row by row, each with its test; `govulncheck` and a secret scan in CI; the trust page's text | every row checked off in `decisions.md` |
 
-**Built, 18 Nov:** B1, B2 and B3 (`PROGRESS.md`, "accounts"). GitLab and Bitbucket sign-in wait for
-B6 and B7; email settings for B8.
+**Built, 18 Nov:** B1, B2 and B3 (`PROGRESS.md`, "accounts"); B4 and B4b; B5–B7 but for runs on the
+providers themselves, which wait for the user's test repositories (`PROGRESS.md`, "private
+repositories through CI"). Email settings wait for B8.
 
 ### 8.11 For the user to decide
 

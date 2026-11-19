@@ -1,0 +1,365 @@
+// Package private serves a private project's documentation to the people who may read it
+// (platform-plan §8.4, §8.7): its versions and what was published to it, every file of its site and its
+// explanation — each opened with its organisation's key on the way out, never stored in the clear — and,
+// for Admins and Owners, its setup, its branches and the organisation's month of AI. Every read passes
+// the one door, accounts.Authorize; anyone without access gets the 404 of nothing there.
+package private
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"github.com/cruzambrociogl/archdoc-platform/internal/accounts"
+	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
+	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
+	"github.com/cruzambrociogl/archdoc-platform/internal/seal"
+	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
+	"github.com/cruzambrociogl/archdoc-platform/internal/vault"
+)
+
+// Bucket is the private bucket, read.
+type Bucket interface {
+	GetBytes(ctx context.Context, key string) ([]byte, error)
+}
+
+// Reader serves private projects.
+type Reader struct {
+	Accounts  *accounts.Service
+	Q         *queries.Queries
+	Vault     *vault.Vault
+	Bucket    Bucket
+	Allowance *allowance.Allowance
+	// What the setup page writes into a workflow.
+	URL       string
+	Audience  string
+	ActionRef string
+	Log       *slog.Logger
+	Now       func() time.Time
+}
+
+// Routes adds the endpoints, under an organisation's project.
+func (rd *Reader) Routes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /orgs/{org}/projects/{project}/versions", rd.versions)
+	mux.HandleFunc("GET /orgs/{org}/projects/{project}/runs/{id}/data/{file...}", rd.data)
+	mux.HandleFunc("GET /orgs/{org}/projects/{project}/runs/{id}/interpretation", rd.interpretation)
+	mux.HandleFunc("GET /orgs/{org}/projects/{project}/setup", rd.setup)
+	mux.HandleFunc("POST /orgs/{org}/projects/{project}/branches", rd.Accounts.Post(rd.branches))
+	mux.HandleFunc("GET /orgs/{org}/ai", rd.month)
+}
+
+func reply(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(v)
+}
+
+func notFound(w http.ResponseWriter) {
+	reply(w, http.StatusNotFound, map[string]string{"error": "There’s nothing here."})
+}
+
+func (rd *Reader) fail(w http.ResponseWriter, what string, err error) {
+	rd.Log.Error(what, "error", err.Error())
+	reply(w, http.StatusInternalServerError, map[string]string{"error": "Something went wrong on archdoc’s side. Try again in a moment."})
+}
+
+// project is the request's project as its person may read it, and its repository — or the answer
+// already sent: the 404 of nothing there, for no access as for no project.
+func (rd *Reader) project(w http.ResponseWriter, r *http.Request) (accounts.Access, queries.Project, *queries.Repository, bool) {
+	p, ok := rd.Accounts.Who(r)
+	if !ok {
+		notFound(w)
+		return accounts.Access{}, queries.Project{}, nil, false
+	}
+	a, pr, ok, err := rd.Accounts.AuthorizeProject(r.Context(), p, r.PathValue("org"), r.PathValue("project"))
+	if err != nil {
+		rd.fail(w, "authorize", err)
+		return a, pr, nil, false
+	}
+	if !ok {
+		notFound(w)
+		return a, pr, nil, false
+	}
+	repo, err := rd.Q.PrivateRepository(r.Context(), &pr.ID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return a, pr, nil, true
+	}
+	if err != nil {
+		rd.fail(w, "repository", err)
+		return a, pr, nil, false
+	}
+	return a, pr, &repo, true
+}
+
+// GET …/versions → the project's versions, newest first, each with its branch and whether it is
+// explained; and, for Admins and Owners, every publish sent to it, refusals included.
+func (rd *Reader) versions(w http.ResponseWriter, r *http.Request) {
+	a, pr, repo, ok := rd.project(w, r)
+	if !ok {
+		return
+	}
+	out := map[string]any{"project": map[string]any{"name": pr.Name, "slug": pr.Slug, "id": pr.PublicID, "provider": pr.Provider,
+		"repository": pr.RepoOwner + "/" + pr.RepoName, "repository_id": pr.RepoID, "bound_at": pr.BoundAt, "deleted_at": pr.DeletedAt,
+		"other_branches": pr.OtherBranches},
+		"organisation": map[string]any{"slug": a.Org.Slug, "name": a.Org.Name, "role": a.Role}, "versions": []any{}}
+	def := ""
+	if repo != nil {
+		if repo.DefaultBranch != nil {
+			def = *repo.DefaultBranch
+		}
+		rows, err := rd.Q.ProjectVersions(r.Context(), repo.ID)
+		if err != nil {
+			rd.fail(w, "versions", err)
+			return
+		}
+		n := len(rows)
+		vs := make([]map[string]any, 0, n)
+		for i, v := range rows {
+			branch := strings.TrimPrefix(v.Ref, "heads/")
+			if v.Ref == "" {
+				branch = def
+			}
+			vs = append(vs, map[string]any{"id": v.ID, "number": n - i, "ref": v.Ref, "branch": branch, "commit": v.CommitSha,
+				"created_at": v.FinishedAt, "started_at": v.StartedAt, "engine": v.Engine, "explained": v.Explained,
+				"not_explained": v.InterpretationError, "ai_skipped": v.AiSkipped})
+		}
+		out["versions"] = vs
+	}
+	out["default_branch"] = def
+	if a.Manages() {
+		ps, err := rd.Q.ProjectPublishes(r.Context(), queries.ProjectPublishesParams{ProjectID: pr.ID, Most: 50})
+		if err != nil {
+			rd.fail(w, "publishes", err)
+			return
+		}
+		list := make([]map[string]any, 0, len(ps))
+		for _, p := range ps {
+			list = append(list, map[string]any{"id": p.ID, "at": p.At, "outcome": p.Outcome, "refusal": p.Refusal, "message": p.Message,
+				"branch": p.Branch, "commit": p.CommitSha, "sent_by": p.SentBy, "run": p.RunID, "run_status": p.RunStatus,
+				"run_error": p.RunError, "same_as": p.SameAs, "finished_at": p.RunFinishedAt, "started_at": p.RunStartedAt})
+		}
+		out["publishes"] = list
+	}
+	reply(w, http.StatusOK, out)
+}
+
+// version is the request's run as a version of the project, and the organisation's key — or the
+// answer already sent.
+func (rd *Reader) version(w http.ResponseWriter, r *http.Request) (accounts.Access, queries.Project, queries.PrivateVersionRow, seal.Key, bool) {
+	a, pr, repo, ok := rd.project(w, r)
+	if !ok {
+		return a, pr, queries.PrivateVersionRow{}, seal.Key{}, false
+	}
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || repo == nil {
+		notFound(w)
+		return a, pr, queries.PrivateVersionRow{}, seal.Key{}, false
+	}
+	v, err := rd.Q.PrivateVersion(r.Context(), queries.PrivateVersionParams{ID: id, RepositoryID: repo.ID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		notFound(w)
+		return a, pr, v, seal.Key{}, false
+	}
+	if err != nil {
+		rd.fail(w, "version", err)
+		return a, pr, v, seal.Key{}, false
+	}
+	key, err := rd.Vault.Key(r.Context(), a.Org.ID)
+	if err != nil {
+		rd.fail(w, "key", err)
+		return a, pr, v, key, false
+	}
+	return a, pr, v, key, true
+}
+
+var safeFile = regexp.MustCompile(`^[A-Za-z0-9._/-]+$`)
+
+// GET …/runs/{id}/data/{file} → one file of the version's site, opened: what the shared app reads,
+// as it reads a public version's. Sandboxed, as those are: opened on its own, it runs nothing.
+func (rd *Reader) data(w http.ResponseWriter, r *http.Request) {
+	file := r.PathValue("file")
+	if file == "" || strings.Contains(file, "..") || strings.HasPrefix(file, "/") || !safeFile.MatchString(file) {
+		notFound(w)
+		return
+	}
+	_, _, v, key, ok := rd.version(w, r)
+	if !ok {
+		return
+	}
+	if v.SiteKey == nil {
+		notFound(w)
+		return
+	}
+	k := *v.SiteKey + "data/" + file
+	sealed, err := rd.Bucket.GetBytes(r.Context(), k)
+	if errors.Is(err, sites.ErrNotFound) {
+		notFound(w)
+		return
+	}
+	if err != nil {
+		rd.fail(w, "data", err)
+		return
+	}
+	b, err := seal.Open(key, sealed, vault.FileAt(k))
+	if err != nil {
+		rd.fail(w, "open", err)
+		return
+	}
+	h := w.Header()
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+	// Private: kept by no cache between, and asked for again by the browser.
+	h.Set("Cache-Control", "private, no-cache")
+	h.Set("Content-Type", sites.ContentType(file))
+	h.Set("Content-Length", strconv.Itoa(len(b)))
+	w.Write(b)
+}
+
+// GET …/runs/{id}/interpretation → the version's explanation, opened; or why there is none.
+func (rd *Reader) interpretation(w http.ResponseWriter, r *http.Request) {
+	_, pr, v, key, ok := rd.version(w, r)
+	if !ok {
+		return
+	}
+	if v.SealedInterpretation == nil {
+		why := "not explained"
+		if v.InterpretationError != nil {
+			why = *v.InterpretationError
+		}
+		reply(w, http.StatusNotFound, map[string]any{"error": why, "ai_skipped": v.AiSkipped})
+		return
+	}
+	b, err := vault.OpenZipped(key, v.SealedInterpretation, vault.InterpretationOf(pr.ID))
+	if err != nil {
+		rd.fail(w, "open", err)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "private, no-cache")
+	w.Write(b)
+}
+
+// GET …/setup → for Admins and Owners: the workflow files, the project id, and whether it is bound.
+func (rd *Reader) setup(w http.ResponseWriter, r *http.Request) {
+	a, pr, repo, ok := rd.project(w, r)
+	if !ok {
+		return
+	}
+	if !a.Manages() {
+		reply(w, http.StatusForbidden, map[string]string{"error": "Admins and Owners set a project up."})
+		return
+	}
+	branch := "main"
+	if repo != nil && repo.DefaultBranch != nil {
+		branch = *repo.DefaultBranch
+	}
+	s := Setup{ProjectID: pr.PublicID, Branch: branch, URL: rd.URL, Audience: rd.Audience, ActionRef: pinned(rd.ActionRef)}
+	reply(w, http.StatusOK, map[string]any{"project": pr.PublicID, "provider": pr.Provider, "branch": branch, "bound": pr.RepoID != nil,
+		"repository_id": pr.RepoID, "bound_at": pr.BoundAt, "repository": pr.RepoOwner + "/" + pr.RepoName,
+		"url": rd.URL, "audience": rd.Audience, "workflows": s.Workflows()})
+}
+
+var branchName = regexp.MustCompile(`^[A-Za-z0-9._/-]{1,100}$`)
+
+// POST …/branches {"branches": [...]} → the other branches that publish, beside the default.
+func (rd *Reader) branches(w http.ResponseWriter, r *http.Request) {
+	a, pr, repo, ok := rd.project(w, r)
+	if !ok {
+		return
+	}
+	if !a.Manages() {
+		reply(w, http.StatusForbidden, map[string]string{"error": "Admins and Owners choose which branches publish."})
+		return
+	}
+	if pr.DeletedAt != nil {
+		reply(w, http.StatusConflict, map[string]string{"error": "Nothing can change while " + pr.Name + " is deleted."})
+		return
+	}
+	var in struct {
+		Branches []string `json:"branches"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&in); err != nil {
+		reply(w, http.StatusBadRequest, map[string]string{"error": "The request could not be read."})
+		return
+	}
+	def := ""
+	if repo != nil && repo.DefaultBranch != nil {
+		def = *repo.DefaultBranch
+	}
+	var keep []string
+	for _, b := range in.Branches {
+		b = strings.TrimSpace(b)
+		if b == "" || b == def || slicesContains(keep, b) {
+			continue
+		}
+		if !branchName.MatchString(b) || strings.Contains(b, "..") {
+			reply(w, http.StatusBadRequest, map[string]string{"error": "“" + b + "” isn’t a branch name."})
+			return
+		}
+		keep = append(keep, b)
+	}
+	if len(keep) > 20 {
+		reply(w, http.StatusBadRequest, map[string]string{"error": "At most twenty other branches publish."})
+		return
+	}
+	if keep == nil {
+		keep = []string{}
+	}
+	if err := rd.Q.SetOtherBranches(r.Context(), queries.SetOtherBranchesParams{ID: pr.ID, OtherBranches: keep}); err != nil {
+		rd.fail(w, "branches", err)
+		return
+	}
+	detail := "only the default branch"
+	if len(keep) > 0 {
+		detail = "also " + strings.Join(keep, ", ")
+	}
+	rd.Accounts.Audit(r.Context(), a, "projects", "changed which branches of "+pr.Name+" publish", detail)
+	reply(w, http.StatusOK, map[string]any{"branches": keep})
+}
+
+// GET /orgs/{org}/ai → the organisation's month of AI, for Admins and Owners: no amount shows to anyone
+// else (accounts-design §2).
+func (rd *Reader) month(w http.ResponseWriter, r *http.Request) {
+	p, ok := rd.Accounts.Who(r)
+	if !ok {
+		notFound(w)
+		return
+	}
+	a, ok, err := rd.Accounts.Authorize(r.Context(), p, r.PathValue("org"))
+	if err != nil {
+		rd.fail(w, "authorize", err)
+		return
+	}
+	if !ok {
+		notFound(w)
+		return
+	}
+	if !a.Manages() {
+		reply(w, http.StatusForbidden, map[string]string{"error": "Admins and Owners see what the AI costs."})
+		return
+	}
+	m, err := rd.Allowance.Month(r.Context(), a.Org.ID)
+	if err != nil {
+		rd.fail(w, "month", err)
+		return
+	}
+	reply(w, http.StatusOK, m)
+}
+
+func slicesContains(xs []string, x string) bool {
+	for _, y := range xs {
+		if y == x {
+			return true
+		}
+	}
+	return false
+}

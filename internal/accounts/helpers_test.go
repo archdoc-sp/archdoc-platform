@@ -40,11 +40,10 @@ func newWorld(t *testing.T) *world {
 	w.gh = newFakeGitHub(t)
 	svc, err := New(testdb.New(t), Config{
 		AppURL: app,
-		GitHub: &Provider{ClientID: "client", ClientSecret: "secret", AuthURL: w.gh.URL + "/login/oauth/authorize",
-			TokenURL: w.gh.URL + "/login/oauth/access_token", APIURL: w.gh.URL},
-		Mail: w.out,
-		Now:  w.clock,
-		Log:  slog.New(slog.NewTextHandler(testLog{t}, nil)),
+		GitHub: GitHub("client", "secret").WithURLs(w.gh.URL+"/login/oauth/authorize", w.gh.URL+"/login/oauth/access_token", w.gh.URL),
+		Mail:   w.out,
+		Now:    w.clock,
+		Log:    slog.New(slog.NewTextHandler(testLog{t}, nil)),
 	})
 	if err != nil {
 		t.Fatal(err)

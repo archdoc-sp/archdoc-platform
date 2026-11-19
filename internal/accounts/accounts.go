@@ -1,5 +1,5 @@
 // Package accounts is archdoc's own sign-in and what a person may read (platform-plan §8.3–§8.4):
-// GitHub — GitLab and Bitbucket at their own steps — for identity only, and email links for everyone
+// GitHub, GitLab or Bitbucket for identity only, and email links for everyone
 // else; sessions; organisations, their people and roles, projects and their Guests, invites; one door,
 // authorize, which every read of an organisation's data passes; and the audit log.
 //
@@ -62,9 +62,11 @@ type Config struct {
 	// AppURL is where people use archdoc: http://localhost:5173 in development. Links in emails start
 	// with it; a POST must come from its origin; GitHub returns to AppURL/api/auth/github/callback.
 	AppURL string
-	// GitHub signs people in when its OAuth app is configured; nil, it is not offered.
-	GitHub *Provider
-	Mail   mail.Sender
+	// Each provider signs people in when its OAuth app is configured; nil, it is not offered.
+	GitHub    *Provider
+	GitLab    *Provider
+	Bitbucket *Provider
+	Mail      mail.Sender
 	// Now is the clock — time.Now unless a test sets it.
 	Now func() time.Time
 	Log *slog.Logger
@@ -103,8 +105,8 @@ func New(db *pgxpool.Pool, cfg Config) (*Service, error) {
 // under /api.
 func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /auth/ways", s.ways)
-	mux.HandleFunc("GET /auth/github/start", s.githubStart)
-	mux.HandleFunc("GET /auth/github/callback", s.githubCallback)
+	mux.HandleFunc("GET /auth/{way}/start", s.providerStart)
+	mux.HandleFunc("GET /auth/{way}/callback", s.providerCallback)
 	mux.HandleFunc("POST /auth/email", s.post(s.emailAsk))
 	mux.HandleFunc("POST /auth/email/peek", s.post(s.emailPeek))
 	mux.HandleFunc("POST /auth/email/confirm", s.post(s.emailConfirm))
@@ -324,3 +326,10 @@ func safeNext(next string) string {
 	}
 	return next
 }
+
+// Post is the rule every change follows — a POST of JSON from the app's own origin — for endpoints
+// outside this package.
+func (s *Service) Post(h http.HandlerFunc) http.HandlerFunc { return s.post(h) }
+
+// Mail is the sender the service sends with: for the endpoints beside it.
+func (s *Service) Mail() mail.Sender { return s.cfg.Mail }

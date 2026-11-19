@@ -26,6 +26,11 @@ func (l *PerAddress) Allow(r *http.Request) bool {
 	if host, _, err := net.SplitHostPort(addr); err == nil {
 		addr = host
 	}
+	return l.AllowKey(addr)
+}
+
+// AllowKey is Allow for anything else a limit is kept by: a project, a person.
+func (l *PerAddress) AllowKey(addr string) bool {
 	now := time.Now
 	if l.now != nil {
 		now = l.now

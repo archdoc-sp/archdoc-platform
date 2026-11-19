@@ -1,0 +1,492 @@
+// A private project (accounts-design §3, B4–B5, B8; §4): its documentation — the shared app, read
+// through the project's own endpoints — and, for Admins and Owners, its Versions, its Setup and its
+// Settings; and the organisation's month of AI.
+
+import type { FormEvent, ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { App, ParentContext, SourceProvider } from '@archdoc/app'
+import type { Month, Publish, Setup as SetupData, Versions as VersionsData } from './api'
+import { ago, clock, day, dollars, get, hostOf, monthOf, possessive, post, providerMono, providerName } from './api'
+import { Actions, AppPage, Btn, Choice, Dialog, Field, H, Loading, NothingHere, Notice, P, Q, Row, Rows, Section, useSignedIn } from './ui'
+import { projectSource } from '../hosted'
+import type { ProjectVersion } from '../hosted'
+
+const manages = (r: string) => r === 'owner' || r === 'admin'
+
+function useVersions(org: string, project: string, every?: number): [VersionsData | null | undefined, () => void] {
+  const [v, setV] = useState<VersionsData | null>()
+  const load = useCallback(
+    () => void get<VersionsData>(`/orgs/${encodeURIComponent(org)}/projects/${encodeURIComponent(project)}/versions`).then((a) => setV(a.ok ? a.body : null)),
+    [org, project],
+  )
+  useEffect(() => {
+    load()
+    if (!every) return
+    const t = setInterval(load, every)
+    return () => clearInterval(t)
+  }, [load, every])
+  return [v, load]
+}
+
+/** The line a version is of: "" the default branch, else "heads/<branch>". */
+const lineOf = (branch: string | undefined, def: string) => (!branch || branch === def ? '' : `heads/${branch}`)
+
+/**
+ * The documentation of one branch — the default, or /tree/<branch> — in the shared app, every view
+ * as on a public repository, with the project's name and its Private mark in the bar.
+ */
+export function ProjectDocs({ org, project, branch }: { org: string; project: string; branch?: string }) {
+  useSignedIn()
+  const [v] = useVersions(org, project)
+  const shown = useMemo(() => {
+    if (!v) return undefined
+    const ref = lineOf(branch, v.default_branch)
+    return v.versions.filter((x) => x.ref === ref)
+  }, [v, branch])
+  const source = useMemo(() => (v && shown?.length ? projectSource(org, project, v.project.provider, shown) : undefined), [v, shown, org, project])
+  const parent = useMemo(() => {
+    if (!v) return undefined
+    const here = branch || v.default_branch
+    const branches = [...new Set(v.versions.map((x) => x.branch))].filter((b) => b !== here)
+    const home = () => location.assign(`/o/${v.organisation.slug}`)
+    return {
+      crumbs: [{ label: v.organisation.name, open: home }],
+      repo: v.project.name,
+      home,
+      line: {
+        label: here,
+        kind: 'branch' as const,
+        others: branches.map((b) => ({
+          label: b,
+          kind: 'branch' as const,
+          open: () => location.assign(b === v.default_branch ? `/o/${org}/${project}` : `/o/${org}/${project}/tree/${encodeURIComponent(b)}`),
+        })),
+      },
+    }
+  }, [v, branch, org, project])
+
+  if (v === undefined) return <AppPage><Loading /></AppPage>
+  if (v === null) return <NothingHere />
+  if (!source || !parent) {
+    if (manages(v.organisation.role) && !branch) {
+      location.replace(`/o/${org}/${project}/setup`)
+      return <AppPage><Loading /></AppPage>
+    }
+    return (
+      <AppPage org={{ slug: v.organisation.slug, name: v.organisation.name, personal: false, role: v.organisation.role, created_at: '' }} at="projects">
+        <Q>What is {v.project.name}?</Q>
+        <H>{branch ? `${branch} of ${v.project.name} has no version yet.` : `${v.project.name} has no documentation yet.`}</H>
+        <P>Its CI publishes it. Once it has, it opens here.</P>
+      </AppPage>
+    )
+  }
+  const deleted = v.project.deleted_at
+  return (
+    <>
+      {deleted && (
+        <div className="acc-banner" role="status">
+          {v.project.name} was deleted on {day(deleted)}. It is read-only until {day(new Date(new Date(deleted).getTime() + 30 * 86400e3).toISOString())}, then
+          it and every version are gone.
+        </div>
+      )}
+      {branch && (
+        <div className="acc-banner quiet" role="status">
+          You’re reading {branch}, as of {ago(shown![0].created_at)} · {shown![0].commit.slice(0, 7)}. Every view shows this branch.{' '}
+          <a href={`/o/${org}/${project}`}>Back to {v.default_branch}</a>
+        </div>
+      )}
+      <SourceProvider value={source}>
+        <ParentContext.Provider value={parent}>
+          <App />
+        </ParentContext.Provider>
+      </SourceProvider>
+    </>
+  )
+}
+
+/** The tabs of a project's management, for Admins and Owners. */
+function Manage(props: { v: VersionsData; at: 'versions' | 'setup' | 'settings'; children: ReactNode }) {
+  const { v } = props
+  const o = v.organisation
+  const base = `/o/${o.slug}/${v.project.slug}`
+  const deleted = v.project.deleted_at
+  return (
+    <AppPage
+      org={{ slug: o.slug, name: o.name, personal: false, role: o.role, created_at: '' }}
+      at="projects"
+      crumb={
+        <>
+          <a href={`/o/${o.slug}`}>Projects</a> › {v.project.name}
+        </>
+      }
+    >
+      {deleted && <Notice title={`${v.project.name} was deleted on ${day(deleted)}. It is read-only until ${day(new Date(new Date(deleted).getTime() + 30 * 86400e3).toISOString())}, then gone.`} />}
+      <div className="acc-project-head">
+        <span className="acc-av">{providerMono[v.project.provider]}</span>
+        <h1 className="acc-h">{v.project.name}</h1>
+        <span className="acc-tag">Private</span>
+        <span className="muted small">
+          {providerName[v.project.provider]} · {v.project.repository}
+        </span>
+        {v.versions.length > 0 && (
+          <a className="acc-link acc-read" href={base}>
+            Read the documentation →
+          </a>
+        )}
+      </div>
+      <nav className="acc-tabs">
+        {(['versions', 'setup', 'settings'] as const).map((t) => (
+          <a key={t} className={`acc-tab ${props.at === t ? 'on' : ''}`} href={`${base}/${t}`}>
+            {{ versions: 'Versions', setup: 'Setup', settings: 'Settings' }[t]}
+          </a>
+        ))}
+      </nav>
+      {props.children}
+    </AppPage>
+  )
+}
+
+/** Whether, and why, a version isn't explained, as Versions says it (accounts-design §3, B4b). */
+function NotExplained({ v, org }: { v: ProjectVersion; org: string }) {
+  if (v.explained || !v.not_explained) return null
+  if (v.ai_skipped === 'month') {
+    const back = new Date(Date.UTC(new Date(v.created_at).getUTCFullYear(), new Date(v.created_at).getUTCMonth() + 1, 1)).toISOString()
+    return (
+      <Notice quiet title={`Not explained yet: ${possessive(org)} AI for ${monthOf(v.created_at)} is used up.`}>
+        Version {v.number} is explained when it starts again, on {day(back)}. The documentation is complete without it.{' '}
+      </Notice>
+    )
+  }
+  if (v.ai_skipped === 'paused') {
+    const t = new Date(v.created_at)
+    const back = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + 1)).toISOString()
+    return (
+      <Notice quiet title="Not explained yet: archdoc’s AI is paused for the rest of the day.">
+        Version {v.number} is explained when it comes back, at {clock(back)}. That is archdoc’s own limit for the day, across everyone, not {possessive(org)}: its
+        allowance isn’t spent. The documentation is complete without it.
+      </Notice>
+    )
+  }
+  return <Notice quiet title={`Version ${v.number}: ${v.not_explained.replace(/^not explained: /, 'not explained — ')}.`} />
+}
+
+/** What became of a publish, in one line. */
+function publishLine(p: Publish, number: (run: number) => number | undefined): { label: string; sub: string; tag?: string; quiet?: boolean } {
+  const at = `${p.branch || '—'}${p.commit ? ` · ${p.commit.slice(0, 7)}` : ''} · ${ago(p.at)}${p.sent_by ? ` · ${p.sent_by}` : ''}`
+  if (p.outcome === 'refused') return { label: `Refused: ${p.message}`, sub: at, tag: 'refused' }
+  if (p.outcome === 'same') return { label: 'The same commit again: nothing new to build', sub: at, quiet: true }
+  switch (p.run_status) {
+    case 'queued':
+    case 'running':
+      return { label: 'Received; building its documentation', sub: at, tag: 'building', quiet: true }
+    case 'unchanged':
+      return { label: 'No new version: its architecture is the latest’s', sub: at, quiet: true }
+    case 'failed':
+      return { label: `Not built: ${p.run_error ?? 'the build failed'}`, sub: at, tag: 'failed' }
+    case 'done': {
+      const n = p.run ? number(p.run) : undefined
+      return { label: n ? `Version ${n}` : 'A version', sub: at }
+    }
+  }
+  return { label: 'Received', sub: at }
+}
+
+/** Versions: what the project's CI published, refusals included, and what each became. */
+export function ProjectVersions({ org, project }: { org: string; project: string }) {
+  useSignedIn()
+  const [v] = useVersions(org, project, 5000)
+  if (v === undefined) return <AppPage><Loading /></AppPage>
+  if (v === null) return <NothingHere />
+  if (!manages(v.organisation.role)) {
+    location.replace(`/o/${org}/${project}`)
+    return <AppPage><Loading /></AppPage>
+  }
+  const latest = v.versions[0]
+  const numberOf = (run: number) => v.versions.find((x) => x.id === run)?.number
+  return (
+    <Manage v={v} at="versions">
+      <Q>What has {v.project.name} published?</Q>
+      <H>
+        {latest
+          ? `Version ${latest.number} · current, from ${latest.branch} at ${latest.commit.slice(0, 7)}, ${ago(latest.created_at)}.`
+          : 'Nothing published yet. Its setup writes the workflow that publishes it.'}
+      </H>
+      {latest && <NotExplained v={latest} org={v.organisation.name} />}
+      {v.versions.length > 0 && (
+        <Rows head="Versions" sub="a version is kept only when the architecture changed">
+          {v.versions.map((x, i) => (
+            <Row
+              key={x.id}
+              av={String(x.number)}
+              label={`Version ${x.number}${i === 0 ? ' · current' : ''}`}
+              sub={`${x.branch} · ${x.commit.slice(0, 7)} · ${ago(x.created_at)}${x.started_at ? ` · built in ${Math.max(1, Math.round((new Date(x.created_at).getTime() - new Date(x.started_at).getTime()) / 1000))} s` : ''}`}
+              meta={x.explained ? 'explained' : x.not_explained ? 'not explained' : undefined}
+            />
+          ))}
+        </Rows>
+      )}
+      <Rows head="Publishes" sub="newest first">
+        {(v.publishes ?? []).map((p) => {
+          const l = publishLine(p, numberOf)
+          return <Row key={p.id} label={l.label} sub={l.sub} tag={l.tag} quietTag={l.quiet} />
+        })}
+      </Rows>
+      {!v.publishes?.length && <P small>No publish has reached archdoc yet.</P>}
+      <P small>
+        A refusal of a token that proves nothing — from a CI archdoc doesn’t take, not signed by its provider, or made for someone else — can’t be tied to this
+        project, so it shows only in the CI log.
+      </P>
+    </Manage>
+  )
+}
+
+const promise =
+  'Your code never leaves your CI. We receive one file that describes your architecture, with short excerpts it cites. Download it from any run and read exactly what we got.'
+
+/** Setup: the workflow that publishes, for the project's provider; waiting, live, for the first publish. */
+export function ProjectSetup({ org, project }: { org: string; project: string }) {
+  useSignedIn()
+  const [v] = useVersions(org, project, 4000)
+  const [s, setS] = useState<SetupData | null>()
+  const [tab, setTab] = useState<string>()
+  const [copied, setCopied] = useState<string>()
+  useEffect(() => {
+    get<SetupData>(`/orgs/${encodeURIComponent(org)}/projects/${encodeURIComponent(project)}/setup`).then((a) => setS(a.ok ? a.body : null))
+  }, [org, project, v?.project.repository_id])
+  if (v === undefined || s === undefined) return <AppPage><Loading /></AppPage>
+  if (v === null || s === null) return <NothingHere />
+  const shown = s.workflows.find((w) => w.provider === (tab ?? s.provider)) ?? s.workflows[0]
+  const first = v.versions[v.versions.length - 1]
+  const kind = s.provider === 'bitbucket' ? 'UUID' : 'id'
+  return (
+    <Manage v={v} at="setup">
+      <Q>How does {v.project.name} publish?</Q>
+      {first ? (
+        <Notice quiet title="The first publish arrived" actions={<Btn href={`/o/${org}/${project}`}>Read the documentation →</Btn>}>
+          Version 1, from {first.branch} at {first.commit.slice(0, 7)}, {ago(first.created_at)}.
+        </Notice>
+      ) : (
+        <H>Waiting for the first publish…</H>
+      )}
+      {s.bound && (
+        <Row
+          av={providerMono[s.provider]}
+          label="Bound to"
+          sub={`${hostOf[s.provider]}/${s.repository} · ${kind} ${s.repository_id}`}
+          meta={`since ${day(s.bound_at!)}, by its first publish`}
+        />
+      )}
+      {!s.bound && (
+        <P>
+          Add this file to {hostOf[s.provider]}/{s.repository} and push to {s.branch}. The first publish binds the project to the repository; from then on only it can
+          publish here.
+        </P>
+      )}
+      <div className="acc-tabs small">
+        {s.workflows.map((w) => (
+          <button key={w.provider} className={`acc-tab ${w.provider === shown.provider ? 'on' : ''}`} onClick={() => setTab(w.provider)}>
+            {providerName[w.provider]}
+            {w.provider === 'gitlab' ? ' (gitlab.com)' : ''}
+          </button>
+        ))}
+      </div>
+      <div className="acc-code">
+        <div className="acc-code-head">
+          <span className="mono">{shown.file}</span>
+          <Btn
+            kind="secondary"
+            onClick={() => navigator.clipboard?.writeText(shown.text).then(() => setCopied(shown.file), () => setCopied(undefined))}
+          >
+            {copied === shown.file ? 'Copied' : 'Copy'}
+          </Btn>
+        </div>
+        <pre className="mono">{shown.text}</pre>
+      </div>
+      {shown.provider === 'gitlab' && <P small>Self-managed GitLab isn’t supported yet.</P>}
+      {shown.provider === 'bitbucket' && <P small>Bitbucket’s token names the repository by UUID, which the first publish binds.</P>}
+      <Section>What its two jobs do</Section>
+      <Rows>
+        <Row label="generate" sub="Checks out the code with read-only access and runs archdoc on it, offline. It keeps .archdoc/record.json as an artifact of the run; it can send nothing anywhere." />
+        <Row label="publish" sub="Checks out nothing. It takes that file, asks the CI for a token made for archdoc alone, and sends the file with it." />
+      </Rows>
+      <P small>{promise}</P>
+      <Row label="The project id" sub={<span className="mono">{s.project}</span>} meta="The workflow names it. An address, not a secret: it grants nothing." />
+    </Manage>
+  )
+}
+
+/** Settings: which branches publish, the name, and deleting the project. */
+export function ProjectSettings({ org, project }: { org: string; project: string }) {
+  useSignedIn()
+  const [v, load] = useVersions(org, project)
+  const [others, setOthers] = useState<string>()
+  const [rename, setRename] = useState('')
+  const [dialog, setDialog] = useState(false)
+  const [confirm, setConfirm] = useState('')
+  const [note, setNote] = useState<string>()
+  const [error, setError] = useState<string>()
+  const [open, setOpen] = useState<boolean>()
+  if (v === undefined) return <AppPage><Loading /></AppPage>
+  if (v === null) return <NothingHere />
+  const base = `/orgs/${org}/projects/${project}`
+  const del = !!v.project.deleted_at
+  const branches = others ?? v.project.other_branches.join(', ')
+  const showOthers = open ?? v.project.other_branches.length > 0
+  const save = async (list: string[]) => {
+    const a = await post<{ branches: string[] }>(`${base}/branches`, { branches: list })
+    if (a.ok) {
+      setNote(a.body.branches.length ? `${a.body.branches.join(', ')} publish too.` : 'Only the default branch publishes.')
+      setError(undefined)
+      setOthers(undefined)
+      load()
+    } else setError(a.body.error)
+  }
+  const setShowOthers = (x: boolean) => {
+    setOpen(x)
+    if (!x && v.project.other_branches.length) save([])
+  }
+  return (
+    <Manage v={v} at="settings">
+      <Q>What can change about {v.project.name}?</Q>
+      <H>{del ? `Nothing can change while ${v.project.name} is deleted.` : `${v.project.name}, since ${day(v.project.bound_at ?? new Date().toISOString())}.`}</H>
+      {note && <Notice quiet title={note} />}
+      {error && <Notice title={error} />}
+      {!del && (
+        <>
+          <Section>Branches that publish</Section>
+          <Row label={v.default_branch || 'main'} sub="The default branch: the one its first publish came from. It always publishes." tag="default" quietTag />
+          <Choice
+            label=""
+            value={showOthers ? 'yes' : 'no'}
+            onChange={(x) => setShowOthers(x === 'yes')}
+            items={[
+              { value: 'no', label: 'Only the default branch' },
+              { value: 'yes', label: 'Publish other branches too', says: 'Each is documented on its own, with its own history. Pull requests never publish.' },
+            ]}
+          />
+          {showOthers && (
+            <form
+              className="acc-form"
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault()
+                save(branches.split(',').map((b) => b.trim()).filter(Boolean))
+              }}
+            >
+              <Field label="Branches, separated by commas" value={branches} onChange={setOthers} mono />
+              <Actions>
+                <Btn kind="secondary" type="submit">Save the branches</Btn>
+              </Actions>
+            </form>
+          )}
+          <Section>Name</Section>
+          <form
+            className="acc-form"
+            onSubmit={async (e) => {
+              e.preventDefault()
+              const a = await post<{ slug: string }>(`${base}/rename`, { name: rename })
+              if (a.ok) location.replace(`/o/${org}/${a.body.slug}/settings`)
+              else setError(a.body.error)
+            }}
+          >
+            <Field label="Project name" value={rename || v.project.name} onChange={setRename} hint="Its address changes with it." />
+            <Actions>
+              <Btn kind="secondary" type="submit">Rename</Btn>
+            </Actions>
+          </form>
+          <Section>Delete</Section>
+          <Row
+            label={`Delete ${v.project.name}`}
+            sub="Its documentation turns read-only for 30 days, then it and every version are deleted. New publishes are refused at once."
+            actions={<Btn kind="danger" onClick={() => setDialog(true)}>Delete…</Btn>}
+          />
+        </>
+      )}
+      {dialog && (
+        <Dialog
+          title={`Delete ${v.project.name}?`}
+          onClose={() => setDialog(false)}
+          actions={
+            <>
+              <Btn
+                kind="danger"
+                busy={confirm !== v.project.name}
+                onClick={async () => {
+                  const a = await post(`${base}/delete`, { confirm })
+                  setDialog(false)
+                  if (a.ok) load()
+                  else setError(a.body.error)
+                }}
+              >
+                Delete {v.project.name}
+              </Btn>
+              <Btn kind="link" onClick={() => setDialog(false)}>Cancel</Btn>
+            </>
+          }
+        >
+          <P>It turns read-only for 30 days, then it and every version are deleted. Type its name to confirm.</P>
+          <Field label="Project name" value={confirm} onChange={setConfirm} mono />
+        </Dialog>
+      )}
+    </Manage>
+  )
+}
+
+/** The month's AI: what the organisation's private projects cost, for its Admins and Owners. */
+export function AIMonth({ org, page }: { org: string; page: (m: Month | null) => ReactNode }) {
+  useSignedIn()
+  const [m, setM] = useState<Month | null>()
+  useEffect(() => void get<Month>(`/orgs/${encodeURIComponent(org)}/ai`).then((a) => setM(a.ok ? a.body : null)), [org])
+  if (m === undefined) return <AppPage><Loading /></AppPage>
+  return <>{page(m)}</>
+}
+
+/** The month's page itself, inside the organisation's frame. */
+export function MonthBody({ m, orgName }: { m: Month; orgName: string }) {
+  const paid = m.questions.count - m.questions.from_memory
+  return (
+    <>
+      <Q>What has {possessive(orgName)} AI cost this month?</Q>
+      <H>
+        {m.used_up
+          ? `${dollars(m.spent)} of ${dollars(m.limit)} this month: ${possessive(orgName)} AI for ${monthOf(m.starts)} is used up.`
+          : `${dollars(m.spent)} of ${dollars(m.limit)} this month.`}
+      </H>
+      <P>
+        {m.used_up
+          ? `It starts again on ${day(m.resets)}. Until then, versions publish and read without their explanations, questions wait, and answers already given still open, free. On ${day(m.resets)} the newest version of each branch is explained, the default branch first.`
+          : `It starts again on ${day(m.resets)}, at ${dollars(m.limit)}. archdoc pays for it while there is no subscription.`}
+      </P>
+      {m.paused_until && (
+        <Notice quiet title={`archdoc’s AI is paused everywhere until ${clock(m.paused_until)}.`}>That is archdoc’s own limit for the day, not {possessive(orgName)}: its allowance isn’t spent.</Notice>
+      )}
+      <Section>What it went on</Section>
+      <Rows>
+        <Row
+          label={`Explanations: ${dollars(m.explanations.cost)}`}
+          sub={`${m.explanations.count} ${m.explanations.count === 1 ? 'version' : 'versions'} explained. A version is explained when its architecture changes; one that changes nothing costs nothing.`}
+        />
+        <Row
+          label={`Questions: ${dollars(m.questions.cost)}`}
+          sub={`${m.questions.count} asked. ${m.questions.from_memory} were answered from memory, for free; the other ${paid} cost ${dollars(m.questions.cost)}.`}
+        />
+      </Rows>
+      {m.projects.length > 0 && (
+        <>
+          <Section>By project</Section>
+          <Rows>
+            {m.projects.map((p) => (
+              <Row key={p.name} av={providerMono[p.provider]} label={p.name} meta={`${dollars(p.cost)} this month`} />
+            ))}
+          </Rows>
+        </>
+      )}
+      <Section>Limits that aren’t {possessive(orgName)}</Section>
+      <Notice quiet title={`These don’t spend ${possessive(orgName)} ${dollars(m.limit)}`}>
+        Each person asks up to {m.other_limits.person_questions} questions a day, in all their organisations. A question that would cost more than{' '}
+        {Math.round(m.other_limits.question * 100)}¢ isn’t sent: archdoc asks for one part instead, and nothing is spent. archdoc’s own AI pauses everywhere when its daily
+        limit is reached, until the day ends at {clock(new Date(Date.UTC(2000, 0, 2)).toISOString())} your time.
+      </Notice>
+      <P small>Counted from what each explanation and question cost, never from estimates, by months and days in UTC. Members and Guests don’t see these amounts.</P>
+    </>
+  )
+}

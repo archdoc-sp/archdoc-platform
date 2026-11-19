@@ -110,6 +110,20 @@ own (GitHub → Settings → Developer settings → OAuth Apps, callback
 offered. The API refuses to start with one and not the other. `web/test/accounts.browser.mjs` drives
 two people through it all in Chrome.
 
+**Private projects, published from CI.** Create a project under an organisation; its Setup tab writes
+the workflow for GitHub, GitLab or Bitbucket and waits for the first publish. The publish lands on
+`/api/publish`; the worker builds the version from the record, sealed with the organisation's key
+into the `private` bucket (`MASTER_KEY` seals every organisation's key — compose.yaml has a
+development one), and the documentation opens at `/o/{organisation}/{project}`. To try it without a
+CI: run `go run ./cmd/fakeci` (a fake token issuer on :9900), start the API with
+`PUBLISH_TEST_ISSUERS=github=http://localhost:9900/github task api`, make a record anywhere
+(`archdoc generate . && archdoc export . --record`), mint a token
+(`curl 'localhost:9900/mint?provider=github&repo=owner/name&id=1&branch=main&sha=<commit>&aud=http://localhost:5173'`)
+and send it with the engine's `ci/publish.sh`. `web/test/private.browser.mjs` does all of it in
+Chrome. **The worker explains each new version, and pays**, when it has `ANTHROPIC_API_KEY`: for a
+check, start it with the key blanked (`-e ANTHROPIC_API_KEY=`). The AI allowance is set by `AI_*` in
+`.env.example`.
+
 **Limits on a run** (`compose.yaml`, the worker's environment): 4096 MB as GitHub reports the
 repository — its whole history — checked before cloning; 2048 MB on disk, enforced while cloning;
 10 minutes for the whole run. The engine runs as a child process, killed at the limit.
@@ -144,6 +158,8 @@ hold, the worker does not start — and then one line per run and per phase.
 | `task: Task "15" does not exist` | Task reads words after a task's name as more tasks | Put arguments after `--`: `task status -- 15` |
 | `localhost:8333` does not open | The container predates the port forward | "Dev Containers: Rebuild Container" |
 | `localhost:8025` does not open, or `task api` says `MAIL_SMTP is not set` | The container predates Mailpit | "Dev Containers: Rebuild Container" (`task api` gives the development values meanwhile) |
+| `MASTER_KEY is not set`, from the API or the worker | The container predates private projects | `task api` gives the development key meanwhile; recreate the worker (`docker compose up -d worker`), or rebuild the container |
+| A sign-in link never arrives during checks | Twenty links an hour from one network address — and behind the development server everyone is one | Restart `task api` |
 | Signing in seems to work, but the next page is signed out | The browser refused the `__Host-` cookie: it needs `localhost` or HTTPS | Open the app as `http://localhost:5173`, not by an IP address |
 | The build fails partway, or Docker stops answering | Usually a full disk | Free space; restart Docker Desktop from its menu |
 

@@ -28,13 +28,17 @@ import (
 	"github.com/cruzambrociogl/archdoc"
 
 	"github.com/cruzambrociogl/archdoc-platform/internal/accounts"
+	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
 	"github.com/cruzambrociogl/archdoc-platform/internal/limit"
 	"github.com/cruzambrociogl/archdoc-platform/internal/mail"
+	"github.com/cruzambrociogl/archdoc-platform/internal/private"
+	"github.com/cruzambrociogl/archdoc-platform/internal/publish"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
+	"github.com/cruzambrociogl/archdoc-platform/internal/vault"
 )
 
 func main() {
@@ -75,10 +79,17 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	pub, rd, err := privateFromEnv(db, acc, log)
+	if err != nil {
+		return err
+	}
 
 	mux := http.NewServeMux()
 	// Sign-in, organisations, people, roles, invites, projects and the audit log (platform-plan §8.3–§8.4).
 	acc.Routes(mux)
+	// Private repositories through CI: the publish endpoint, and their documentation read (§8.5, §8.7).
+	pub.Routes(mux)
+	rd.Routes(mux)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
@@ -495,16 +506,68 @@ func accountsFromEnv(db *pgxpool.Pool, log *slog.Logger) (*accounts.Service, err
 			User: config.Get("MAIL_USER", ""), Password: config.Get("MAIL_PASSWORD", "")},
 		Log: log,
 	}
-	id, secret := config.Get("GITHUB_CLIENT_ID", ""), config.Get("GITHUB_CLIENT_SECRET", "")
-	switch {
-	case id != "" && secret != "":
-		cfg.GitHub = accounts.GitHub(id, secret)
-	case id != "" || secret != "":
-		return nil, errors.New("GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET: set both, or neither — .env.example says what they are")
-	default:
-		log.Info("GitHub sign-in is off: no OAuth app configured; email links still sign in")
+	for _, p := range []struct {
+		name string
+		make func(id, secret string) *accounts.Provider
+		set  **accounts.Provider
+	}{{"GITHUB", accounts.GitHub, &cfg.GitHub}, {"GITLAB", accounts.GitLab, &cfg.GitLab}, {"BITBUCKET", accounts.Bitbucket, &cfg.Bitbucket}} {
+		id, secret := config.Get(p.name+"_CLIENT_ID", ""), config.Get(p.name+"_CLIENT_SECRET", "")
+		switch {
+		case id != "" && secret != "":
+			*p.set = p.make(id, secret)
+		case id != "" || secret != "":
+			return nil, fmt.Errorf("%s_CLIENT_ID and %s_CLIENT_SECRET: set both, or neither — .env.example says what they are", p.name, p.name)
+		default:
+			log.Info("a way in is off: no OAuth app configured", "way", strings.ToLower(p.name))
+		}
 	}
 	return accounts.New(db, cfg)
+}
+
+// privateFromEnv is publishing and the private reads, as the environment configures them.
+func privateFromEnv(db *pgxpool.Pool, acc *accounts.Service, log *slog.Logger) (*publish.Publisher, *private.Reader, error) {
+	master, err := vault.MasterFromEnv(config.Must)
+	if err != nil {
+		return nil, nil, err
+	}
+	bucket, err := sites.OpenPrivate()
+	if err != nil {
+		return nil, nil, err
+	}
+	limits, err := allowance.FromEnv(config.Get)
+	if err != nil {
+		return nil, nil, err
+	}
+	appURL, _ := config.Must("APP_URL")
+	// Where CI sends, and what its token is made for: the app's own address unless set apart — a tunnel
+	// in development (platform-plan §8.9).
+	url := config.Get("PUBLISH_URL", appURL)
+	audience := config.Get("PUBLISH_AUDIENCE", url)
+	q := queries.New(db)
+	v := &vault.Vault{Master: master, Q: q}
+	var extra []publish.Issuer
+	// A local issuer — cmd/fakeci — for trying the whole path without a CI: only where the app is on
+	// this machine, never anywhere it could be reached.
+	if raw := config.Get("PUBLISH_TEST_ISSUERS", ""); raw != "" {
+		if !strings.HasPrefix(appURL, "http://localhost:") && !strings.HasPrefix(appURL, "http://127.0.0.1:") {
+			return nil, nil, errors.New("PUBLISH_TEST_ISSUERS is for an app on this machine only")
+		}
+		for _, kv := range strings.Split(raw, ",") {
+			provider, u, ok := strings.Cut(strings.TrimSpace(kv), "=")
+			if !ok {
+				return nil, nil, fmt.Errorf("PUBLISH_TEST_ISSUERS: want provider=url, got %q", kv)
+			}
+			extra = append(extra, publish.Issuer{URL: u, Provider: provider})
+		}
+		log.Warn("taking tokens from local test issuers", "issuers", raw)
+	}
+	pub, err := publish.New(db, publish.Config{Audience: audience, Extra: extra, Vault: v, Mail: acc.Mail(), AppURL: appURL, Log: log.With("from", "publish")})
+	if err != nil {
+		return nil, nil, err
+	}
+	rd := &private.Reader{Accounts: acc, Q: q, Vault: v, Bucket: bucket, Allowance: &allowance.Allowance{Q: q, Limits: limits},
+		URL: url, Audience: audience, ActionRef: config.Get("ACTION_REF", ""), Log: log.With("from", "private")}
+	return pub, rd, nil
 }
 
 // positive is a whole number from the environment, def when unset; anything else stops the API, as

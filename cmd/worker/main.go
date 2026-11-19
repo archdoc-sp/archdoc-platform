@@ -22,14 +22,18 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 
+	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
+	"github.com/cruzambrociogl/archdoc-platform/internal/build"
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/egress"
 	"github.com/cruzambrociogl/archdoc-platform/internal/generate"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
 	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
+	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 	"github.com/cruzambrociogl/archdoc-platform/internal/recheck"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
+	"github.com/cruzambrociogl/archdoc-platform/internal/vault"
 )
 
 func main() {
@@ -111,9 +115,32 @@ func run(ctx context.Context, log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	// Private projects (platform-plan §8.2): their versions built from the record their CI sent, sealed
+	// with their organisation's key into the private bucket, and explained as the AI allowance allows.
+	master, err := vault.MasterFromEnv(config.Must)
+	if err != nil {
+		return err
+	}
+	private, err := sites.OpenPrivate()
+	if err != nil {
+		return err
+	}
+	aiLimits, err := allowance.FromEnv(config.Get)
+	if err != nil {
+		return err
+	}
+	q := queries.New(db)
+	allow := &allowance.Allowance{Q: q, Limits: aiLimits}
+	builder := &build.Builder{DB: db, Q: q, Vault: &vault.Vault{Master: master, Q: q}, Bucket: private, Allowance: allow,
+		Log: log.With("from", "build"), ContentType: sites.ContentType}
+	if explain != nil {
+		builder.Explain = &build.Explainer{Cap: explain.Cap}
+	}
 
 	workers := river.NewWorkers()
-	river.AddWorker(workers, &generate.Worker{Store: st, Sites: bucket, Clones: clones, Limits: limits, Log: log, Explain: explain})
+	river.AddWorker(workers, &generate.Worker{Store: st, Sites: bucket, Clones: clones, Limits: limits, Log: log, Explain: explain, Allowance: allow})
+	river.AddWorker(workers, &build.Worker{Builder: builder})
+	river.AddWorker(workers, &build.CatchUpWorker{Builder: builder})
 	river.AddWorker(workers, &recheck.Worker{Store: st, Files: bucket, Public: github.Public, Batch: batch, Log: log.With("from", "recheck")})
 	client, err := river.NewClient(riverpgxv5.New(db), &river.Config{
 		Queues: map[string]river.QueueConfig{
@@ -125,7 +152,13 @@ func run(ctx context.Context, log *slog.Logger) error {
 		PeriodicJobs: []*river.PeriodicJob{river.NewPeriodicJob(river.PeriodicInterval(time.Hour),
 			func() (river.JobArgs, *river.InsertOpts) {
 				return jobs.Recheck{}, &river.InsertOpts{Queue: jobs.RecheckQueue}
-			}, &river.PeriodicJobOpts{RunOnStart: true})},
+			}, &river.PeriodicJobOpts{RunOnStart: true}),
+			// Each hour, the versions the AI allowance stopped are explained, if it allows now: on the 1st,
+			// a new month; after midnight UTC, a new day for the platform (decisions, 18 Nov).
+			river.NewPeriodicJob(river.PeriodicInterval(time.Hour),
+				func() (river.JobArgs, *river.InsertOpts) {
+					return jobs.CatchUp{}, &river.InsertOpts{Queue: jobs.RecheckQueue}
+				}, &river.PeriodicJobOpts{RunOnStart: true})},
 		Workers: workers,
 		Logger:  log.With("from", "river"),
 		// A job still running past its limit belongs to a worker that died — killed, or out of

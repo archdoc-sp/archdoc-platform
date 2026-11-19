@@ -496,3 +496,83 @@
   padding: 24px 0;
   font-size: 13px;
 }
+
+/* A project's head and its tabs: Versions · Setup · Settings */
+.acc-project-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.acc-project-head .acc-h {
+  margin: 0;
+}
+.acc-read {
+  margin-left: auto;
+}
+.acc-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 16px 0 18px;
+  border-bottom: 1px solid var(--rule-soft);
+  overflow-x: auto;
+}
+.acc-tabs.small {
+  margin: 18px 0 0;
+  border-bottom: 0;
+}
+.acc-tab {
+  padding: 7px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.acc-tab.on {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.acc-code {
+  margin: 6px 0 10px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.acc-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--panel);
+  font-size: 12px;
+}
+.acc-code pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.55;
+}
+/* One muted line, no box and no icon: quieter than a notice (accounts-design §3, B4b). */
+.acc-quiet-line {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+/* Above a private project's documentation: deleted, or another branch. */
+.acc-banner {
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  font-size: 13px;
+}
+.acc-banner.quiet {
+  border-left-color: var(--rule);
+  background: var(--panel);
+}

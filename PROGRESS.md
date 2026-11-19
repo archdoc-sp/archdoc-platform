@@ -10,6 +10,25 @@ Last updated: 2026-11-18
 
 ---
 
+## Where this stands — 18 Nov 2026, private repositories through CI
+
+**Private repositories publish from their own CI** (`docs/platform-plan.md` §8.10, the publishing
+steps): a customer's CI sends the record archdoc made of its checkout, with a token its provider made
+for archdoc; the platform builds the version from the record alone, sealed with the organisation's
+key, and its people read it in the shared app. Checked by the Go tests and in Chrome
+(`web/test/private.browser.mjs`, 22 checks, with the real publish script and a local fake CI).
+
+| Step | What | State |
+|---|---|---|
+| B4 | The publish endpoint, binding, the private bucket, the build | `✓` `POST /api/publish`: size, then the token (issuer, signature against its published keys, audience, expiry, once), the project and its binding, the branch, then the record read as strictly as the engine reads one — each refusal with what to do, tied to its project when the token proves it, the first in a row emailed to Admins and Owners. One repository, one project. The build job opens the record, builds the site from it with the platform's engine, seals every file into the private bucket, explains it, and makes no version when the architecture is the line's latest. Same commit twice is one; a later publish of a line wins. Every endpoint of the private reads answers outsiders with the 404 of nothing there |
+| B4b | The AI allowance | `✓` $3 an organisation's month, 50 questions a person's day, 3¢ a question, $10 the platform's day (pasted public repositories count toward it), in UTC, counted from what each request cost. Reaching one stops only the AI, and says why; the hourly catch-up explains each line's newest skipped version when the AI is back, the default branch first. The month's AI under Settings, and a quiet line on Projects near the limit, for Admins and Owners. The question limits are built and tested; asking a question on the website is not built yet |
+| B5 | The Action's publish mode, and the setup screen | `~` `mode: generate` and `mode: publish` in the engine's Action, over one script every CI shares (`ci/publish.sh`); the setup screen writes the workflow, waits for the first publish, live, and shows the binding. Tried here with the real script and a fake CI (`cmd/fakeci`); **a run on GitHub itself waits for the user** — a private test repository and a tunnel |
+| B6 | GitLab | `~` Sign-in (OpenID, PKCE), its tokens taken and bound by project id, the template `ci/gitlab/archdoc.yml` included by its address. A run on gitlab.com waits for the user's OAuth application and a test project |
+| B7 | Bitbucket | `~` Sign-in (the consumer's scopes, the secret in the header), its tokens taken — bound by UUID, the workspace from the issuer, known by their hash when they carry no id — and the pipe (`ci/bitbucket/`), its image built here. Bitbucket lets a step name its own audience, so the audience is archdoc's (§8.6's question). A run waits for the user's consumer, a test repository, and the pipe's image published |
+
+**Not yet:** a private project's Versions page shows no export, and the stale and refused-publish
+email settings wait for retention; asking a question on the website; the trust page.
+
 ## Where this stands — 18 Nov 2026, accounts
 
 **Accounts are built** (`docs/platform-plan.md` §8.10, the first three steps): people sign in with

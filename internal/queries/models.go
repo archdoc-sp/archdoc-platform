@@ -98,6 +98,49 @@ func (ns NullOrgRole) Value() (driver.Value, error) {
 	return string(ns.OrgRole), nil
 }
 
+type PublishOutcome string
+
+const (
+	PublishOutcomeAccepted PublishOutcome = "accepted"
+	PublishOutcomeSame     PublishOutcome = "same"
+	PublishOutcomeRefused  PublishOutcome = "refused"
+)
+
+func (e *PublishOutcome) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = PublishOutcome(s)
+	case string:
+		*e = PublishOutcome(s)
+	default:
+		return fmt.Errorf("unsupported scan type for PublishOutcome: %T", src)
+	}
+	return nil
+}
+
+type NullPublishOutcome struct {
+	PublishOutcome PublishOutcome
+	Valid          bool // Valid is true if PublishOutcome is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullPublishOutcome) Scan(value interface{}) error {
+	if value == nil {
+		ns.PublishOutcome, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.PublishOutcome.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullPublishOutcome) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.PublishOutcome), nil
+}
+
 type RepoProvider string
 
 const (
@@ -363,6 +406,18 @@ func (ns NullWayIn) Value() (driver.Value, error) {
 	return string(ns.WayIn), nil
 }
 
+type AiSpend struct {
+	ID             int64
+	At             time.Time
+	OrganisationID *int64
+	ProjectID      *int64
+	UserID         *int64
+	Kind           string
+	RunID          *int64
+	Cost           pgtype.Numeric
+	FromMemory     bool
+}
+
 type Audit struct {
 	ID             int64
 	OrganisationID int64
@@ -452,6 +507,20 @@ type Project struct {
 	CreatedAt      time.Time
 	DeletedAt      *time.Time
 	DeletedBy      *int64
+	OtherBranches  []string
+}
+
+type Publish struct {
+	ID        int64
+	ProjectID int64
+	At        time.Time
+	Outcome   PublishOutcome
+	Refusal   *string
+	Message   string
+	Branch    string
+	CommitSha string
+	SentBy    string
+	RunID     *int64
 }
 
 type Repository struct {
@@ -469,31 +538,34 @@ type Repository struct {
 }
 
 type Run struct {
-	ID                  int64
-	RepositoryID        int64
-	Status              RunStatus
-	CommitSha           *string
-	Engine              *string
-	QueuedAt            time.Time
-	StartedAt           *time.Time
-	FinishedAt          *time.Time
-	Error               *string
-	Model               []byte
-	Coverage            []byte
-	ModelSha256         []byte
-	Fingerprint         *string
-	SiteKey             *string
-	SameAs              *int64
-	Phase               *RunPhase
-	Failure             *RunFailure
-	Progress            []byte
-	Ref                 string
-	Interpretation      []byte
-	InterpretationError *string
-	AiCost              pgtype.Numeric
-	AiTokensIn          *int32
-	AiTokensOut         *int32
-	AiModels            *string
+	ID                   int64
+	RepositoryID         int64
+	Status               RunStatus
+	CommitSha            *string
+	Engine               *string
+	QueuedAt             time.Time
+	StartedAt            *time.Time
+	FinishedAt           *time.Time
+	Error                *string
+	Model                []byte
+	Coverage             []byte
+	ModelSha256          []byte
+	Fingerprint          *string
+	SiteKey              *string
+	SameAs               *int64
+	Phase                *RunPhase
+	Failure              *RunFailure
+	Progress             []byte
+	Ref                  string
+	Interpretation       []byte
+	InterpretationError  *string
+	AiCost               pgtype.Numeric
+	AiTokensIn           *int32
+	AiTokensOut          *int32
+	AiModels             *string
+	SealedRecord         []byte
+	SealedInterpretation []byte
+	AiSkipped            *string
 }
 
 type SeenToken struct {

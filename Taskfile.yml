@@ -97,16 +97,18 @@ tasks:
       - test -z "$(git status --porcelain -- internal/queries)"
 
   bucket:
-    desc: Create the bucket generated sites go into (SeaweedFS, S3-compatible).
+    desc: Create the buckets generated sites go into, public and private (SeaweedFS, S3-compatible).
     cmds:
       # 409: it exists already, which is as good.
       - 'code=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT "$S3_ENDPOINT/${S3_BUCKET:-sites}"); case $code in 200|409) ;; *) echo "creating the bucket: HTTP $code"; exit 1 ;; esac'
+      # And the private bucket: private projects' sites, sealed, served only through the API.
+      - 'code=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT "$S3_ENDPOINT/${PRIVATE_BUCKET:-private}"); case $code in 200|409) ;; *) echo "creating the private bucket: HTTP $code"; exit 1 ;; esac'
 
   api:
     desc: Run the API on :8080, in this terminal — breakpoints work.
     cmds:
       # The Dev Container sets both; a container made before accounts did not, so they are given here too.
-      - APP_URL="${APP_URL:-http://localhost:5173}" MAIL_SMTP="${MAIL_SMTP:-mailpit:1025}" go run ./cmd/api
+      - APP_URL="${APP_URL:-http://localhost:5173}" MAIL_SMTP="${MAIL_SMTP:-mailpit:1025}" MASTER_KEY="${MASTER_KEY:-eDkFya96LXtQqIFGsaamQ1BFSDlXIbD2PijeoNtNSnI=}" go run ./cmd/api
 
   health:
     desc: Ask the running API whether it is up and reaches its database.

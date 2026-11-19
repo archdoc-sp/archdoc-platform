@@ -8,7 +8,7 @@
 import type { Account, At, Capabilities, HostedRepository, Runs, SignedIn, Source } from '@archdoc/app'
 import { Refusal, staticName } from '@archdoc/app'
 
-const capabilities: Capabilities = { place: 'hosted', history: false, edit: false, runDetails: false, links: 'host', ask: false, update: false }
+const capabilities: Capabilities = { place: 'hosted', history: false, edit: false, runDetails: false, links: 'host', ask: false, update: false, private: false }
 
 const none = () => Promise.reject(new Error('no repository is open yet'))
 
@@ -179,5 +179,74 @@ function repository(repo: HostedRepository): Source {
       if (!remote || !place.commit) return undefined
       return `${remote}/blob/${place.commit}/${file.replace(/^\.\//, '')}${line ? `#L${line}` : ''}`
     },
+  }
+}
+
+/** A private project's version, as its versions endpoint lists it. */
+export interface ProjectVersion {
+  id: number
+  number: number
+  ref: string
+  branch: string
+  commit: string
+  created_at: string
+  started_at: string | null
+  explained: boolean
+  not_explained: string | null
+  ai_skipped: 'month' | 'paused' | null
+}
+
+/**
+ * A private project's documentation, one branch of it (platform-plan §8.7): read through the
+ * project's own endpoints, which open each file with its organisation's key after authorize — never
+ * from storage directly. Citations name files, never lines, and open the file at its commit on the
+ * repository's host, where the reader's own access decides.
+ */
+export function projectSource(org: string, project: string, provider: string, versions: ProjectVersion[]): Source {
+  const base = `/api/orgs/${encodeURIComponent(org)}/projects/${encodeURIComponent(project)}`
+  const latest = versions[0].id
+  const at = (path: string) => {
+    const [p, query = ''] = path.replace(/#.*$/, '').split('?')
+    const q = new URLSearchParams(query)
+    const v = Number(q.get('version')) || latest
+    q.delete('version')
+    const rest = q.toString()
+    return `${base}/runs/${v}/${staticName(p + (rest ? `?${rest}` : ''))}`
+  }
+  const read = async (url: string) => {
+    const res = await fetch(url)
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      throw new Error(body.error ?? res.statusText)
+    }
+    return res
+  }
+  return {
+    capabilities: { ...capabilities, private: true },
+    async get(path) {
+      const p = path.replace(/#.*$/, '')
+      if (p === '/api/versions')
+        return answer(versions.map((v) => ({ id: v.id, created_at: v.created_at, started_at: v.started_at, commit: v.commit, source: '' })))
+      if (p === '/api/summary' || p === '/api/session') {
+        const body = await json<Record<string, unknown>>(await read(`${base}/runs/${latest}/${staticName(p)}`))
+        return answer(p === '/api/summary' ? { ...body, latest_version: latest, versions: versions.length, root: `${org}/${project}` } : { ...body, version: latest })
+      }
+      if (p === '/api/interpretation' || p.startsWith('/api/interpretation?')) {
+        const v = Number(new URLSearchParams(p.split('?')[1] ?? '').get('version')) || latest
+        return read(`${base}/runs/${v}/interpretation`)
+      }
+      return read(at(p))
+    },
+    url: (path) => (path.startsWith('/api/') ? at(path) : path),
+    act: () => Promise.reject(new Error('the website shows documentation; it changes nothing')),
+    // The file, at the commit, on the repository's host: no line, which archdoc never had.
+    link(place, file) {
+      if (!place.remote || !place.commit) return undefined
+      const f = file.replace(/^\.\//, '')
+      if (provider === 'gitlab') return `${place.remote}/-/blob/${place.commit}/${f}`
+      if (provider === 'bitbucket') return `${place.remote}/src/${place.commit}/${f}`
+      return `${place.remote}/blob/${place.commit}/${f}`
+    },
+    account,
   }
 }

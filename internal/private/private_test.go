@@ -1,0 +1,449 @@
+package private
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
+
+	"github.com/cruzambrociogl/archdoc"
+
+	"github.com/cruzambrociogl/archdoc-platform/internal/accounts"
+	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
+	"github.com/cruzambrociogl/archdoc-platform/internal/build"
+	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
+	"github.com/cruzambrociogl/archdoc-platform/internal/mail"
+	"github.com/cruzambrociogl/archdoc-platform/internal/oidctest"
+	"github.com/cruzambrociogl/archdoc-platform/internal/publish"
+	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
+	"github.com/cruzambrociogl/archdoc-platform/internal/recordtest"
+	"github.com/cruzambrociogl/archdoc-platform/internal/seal"
+	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
+	"github.com/cruzambrociogl/archdoc-platform/internal/testdb"
+	"github.com/cruzambrociogl/archdoc-platform/internal/vault"
+)
+
+const (
+	app     = "https://app.archdoc.test"
+	aud     = "archdoc-test"
+	commitA = "0123456789abcdef0123456789abcdef01234567"
+	commitB = "89abcdef0123456789abcdef0123456789abcdef"
+	commitC = "fedcba9876543210fedcba9876543210fedcba98"
+)
+
+// memory is a bucket in memory.
+type memory struct {
+	mu    sync.Mutex
+	files map[string][]byte
+}
+
+func (m *memory) PutBytes(_ context.Context, key string, b []byte, _ string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.files[key] = append([]byte(nil), b...)
+	return nil
+}
+func (m *memory) GetBytes(_ context.Context, key string) ([]byte, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	b, ok := m.files[key]
+	if !ok {
+		return nil, sites.ErrNotFound
+	}
+	return b, nil
+}
+func (m *memory) Remove(_ context.Context, prefix string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for k := range m.files {
+		if strings.HasPrefix(k, prefix) {
+			delete(m.files, k)
+		}
+	}
+	return nil
+}
+
+// fakeClaude answers an explanation's two requests, and counts them.
+func fakeClaude(t *testing.T) *int {
+	t.Helper()
+	var mu sync.Mutex
+	n := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		n++
+		mu.Unlock()
+		answer := `{"concepts":[],"areas":[],"systems":[]}`
+		if strings.Contains(string(b), "You are writing") {
+			answer = `{"thesis":{"text":"A shop: an API in front of a database.","cites":["svc:api"]},"scenarios":[],"review":[{"text":"The API is the only way in.","kind":"observation","cites":["svc:api"]}],"notes":[]}`
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]any{"id": "msg", "type": "message", "role": "assistant", "model": archdoc.Haiku,
+			"stop_reason": "end_turn", "content": []map[string]any{{"type": "text", "text": answer}},
+			"usage": map[string]any{"input_tokens": 200000, "output_tokens": 50000}})
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("ANTHROPIC_BASE_URL", srv.URL)
+	t.Setenv("ANTHROPIC_API_KEY", "test-key")
+	t.Setenv("ANTHROPIC_WORKSPACE_ID", "")
+	t.Setenv("HTTPS_PROXY", "")
+	t.Setenv("HTTP_PROXY", "")
+	return &n
+}
+
+type world struct {
+	t        *testing.T
+	db       *pgxpool.Pool
+	q        *queries.Queries
+	api      *httptest.Server
+	gh       *oidctest.Issuer
+	bucket   *memory
+	builder  *build.Builder
+	now      time.Time
+	org      queries.Organisation
+	project  queries.Project
+	owner    string // session tokens
+	member   string
+	guest    string
+	outsider string
+}
+
+func newWorld(t *testing.T) *world {
+	t.Helper()
+	w := &world{t: t, db: testdb.New(t), bucket: &memory{files: map[string][]byte{}}, now: time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)}
+	w.q = queries.New(w.db)
+	w.gh = oidctest.Start(t)
+	clock := func() time.Time { return w.now }
+	log := slog.New(slog.NewTextHandler(testLog{t}, nil))
+	master, _ := seal.NewKey()
+	v := &vault.Vault{Master: master, Q: w.q}
+	out := &mail.Outbox{}
+	acc, err := accounts.New(w.db, accounts.Config{AppURL: app, Mail: out, Now: clock, Log: log})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pub, err := publish.New(w.db, publish.Config{Audience: aud, AppURL: app, Vault: v, Mail: out, Extra: []publish.Issuer{{URL: w.gh.URL, Provider: "github"}},
+		Now: func() time.Time { return time.Now() }, Log: log})
+	if err != nil {
+		t.Fatal(err)
+	}
+	al := &allowance.Allowance{Q: w.q, Limits: allowance.Default, Now: clock}
+	rd := &Reader{Accounts: acc, Q: w.q, Vault: v, Bucket: w.bucket, Allowance: al, URL: app, Audience: aud, ActionRef: "", Log: log, Now: clock}
+	w.builder = &build.Builder{DB: w.db, Q: w.q, Vault: v, Bucket: w.bucket, Allowance: al, Explain: &build.Explainer{Cap: 1}, Log: log, Now: clock,
+		ContentType: sites.ContentType}
+	mux := http.NewServeMux()
+	acc.Routes(mux)
+	pub.Routes(mux)
+	rd.Routes(mux)
+	w.api = httptest.NewServer(mux)
+	t.Cleanup(w.api.Close)
+
+	ctx := context.Background()
+	w.org, _ = w.q.CreateOrganisation(ctx, queries.CreateOrganisationParams{Name: "Acme Labs", Slug: "acme-labs", Now: w.now})
+	w.q.AddOrganisationAddress(ctx, queries.AddOrganisationAddressParams{Slug: "acme-labs", OrganisationID: w.org.ID})
+	w.project, _ = w.q.CreateProject(ctx, queries.CreateProjectParams{PublicID: "prj_shop", OrganisationID: w.org.ID, Name: "shop", Slug: "shop",
+		Provider: queries.RepoProviderGithub, RepoOwner: "acme-labs", RepoName: "shop", Now: w.now})
+	other, _ := w.q.CreateProject(ctx, queries.CreateProjectParams{PublicID: "prj_other", OrganisationID: w.org.ID, Name: "other", Slug: "other",
+		Provider: queries.RepoProviderGithub, RepoOwner: "acme-labs", RepoName: "other", Now: w.now})
+	w.owner = w.person("ana", func(u int64) {
+		w.q.AddMember(ctx, queries.AddMemberParams{OrganisationID: w.org.ID, UserID: u, Role: queries.OrgRoleOwner, Now: w.now})
+	})
+	w.member = w.person("chen", func(u int64) {
+		w.q.AddMember(ctx, queries.AddMemberParams{OrganisationID: w.org.ID, UserID: u, Role: queries.OrgRoleMember, Now: w.now})
+	})
+	w.guest = w.person("dana", func(u int64) { w.q.AddGuest(ctx, queries.AddGuestParams{ProjectID: other.ID, UserID: u, Now: w.now}) })
+	w.outsider = w.person("eve", func(int64) {})
+	return w
+}
+
+// person is someone with a session, belonging as join makes them.
+func (w *world) person(name string, join func(int64)) string {
+	ctx := context.Background()
+	u, err := w.q.CreateUser(ctx, queries.CreateUserParams{Name: name, Email: name + "@acme.dev", Now: w.now})
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	join(u.ID)
+	token := name + "-session-token"
+	h := sha256.Sum256([]byte(token))
+	if err := w.q.CreateSession(ctx, queries.CreateSessionParams{TokenHash: h[:], UserID: u.ID, Now: w.now, ExpiresAt: w.now.Add(30 * 24 * time.Hour)}); err != nil {
+		w.t.Fatal(err)
+	}
+	return token
+}
+
+func (w *world) get(session, path string) (int, []byte) {
+	w.t.Helper()
+	req, _ := http.NewRequest(http.MethodGet, w.api.URL+path, nil)
+	if session != "" {
+		req.AddCookie(&http.Cookie{Name: accounts.SessionCookie, Value: session})
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	defer res.Body.Close()
+	b, _ := io.ReadAll(res.Body)
+	return res.StatusCode, b
+}
+
+// publish sends a record of services at commit on branch, and builds what it queued.
+func (w *world) publish(commit, branch string, services ...string) publish.Answer {
+	w.t.Helper()
+	body := recordtest.Gzip(recordtest.Record(w.t, commit, services...))
+	req, _ := http.NewRequest(http.MethodPost, w.api.URL+"/publish?project=prj_shop", bytes.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+w.gh.Mint(oidctest.GitHub(aud, "acme-labs/shop", "701458223", branch, commit)))
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	defer res.Body.Close()
+	var a publish.Answer
+	json.NewDecoder(res.Body).Decode(&a)
+	if a.Outcome == "accepted" {
+		worker := &build.Worker{Builder: w.builder}
+		if err := worker.Work(context.Background(), &river.Job[jobs.Build]{JobRow: &rivertype.JobRow{Attempt: 1}, Args: jobs.Build{RunID: a.Run}}); err != nil {
+			w.t.Fatalf("building run %d: %v", a.Run, err)
+		}
+	}
+	return a
+}
+
+// The whole private path: a publish built into a version whose every file is sealed in the bucket —
+// none of it in the clear — and read back, opened, by those who may: the 404 of nothing there for
+// everyone else, on every endpoint. A publish that changes nothing makes no version.
+func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
+	sent := fakeClaude(t)
+	w := newWorld(t)
+	a := w.publish(commitA, "main", "api", "db")
+	if a.Outcome != "accepted" {
+		t.Fatalf("the publish: %+v", a)
+	}
+	if len(w.bucket.files) == 0 {
+		t.Fatal("nothing was stored")
+	}
+	for k, b := range w.bucket.files {
+		if !strings.HasPrefix(k, build.Prefix(w.project.ID, a.Run)+"site/") {
+			t.Errorf("a file outside the run's prefix: %s", k)
+		}
+		if bytes.Contains(b, []byte(`"api"`)) || bytes.Contains(b, []byte("<html")) || bytes.Contains(b, []byte("docker-compose")) {
+			t.Errorf("%s is in the clear", k)
+		}
+	}
+
+	base := "/orgs/acme-labs/projects/shop"
+	code, body := w.get(w.member, base+"/versions")
+	var vs struct {
+		Versions []struct {
+			ID        int64  `json:"id"`
+			Number    int    `json:"number"`
+			Branch    string `json:"branch"`
+			Commit    string `json:"commit"`
+			Explained bool   `json:"explained"`
+		} `json:"versions"`
+		Publishes []any `json:"publishes"`
+	}
+	json.Unmarshal(body, &vs)
+	if code != 200 || len(vs.Versions) != 1 || vs.Versions[0].Number != 1 || vs.Versions[0].Branch != "main" || vs.Versions[0].Commit != commitA || !vs.Versions[0].Explained {
+		t.Fatalf("versions, as a member reads them: %d %s", code, body)
+	}
+	if vs.Publishes != nil {
+		t.Error("a member sees the publishes; only Admins and Owners do")
+	}
+	if code, body := w.get(w.owner, base+"/versions"); code != 200 || !bytes.Contains(body, []byte(`"publishes":[{`)) {
+		t.Errorf("the owner's versions: %d %s", code, body)
+	}
+	v := vs.Versions[0].ID
+	code, summary := w.get(w.member, base+"/runs/"+itoa(v)+"/data/summary.json")
+	if code != 200 || !bytes.Contains(summary, []byte(`"shop"`)) {
+		t.Fatalf("a file of the site, opened: %d %.200s", code, summary)
+	}
+	if code, it := w.get(w.member, base+"/runs/"+itoa(v)+"/interpretation"); code != 200 || !bytes.Contains(it, []byte("A shop")) {
+		t.Errorf("the explanation, opened: %d %s", code, it)
+	}
+	if *sent != 2 {
+		t.Errorf("%d requests to the AI, want 2", *sent)
+	}
+
+	// Everyone else: what a project that does not exist answers, byte for byte.
+	_, none := w.get(w.owner, "/orgs/acme-labs/projects/nothing/versions")
+	for _, path := range []string{"/versions", "/runs/" + itoa(v) + "/data/summary.json", "/runs/" + itoa(v) + "/interpretation", "/setup"} {
+		for who, s := range map[string]string{"an outsider": w.outsider, "no one": "", "a guest of another project": w.guest} {
+			code, b := w.get(s, base+path)
+			if code != 404 || !bytes.Equal(b, none) {
+				t.Errorf("%s asked by %s: %d %s", path, who, code, b)
+			}
+		}
+	}
+	if code, _ := w.get(w.member, base+"/setup"); code != http.StatusForbidden {
+		t.Errorf("a member's setup: %d", code)
+	}
+	if code, _ := w.get(w.member, base+"/runs/"+itoa(v)+"/data/../../etc/passwd"); code != 404 {
+		t.Errorf("a path out of the site: %d", code)
+	}
+	// Another project's run id, through this project: not found.
+	if code, _ := w.get(w.member, "/orgs/acme-labs/projects/other/runs/"+itoa(v)+"/data/summary.json"); code != 404 {
+		t.Errorf("a run read through another project: %d", code)
+	}
+
+	// The same architecture at another commit: no version, and nothing new stored or paid.
+	files := len(w.bucket.files)
+	b := w.publish(commitB, "main", "api", "db")
+	if b.Outcome != "accepted" {
+		t.Fatalf("the second publish: %+v", b)
+	}
+	json.Unmarshal(mustGet(w, w.member, base+"/versions"), &vs)
+	if len(vs.Versions) != 1 || len(w.bucket.files) != files || *sent != 2 {
+		t.Errorf("an unchanged publish: %d versions, %d files (was %d), %d requests", len(vs.Versions), len(w.bucket.files), files, *sent)
+	}
+	// A run of no version reads as the version it found unchanged.
+	if code, _ := w.get(w.member, base+"/runs/"+itoa(b.Run)+"/data/summary.json"); code != 200 {
+		t.Errorf("the unchanged run's documentation: %d", code)
+	}
+	// A changed architecture is version 2.
+	w.publish(commitC, "main", "api", "db", "cache")
+	json.Unmarshal(mustGet(w, w.member, base+"/versions"), &vs)
+	if len(vs.Versions) != 2 || vs.Versions[0].Number != 2 {
+		t.Errorf("a changed architecture: %+v", vs.Versions)
+	}
+	var log []string
+	rows, _ := w.db.Query(context.Background(), `SELECT action FROM audit WHERE kind = 'versions' ORDER BY id`)
+	for rows.Next() {
+		var s string
+		rows.Scan(&s)
+		log = append(log, s)
+	}
+	if strings.Join(log, "|") != "published version 1 of shop|published version 2 of shop" {
+		t.Errorf("the audit log: %v", log)
+	}
+}
+
+// The AI allowance: a used-up month publishes and reads, unexplained, saying why; on the 1st the
+// newest version of each line is explained, the default branch first, and counted against the new
+// month. The platform's day pauses everyone. Amounts are for Admins and Owners.
+func TestTheAllowance(t *testing.T) {
+	sent := fakeClaude(t)
+	w := newWorld(t)
+	ctx := context.Background()
+	al := w.builder.Allowance
+	// The month nearly spent: $2.95 of $3.
+	al.Record(ctx, allowance.Spend{Org: w.org.ID, Project: w.project.ID, Kind: "question", Cost: 2.95})
+	w.publish(commitA, "main", "api", "db") // explained: the month isn't used up yet
+	if *sent != 2 {
+		t.Fatalf("%d requests, want 2", *sent)
+	}
+	month := allowance.MonthReport{}
+	json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/ai"), &month)
+	if !month.UsedUp || month.Spent < 3 || month.Explanations.Count != 1 || month.Questions.Cost != 2.95 || len(month.Projects) != 1 {
+		t.Errorf("the month, after the explanation: %+v", month)
+	}
+	if code, _ := w.get(w.member, "/orgs/acme-labs/ai"); code != http.StatusForbidden {
+		t.Errorf("a member sees the month's amounts: %d", code)
+	}
+
+	// Used up: published, read, not explained, and why.
+	w.publish(commitB, "main", "api", "db", "cache")
+	if *sent != 2 {
+		t.Errorf("explained past the month's limit: %d requests", *sent)
+	}
+	var vs struct {
+		Versions []struct {
+			ID           int64   `json:"id"`
+			Explained    bool    `json:"explained"`
+			NotExplained *string `json:"not_explained"`
+			Skipped      *string `json:"ai_skipped"`
+		} `json:"versions"`
+	}
+	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
+	latest := vs.Versions[0]
+	if latest.Explained || latest.Skipped == nil || *latest.Skipped != "month" || latest.NotExplained == nil ||
+		*latest.NotExplained != "not explained: Acme Labs’ AI for November is used up" {
+		t.Fatalf("a version past the month: %+v", latest)
+	}
+	if code, b := w.get(w.member, "/orgs/acme-labs/projects/shop/runs/"+itoa(latest.ID)+"/data/summary.json"); code != 200 || len(b) == 0 {
+		t.Errorf("an unexplained version still reads: %d", code)
+	}
+	// Still November: catching up explains nothing.
+	if n, _ := w.builder.CatchUp(ctx); n != 0 || *sent != 2 {
+		t.Errorf("caught up in the same month: %d, %d requests", n, *sent)
+	}
+	// The 1st, 00:00 UTC: caught up, the newest of the line, counted against December.
+	w.now = time.Date(2026, 12, 1, 0, 0, 1, 0, time.UTC)
+	if n, err := w.builder.CatchUp(ctx); n != 1 || err != nil || *sent != 4 {
+		t.Fatalf("catching up on the 1st: %d, %v, %d requests", n, err, *sent)
+	}
+	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
+	if !vs.Versions[0].Explained || vs.Versions[0].Skipped != nil {
+		t.Errorf("after catching up: %+v", vs.Versions[0])
+	}
+	json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/ai"), &month)
+	if month.UsedUp || month.Explanations.Count != 1 || !month.Starts.Equal(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Errorf("December: %+v", month)
+	}
+
+	// The platform's day: everyone paused, whatever their own month.
+	al.Record(ctx, allowance.Spend{Kind: "explanation", Cost: 10})
+	w.publish(commitC, "main", "api", "db", "cache", "search")
+	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
+	if vs.Versions[0].Skipped == nil || *vs.Versions[0].Skipped != "paused" {
+		t.Errorf("past the platform's day: %+v", vs.Versions[0])
+	}
+}
+
+// The questions' limits, each against a clock: too large first, then the person's 50 a day.
+func TestQuestionLimits(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	al := w.builder.Allowance
+	var person int64
+	w.db.QueryRow(ctx, `SELECT id FROM users WHERE name = 'chen'`).Scan(&person)
+	if a, _ := al.Question(ctx, w.org.ID, person, 0.031); a.Reason != allowance.TooLarge || !a.Back.IsZero() {
+		t.Errorf("a question over 3¢: %+v", a)
+	}
+	for range 50 {
+		al.Record(ctx, allowance.Spend{Org: w.org.ID, Person: person, Kind: "question", Cost: 0.001, FromMemory: false})
+	}
+	a, _ := al.Question(ctx, w.org.ID, person, 0.01)
+	if a.Reason != allowance.Person || !a.Back.Equal(time.Date(2026, 11, 21, 0, 0, 0, 0, time.UTC)) {
+		t.Errorf("the 51st question of the day: %+v", a)
+	}
+	if got := al.Words(allowance.Person, "Acme Labs", a.Back); got != "you’ve asked 50 questions today; more tomorrow" {
+		t.Errorf("its words: %q", got)
+	}
+	w.now = w.now.Add(12 * time.Hour)
+	if a, _ := al.Question(ctx, w.org.ID, person, 0.01); !a.OK() {
+		t.Errorf("the next day, at 00:00 UTC: %+v", a)
+	}
+}
+
+func mustGet(w *world, session, path string) []byte {
+	w.t.Helper()
+	code, b := w.get(session, path)
+	if code != 200 {
+		w.t.Fatalf("%s: %d %s", path, code, b)
+	}
+	return b
+}
+
+func itoa(n int64) string { return strconv.FormatInt(n, 10) }
+
+// testLog shows the services' log under the test, when it fails.
+type testLog struct{ t *testing.T }
+
+func (l testLog) Write(b []byte) (int, error) {
+	l.t.Log(strings.TrimSpace(string(b)))
+	return len(b), nil
+}

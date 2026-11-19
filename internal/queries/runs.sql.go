@@ -82,7 +82,7 @@ func (q *Queries) FailRun(ctx context.Context, arg FailRunParams) (int64, error)
 }
 
 const getRun = `-- name: GetRun :one
-SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure, progress, ref, interpretation, interpretation_error, ai_cost, ai_tokens_in, ai_tokens_out, ai_models FROM runs WHERE id = $1
+SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure, progress, ref, interpretation, interpretation_error, ai_cost, ai_tokens_in, ai_tokens_out, ai_models, sealed_record, sealed_interpretation, ai_skipped FROM runs WHERE id = $1
 `
 
 func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
@@ -114,6 +114,9 @@ func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
 		&i.AiTokensIn,
 		&i.AiTokensOut,
 		&i.AiModels,
+		&i.SealedRecord,
+		&i.SealedInterpretation,
+		&i.AiSkipped,
 	)
 	return i, err
 }

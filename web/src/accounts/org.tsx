@@ -3,8 +3,9 @@
 
 import type { FormEvent } from 'react'
 import { useCallback, useEffect, useState } from 'react'
-import type { AuditEntry, Invite, OrgPage, People as PeopleData, Project, Provider, Role } from './api'
-import { ago, count, day, get, post, providerMono, providerName, roleName, roleSays, when } from './api'
+import type { AuditEntry, Invite, Month, OrgPage, People as PeopleData, Project, Provider, Role } from './api'
+import { ago, count, day, dollars, get, monthOf, possessive, post, providerMono, providerName, roleName, roleSays, when } from './api'
+import { AIMonth, MonthBody } from './project'
 import { Actions, AppPage, AuthPage, Btn, Choice, Dialog, Field, H, Loading, NothingHere, Notice, P, Q, Row, Rows, Section, useSignedIn } from './ui'
 import { EmailLink, Providers, useWays } from './signin'
 import { me } from '../hosted'
@@ -39,7 +40,7 @@ function ProjectCard({ org, p }: { org: OrgPage; p: Project }) {
     <div className="acc-card">
       <div className="acc-card-head">
         <span className="acc-av">{providerMono[p.provider]}</span>
-        <a className="acc-card-title" href={`/o/${org.slug}/${p.slug}`}>
+        <a className="acc-card-title" href={`/o/${org.slug}/${p.slug}${p.versions > 0 || !manages(org.role) ? '' : '/setup'}`}>
           {p.name}
         </a>
         <span className="acc-tag">Private</span>
@@ -59,8 +60,13 @@ function ProjectCard({ org, p }: { org: OrgPage; p: Project }) {
       )}
       {stale && <div className="acc-card-line strong">! No update in 40 days. Its CI may have stopped running.</div>}
       <div className="acc-card-acts">
-        {manages(org.role) && (
+        {p.versions > 0 && (
           <a className="acc-link" href={`/o/${org.slug}/${p.slug}`}>
+            Read the documentation →
+          </a>
+        )}
+        {manages(org.role) && (
+          <a className="acc-link" href={`/o/${org.slug}/${p.slug}/${p.versions > 0 ? 'versions' : 'setup'}`}>
             Manage
           </a>
         )}
@@ -73,6 +79,10 @@ function ProjectCard({ org, p }: { org: OrgPage; p: Project }) {
 export function Projects({ slug }: { slug: string }) {
   useSignedIn()
   const [org] = useOrg(slug)
+  const [month, setMonth] = useState<Month>()
+  useEffect(() => {
+    if (org && manages(org.role)) get<Month>(`/orgs/${encodeURIComponent(org.slug)}/ai`).then((a) => a.ok && setMonth(a.body))
+  }, [org])
   if (org === undefined) return <AppPage><Loading /></AppPage>
   if (org === null) return <NothingHere />
   const live = org.projects.filter((p) => !p.read_only_until)
@@ -107,6 +117,14 @@ export function Projects({ slug }: { slug: string }) {
     <AppPage org={org} at="projects">
       <Q>What does {orgTitle(org)} document?</Q>
       <H>{head}</H>
+      {month && month.spent >= month.limit - 0.5 && (
+        <p className="acc-quiet-line">
+          {month.used_up
+            ? `${possessive(org.name)} AI for ${monthOf(month.starts)} is used up. It starts again on ${day(month.resets)}.`
+            : `${dollars(month.spent)} of this month’s ${dollars(month.limit)} of AI is spent.`}{' '}
+          <a href={`/o/${org.slug}/settings/ai`}>The month’s AI</a>
+        </p>
+      )}
       {create}
       <div className="acc-cards">
         {org.projects.map((p) => (
@@ -138,7 +156,7 @@ export function NewProject({ slug }: { slug: string }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const a = await post<{ slug: string }>(`/orgs/${org.slug}/projects`, { name, provider, repository: repo })
-    if (a.ok) location.assign(`/o/${org.slug}/${a.body.slug}`)
+    if (a.ok) location.assign(`/o/${org.slug}/${a.body.slug}/setup`)
     else setError(a.body.error)
   }
   return (
@@ -164,78 +182,6 @@ export function NewProject({ slug }: { slug: string }) {
           <Btn kind="link" href={`/o/${org.slug}`}>Cancel</Btn>
         </Actions>
       </form>
-    </AppPage>
-  )
-}
-
-/** One project: what it is, how it is bound, and — for Admins and Owners — its settings. */
-export function ProjectPage({ slug, project }: { slug: string; project: string }) {
-  useSignedIn()
-  const [p, setP] = useState<(Project & { organisation: OrgPage }) | null>()
-  const [rename, setRename] = useState('')
-  const [dialog, setDialog] = useState(false)
-  const [confirm, setConfirm] = useState('')
-  const [error, setError] = useState<string>()
-  const load = useCallback(
-    () => void get<Project & { organisation: OrgPage }>(`/orgs/${encodeURIComponent(slug)}/projects/${encodeURIComponent(project)}`).then((a) => setP(a.ok ? a.body : null)),
-    [slug, project],
-  )
-  useEffect(load, [load])
-  if (p === undefined) return <AppPage><Loading /></AppPage>
-  if (p === null) return <NothingHere />
-  const org = p.organisation
-  const del = !!p.read_only_until
-  return (
-    <AppPage org={org} at="projects" crumb={<><a href={`/o/${org.slug}`}>Projects</a> › {p.name}</>}>
-      {del && (
-        <Notice title={`${p.name} was deleted. It is read-only until ${day(p.read_only_until!)}, then it and every version are gone.`} />
-      )}
-      <Q>What is {p.name}?</Q>
-      <H>
-        {p.name} <span className="acc-tag">Private</span>
-      </H>
-      <Rows>
-        <Row av={providerMono[p.provider]} label={providerHost(p)} sub={p.repository_id ? `Bound to id ${p.repository_id} since ${day(p.bound_at!)}, by its first publish` : 'Not bound yet: its first publish binds it to the repository’s id.'} />
-        <Row label="Project id" sub={<span className="mono">{p.id}</span>} meta="Its workflow names it. An address, not a secret: it grants nothing." />
-        <Row label="Versions" sub={p.versions ? `${p.versions} published · the latest ${ago(p.updated_at!)}` : 'None yet. Nothing has been published to it.'} />
-      </Rows>
-      {manages(org.role) && !del && (
-        <>
-          <Section>Name</Section>
-          <form className="acc-form" onSubmit={async (e) => {
-            e.preventDefault()
-            const a = await post<{ slug: string }>(`/orgs/${org.slug}/projects/${p.slug}/rename`, { name: rename })
-            if (a.ok) location.replace(`/o/${org.slug}/${a.body.slug}`)
-            else setError(a.body.error)
-          }}>
-            <Field label="Project name" value={rename || p.name} onChange={setRename} hint="Its address changes with it." />
-            <Actions><Btn kind="secondary" type="submit">Rename</Btn></Actions>
-          </form>
-          <Section>Delete</Section>
-          <Row
-            label={`Delete ${p.name}`}
-            sub="Its documentation turns read-only for 30 days, then it and every version are deleted. New publishes are refused at once."
-            actions={<Btn kind="danger" onClick={() => setDialog(true)}>Delete…</Btn>}
-          />
-        </>
-      )}
-      {error && <p className="acc-error">{error}</p>}
-      {dialog && (
-        <Dialog title={`Delete ${p.name}?`} onClose={() => setDialog(false)} actions={
-          <>
-            <Btn kind="danger" busy={confirm !== p.name} onClick={async () => {
-              const a = await post(`/orgs/${org.slug}/projects/${p.slug}/delete`, { confirm })
-              setDialog(false)
-              if (a.ok) load()
-              else setError(a.body.error)
-            }}>Delete {p.name}</Btn>
-            <Btn kind="link" onClick={() => setDialog(false)}>Cancel</Btn>
-          </>
-        }>
-          <P>It turns read-only for 30 days, then it and every version are deleted. Type its name to confirm.</P>
-          <Field label="Project name" value={confirm} onChange={setConfirm} mono />
-        </Dialog>
-      )}
     </AppPage>
   )
 }
@@ -577,6 +523,8 @@ export function OrgSettings({ slug }: { slug: string }) {
           </form>
         </>
       )}
+      <Section>AI</Section>
+      <Row label="The month’s AI" sub="What explanations and questions on its private projects cost this month, against its allowance." actions={<Btn kind="link" href={`/o/${org.slug}/settings/ai`}>See the month</Btn>} />
       {org.role === 'owner' && !org.personal && (
         <>
           <Section>Owner</Section>
@@ -744,3 +692,20 @@ export function InvitePage() {
   )
 }
 
+
+/** The month's AI, under the organisation's Settings: Admins and Owners only. */
+export function OrgAI({ slug }: { slug: string }) {
+  const [org] = useOrg(slug)
+  if (org === undefined) return <AppPage><Loading /></AppPage>
+  if (org === null) return <NothingHere />
+  return (
+    <AIMonth
+      org={org.slug}
+      page={(m) => (
+        <AppPage org={org} at="settings" crumb={<><a href={`/o/${org.slug}/settings`}>Settings</a> › The month’s AI</>}>
+          {m ? <MonthBody m={m} orgName={org.name} /> : <><Q>What has {possessive(org.name)} AI cost this month?</Q><H>Admins and Owners see what the AI costs.</H></>}
+        </AppPage>
+      )}
+    />
+  )
+}

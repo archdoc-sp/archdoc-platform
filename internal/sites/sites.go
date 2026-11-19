@@ -4,6 +4,7 @@
 package sites
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -33,7 +34,14 @@ type Store struct {
 
 // Open is the store S3_ENDPOINT and S3_BUCKET name. With no S3_ACCESS_KEY the requests are
 // anonymous, as the development SeaweedFS takes them.
-func Open() (*Store, error) {
+func Open() (*Store, error) { return OpenBucket(config.Get("S3_BUCKET", "sites")) }
+
+// OpenPrivate is the private bucket, PRIVATE_BUCKET (platform-plan §8.7): private projects' sites,
+// each file sealed with its organisation's key, read only through the API after authorize.
+func OpenPrivate() (*Store, error) { return OpenBucket(config.Get("PRIVATE_BUCKET", "private")) }
+
+// OpenBucket is one bucket of the store S3_ENDPOINT names.
+func OpenBucket(bucket string) (*Store, error) {
 	endpoint, err := config.Must("S3_ENDPOINT")
 	if err != nil {
 		return nil, err
@@ -49,7 +57,7 @@ func Open() (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Store{c: c, bucket: config.Get("S3_BUCKET", "sites")}, nil
+	return &Store{c: c, bucket: bucket}, nil
 }
 
 // Upload puts every file under dir at prefix, each with the type its extension names. It returns
@@ -69,6 +77,25 @@ func (s *Store) Upload(ctx context.Context, dir, prefix string) (files int, size
 	})
 	return files, size, err
 }
+
+// PutBytes uploads b at key.
+func (s *Store) PutBytes(ctx context.Context, key string, b []byte, contentType string) error {
+	_, err := s.c.PutObject(ctx, s.bucket, key, bytes.NewReader(b), int64(len(b)), minio.PutObjectOptions{ContentType: contentType})
+	return err
+}
+
+// GetBytes reads the whole object at key. ErrNotFound when there is none.
+func (s *Store) GetBytes(ctx context.Context, key string) ([]byte, error) {
+	f, err := s.Get(ctx, key)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Body.Close()
+	return io.ReadAll(f.Body)
+}
+
+// ContentType is the type a file is served as, by its name.
+func ContentType(key string) string { return contentType(key) }
 
 // Put uploads one file at key.
 func (s *Store) Put(ctx context.Context, file, key string) (int64, error) {

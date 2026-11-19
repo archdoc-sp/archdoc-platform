@@ -356,7 +356,7 @@ func (q *Queries) CreateOrganisation(ctx context.Context, arg CreateOrganisation
 const createProject = `-- name: CreateProject :one
 INSERT INTO projects (public_id, organisation_id, name, slug, provider, repo_owner, repo_name, created_by, created_at)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-RETURNING id, public_id, organisation_id, name, slug, provider, repo_owner, repo_name, repo_id, bound_at, created_by, created_at, deleted_at, deleted_by
+RETURNING id, public_id, organisation_id, name, slug, provider, repo_owner, repo_name, repo_id, bound_at, created_by, created_at, deleted_at, deleted_by, other_branches
 `
 
 type CreateProjectParams struct {
@@ -399,6 +399,7 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 		&i.CreatedAt,
 		&i.DeletedAt,
 		&i.DeletedBy,
+		&i.OtherBranches,
 	)
 	return i, err
 }
@@ -848,7 +849,7 @@ func (q *Queries) OrganisationMembers(ctx context.Context, organisationID int64)
 }
 
 const organisationProjects = `-- name: OrganisationProjects :many
-SELECT p.id, p.public_id, p.organisation_id, p.name, p.slug, p.provider, p.repo_owner, p.repo_name, p.repo_id, p.bound_at, p.created_by, p.created_at, p.deleted_at, p.deleted_by, v.finished_at AS updated_at, v.commit_sha AS last_commit, COALESCE(v.ref, '')::text AS last_ref,
+SELECT p.id, p.public_id, p.organisation_id, p.name, p.slug, p.provider, p.repo_owner, p.repo_name, p.repo_id, p.bound_at, p.created_by, p.created_at, p.deleted_at, p.deleted_by, p.other_branches, v.finished_at AS updated_at, v.commit_sha AS last_commit, COALESCE(v.ref, '')::text AS last_ref,
     (SELECT count(*) FROM runs r JOIN repositories repo ON repo.id = r.repository_id
      WHERE repo.project_id = p.id AND r.status = 'done') AS versions
 FROM projects p
@@ -876,6 +877,7 @@ type OrganisationProjectsRow struct {
 	CreatedAt      time.Time
 	DeletedAt      *time.Time
 	DeletedBy      *int64
+	OtherBranches  []string
 	UpdatedAt      *time.Time
 	LastCommit     *string
 	LastRef        string
@@ -907,6 +909,7 @@ func (q *Queries) OrganisationProjects(ctx context.Context, organisationID int64
 			&i.CreatedAt,
 			&i.DeletedAt,
 			&i.DeletedBy,
+			&i.OtherBranches,
 			&i.UpdatedAt,
 			&i.LastCommit,
 			&i.LastRef,
@@ -1018,7 +1021,7 @@ func (q *Queries) PersonalOrganisations(ctx context.Context, userID int64) ([]in
 }
 
 const projectAt = `-- name: ProjectAt :one
-SELECT id, public_id, organisation_id, name, slug, provider, repo_owner, repo_name, repo_id, bound_at, created_by, created_at, deleted_at, deleted_by FROM projects WHERE organisation_id = $1 AND slug = $2
+SELECT id, public_id, organisation_id, name, slug, provider, repo_owner, repo_name, repo_id, bound_at, created_by, created_at, deleted_at, deleted_by, other_branches FROM projects WHERE organisation_id = $1 AND slug = $2
 `
 
 type ProjectAtParams struct {
@@ -1044,6 +1047,7 @@ func (q *Queries) ProjectAt(ctx context.Context, arg ProjectAtParams) (Project, 
 		&i.CreatedAt,
 		&i.DeletedAt,
 		&i.DeletedBy,
+		&i.OtherBranches,
 	)
 	return i, err
 }

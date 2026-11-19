@@ -621,3 +621,23 @@ organisation's data key is made with its first private version. The run endpoint
 now answer only for public repositories: a private project's versions are read only through it.
 → `internal/accounts`, `internal/seal`, `internal/mail`, migration 00010; `web/src/accounts/`; engine
 `web/app/src/shell/AccountButton.tsx`
+
+**2026-11-18 — Private repositories publish from CI: what the building decided**
+The endpoint checks §8.5's order, with one change: an expired or spent token is judged after the
+project, so a refusal from the right repository reaches its page; one that proves nothing stays in the
+CI log. The first publish's branch becomes the project's default branch; others publish when named.
+A repository publishes to one project at a time, refused plainly otherwise. The record's commit may be
+abbreviated; the token's, where it gives one, must begin with it, and the full commit is kept. A
+publish is never retried: a token is taken once. Bitbucket binds by UUID once its issuer's workspace
+matches the project's, its tokens known by their hash; a step names archdoc's audience, so §8.6's
+worry is gone. A private version is explained before it becomes readable, as a pasted one is.
+Pasted public repositories count toward the platform's $10 day. The GitLab template is included by
+its raw address until the CI/CD Catalog; the Bitbucket pipe's image is built, not published.
+→ `internal/publish`, `internal/build`, `internal/private`, `internal/allowance`, `internal/vault`;
+engine `action.yml`, `ci/`
+
+**2026-11-18 — A paid call made in a check, unasked**
+The browser check of publishing ran a worker meant to have no AI key; `docker compose run` gave it the
+key from the shell that started it, and it explained one version: $0.0018. Checks now blank the key
+explicitly and confirm the worker's log says it has none before publishing (memory: ask before paid
+runs).

@@ -1,6 +1,8 @@
 // The accounts API (internal/accounts), as the website's own pages call it: every change a POST of
 // JSON from this origin, the session in its cookie.
 
+import type { ProjectVersion } from '../hosted'
+
 export interface Answer<T = Record<string, unknown>> {
   ok: boolean
   status: number
@@ -124,3 +126,73 @@ export const roleSays = (org: string): Record<Role, string> => ({
   member: `Reads every project of ${org}.`,
   guest: `Reads one project, and nothing else of ${org}. For a client or a manager.`,
 })
+
+export interface Publish {
+  id: number
+  at: string
+  outcome: 'accepted' | 'same' | 'refused'
+  refusal: string | null
+  message: string
+  branch: string
+  commit: string
+  sent_by: string
+  run: number | null
+  run_status: 'queued' | 'running' | 'done' | 'unchanged' | 'failed' | null
+  run_error: string | null
+  same_as: number | null
+  finished_at: string | null
+  started_at: string | null
+}
+
+export interface Versions {
+  project: {
+    name: string
+    slug: string
+    id: string
+    provider: Provider
+    repository: string
+    repository_id: string | null
+    bound_at: string | null
+    deleted_at: string | null
+    other_branches: string[]
+  }
+  organisation: { slug: string; name: string; role: Role }
+  versions: ProjectVersion[]
+  default_branch: string
+  publishes?: Publish[]
+}
+
+export interface Setup {
+  project: string
+  provider: Provider
+  branch: string
+  bound: boolean
+  repository_id: string | null
+  bound_at: string | null
+  repository: string
+  url: string
+  audience: string
+  workflows: { provider: Provider; file: string; text: string }[]
+}
+
+export interface Month {
+  spent: number
+  limit: number
+  starts: string
+  resets: string
+  used_up: boolean
+  explanations: { cost: number; count: number; from_memory: number }
+  questions: { cost: number; count: number; from_memory: number }
+  projects: { name: string; provider: Provider; cost: number }[]
+  other_limits: { person_questions: number; question: number; platform_day: number }
+  paused_until?: string
+}
+
+export const dollars = (n: number) => `$${n.toFixed(2)}`
+export const hostOf: Record<string, string> = { github: 'github.com', gitlab: 'gitlab.com', bitbucket: 'bitbucket.org' }
+/** "Acme Labs’", "Northwind’s". */
+export const possessive = (name: string) => (name.endsWith('s') ? `${name}’` : `${name}’s`)
+/** A month by name, from a date in it: "November". */
+export const monthOf = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })
+/** A time of day in the reader's own zone: "18:00". */
+export const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })

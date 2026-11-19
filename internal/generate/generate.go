@@ -24,6 +24,7 @@ import (
 
 	"github.com/cruzambrociogl/archdoc"
 
+	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
 	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
@@ -57,6 +58,9 @@ type Worker struct {
 	Log    *slog.Logger
 	// Explain explains each run's architecture once it is read (explain.go); nil explains none.
 	Explain *Explainer
+	// Allowance stops explaining when the platform's day is used up, and counts what each cost; nil
+	// counts nothing.
+	Allowance *allowance.Allowance
 }
 
 // Work runs one job. A run that fails is recorded as failed and the job cancelled, not retried:

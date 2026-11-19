@@ -1093,3 +1093,11 @@ func (s *Service) deleteProject(w http.ResponseWriter, r *http.Request) {
 	})
 	s.finish(w, "delete project", err, map[string]any{"deleted": true, "read_only_until": now.Add(DeletedLasts)})
 }
+
+// Audit adds to the organisation's audit log, as the person of a's access: for endpoints outside
+// this package. A failure is logged; the change it records stands.
+func (s *Service) Audit(ctx context.Context, a Access, kind, action, detail string) {
+	if err := s.audit(ctx, s.q, a, kind, action, detail); err != nil {
+		s.cfg.Log.Error("audit", "error", err.Error())
+	}
+}

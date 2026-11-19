@@ -14,6 +14,7 @@ sql:
       - db/migrations/00008_run_failure_nothing.sql
       - db/migrations/00009_run_interpretation.sql
       - db/migrations/00010_accounts.sql
+      - db/migrations/00011_publish.sql
     queries: db/queries
     gen:
       go:

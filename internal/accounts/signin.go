@@ -25,50 +25,98 @@ import (
 type Provider struct {
 	ClientID     string
 	ClientSecret string
-	// GitHub's own, unless a test's.
+	// The provider's own, unless a test's.
 	AuthURL  string
 	TokenURL string
 	APIURL   string
+	way      queries.WayIn
+	scopes   []string
+	pkce     bool
+	inHeader bool
+	who      func(ctx context.Context, api, token string) (external, error)
 }
 
-// GitHub is GitHub's OAuth app, by its client id and secret.
+// GitHub is GitHub's OAuth app, by its client id and secret: who someone is, and their verified
+// addresses.
 func GitHub(id, secret string) *Provider {
-	return &Provider{ClientID: id, ClientSecret: secret,
+	return &Provider{ClientID: id, ClientSecret: secret, way: queries.WayInGithub, scopes: []string{"user:email"}, pkce: true, who: githubWho,
 		AuthURL: "https://github.com/login/oauth/authorize", TokenURL: "https://github.com/login/oauth/access_token", APIURL: "https://api.github.com"}
 }
 
+// GitLab is gitlab.com's OAuth application, asked through OpenID Connect: who someone is, their name
+// and their address, with whether GitLab confirmed it. Self-managed GitLab isn't supported.
+func GitLab(id, secret string) *Provider {
+	return &Provider{ClientID: id, ClientSecret: secret, way: queries.WayInGitlab, scopes: []string{"openid", "profile", "email"}, pkce: true, who: gitlabWho,
+		AuthURL: "https://gitlab.com/oauth/authorize", TokenURL: "https://gitlab.com/oauth/token", APIURL: "https://gitlab.com"}
+}
+
+// Bitbucket is a Bitbucket Cloud OAuth consumer. Its scopes are the consumer's own — account and
+// email, read — set where the consumer is made: Bitbucket refuses a request naming any. It takes the
+// client's secret in the header, and offers no PKCE.
+func Bitbucket(id, secret string) *Provider {
+	return &Provider{ClientID: id, ClientSecret: secret, way: queries.WayInBitbucket, inHeader: true, who: bitbucketWho,
+		AuthURL: "https://bitbucket.org/site/oauth2/authorize", TokenURL: "https://bitbucket.org/site/oauth2/access_token", APIURL: "https://api.bitbucket.org"}
+}
+
+// WithURLs is the provider at another place: a test's fake.
+func (p *Provider) WithURLs(auth, token, api string) *Provider {
+	c := *p
+	c.AuthURL, c.TokenURL, c.APIURL = auth, token, api
+	return &c
+}
+
+var wayName = map[string]string{"github": "GitHub", "gitlab": "GitLab", "bitbucket": "Bitbucket"}
+
+func (s *Service) provider(way string) *Provider {
+	switch way {
+	case "github":
+		return s.cfg.GitHub
+	case "gitlab":
+		return s.cfg.GitLab
+	case "bitbucket":
+		return s.cfg.Bitbucket
+	}
+	return nil
+}
+
 func (s *Service) oauth(p *Provider) *oauth2.Config {
+	style := oauth2.AuthStyleInParams
+	if p.inHeader {
+		style = oauth2.AuthStyleInHeader
+	}
 	return &oauth2.Config{
 		ClientID: p.ClientID, ClientSecret: p.ClientSecret,
-		Endpoint:    oauth2.Endpoint{AuthURL: p.AuthURL, TokenURL: p.TokenURL, AuthStyle: oauth2.AuthStyleInParams},
-		RedirectURL: s.cfg.AppURL + "/api/auth/github/callback",
-		// Who someone is, and their verified addresses: identity alone.
-		Scopes: []string{"user:email"},
+		Endpoint:    oauth2.Endpoint{AuthURL: p.AuthURL, TokenURL: p.TokenURL, AuthStyle: style},
+		RedirectURL: s.cfg.AppURL + "/api/auth/" + string(p.way) + "/callback",
+		Scopes:      p.scopes,
 	}
 }
 
 // GET /auth/ways → the ways in this archdoc offers.
 func (s *Service) ways(w http.ResponseWriter, r *http.Request) {
-	reply(w, http.StatusOK, map[string]bool{"github": s.cfg.GitHub != nil, "gitlab": false, "bitbucket": false, "email": true})
+	reply(w, http.StatusOK, map[string]bool{"github": s.cfg.GitHub != nil, "gitlab": s.cfg.GitLab != nil, "bitbucket": s.cfg.Bitbucket != nil, "email": true})
 }
 
 // signin is what a sign-in with a provider carries to its return, in a cookie of this origin: the
 // state the provider must send back, the PKCE verifier, where to go after, and whether it adds a way
 // in to the account signed in.
 type signin struct {
+	Way      string `json:"w"`
 	State    string `json:"s"`
 	Verifier string `json:"v"`
 	Next     string `json:"n,omitempty"`
 	Add      bool   `json:"a,omitempty"`
 }
 
-// GET /auth/github/start[?next=/path][&add=1] → GitHub's page, asking who you are.
-func (s *Service) githubStart(w http.ResponseWriter, r *http.Request) {
-	if s.cfg.GitHub == nil {
-		http.Redirect(w, r, "/signin?problem=unavailable&way=github", http.StatusSeeOther)
+// GET /auth/{way}/start[?next=/path][&add=1] → the provider's page, asking who you are.
+func (s *Service) providerStart(w http.ResponseWriter, r *http.Request) {
+	way := r.PathValue("way")
+	p := s.provider(way)
+	if p == nil {
+		http.Redirect(w, r, "/signin?problem=unavailable&way="+url.QueryEscape(way), http.StatusSeeOther)
 		return
 	}
-	st := signin{State: rand.Text(), Verifier: oauth2.GenerateVerifier(), Next: safeNext(r.URL.Query().Get("next")), Add: r.URL.Query().Get("add") == "1"}
+	st := signin{Way: way, State: rand.Text(), Verifier: oauth2.GenerateVerifier(), Next: safeNext(r.URL.Query().Get("next")), Add: r.URL.Query().Get("add") == "1"}
 	if st.Add {
 		if _, ok := s.Who(r); !ok {
 			http.Redirect(w, r, "/signin", http.StatusSeeOther)
@@ -78,14 +126,22 @@ func (s *Service) githubStart(w http.ResponseWriter, r *http.Request) {
 	b, _ := json.Marshal(st)
 	http.SetCookie(w, &http.Cookie{Name: stateCookie, Value: base64.RawURLEncoding.EncodeToString(b), Path: "/", MaxAge: int(stateLasts / time.Second),
 		HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode})
-	http.Redirect(w, r, s.oauth(s.cfg.GitHub).AuthCodeURL(st.State, oauth2.S256ChallengeOption(st.Verifier)), http.StatusSeeOther)
+	var opts []oauth2.AuthCodeOption
+	if p.pkce {
+		opts = append(opts, oauth2.S256ChallengeOption(st.Verifier))
+	}
+	http.Redirect(w, r, s.oauth(p).AuthCodeURL(st.State, opts...), http.StatusSeeOther)
 }
 
-// GET /auth/github/callback?code=…&state=… → signed in, and on to where the sign-in began; or the
+// GET /auth/{way}/callback?code=…&state=… → signed in, and on to where the sign-in began; or the
 // sign-in page, saying why not.
-func (s *Service) githubCallback(w http.ResponseWriter, r *http.Request) {
-	problem := func(what string) { http.Redirect(w, r, "/signin?problem="+what+"&way=github", http.StatusSeeOther) }
-	if s.cfg.GitHub == nil {
+func (s *Service) providerCallback(w http.ResponseWriter, r *http.Request) {
+	way := r.PathValue("way")
+	problem := func(what string) {
+		http.Redirect(w, r, "/signin?problem="+what+"&way="+url.QueryEscape(way), http.StatusSeeOther)
+	}
+	p := s.provider(way)
+	if p == nil {
 		problem("unavailable")
 		return
 	}
@@ -98,8 +154,9 @@ func (s *Service) githubCallback(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	q := r.URL.Query()
-	// A return this browser did not start — login CSRF, or a code from somewhere else — signs no one in.
-	if st.State == "" || q.Get("state") != st.State {
+	// A return this browser did not start — login CSRF, or a code from somewhere else, or one begun with
+	// another provider — signs no one in.
+	if st.State == "" || q.Get("state") != st.State || st.Way != way {
 		problem("failed")
 		return
 	}
@@ -109,34 +166,119 @@ func (s *Service) githubCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 	defer cancel()
-	token, err := s.oauth(s.cfg.GitHub).Exchange(ctx, q.Get("code"), oauth2.VerifierOption(st.Verifier))
+	var opts []oauth2.AuthCodeOption
+	if p.pkce {
+		opts = append(opts, oauth2.VerifierOption(st.Verifier))
+	}
+	token, err := s.oauth(p).Exchange(ctx, q.Get("code"), opts...)
 	if err != nil {
-		s.cfg.Log.Warn("github exchange", "error", err.Error())
+		s.cfg.Log.Warn("sign-in exchange", "way", way, "error", err.Error())
 		problem("failed")
 		return
 	}
-	who, err := githubWho(ctx, s.cfg.GitHub.APIURL, token.AccessToken)
+	who, err := p.who(ctx, p.APIURL, token.AccessToken)
 	if err != nil {
-		s.cfg.Log.Warn("github user", "error", err.Error())
+		s.cfg.Log.Warn("sign-in user", "way", way, "error", err.Error())
 		problem("failed")
 		return
 	}
 	var adding *Person
 	if st.Add {
-		p, ok := s.Who(r)
+		pp, ok := s.Who(r)
 		if !ok {
 			http.Redirect(w, r, "/signin", http.StatusSeeOther)
 			return
 		}
-		adding = &p
+		adding = &pp
 	}
-	to, err := s.arrive(r.Context(), w, queries.WayInGithub, who, adding, st.Next)
+	to, err := s.arrive(r.Context(), w, p.way, who, adding, st.Next)
 	if err != nil {
 		s.cfg.Log.Error("sign-in", "error", err.Error())
 		problem("failed")
 		return
 	}
 	http.Redirect(w, r, to, http.StatusSeeOther)
+}
+
+// getJSON asks a provider's API, with the person's token.
+func getJSON(ctx context.Context, url, token string, v any) error {
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Accept", "application/json")
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("%s answered %s", url, res.Status)
+	}
+	return json.NewDecoder(http.MaxBytesReader(nil, res.Body, 1<<20)).Decode(v)
+}
+
+// gitlabWho asks GitLab's OpenID userinfo who the token's person is.
+func gitlabWho(ctx context.Context, api, token string) (external, error) {
+	var u struct {
+		Sub           string `json:"sub"`
+		Name          string `json:"name"`
+		Nickname      string `json:"nickname"`
+		Email         string `json:"email"`
+		EmailVerified bool   `json:"email_verified"`
+		Picture       string `json:"picture"`
+	}
+	if err := getJSON(ctx, strings.TrimSuffix(api, "/")+"/oauth/userinfo", token, &u); err != nil {
+		return external{}, err
+	}
+	if u.Sub == "" {
+		return external{}, errors.New("GitLab gave no user id")
+	}
+	out := external{Subject: u.Sub, Login: u.Nickname, Name: u.Name, Email: u.Email, Verified: u.EmailVerified, Avatar: u.Picture}
+	if out.Name == "" {
+		out.Name = u.Nickname
+	}
+	return out, nil
+}
+
+// bitbucketWho asks Bitbucket's API who the token's person is — their UUID, which survives a renamed
+// account — and their primary address, if Bitbucket confirmed it.
+func bitbucketWho(ctx context.Context, api, token string) (external, error) {
+	base := strings.TrimSuffix(api, "/") + "/2.0"
+	var u struct {
+		UUID        string `json:"uuid"`
+		DisplayName string `json:"display_name"`
+		Nickname    string `json:"nickname"`
+		Links       struct {
+			Avatar struct {
+				Href string `json:"href"`
+			} `json:"avatar"`
+		} `json:"links"`
+	}
+	if err := getJSON(ctx, base+"/user", token, &u); err != nil {
+		return external{}, err
+	}
+	if u.UUID == "" {
+		return external{}, errors.New("Bitbucket gave no user id")
+	}
+	var emails struct {
+		Values []struct {
+			Email       string `json:"email"`
+			IsPrimary   bool   `json:"is_primary"`
+			IsConfirmed bool   `json:"is_confirmed"`
+		} `json:"values"`
+	}
+	if err := getJSON(ctx, base+"/user/emails", token, &emails); err != nil {
+		return external{}, err
+	}
+	out := external{Subject: u.UUID, Login: u.Nickname, Name: u.DisplayName, Avatar: u.Links.Avatar.Href}
+	if out.Name == "" {
+		out.Name = u.Nickname
+	}
+	for _, e := range emails.Values {
+		if e.IsPrimary {
+			out.Email, out.Verified = e.Email, e.IsConfirmed
+		}
+	}
+	return out, nil
 }
 
 // external is who a provider says someone is.

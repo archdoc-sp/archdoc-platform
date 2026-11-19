@@ -1,0 +1,402 @@
+// Package build makes a private project's version from what its CI published (platform-plan §8.2,
+// steps 6–7): the record opened with its organisation's key, the site built from it by the platform's
+// engine — no checkout, nothing of the code — and every file of it sealed into the private bucket. A
+// record whose architecture is the line's latest makes no version. Then the version is explained, as
+// the AI allowance allows (§8.6b); one it stopped is caught up when the AI is back.
+package build
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/riverqueue/river"
+
+	"github.com/cruzambrociogl/archdoc"
+
+	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
+	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
+	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
+	"github.com/cruzambrociogl/archdoc-platform/internal/seal"
+	"github.com/cruzambrociogl/archdoc-platform/internal/vault"
+)
+
+// Bucket is where sealed sites go: the private bucket.
+type Bucket interface {
+	PutBytes(ctx context.Context, key string, b []byte, contentType string) error
+	Remove(ctx context.Context, prefix string) error
+}
+
+// Explainer is the AI: nil when no key is set, and then nothing is explained.
+type Explainer struct {
+	Cap float64 // the most one explanation may spend, in US dollars
+}
+
+// Builder is what builds and explains private versions.
+type Builder struct {
+	DB        *pgxpool.Pool
+	Q         *queries.Queries
+	Vault     *vault.Vault
+	Bucket    Bucket
+	Allowance *allowance.Allowance
+	Explain   *Explainer
+	Log       *slog.Logger
+	Now       func() time.Time
+	// ContentType names what each file is served as.
+	ContentType func(name string) string
+}
+
+func (b *Builder) now() time.Time {
+	if b.Now != nil {
+		return b.Now()
+	}
+	return time.Now()
+}
+
+// Prefix is where a run's sealed files are kept.
+func Prefix(project, run int64) string { return fmt.Sprintf("private/%d/runs/%d/", project, run) }
+
+// Worker runs build jobs.
+type Worker struct {
+	river.WorkerDefaults[jobs.Build]
+	*Builder
+}
+
+// Timeout: building from a record reads no code; a few minutes is plenty.
+func (w *Worker) Timeout(*river.Job[jobs.Build]) time.Duration { return 10 * time.Minute }
+
+// Work builds one published version. A build that fails is recorded as failed — the Versions page
+// says why — and not retried: the next publish is the retry.
+func (w *Worker) Work(ctx context.Context, job *river.Job[jobs.Build]) error {
+	id := job.Args.RunID
+	log := w.Log.With("run", id)
+	j, err := w.Q.PrivateJob(ctx, id)
+	if err != nil {
+		return err
+	}
+	if j.Status != queries.RunStatusQueued {
+		if j.Status == queries.RunStatusRunning && job.Attempt > 1 {
+			w.fail(ctx, id, j.ProjectID, queries.RunFailureStopped, errors.New("the build stopped partway through; the next publish builds it again"))
+		}
+		return river.JobCancel(fmt.Errorf("run %d is %s, not queued", id, j.Status))
+	}
+	// Publishes to one line coalesce: a later one of the same branch, already here, wins.
+	if newer, err := w.Q.NewerRun(ctx, queries.NewerRunParams{RepositoryID: j.RepositoryID, Ref: j.Ref, ID: id}); err == nil && newer {
+		w.Q.StartRun(ctx, id)
+		w.fail(ctx, id, j.ProjectID, queries.RunFailureFailed, errors.New("a later publish of this branch arrived before this one was built, and is built instead"))
+		log.Info("superseded")
+		return nil
+	}
+	if _, err := w.Q.StartRun(ctx, id); err != nil {
+		return err
+	}
+	started := w.now()
+	version, changed, err := w.build(ctx, j, log)
+	if err != nil {
+		w.fail(context.WithoutCancel(ctx), id, j.ProjectID, queries.RunFailureFailed, err)
+		log.Info("build failed", "error", err.Error())
+		return river.JobCancel(err)
+	}
+	log.Info("built", "changed", changed, "version", version, "took", w.now().Sub(started).Round(time.Millisecond).String())
+	return nil
+}
+
+func (w *Worker) fail(ctx context.Context, id, project int64, kind queries.RunFailure, cause error) {
+	msg := cause.Error()
+	if _, err := w.DB.Exec(ctx, `UPDATE runs SET status = 'failed', finished_at = $2, error = $3, failure = $4 WHERE id = $1 AND status IN ('queued', 'running')`,
+		id, w.now(), msg, kind); err != nil {
+		w.Log.Error("could not record the failure", "run", id, "error", err.Error())
+	}
+	if err := w.Bucket.Remove(ctx, Prefix(project, id)); err != nil {
+		w.Log.Error("could not remove the build's files", "run", id, "error", err.Error())
+	}
+}
+
+// build is one version: the record opened, the site built and sealed, the version recorded — or, its
+// architecture unchanged, nothing new — and explained.
+func (w *Worker) build(ctx context.Context, j queries.PrivateJobRow, log *slog.Logger) (int64, bool, error) {
+	key, err := w.Vault.Opened(j.OrganisationID, j.DataKey)
+	if err != nil {
+		return 0, false, fmt.Errorf("the organisation’s key: %w", err)
+	}
+	rec, err := OpenRecord(key, j.ProjectID, j.SealedRecord)
+	if err != nil {
+		return 0, false, err
+	}
+	fingerprint, err := archdoc.Fingerprint(rec.Model)
+	if err != nil {
+		return 0, false, err
+	}
+	model, err := rec.Model.JSON()
+	if err != nil {
+		return 0, false, err
+	}
+	sum := sha256.Sum256(model)
+	now := w.now()
+
+	// The line's latest architecture again: no new version, and nothing built.
+	latest, err := w.Q.LatestVersion(ctx, queries.LatestVersionParams{RepositoryID: j.RepositoryID, Ref: j.Ref})
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return 0, false, err
+	}
+	if err == nil && latest.Fingerprint != nil && *latest.Fingerprint == fingerprint {
+		if _, err := w.Q.RecordPrivateUnchanged(ctx, queries.RecordPrivateUnchangedParams{ID: j.ID, Now: &now, ModelSha256: sum[:],
+			Fingerprint: &fingerprint, SameAs: latest.ID}); err != nil {
+			return 0, false, err
+		}
+		return latest.ID, false, nil
+	}
+
+	site, err := archdoc.BuildSiteFromRecord(ctx, rec)
+	if err != nil {
+		return 0, false, fmt.Errorf("building the site: %w", err)
+	}
+	prefix := Prefix(j.ProjectID, j.ID) + "site/"
+	for _, name := range sortedNames(site.Files) {
+		k := prefix + name
+		sealed, err := seal.Seal(key, site.Files[name], vault.FileAt(k))
+		if err != nil {
+			return 0, false, err
+		}
+		ct := "application/octet-stream"
+		if w.ContentType != nil {
+			ct = w.ContentType(name)
+		}
+		if err := w.Bucket.PutBytes(ctx, k, sealed, ct); err != nil {
+			return 0, false, fmt.Errorf("storing the site: %w", err)
+		}
+	}
+	// Explained before it is a version, as a pasted repository is: the version reads with its
+	// explanation from its first moment, or with why there is none.
+	w.Explain1(ctx, Target{Run: j.ID, Repository: j.RepositoryID, Project: j.ProjectID, Org: j.OrganisationID, OrgName: j.OrganisationName,
+		Key: key, Model: rec.Model, Fingerprint: fingerprint}, log)
+	n, err := w.Q.RecordPrivateVersion(ctx, queries.RecordPrivateVersionParams{ID: j.ID, Now: &now, ModelSha256: sum[:], Fingerprint: &fingerprint, SiteKey: &prefix})
+	if err != nil {
+		return 0, false, err
+	}
+	if n == 0 {
+		return 0, false, fmt.Errorf("run %d is not running", j.ID)
+	}
+	number, _ := w.Q.VersionNumber(ctx, queries.VersionNumberParams{RepositoryID: j.RepositoryID, ID: j.ID})
+	branch := strings.TrimPrefix(j.Ref, "heads/")
+	if j.Ref == "" && j.DefaultBranch != nil {
+		branch = *j.DefaultBranch
+	}
+	if err := w.Q.AddAudit(ctx, queries.AddAuditParams{OrganisationID: j.OrganisationID, ActorName: "CI", Kind: "versions",
+		Action: fmt.Sprintf("published version %d of %s", number, j.ProjectName), Detail: branch + " · " + short(deref(j.CommitSha)), Now: now}); err != nil {
+		log.Error("could not log the version", "error", err.Error())
+	}
+	return j.ID, true, nil
+}
+
+// OpenRecord opens a run's sealed record, and reads it as strictly as the publish did.
+func OpenRecord(key seal.Key, project int64, sealed []byte) (*archdoc.Record, error) {
+	b, err := vault.OpenZipped(key, sealed, vault.RecordOf(project))
+	if err != nil {
+		return nil, fmt.Errorf("the record does not open: %w", err)
+	}
+	return archdoc.ReadRecord(strings.NewReader(string(b)))
+}
+
+// Target is one version to explain.
+type Target struct {
+	Run, Repository, Project, Org int64
+	OrgName                       string
+	Key                           seal.Key
+	Model                         archdoc.Model
+	Fingerprint                   string
+}
+
+// Explain1 explains one version as the allowance allows, and records what came of it: the explanation
+// sealed; one of the same architecture reused, unpaid; or why there is none. It never fails the build.
+func (b *Builder) Explain1(ctx context.Context, t Target, log *slog.Logger) {
+	record := func(sealedIt []byte, why string, skipped string, e explained) {
+		var cost pgtype.Numeric
+		cost.Scan(strconv.FormatFloat(e.cost, 'f', 6, 64))
+		in, out := int32(min(e.in, 1<<31-1)), int32(min(e.out, 1<<31-1))
+		p := func(s string) *string {
+			if s == "" {
+				return nil
+			}
+			return &s
+		}
+		if err := b.Q.PrivateExplained(context.WithoutCancel(ctx), queries.PrivateExplainedParams{ID: t.Run, SealedInterpretation: sealedIt,
+			InterpretationError: p(why), AiCost: cost, AiTokensIn: &in, AiTokensOut: &out, AiModels: p(e.models), AiSkipped: p(skipped)}); err != nil {
+			log.Error("could not record the explanation", "error", err.Error())
+		}
+	}
+	if prev, err := b.Q.SealedExplainedAt(ctx, queries.SealedExplainedAtParams{RepositoryID: t.Repository, Fingerprint: &t.Fingerprint}); err == nil {
+		record(prev, "", "", explained{})
+		log.Info("explanation reused: this architecture was explained before")
+		return
+	}
+	if b.Explain == nil {
+		record(nil, "not explained: no AI is set up on this archdoc", "", explained{})
+		return
+	}
+	if b.Allowance != nil {
+		ans, err := b.Allowance.Explanation(ctx, t.Org)
+		if err != nil {
+			log.Error("could not read the allowance", "error", err.Error())
+			return
+		}
+		if !ans.OK() {
+			record(nil, b.Allowance.Words(ans.Reason, t.OrgName, ans.Back), string(ans.Reason), explained{})
+			log.Info("not explained: the allowance", "reason", string(ans.Reason))
+			return
+		}
+	}
+	it, err := archdoc.Interpret(ctx, t.Model, archdoc.InterpretOptions{Cap: b.Explain.Cap, Consent: func(r archdoc.Request) error {
+		log.Info("explaining", "models", r.Model, "estimate", fmt.Sprintf("$%.4f", r.Estimate))
+		return nil
+	}})
+	e := explained{}
+	if it != nil {
+		e.cost = it.Cost
+		var models []string
+		for _, c := range it.Calls {
+			e.in += c.InputTokens
+			e.out += c.OutputTokens
+			if !contains(models, c.Model) {
+				models = append(models, c.Model)
+			}
+		}
+		e.models = strings.Join(models, ", ")
+	}
+	if e.cost > 0 && b.Allowance != nil {
+		if err := b.Allowance.Record(context.WithoutCancel(ctx), allowance.Spend{Org: t.Org, Project: t.Project, Kind: "explanation", Run: t.Run, Cost: e.cost}); err != nil {
+			log.Error("could not count what it cost", "error", err.Error())
+		}
+	}
+	if err != nil {
+		why := "not explained: the model’s answer could not be used"
+		if errors.Is(err, archdoc.ErrOverCap) {
+			why = "not explained: it would cost more than one explanation may spend"
+		}
+		record(nil, why, "", e)
+		log.Info("not explained", "error", err.Error())
+		return
+	}
+	body, err := json.Marshal(it)
+	if err == nil {
+		var sealedIt []byte
+		if sealedIt, err = vault.SealZipped(t.Key, body, vault.InterpretationOf(t.Project)); err == nil {
+			record(sealedIt, "", "", e)
+			log.Info("explained", "features", len(it.Features), "cost", fmt.Sprintf("$%.4f", e.cost))
+			return
+		}
+	}
+	record(nil, "not explained: the explanation could not be kept", "", e)
+}
+
+type explained struct {
+	cost    float64
+	in, out int64
+	models  string
+}
+
+// CatchUpWorker explains, when the AI is back, the versions the allowance stopped.
+type CatchUpWorker struct {
+	river.WorkerDefaults[jobs.CatchUp]
+	*Builder
+}
+
+func (w *CatchUpWorker) Work(ctx context.Context, _ *river.Job[jobs.CatchUp]) error {
+	n, err := w.CatchUp(ctx)
+	if n > 0 {
+		w.Log.Info("caught up", "versions", n)
+	}
+	return err
+}
+
+// CatchUp explains each line's newest version the allowance stopped, the default branch first, while
+// the allowance allows; how many it explained.
+func (b *Builder) CatchUp(ctx context.Context) (int, error) {
+	if b.Explain == nil {
+		return 0, nil
+	}
+	waiting, err := b.Q.SkippedVersions(ctx)
+	if err != nil {
+		return 0, err
+	}
+	done := 0
+	stopped := map[int64]bool{}
+	for _, v := range waiting {
+		if stopped[v.OrganisationID] {
+			continue
+		}
+		if b.Allowance != nil {
+			ans, err := b.Allowance.Explanation(ctx, v.OrganisationID)
+			if err != nil {
+				return done, err
+			}
+			if !ans.OK() {
+				stopped[v.OrganisationID] = true
+				continue
+			}
+		}
+		j, err := b.Q.PrivateJob(ctx, v.ID)
+		if err != nil {
+			return done, err
+		}
+		key, err := b.Vault.Opened(j.OrganisationID, j.DataKey)
+		if err != nil {
+			return done, err
+		}
+		rec, err := OpenRecord(key, j.ProjectID, j.SealedRecord)
+		if err != nil {
+			b.Log.Error("catching up: the record does not open", "run", v.ID, "error", err.Error())
+			continue
+		}
+		fp, err := archdoc.Fingerprint(rec.Model)
+		if err != nil {
+			continue
+		}
+		b.Explain1(ctx, Target{Run: v.ID, Repository: v.RepositoryID, Project: v.ProjectID, Org: v.OrganisationID, OrgName: j.OrganisationName,
+			Key: key, Model: rec.Model, Fingerprint: fp}, b.Log.With("run", v.ID, "from", "catch-up"))
+		done++
+	}
+	return done, nil
+}
+
+func sortedNames(m map[string][]byte) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	slices.Sort(out)
+	return out
+}
+
+func contains(xs []string, x string) bool {
+	for _, y := range xs {
+		if y == x {
+			return true
+		}
+	}
+	return false
+}
+
+func short(s string) string {
+	if len(s) > 7 {
+		return s[:7]
+	}
+	return s
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}

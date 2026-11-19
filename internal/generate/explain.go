@@ -12,6 +12,7 @@ import (
 
 	"github.com/cruzambrociogl/archdoc"
 
+	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
 )
 
@@ -77,6 +78,17 @@ func (w *Worker) explain(ctx context.Context, j store.Job, dir string, log *slog
 		return
 	}
 
+	// The platform's day: a public repository's explanation counts toward it, and stops at it.
+	if w.Allowance != nil {
+		if ans, err := w.Allowance.Public(ctx); err != nil {
+			log.Error("could not read the allowance", "error", err.Error())
+		} else if !ans.OK() {
+			record(store.Explanation{Error: "not explained: archdoc’s AI is paused for the rest of the day"})
+			log.Info("not explained: the platform's day is used up")
+			return
+		}
+	}
+
 	w.phase(ctx, j.Run, store.Explaining, log)
 	it, err := archdoc.Interpret(ctx, m, archdoc.InterpretOptions{Cap: w.Explain.Cap,
 		Consent: func(r archdoc.Request) error {
@@ -95,6 +107,11 @@ func (w *Worker) explain(ctx context.Context, j store.Job, dir string, log *slog
 			}
 		}
 		e.Models = strings.Join(models, ", ")
+	}
+	if e.Cost > 0 && w.Allowance != nil {
+		if err := w.Allowance.Record(context.WithoutCancel(ctx), allowance.Spend{Kind: "explanation", Run: j.Run, Cost: e.Cost}); err != nil {
+			log.Error("could not count what it cost", "error", err.Error())
+		}
 	}
 	switch {
 	case err != nil:
