@@ -669,3 +669,17 @@ projects' files at once; the sweep removes any left behind. A stale project is t
 that goes stale; Admins and Owners choose both emails and can stop either per project; changes to an
 account are always emailed.
 → `internal/retention`, `internal/jobs`, `cmd/api`; `internal/accounts/emails.go`; `internal/private/export.go`
+
+**2026-11-19 — Signing out says so; Start shows a signed-in person's spaces**
+Testing by hand, the user: signing out only changed the avatar to Sign in — easy to miss — and signed
+in, the start page gave no way to the private side but the avatar's menu. Neither was in the accounts
+design. Now: the page after signing out says "You've signed out" in the app's toast, and signing out
+on an organisation's page or Account settings goes to Start, since those pages need the account.
+Start, signed in, lists each space under the link box with the projects it shows the person (all of
+its own to a member, none deleted, the one they read to a Guest — `/me` counts them) and their role,
+and "+ Create a private project": straight to the one space they may create in, or a choice where
+there are several (an Owner's or an Admin's; a personal space is always one). The shared app holds
+the shapes (`SignedIn.start`, `signOut` naming where to go); the platform fills them (`hosted.ts`).
+`web/test/accounts.browser.mjs` checks both, 33 checks. Found on the way: a restart of the API left
+the old one serving, as `go run` names its binary `…-d/api` here; `scripts/platform down` stops it now.
+→ engine `a5f1489`; `internal/accounts/me.go`, `db/queries/accounts.sql` (`ProjectCounts`), `web/src/hosted.ts`

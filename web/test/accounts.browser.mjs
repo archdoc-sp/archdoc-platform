@@ -2,7 +2,8 @@
 // from Mailpit signs a person in; the session cookie is __Host-, HttpOnly; an organisation, a project
 // and an invite are made on the screens; a second person — in a browser of their own — accepts the
 // invite with another address than the one invited, and reads the one project; the owner's audit log
-// says who accepted, and with which address; signing out ends it.
+// says who accepted, and with which address; Start lists each person's spaces; signing out ends it,
+// and says so — on Start, when the page needed the account.
 //
 // By hand, not in CI — it needs the stack, the web app and Chrome:
 //   task api   and   task web          (the Dev Container forwards :5173 and Mailpit's :8025)
@@ -105,6 +106,18 @@ const accepted = await owner.until(`[...document.querySelectorAll('.acc-row')].f
 pass('the audit log: who accepted, and with which address', !!accepted && accepted.includes(`invited as ${invitedAt}`) && accepted.includes(`signed in as ${guestEmail}`), accepted)
 await owner.shot('9-audit')
 
+// Start, signed in: the person's spaces under the box, and making a project where they may.
+await owner.open('/')
+const offer = await owner.until(`document.querySelector('.start-offer')?.textContent`)
+pass('Start lists the spaces, with their projects', !!offer && offer.includes('Your private projects') && offer.includes('Your personal space0 projects') &&
+  offer.includes(`${orgName}1 project · Owner`), offer)
+await owner.click('.start-offer .btn', 'Create a private project')
+const where = await owner.until(`document.querySelector('.start-offer-pop')?.textContent`)
+pass('creating asks where, when there are several', !!where && where.includes('Your personal space') && where.includes(orgName), where)
+await owner.shot('10-start')
+await owner.click('.start-offer-pop .more-item', orgName)
+pass('and opens that space’s new project', (await owner.until(`location.pathname === ${JSON.stringify(`${orgPath}/new`)}`)) === true, await owner.path())
+
 // The documentation's own bar knows who is signed in.
 await owner.open('/')
 pass('the shared app’s bar shows the person', (await owner.until(`document.querySelector('.avatar-initials')?.textContent`)) === 'O')
@@ -115,7 +128,25 @@ await owner.shot('10-menu')
 await owner.click('.account-out')
 await sleep(1500)
 pass('signed out', (await owner.until(`document.querySelector('.account-signin')?.textContent`)) === 'Sign in')
+pass('and told so', (await owner.until(`document.querySelector('.toast')?.textContent`)) === 'You’ve signed out.')
+await owner.shot('11-signed-out')
+pass('Start, signed out, lists nothing', (await owner.js(`!document.querySelector('.start-offer')`)) === true)
 pass('the session is over on the server', (await owner.js(`fetch('/api/me').then(r => r.json()).then(m => m.signed_in)`)) === false)
+
+// A Guest: a space they read, and one of their own to create in — straight there, nothing to choose.
+await guest.open('/')
+const guestOffer = await guest.until(`document.querySelector('.start-offer')?.textContent`)
+pass('a Guest’s Start: the project they read, as a Guest', !!guestOffer && guestOffer.includes(`${orgName}1 project · Guest`), guestOffer)
+pass('creating goes straight to their own space', (await guest.js(`document.querySelector('.start-offer a.btn')?.getAttribute('href')`))?.endsWith('/new') === true &&
+  (await guest.js(`!document.querySelector('.start-offer button.btn')`)) === true)
+
+// Signing out on a page that needs an account leaves it for Start, and says so there.
+await guest.open(orgPath)
+await guest.until(`!!document.querySelector('.avatar-btn')`)
+await guest.click('.avatar-btn')
+await guest.until(`!!document.querySelector('.account-out')`)
+await guest.click('.account-out')
+pass('signed out of an organisation’s page, on Start', (await guest.until(`location.pathname === '/' && document.querySelector('.toast')?.textContent === 'You’ve signed out.'`)) === true, await guest.path())
 
 owner.close()
 guest.close()

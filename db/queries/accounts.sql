@@ -130,6 +130,21 @@ SELECT count(*) FROM memberships WHERE organisation_id = @organisation_id AND ro
 -- Held while a role changes, so two Owners each handing over or leaving cannot leave none.
 SELECT id FROM organisations WHERE id = @id FOR UPDATE;
 
+-- name: ProjectCounts :many
+-- How many live projects each organisation someone belongs to shows them: all of its own to a
+-- member, the ones they were invited to as a Guest.
+SELECT m.organisation_id, count(p.id)::bigint AS projects
+FROM memberships m
+LEFT JOIN projects p ON p.organisation_id = m.organisation_id AND p.deleted_at IS NULL
+WHERE m.user_id = @user_id
+GROUP BY m.organisation_id
+UNION ALL
+SELECT p.organisation_id, count(*)::bigint AS projects
+FROM guests g JOIN projects p ON p.id = g.project_id AND p.deleted_at IS NULL
+WHERE g.user_id = @user_id
+  AND NOT EXISTS (SELECT 1 FROM memberships m WHERE m.organisation_id = p.organisation_id AND m.user_id = @user_id)
+GROUP BY p.organisation_id;
+
 -- name: UserOrganisations :many
 -- Where someone belongs: their memberships, the personal space first, then by name; and, as a Guest,
 -- the organisations of the projects they read.

@@ -363,3 +363,28 @@ func TestDeleteOrganisation(t *testing.T) {
 	}
 	a.ana.post("/orgs/"+a.ana.personal()+"/delete", map[string]string{"confirm": "Ana Ruiz"}).want(t, http.StatusConflict, "a personal space")
 }
+
+// Where someone belongs says how many projects each place shows them — for Start's list of spaces:
+// all of an organisation's to a member, a deleted one not at all, and to a Guest the one they read.
+func TestMeCountsProjects(t *testing.T) {
+	a := newAcme(t)
+	counts := func(b *browser) map[string]float64 {
+		out := map[string]float64{}
+		for _, o := range b.me().list("organisations") {
+			m := o.(map[string]any)
+			out[m["name"].(string)] = m["projects"].(float64)
+		}
+		return out
+	}
+	if got := counts(a.ana); got["Acme Labs"] != 2 || len(got) != 2 {
+		t.Errorf("Ana's: %v — Acme Labs' two, and her personal space's none", got)
+	}
+	a.ana.post("/orgs/acme-labs/projects/immich/delete", map[string]string{"confirm": "immich"}).want(t, http.StatusOK, "delete immich")
+	if got := counts(a.ana); got["Acme Labs"] != 1 {
+		t.Errorf("after a delete: %v", got)
+	}
+	eli := a.join(t, "eli@northwind.example", "eli@northwind.example", "guest", "billing-api")
+	if got := counts(eli); got["Acme Labs"] != 1 {
+		t.Errorf("a Guest's: %v — the one project they read", got)
+	}
+}

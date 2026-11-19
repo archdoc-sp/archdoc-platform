@@ -1056,6 +1056,47 @@ func (q *Queries) ProjectAt(ctx context.Context, arg ProjectAtParams) (Project, 
 	return i, err
 }
 
+const projectCounts = `-- name: ProjectCounts :many
+SELECT m.organisation_id, count(p.id)::bigint AS projects
+FROM memberships m
+LEFT JOIN projects p ON p.organisation_id = m.organisation_id AND p.deleted_at IS NULL
+WHERE m.user_id = $1
+GROUP BY m.organisation_id
+UNION ALL
+SELECT p.organisation_id, count(*)::bigint AS projects
+FROM guests g JOIN projects p ON p.id = g.project_id AND p.deleted_at IS NULL
+WHERE g.user_id = $1
+  AND NOT EXISTS (SELECT 1 FROM memberships m WHERE m.organisation_id = p.organisation_id AND m.user_id = $1)
+GROUP BY p.organisation_id
+`
+
+type ProjectCountsRow struct {
+	OrganisationID int64
+	Projects       int64
+}
+
+// How many live projects each organisation someone belongs to shows them: all of its own to a
+// member, the ones they were invited to as a Guest.
+func (q *Queries) ProjectCounts(ctx context.Context, userID int64) ([]ProjectCountsRow, error) {
+	rows, err := q.db.Query(ctx, projectCounts, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ProjectCountsRow
+	for rows.Next() {
+		var i ProjectCountsRow
+		if err := rows.Scan(&i.OrganisationID, &i.Projects); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const projectSlugTaken = `-- name: ProjectSlugTaken :one
 SELECT EXISTS (SELECT 1 FROM projects WHERE organisation_id = $1 AND slug = $2)
 `

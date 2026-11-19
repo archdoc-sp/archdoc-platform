@@ -23,7 +23,7 @@ export interface Me {
   signed_in: boolean
   user?: { id: number; name: string; email: string; avatar: string; initials: string }
   ways?: { id: number; provider: 'github' | 'gitlab' | 'bitbucket' | 'email'; login: string; email: string; since: string }[]
-  organisations?: { slug: string; name: string; personal: boolean; role: 'owner' | 'admin' | 'member' | 'guest' }[]
+  organisations?: { slug: string; name: string; personal: boolean; role: 'owner' | 'admin' | 'member' | 'guest'; projects?: number }[]
   sessions?: number
   sole_owner_of?: { slug: string; name: string }[]
 }
@@ -49,6 +49,7 @@ const account: Account = {
         ...(m.organisations ?? []).map((o) => ({ label: o.personal ? 'Your personal space' : o.name, href: `/o/${o.slug}`, note: o.personal ? undefined : roleName[o.role] })),
         { label: 'Account settings', href: '/account' },
       ],
+      start: startOffer(m.organisations ?? []),
     }
     return out
   },
@@ -56,7 +57,29 @@ const account: Account = {
   async signOut() {
     await fetch('/api/auth/signout', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
     meOnce = undefined
+    // An organisation's pages and Account settings need an account: signed out, Start takes their place.
+    return /^\/(o|account)(\/|$)/.test(location.pathname) ? '/' : undefined
   },
+}
+
+// Start, signed in: the person's spaces, each with its projects, and making one where they may — an
+// Owner or an Admin; a personal space is always theirs to.
+function startOffer(orgs: NonNullable<Me['organisations']>): SignedIn['start'] {
+  if (orgs.length === 0) return undefined
+  const count = (n = 0) => (n === 1 ? '1 project' : `${n} projects`)
+  const label = (o: (typeof orgs)[number]) => (o.personal ? 'Your personal space' : o.name)
+  return {
+    heading: 'Your private projects',
+    items: orgs.map((o) => ({
+      label: label(o),
+      href: `/o/${o.slug}`,
+      note: o.personal ? count(o.projects) : `${count(o.projects)} · ${roleName[o.role]}`,
+    })),
+    create: {
+      label: '+ Create a private project',
+      choices: orgs.filter((o) => o.role === 'owner' || o.role === 'admin').map((o) => ({ label: label(o), href: `/o/${o.slug}/new` })),
+    },
+  }
 }
 
 async function json<T>(res: Response): Promise<T> {

@@ -43,9 +43,18 @@ func (s *Service) me(w http.ResponseWriter, r *http.Request) {
 	for _, i := range ids {
 		ways = append(ways, map[string]any{"id": i.ID, "provider": i.Provider, "login": i.Login, "email": i.Email, "since": i.CreatedAt})
 	}
+	counts, err := s.q.ProjectCounts(ctx, p.ID)
+	if err != nil {
+		s.fail(w, "me", err)
+		return
+	}
+	projects := map[int64]int64{}
+	for _, c := range counts {
+		projects[c.OrganisationID] = c.Projects
+	}
 	belongs := make([]map[string]any, 0, len(orgs))
 	for _, o := range orgs {
-		belongs = append(belongs, map[string]any{"slug": o.Slug, "name": o.Name, "personal": o.Personal, "role": o.Role})
+		belongs = append(belongs, map[string]any{"slug": o.Slug, "name": o.Name, "personal": o.Personal, "role": o.Role, "projects": projects[o.ID]})
 	}
 	soleOf := make([]map[string]string, 0, len(sole))
 	for _, o := range sole {

@@ -109,7 +109,7 @@ down() {
   fi
   if running "$ws"; then
     # The brackets keep each pattern from matching this command's own shell.
-    inside 'pkill -f "[v]ite --host 0.0.0.0"; pkill -f "[t]ask api"; pkill -f "[g]o run ./cmd/api"; pkill -f "/exe/[a]pi( |$)"; true' >/dev/null 2>&1 || true
+    inside 'pkill -f "[v]ite --host 0.0.0.0"; pkill -f "[t]ask api"; pkill -f "[g]o run ./cmd/api"; pkill -f "/exe/[a]pi( |$)"; pkill -f "[-]d/api( |$)"; true' >/dev/null 2>&1 || true
   fi
   compose stop $services >/dev/null 2>&1 || compose stop $services
   echo "Stopped. The data stays: scripts/platform up starts it again."
