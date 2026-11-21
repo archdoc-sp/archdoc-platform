@@ -139,6 +139,21 @@ Chrome. **The worker explains each new version, and pays**, when it has `ANTHROP
 check, start it with the key blanked (`-e ANTHROPIC_API_KEY=`). The AI allowance is set by `AI_*` in
 `.env.example`.
 
+**A publish from a real CI** — not tried yet; the user's call (decisions, 19 Nov: "we are not
+publishing yet"). The setup page's workflow is right for the project it was written for, and four
+things decide whether a run on GitHub gets through:
+- **The project is one repository's.** The token proves which repository sent the record; a project
+  set to another is refused. Each repository has its own project, and its own workflow.
+- **The branch.** A project takes its repository's default branch, and others only when its Settings
+  name them; the workflow's `on: push: branches:` must name the same. Here, work is pushed to
+  `develop` and `main` waits for the release.
+- **The address.** GitHub's runners cannot reach `localhost`: the platform needs a public address — a
+  tunnel to this machine — set as `PUBLISH_URL` and `PUBLISH_AUDIENCE` before the setup page is
+  opened, so the workflow it writes names it.
+- **What it shows and costs.** A workflow committed to a public repository shows itself and its runs
+  to anyone; each new version is explained on the worker's key, about half a cent for a repository
+  this size.
+
 **What is kept, and how long.** The API runs a daily sweep (`internal/retention`), on start too: expired
 sessions, sign-in links and invites, the audit log past 12 months, a deleted project after its
 read-only month with its files, and the 40-day notice of a project that stopped updating — its
