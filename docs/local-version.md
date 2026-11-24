@@ -578,7 +578,10 @@ no *Where AI runs* on the platform: archdoc chooses the model, and says which.
    undescribed. **Switched 24 Nov** at the user's word (engine `e5f66fb`): both default to Haiku,
    Sonnet a choice; the label prompt now asks for every actor.
 3. **The design round** for the platform's faces, *Explain now*, the behind strips and the allowance —
-   the prompt `docs/design-platform-enhance-prompt.md`.
+   the prompt `docs/design-platform-enhance-prompt.md`. **Drawn 24 Nov** in `design/Enhance with AI.dc.html`; what
+   it settled and guessed in `design/App Findings.md`, "Enhance with AI on the platform". Open for the
+   user: ochre only for whoever can act, so a Member's failed version reads *Not enhanced*; a Member's
+   strip for a refused publish, without its cause; Enhance again at about 5¢; and *4 left* over *4 new*.
 4. **The platform's worker**: all three, the memories, the allowance — then its endpoints and the
    hosted Source.
 5. **The app's platform faces**, from the design.
