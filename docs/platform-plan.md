@@ -932,6 +932,10 @@ repositories through CI"); B8 and B9 (`PROGRESS.md`, "running it for real").
 > (GitHub, GitLab, Bitbucket; the model only, proven by OIDC; archdoc's own roles and invites).
 > Offering 4, hosted private by cloning, stays only in case CI fails for a major reason and is almost
 > certainly dropped. Self-hosting is out.
+>
+> **23 Nov (planned):** the local version's commands, how it runs and what moves into its app —
+> including *Share with your team*, the way from local to the platform — are `docs/local-version.md`.
+> Its commands (step 1 of its §13) are built the same day.
 
 The user's list, 1 Nov:
 
