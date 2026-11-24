@@ -416,6 +416,11 @@ wrote, the mark **Written by AI**.
    with the prompt `docs/design-enhance-with-ai-prompt.md`. The rest of the app is not redrawn.
    **Drawn 24 Nov** (two rounds: this one and the banners'); settled with the user the same day (§14.9).
 2. **The engine**: settings, the check, Ollama's context window, enhancing again, stopping.
+   **Built 24 Nov** (engine `84dba71`, `409df55`, `da24b17`, `753a51f`): Ollama through its own API with
+   the window each request needs; where AI runs remembered in `settings.json`, the environment over it,
+   and `GET /api/ai` with what this machine has; `Again` and `/api/update/stop`; `.archdoc/enhanced.json`
+   and `GET /api/ai/enhanced` for the button. Found on the way: a remembered answer took the model set
+   now — each now keeps its own, and when.
 3. **The app**: the button from the design; the status pill beside the branch; the notes adjusted; the
    banners; the rename.
 4. **The texts.**
