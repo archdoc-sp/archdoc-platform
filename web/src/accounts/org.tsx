@@ -140,9 +140,11 @@ export function Projects({ slug }: { slug: string }) {
 export function NewProject({ slug }: { slug: string }) {
   useSignedIn()
   const [org] = useOrg(slug)
-  const [name, setName] = useState('')
-  const [provider, setProvider] = useState<Provider>('github')
-  const [repo, setRepo] = useState('')
+  // Filled in when the local archdoc's Share with your team sent the person here (ShareProject).
+  const given = new URLSearchParams(location.search)
+  const [name, setName] = useState(given.get('name') ?? '')
+  const [provider, setProvider] = useState<Provider>(providers.includes(given.get('provider') as Provider) ? (given.get('provider') as Provider) : 'github')
+  const [repo, setRepo] = useState(given.get('repository') ?? '')
   const [error, setError] = useState<string>()
   if (org === undefined) return <AppPage><Loading /></AppPage>
   if (org === null) return <NothingHere />
@@ -558,6 +560,45 @@ export function OrgSettings({ slug }: { slug: string }) {
 }
 
 /** Create an organisation. */
+const providers: Provider[] = ['github', 'gitlab', 'bitbucket']
+
+/**
+ * Share with your team, from the local archdoc (docs/local-version.md §6.1): it sends the person here
+ * with the repository it read — provider, owner/name, a name — and they choose where the project goes.
+ * With one place they may create projects in, straight to Create a project, filled in.
+ */
+export function ShareProject() {
+  const m = useSignedIn()
+  const given = new URLSearchParams(location.search)
+  const repo = given.get('repository') ?? ''
+  const where = (m?.organisations ?? []).filter((o) => manages(o.role))
+  useEffect(() => {
+    if (where.length === 1) location.replace(`/o/${where[0].slug}/new${location.search}`)
+  }, [where.length, where[0]?.slug])
+  if (!m || where.length === 1) return <AppPage><Loading /></AppPage>
+  return (
+    <AppPage>
+      <Q>Where will your team read it?</Q>
+      <H>Share <span className="mono">{repo || 'this repository'}</span> with your team</H>
+      <P>A project documents one repository. Its CI runs archdoc on every push and publishes the documentation here; your code stays where it is.</P>
+      {where.length ? (
+        <div className="acc-cards">
+          {where.map((o) => (
+            <div key={o.slug} className="acc-card">
+              <a className="acc-card-title" href={`/o/${o.slug}/new${location.search}`}>
+                {o.personal ? 'Your personal space' : o.name}
+              </a>
+              <div className="acc-card-sub">{o.personal ? 'Yours alone' : roleName[o.role]}</div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <P>You don’t create projects in any organisation yet. <a href="/o/new">Create an organisation</a>, or ask an Admin of yours to.</P>
+      )}
+    </AppPage>
+  )
+}
+
 export function NewOrg() {
   useSignedIn()
   const [name, setName] = useState('')

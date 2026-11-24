@@ -3,7 +3,7 @@
 // its own, which the shared app leaves to the website (its reserved first segments).
 
 import { AccountSettings, LinkPage, SignIn } from './signin'
-import { Audit, InvitePage, NewOrg, NewProject, OrgAI, OrgSettings, People, Projects } from './org'
+import { Audit, InvitePage, NewOrg, NewProject, OrgAI, OrgSettings, People, Projects, ShareProject } from './org'
 import { ProjectDocs, ProjectSettings, ProjectSetup, ProjectVersions } from './project'
 import { NothingHere } from './ui'
 import { EmailSettings } from './emails'
@@ -28,10 +28,12 @@ export function Accounts() {
     case 'invite':
       return <InvitePage />
   }
-  // /o/{org}[/people|/audit|/settings[/ai]|/new|/{project}[/versions|/setup|/settings|/tree/{branch}]]
+  // /o/{org}[/people|/audit|/settings[/ai]|/new|/{project}[/versions|/setup|/settings|/tree/{branch}]];
+  // /o/new/project — the local archdoc's Share with your team.
   const [, org, page, sub, ...rest] = parts
   if (!org) return <NothingHere />
   if (org === 'new' && !page) return <NewOrg />
+  if (org === 'new' && page === 'project' && !sub) return <ShareProject />
   switch (page) {
     case undefined:
       return <Projects slug={org} />

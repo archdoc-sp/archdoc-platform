@@ -1,8 +1,8 @@
 # The local version — its commands, how it runs, and what moves into the app
 
-> Planned 21–23 Nov 2026 with the user, while preparing the demo. Built so far: steps 1 and 2 of §13
-> (the commands, tried by the user on 23 Nov; the app's stopped band, Explain the whole system and
-> Remove from the list). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> Planned 21–23 Nov 2026 with the user, while preparing the demo. Built so far: steps 1–3 of §13 (the
+> commands, tried by the user on 23 Nov; the app's stopped band, Explain the whole system and Remove
+> from the list; Projects, Add a project and Share with your team). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -156,7 +156,7 @@ Before the redraw, one name for each thing, in both places:
 
 | Thing | Local today | Platform today | Proposed |
 |---|---|---|---|
-| The list of projects | Library | Projects | **Projects** — Nav F's Home is a project's first page, so "Home" stays free of it |
+| The list of projects | Library | Projects | **Projects** — settled 23 Nov. Nav F's Home is a project's first page, so "Home" stays free of it |
 | Adding one | (a terminal command) | + Create a project | **+ Add a project** locally (it exists already); **+ Create a project** on the platform |
 | The AI's explanation | Enrich with AI (a click, your key) | Explaining (automatic) | To settle with the redraw |
 
@@ -260,6 +260,8 @@ platform's setup screen run them; they do not change.
    reads itself every few seconds, so it shows the band too and a project documented in a terminal
    appears. `scan --considered` needed nothing new: the coverage page lists every file looked at.
 3. The projects list redrawn with the shared names (§6.2), Add a project with the picker, Share with
-   your team.
+   your team. **Built 23 Nov** (engine decisions, 23 Nov): the user chose **Projects**. Share links
+   to the platform's new `/o/new/project`, which picks the organisation and opens Create a project
+   filled in; its address is `ARCHDOC_URL`, the Dev Container's until the first release.
 4. MCP registered once; the texts of §11.
 5. Parked until a release: install, `update`, `uninstall`; on hold: `connect claude`.

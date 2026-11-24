@@ -710,3 +710,12 @@ user: "yes go"), each generic, from the facts any repository gives:
 Checked on Immich (free, its explanation stored): the upload reads User · immich-server · database ·
 redis, its writes and queued jobs, the answer, and three steps in the background — as the design.
 → engine `ebfc385`
+
+**2026-11-23 — Share with your team lands on `/o/new/project`**
+The local archdoc's projects list links each repository to the platform (`docs/local-version.md`
+§6.1): `/o/new/project?provider=…&repository=owner/name&name=…`. Signed in, the person chooses where
+the project goes among the organisations they create projects in — with one, straight to Create a
+project — and the form is filled in from the link; nothing is created until they submit it. `new` is
+already a reserved organisation address. The engine finds the platform at `ARCHDOC_URL`, the Dev
+Container's (`http://localhost:5173`) until the first release.
+→ `web/src/accounts/org.tsx` (`ShareProject`, `NewProject`), `Accounts.tsx`; engine `docs/decisions.md`, 23 Nov
