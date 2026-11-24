@@ -30,7 +30,7 @@ it**, pulled from the canvas the project moved to on 7 Nov,
 | `support.js` | Claude Design's runtime, which the pages load; it fetches React from a CDN |
 | `fonts/` | The three families. **Not from the project:** the same faces from the `@fontsource` packages the app bundles, named as `fonts.css` expects |
 
-Every file but `fonts/` is byte for byte the canvas's (checked by SHA-256 on 17 Nov; the accounts round's files on 18 Nov, canvas version `1795043932-c375`; Enhance with AI on 24 Nov, canvas version `1795541701-04da`). Not copied: the
+Every file but `fonts/` is byte for byte the canvas's (checked by SHA-256 on 17 Nov; the accounts round's files on 18 Nov, canvas version `1795043932-c375`; Enhance with AI and Banners on 24 Nov, canvas version `1795542463-4f27`). Not copied: the
 canvas's own bookkeeping (`compat.json`, `github.md`).
 
 **To look at it:** serve this folder and open `Nav F - Sections.dc.html` (or `App.dc.html`) — for
