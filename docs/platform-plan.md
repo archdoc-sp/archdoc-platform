@@ -935,8 +935,8 @@ repositories through CI"); B8 and B9 (`PROGRESS.md`, "running it for real").
 >
 > **23 Nov (planned):** the local version's commands, how it runs and what moves into its app —
 > including *Share with your team*, the way from local to the platform — are `docs/local-version.md`.
-> Its commands, the app's part of them, and Projects with Add a project and Share with your team
-> (steps 1–3 of its §13) are built the same day.
+> Its steps 1–4 — the commands, the app's part of them, Projects with Add a project and Share with
+> your team, MCP registered once and the texts — are built the same day; step 5 stays parked.
 
 The user's list, 1 Nov:
 

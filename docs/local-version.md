@@ -1,8 +1,9 @@
 # The local version — its commands, how it runs, and what moves into the app
 
-> Planned 21–23 Nov 2026 with the user, while preparing the demo. Built so far: steps 1–3 of §13 (the
-> commands, tried by the user on 23 Nov; the app's stopped band, Explain the whole system and Remove
-> from the list; Projects, Add a project and Share with your team). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> Planned 21–23 Nov 2026 with the user, while preparing the demo. Steps 1–4 of §13 are built (23 Nov):
+> the commands, tried by the user; the app's stopped band, Explain the whole system and Remove from
+> the list; Projects, Add a project and Share with your team; MCP registered once, and the texts.
+> Step 5 stays parked. The user's fixes come after, in one round. It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -263,5 +264,7 @@ platform's setup screen run them; they do not change.
    your team. **Built 23 Nov** (engine decisions, 23 Nov): the user chose **Projects**. Share links
    to the platform's new `/o/new/project`, which picks the organisation and opens Create a project
    filled in; its address is `ARCHDOC_URL`, the Dev Container's until the first release.
-4. MCP registered once; the texts of §11.
+4. MCP registered once; the texts of §11. **Built 23 Nov** (engine decisions, 23 Nov): the README,
+   the skill, `how-to-use.md`, the CHANGELOG and the Action's comment; the design documents keep the
+   commands they were written with.
 5. Parked until a release: install, `update`, `uninstall`; on hold: `connect claude`.
