@@ -1,0 +1,126 @@
+{
+  "descriptions": {
+    "actor:user": "A person who uses the pet clinic application and its operational dashboards.",
+    "ext:github.com": "Hosts the Git repository from which the configuration server loads its configuration.",
+    "ext:openai-api": "External AI model provider that generates responses for the GenAI service.",
+    "svc:admin-server": "Provides an administrative dashboard for monitoring the health and status of the registered services.",
+    "svc:api-gateway": "Single entry point that routes client requests to the backend services.",
+    "svc:config-server": "Serves centralized configuration to all services, sourced from a Git repository.",
+    "svc:customers-service": "Manages customer (owner) and pet data.",
+    "svc:discovery-server": "Service registry that lets services find each other dynamically.",
+    "svc:genai-service": "Provides an AI chat assistant that answers questions about the clinic using a language model.",
+    "svc:grafana-server": "Visualizes metrics in dashboards for monitoring the system.",
+    "svc:prometheus-server": "Collects and stores metrics from the services.",
+    "svc:tracing-server": "Collects and displays distributed traces of requests across services.",
+    "svc:vets-service": "Manages veterinarian data and their specialties.",
+    "svc:visits-service": "Manages records of pet visits to the clinic."
+  },
+  "enhancement": {
+    "at": "2026-11-24T21:41:31Z",
+    "where": "online",
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "cost": 0.076656,
+    "cost_known": true,
+    "descriptions": 15,
+    "parts": 12
+  },
+  "labels": {
+    "actor:user \u003e svc:admin-server": "views service health in",
+    "actor:user \u003e svc:api-gateway": "uses the application through",
+    "actor:user \u003e svc:config-server": "inspects configuration on",
+    "actor:user \u003e svc:customers-service": "accesses customer data in",
+    "actor:user \u003e svc:discovery-server": "views registered services in",
+    "actor:user \u003e svc:genai-service": "chats with",
+    "actor:user \u003e svc:grafana-server": "views dashboards in",
+    "actor:user \u003e svc:prometheus-server": "queries metrics in",
+    "actor:user \u003e svc:tracing-server": "explores traces in",
+    "actor:user \u003e svc:vets-service": "accesses vet data in",
+    "actor:user \u003e svc:visits-service": "accesses visit data in",
+    "svc:admin-server \u003e svc:config-server": "loads its configuration from",
+    "svc:admin-server \u003e svc:discovery-server": "discovers services to monitor via",
+    "svc:api-gateway \u003e svc:config-server": "loads its configuration from",
+    "svc:api-gateway \u003e svc:customers-service": "routes customer requests to",
+    "svc:api-gateway \u003e svc:discovery-server": "looks up service locations in",
+    "svc:api-gateway \u003e svc:visits-service": "routes visit requests to",
+    "svc:config-server \u003e ext:github.com": "fetches configuration from",
+    "svc:customers-service \u003e svc:config-server": "loads its configuration from",
+    "svc:customers-service \u003e svc:discovery-server": "registers itself with",
+    "svc:discovery-server \u003e svc:config-server": "loads its configuration from",
+    "svc:genai-service \u003e ext:openai-api": "generates answers using",
+    "svc:genai-service \u003e svc:config-server": "loads its configuration from",
+    "svc:genai-service \u003e svc:discovery-server": "registers itself with",
+    "svc:genai-service \u003e svc:vets-service": "retrieves vet information from",
+    "svc:vets-service \u003e svc:config-server": "loads its configuration from",
+    "svc:vets-service \u003e svc:discovery-server": "registers itself with",
+    "svc:visits-service \u003e svc:config-server": "loads its configuration from",
+    "svc:visits-service \u003e svc:discovery-server": "registers itself with"
+  },
+  "parts": {
+    "cmp:api-gateway/application": [
+      "The application component in the api-gateway container holds two service client classes, CustomersServiceClient and VisitsServiceClient, in a small package of about 98 lines.",
+      "It depends on the dto component, importing it twice, which suggests the clients work with the shared data transfer types.",
+      "The boundary component uses it through two imports, so boundary sits on top of these clients and relies on them."
+    ],
+    "cmp:api-gateway/boundary": [
+      "The boundary component is the web layer of the api-gateway container, made up of ApiGatewayController and FallbackController.",
+      "ApiGatewayController exposes GET /api/gateway/owners/{ownerId} through getOwnerDetails, serving owner details to clients.",
+      "FallbackController answers both GET and POST requests on /fallback through a single fallback method.",
+      "It depends on the application component and on the dto component, each through two imports."
+    ],
+    "cmp:api-gateway/dto": [
+      "The dto component in the api-gateway container holds the data transfer objects for the gateway: OwnerDetails, PetDetails, PetType, VisitDetails and Visits.",
+      "These classes describe owners, their pets and visits, giving the gateway a shared set of data shapes across five files.",
+      "The component is consumed by the \"application\" and \"boundary\" components, each through two imports."
+    ],
+    "cmp:customers-service/model": [
+      "This component is the domain model of the customers-service, defining the Owner, Pet and PetType entities.",
+      "These entities map to three tables: owners (name, address, city, telephone), pets (name, birth date, type and owner references) and types (id and name).",
+      "It also contains OwnerRepository and PetRepository, which provide the data access for owners and pets.",
+      "The web component depends on it, importing from it ten times."
+    ],
+    "cmp:customers-service/web": [
+      "The web component is the HTTP layer of the customers service, exposing owner and pet resources through OwnerResource and PetResource.",
+      "OwnerResource handles listing owners, fetching one by id, creating an owner via POST, and updating an owner via PUT on /owners.",
+      "PetResource handles fetching a pet, listing pet types, creating a pet under an owner, and updating a pet.",
+      "It depends on the model component, with 10 imports, and includes mapper classes, including an owner entity mapper, in a mapper subpackage."
+    ],
+    "cmp:genai-service/.": [
+      "This top-level genai component is the core of the genai-service container, with a GenAIServiceApplication entry point and five other classes across 6 files.",
+      "PetclinicChatClient exposes the chat endpoint, handling POST /chatclient through its exchange method.",
+      "Supporting classes cover bean configuration, a data provider, Petclinic tools and a vector store controller.",
+      "It depends on the dto component, which it imports from heavily with 9 imports."
+    ],
+    "cmp:genai-service/dto": [
+      "The dto component of the genai-service holds seven small data-transfer classes, including OwnerDetails, PetDetails, PetRequest and VisitDetails, that model pet clinic data.",
+      "It also defines PetType, Specialty and Vet, so vet and pet-type information is represented alongside the owner, pet and visit types.",
+      "The top-level genai component depends on it, importing from it nine times, so these types act as the shared data shapes for the service's main code."
+    ],
+    "cmp:vets-service/model": [
+      "The model component holds the domain layer of the vets-service, made up of the Specialty and Vet classes and the VetRepository.",
+      "It declares the persisted data shape: a \"vets\" table with id, first_name and last_name, and a \"specialties\" table with id and name.",
+      "The web component depends on it, importing from it in two places, so the model supplies the data that the web layer works with."
+    ],
+    "cmp:vets-service/system": [
+      "The system component in the vets-service container is a small package of two files that holds the service's configuration code, namely CacheConfig and VetsProperties.",
+      "It is used by the top-level vets component, which imports it, so it serves as supporting setup for the main vets code rather than as a standalone feature."
+    ],
+    "cmp:vets-service/web": [
+      "The web component is the HTTP layer of the vets-service container, consisting of a single class, VetResource, in about 49 lines.",
+      "It handles GET /vets through VetResource.showResourcesVetList, which serves the list of vets.",
+      "It depends on the model component, which it imports in two places."
+    ],
+    "cmp:visits-service/model": [
+      "The model component is the persistence layer of the visits-service, declaring the \"visits\" table with columns id, visit_date, description and pet_id.",
+      "It consists of a Visit class and a VisitRepository, which together define the visit data and how it is accessed.",
+      "The web component depends on it, importing from it twice, so request handling builds on this model."
+    ],
+    "cmp:visits-service/web": [
+      "The web component of the visits service exposes the visit REST endpoints through a single class, VisitResource, which handles reading and creating visits for pets.",
+      "Reads are served by VisitResource.read, which answers GET requests on /owners/*/pets/{petId}/visits and on /pets/visits.",
+      "New visits are created through VisitResource.create, which handles POST requests on /owners/*/pets/{petId}/visits.",
+      "It depends on the model component, which it imports from in two places."
+    ]
+  }
+}

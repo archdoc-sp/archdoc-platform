@@ -4,7 +4,8 @@
 > the commands, tried by the user; the app's stopped band, Explain the whole system and Remove from
 > the list; Projects, Add a project and Share with your team; MCP registered once, and the texts.
 > Step 5 stays parked. The user's fixes come after, in one round; the first, decided 24 Nov, is
-> **Enhance with AI** — one button for everything AI does (§14, step 6). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> **Enhance with AI** — one button for everything AI does (§14, step 6), built 24 Nov; the next is **one
+> behaviour in both places** (§15, step 7). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -272,7 +273,10 @@ platform's setup screen run them; they do not change.
    commands they were written with.
 5. Parked until a release: install, `update`, `uninstall`; on hold: `connect claude`.
 6. **Enhance with AI** (§14) — the first of the user's fixes: one design round on the button, then the
-   engine, the app and the texts (§14.8).
+   engine, the app and the texts (§14.8). **Built 24 Nov.**
+7. **One behaviour in both places** (§15) — the local behind strip, then the measurement of Haiku for
+   labels and what each part does (paid, asked first), a design round for the platform's faces, the
+   platform writing all three, and its Enhance with AI. Decided 24 Nov.
 
 ## 14. Enhance with AI — one button for everything AI does
 
@@ -294,9 +298,8 @@ design never drew any of it: the AI was added in the build, inside that popover.
   part with no description — the note says so and names the button ("Enhance with AI, at the top,
   writes it"). The notes' own link, *Explain it with AI…*, goes.
 - **The commit chip answers one question again**, *Is this up to date?*: Update and *Every version*.
-- **Its sign** is the design round's to settle. The user asked for ✨; the app's mark for what AI wrote
-  is ◇ (*Written by AI*), on every sentence it wrote. One sign for both, or the sparkle on the button
-  alone.
+- **Its sign** (settled 24 Nov, §14.9): a line-drawn sparkle ✦ on the button, in the button's colour —
+  not the colour emoji ✨. Everything AI wrote keeps ◇, *Written by AI*.
 
 ### 14.2 The first time
 
@@ -377,7 +380,11 @@ Where AI runs
 
 - **One current enhancement per version.** Enhancing again replaces it. Every piece says which model
   wrote it — the ◇ mark's hint: "Written by AI · gpt-oss:20b, on this machine".
-- **Nothing is lost**: the earlier answers stay in the run log, exactly as they came back.
+- **Nothing is lost**: the earlier answers stay in the run log, exactly as they came back. The sentence
+  says "stay in the run log": a local model's answers never left the machine.
+- **Only what's missing, first.** When parts were added since, the main action is *Write about the 4
+  new parts* — a part with a remembered answer isn't asked again, so it costs a fraction of a cent;
+  *Enhance again* comes second (settled 24 Nov, §14.9).
 - **The engine asks again when told to.** Today the whole system is not offered again for the same
   architecture, and a part with a remembered answer is not asked again. *Enhance again* asks anew and
   replaces what was remembered — offered when the chosen model differs from the one that wrote it, and
@@ -396,9 +403,11 @@ wrote, the mark **Written by AI**.
 - **The app**: the button and its five states; the first-time accent and Home's notice; the notes lose
   their link and name the button; the commit chip keeps Update and *Every version*; the platform's
   state-only button.
-- **The engine**: the settings file, read under the environment; the check for a key and for local
-  servers and their models; Ollama's own API with the context window; enhancing again; the model on
-  each piece's mark.
+- **The engine**: the settings file, read under the environment, and saying when the environment
+  decides; the check for a key and for local servers and their models; Ollama's own API with the
+  context window; enhancing again, and writing only what's missing; stopping a run, keeping what was
+  written; the model, where and when on each piece's mark; what the last enhancement wrote, by whom,
+  when and for what, for the button to show.
 - **"Enrich" becomes "Enhance"** in every text: the app, the engine's messages, the README, the
   CHANGELOG, `how-to-use.md`.
 - **Tests**: the button's states in the browser tests; in the engine, the settings, the check against
@@ -409,10 +418,168 @@ wrote, the mark **Written by AI**.
 1. **One design round, on this button alone** — its five states, where AI runs, its sign, the
    first-time accent and Home's notice — in the Claude Design project, from the copy in `design/`,
    with the prompt `docs/design-enhance-with-ai-prompt.md`. The rest of the app is not redrawn.
-   **Drawn, 24 Nov:** `design/Enhance with AI.dc.html`; what it settled and guessed in
-   `design/App Findings.md`, "Enhance with AI". Recommended there: the diamond for both, no sparkle.
-   Open for the user: writing only the parts added since, and whether *What left this machine* is the
-   right name for a log that holds local answers.
-2. **The engine**: settings, the check, Ollama's context window, enhancing again.
-3. **The app**: the button from the design; the commit chip and the notes adjusted; the rename.
-4. **The texts.**
+   **Drawn 24 Nov** (two rounds: this one and the banners'); settled with the user the same day (§14.9).
+2. **The engine**: settings, the check, Ollama's context window, enhancing again, stopping.
+   **Built 24 Nov** (engine `84dba71`, `409df55`, `da24b17`, `753a51f`): Ollama through its own API with
+   the window each request needs; where AI runs remembered in `settings.json`, the environment over it,
+   and `GET /api/ai` with what this machine has; `Again` and `/api/update/stop`; `.archdoc/enhanced.json`
+   and `GET /api/ai/enhanced` for the button. Found on the way: a remembered answer took the model set
+   now — each now keeps its own, and when.
+3. **The app**: the button from the design; the status pill beside the branch; the notes adjusted; the
+   banners; the rename. **Built 24 Nov** (engine `2573237`): checked end to end on the user's machine
+   with `gpt-oss:20b` on petclinic — enhanced in 8 minutes, free; Stop part-way; *Write about the part
+   left*. Not as drawn: on a phone the button keeps its place in the bar, its sign alone, and opens a
+   sheet; the platform's *being written* face waits for the hosted pipeline to say so.
+4. **The texts.** **Done 24 Nov** with step 3: the README (a model chosen in the app), `how-it-works.md`,
+   the skill, the CHANGELOG, the engine's messages, and `docs/how-to-use.md` here.
+
+### 14.9 What the design settled (24 Nov)
+
+Drawn in `design/Enhance with AI.dc.html`, with the banners' round (`design/Banners.dc.html`); both
+written down in `design/App Findings.md`. The user, the same day: the line-drawn sparkle, and yes to
+everything else.
+
+- **The button** is the last thing in the bar, after Copy link and Share, behind a thin rule. Not
+  enhanced, it is the bar's one filled button, in ink — not magenta. Its faces: *✦ Enhance with AI*;
+  *◇ Enhanced · Haiku*; *Enhancing… 12 of 40*, with a thin bar along its foot; *Enhanced · Haiku* with
+  *4 new*; *Enhancing failed*, with an ink border and a triangle.
+- **The sign**: ✦, line-drawn in the button's colour, on the button and its popover's title only.
+  Everything AI wrote keeps ◇.
+- **The status pill sits beside the branch**, where Nav F had "read 2 h ago": it is about the version.
+  Its popover: "This is main at 9c3e7d1, read today at 14:02. Your working copy has changed since: 3
+  files", Update, *Every version*. On the platform, no Update: "published by CI on 24 Nov at 14:02".
+- **On the phone**, the drawer holds the button at its top, then the branch and the pill; a dot beside
+  the repository's name until the first enhancement; what the button opens is a sheet from the bottom.
+  The notes say "in the menu" there, not "at the top".
+- **Running** lists the three jobs in order — descriptions, what each part does, the whole system —
+  with the time so far and the estimate, and **Stop**, which keeps what was written.
+- **Where AI runs** shows each local model with its size ("recommended · 13 GB", "9 GB · for less
+  memory"), commands with a Copy button (none for the key line, whose value is a placeholder), and
+  *Look again*. **When `ARCHDOC_MODEL_URL` or `ARCHDOC_MODEL` is set**, it says so — "Set in the terminal
+  by ARCHDOC_MODEL" — and the choice can't change it.
+- **The run log keeps its name**, *What left this machine*; a local run in it says it stayed on this
+  machine.
+- **Two fixes the design missed:** after a run that failed part-way, Home says what was written and
+  what wasn't, not "from the code alone"; a part's own note appears only when the version is enhanced
+  and that part isn't (added since) — otherwise the strip under the bar says it once.
+- **Banners, three kinds**: a *notice* in the page (pale panel, ink rule, one at a time, something to
+  do before something to learn); a *status strip* under the bar (a darker neutral ground, `--st`); a
+  *warning strip* (ochre). No magenta on any but its link. Ochre now marks warnings as well as
+  *Couldn't be resolved*. The marks notice lists only the marks on the page. Locally, a first visit
+  shows "These docs come from the code alone" first, and the marks after the first enhancement.
+- **Not drawn, left as they are:** a private project out of its AI allowance or paused (the accounts
+  round); the run log's page; two models side by side.
+
+## 15. One behaviour in both places — a version, "behind", and Enhance with AI on the platform
+
+> Decided with the user, 24 Nov 2026, after Enhance with AI was built: the local app and the platform
+> should work alike, and the platform writes all three — descriptions, what each part does, the whole
+> system. The next round of the user's fixes.
+
+**Why.** The user, 24 Nov: locally every commit is like an update, so when a new commit is in the
+project the app should say the documentation is out of date and needs updating; on the platform the
+updates come as versions CI publishes, but the behaviour should be the same — more noticeable there;
+and the platform should have Enhance with AI too, so a reader has a clue of what was generated for
+what CI published. Scenarios and what else comes from the explanation stay hidden until enhanced.
+
+Today the two already share one idea — a version is the documentation of one commit — and show it
+differently: locally only the status pill turns to "Out of date", read when the page loads; the
+platform has the newer-version notice and the 40-day stale banner, and its button (since §14) only
+says what was written. And they write different things: locally Enhance writes three, the platform
+only the whole system — so on the platform a part reads "No description" in an enhanced version.
+
+### 15.1 One model
+
+| | On this machine | On the platform |
+|---|---|---|
+| A new commit | you commit | CI publishes after a push |
+| It becomes a version | **Update** — free, offline, seconds | CI made it already |
+| "These docs are behind" | the commit checked out is past the one documented | CI hasn't published since, or its last publish failed |
+| AI on top | **Enhance with AI**, when you choose | automatic, archdoc pays, within the allowance |
+| What AI writes | descriptions, what each part does, the whole system | **the same three** (§15.4) |
+| Scenarios, the review, Home's tour | hidden until enhanced | hidden until enhanced — normally seconds after publishing |
+
+### 15.2 On this machine: behind, said as a status strip
+
+- **The app watches the commit checked out**, as it already watches a running update (every few
+  seconds, while the page is visible). When it moves past the commit the latest version documents, a
+  **status strip** (the banners' look, §14.9): "The code moved on: you're on a1b2c3d; these docs are
+  from 9c3e7d1. **Update** — free, a few seconds." Changes not yet committed don't count, as today.
+- **Never on its own.** Update is free, and still it is the person's click: the page never changes on
+  its own, and AI never runs unasked locally (§12). After the update, parts added since show on the
+  button as **N left** (§14.9) — writing about them is a second, separate choice.
+
+### 15.3 On the platform: behind is CI's silence, said where it can be fixed
+
+- **A newer version** keeps its notice ("archdoc recorded a new version… Show it").
+- **Behind** on the platform means CI stopped publishing, or failed: a **status strip** to everyone —
+  "main as of 9c3e7d1, published 3 days ago" stays the pill's — and, for Admins and Owners, a
+  **warning strip** when the line's last publish failed, with the cause in the publish refusals' words
+  (§8 of `platform-plan.md`: the token is from another repository, the record too old…) and *Check its
+  setup →*. The 40-day stale banner stays as it is.
+- **A public repository pasted on the website** is documented when someone asks; when its branch has
+  moved on since, the strip says so, and that asking documents the latest. (Whether the platform reads
+  the remote's newest commit for this — one call to the provider — is a detail of the build.)
+
+### 15.4 The platform writes all three
+
+- **Descriptions, what each part does, and the whole system**, for every version it explains — so a
+  version reads the same wherever it is read. Until now the worker ran the whole system alone
+  (`internal/build/build.go`, `internal/generate/explain.go`).
+- **On Haiku, if it measures well.** The 18 Nov switch moved only the whole system to Haiku: labels and
+  what each part does still ask Sonnet (`semantic.Model`, `semantic.ExplainModel`), at about twenty
+  times the price — on Immich a first read of every part was estimated at about $0.69. First a
+  measurement, as for the writing request (`experiments/2026-11-18-cheaper-writing/`): Haiku for
+  labels and for what each part does on the same three repositories — **a paid run, asked first**.
+  If it holds, both places move to Haiku; Sonnet stays a choice.
+- **Paid once per part.** Locally, each part's answer is remembered against its facts
+  (`.archdoc/interpretations.json`) and labels against theirs (`.archdoc/labels.json`), so a later
+  version pays only for what changed. A record from CI does not carry them: the platform keeps both
+  memories per project, beside its versions.
+- **The allowance counts them**, with the whole system's request, from what each cost. §8.6b's figures
+  are measured again with all three before anything changes there.
+- **Locally too, the figures follow**: Where AI runs says "About 1¢" for online, true of the whole
+  system on Haiku alone; it says the measured figure once all three are on Haiku.
+
+### 15.5 Enhance with AI on the platform
+
+The button of §14, in the same place, says what AI did with the version on screen:
+
+- **◇ Enhanced · Haiku** — what it wrote (the three), by which model, when.
+- **Being written** — published, the explanation running.
+- **Not enhanced** — with the reason the platform already has (`internal/allowance`): the
+  organisation's month is used up ("back on 1 December"), or AI is paused for the day.
+- **Enhancing failed** — what happened, in one sentence.
+
+**Admins and Owners** also see the month's spending in one line, and **Explain now** — for a version
+skipped or failed — or **Enhance again**, each counted against the allowance and saying its estimate
+first, as locally. **Members, Guests and readers of a public project** see the state alone. There is
+no *Where AI runs* on the platform: archdoc chooses the model, and says which.
+
+### 15.6 What changes
+
+- **The engine (the app)**: the commit watched, and the local behind strip; the button's platform
+  faces and *Explain now* through the hosted Source; the "About 1¢" figure.
+- **The engine (models)**: after the measurement, labels and what each part does on Haiku.
+- **The platform**: the worker runs all three, with both memories per project; the allowance counts
+  them; endpoints for the button's state per version and for *Explain now*, with the roles; the
+  behind strips' data — the line's last publish and its refusal.
+- **One design round**: the button's platform faces, *Explain now* for Admins and Owners, the behind
+  strips in both places, and the allowance's states — the round the notes had parked ("draw the AI
+  allowance's states").
+
+### 15.7 Order
+
+1. **The local behind strip** — the banners' status strip is drawn already; no design round needed. **Built 24 Nov** (engine `784ee38`): checked live — an empty commit showed within seconds,
+   and Update cleared it.
+2. **The measurement**: Haiku for labels and what each part does, on the three repositories — paid,
+   asked first. **Measured 24 Nov** (`experiments/2026-11-24-haiku-labels-parts/`, 13.1¢): Haiku reads
+   like Sonnet at about a twentieth of the price — Immich's 155 parts for 4.2¢; it left the user
+   undescribed. **Switched 24 Nov** at the user's word (engine `e5f66fb`): both default to Haiku,
+   Sonnet a choice; the label prompt now asks for every actor.
+3. **The design round** for the platform's faces, *Explain now*, the behind strips and the allowance —
+   the prompt `docs/design-platform-enhance-prompt.md`.
+4. **The platform's worker**: all three, the memories, the allowance — then its endpoints and the
+   hosted Source.
+5. **The app's platform faces**, from the design.
+6. **The texts**: how-to-use, the README, §8.6b.

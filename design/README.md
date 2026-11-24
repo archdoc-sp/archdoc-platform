@@ -19,8 +19,8 @@ it**, pulled from the canvas the project moved to on 7 Nov,
 | `nav-data.js` | Nav F's sample content — Immich, its features, scenarios, parts and changes |
 | `Accounts.dc.html` | Accounts and private projects (18 Nov, `../docs/design-accounts-prompt.md`, from `../docs/platform-plan.md` §8): sign-in, the signed-in bar, account settings, projects, setup and failed publishes, people and invites, project settings, the organisation's settings and deleting it, the audit log, email settings, the trust page, three emails. Written down in `../docs/accounts-design.md`. Its review bar picks who is signed in, theme and width. Loads `accounts-data.js` and `nav-data.js` |
 | `accounts-data.js` | Its screens and sample content — Acme Labs, its four people and three projects, the workflow files, the refusals |
-| `Enhance with AI.dc.html` | The one button for everything AI does (24 Nov, `../docs/design-enhance-with-ai-prompt.md`, from `../docs/local-version.md` §14): its faces in Nav F's top bar, what it opens in five states, Where AI runs, Home's first-time notice, the page notes, the status pill, the platform's two faces. Its review bar picks place, state, what was found, the sign, theme and width. Loads `nav-data.js`; Nav F is unchanged |
-| `Banners.dc.html` | The three kinds of banner (24 Nov): notice, status strip, warning strip, and the toast that isn't one — their rules, Before and After, and Nav F's Home with them in place. Applied the same day to Nav F's strips and marks hint and to `Enhance with AI` |
+| `Enhance with AI.dc.html` | The one button for everything AI does (24 Nov, `../docs/design-enhance-with-ai-prompt.md`, from `../docs/local-version.md` §14): its faces in the top bar, Home's first-time notice, what it opens, where AI runs, the mark's hint, the page notes, the status pill, the platform's state-only form. Its review bar picks place, the button's state, the failure, what was found, where AI runs, the sign, what is open, page, theme and width. Loads `nav-data.js` |
+| `Banners.dc.html` | The banners' three kinds, one look each (24 Nov): notice, status strip, warning strip — before and after, and in place on Nav F's Home. Applied to Nav F and Enhance with AI |
 | `Nav A – E` (`.dc.html`) | The navigation explorations Nav F was chosen from — Index, Map first, Moments, Overview first, Story and map (`../docs/app-design-history.md`). Not to build |
 | `App.dc.html` | The app of rounds 3–7: template, state, the shell's behaviour, and a review bar to switch place, visitor, width, screen and the §4.8 states. Round 7 added its views. Still the design for everything Nav F does not redraw (`../docs/app-design.md` §8) |
 | `app-views-data.js` | Round 7's sample content for `App.dc.html`'s views — the thesis, features, scenarios, the C4 diagrams, the 21-line script |
@@ -30,7 +30,7 @@ it**, pulled from the canvas the project moved to on 7 Nov,
 | `support.js` | Claude Design's runtime, which the pages load; it fetches React from a CDN |
 | `fonts/` | The three families. **Not from the project:** the same faces from the `@fontsource` packages the app bundles, named as `fonts.css` expects |
 
-Every file but `fonts/` is byte for byte the canvas's (checked by SHA-256 on 17 Nov; the accounts round's files on 18 Nov, canvas version `1795043932-c375`; Enhance with AI and Banners on 24 Nov, canvas version `1795542463-4f27`). Not copied: the
+Every file but `fonts/` is byte for byte the canvas's (checked by SHA-256 on 17 Nov; the accounts round's files on 18 Nov, canvas version `1795043932-c375`; the Enhance with AI and banners rounds' on 24 Nov — `Enhance with AI.dc.html`, `Banners.dc.html`, `Nav F - Sections.dc.html` (its banners) and `App Findings.md` — canvas version `1795542463-4f27`). Not copied: the
 canvas's own bookkeeping (`compat.json`, `github.md`).
 
 **To look at it:** serve this folder and open `Nav F - Sections.dc.html` (or `App.dc.html`) — for

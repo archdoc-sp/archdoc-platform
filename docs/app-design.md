@@ -144,7 +144,9 @@ reading release, as of 3 days ago · 51b0a2e. Every view shows this branch", wit
 branch is documented on its own, with its own versions. A private project's bar differs (§6.6).
 
 The status pill, the breadcrumb switcher, the theme switch, ⋯ and the "you" slot of the App design
-are not redrawn here. They stay as the App design has them.
+are not redrawn here. They stay as the App design has them — but for the status pill, which since 24
+Nov sits beside the branch, and **Enhance with AI**, last in the bar: both drawn in
+`design/Enhance with AI.dc.html` (`docs/local-version.md` §14.9).
 
 ### 3.3 Views with no menu entry
 
@@ -280,7 +282,9 @@ The scenario's player shows its keys. No key works while typing in a box.
 ### 6.5 Marks, colour and motion
 
 - **Magenta** is only for links, selection, and the step or part that is current.
-- **Ochre** is only for *Couldn't be resolved*.
+- **Ochre** is only for *Couldn't be resolved* and, since 24 Nov, warnings (`design/Banners.dc.html`).
+- **Banners** are of three kinds, one look each (24 Nov): a notice in the page, a status strip under
+  the bar, a warning strip — `design/App Findings.md`, "Banners".
 - **A grey hatch** is only for *Not read* and *Partly read*, and for a part switched off as *Down*.
 - **The diamond** and the words *Written by AI* mark a block the model wrote.
 - **Dashed** means later: a step in the background, an answer coming back, a call that could not be
@@ -367,9 +371,10 @@ App design that this page does not redraw (§8).
 
 **Not drawn in this page; the App design still holds for them**
 
-Settings; the status pill and Update; Share's contents; the breadcrumb switcher; the system level and
+Settings; Share's contents; the breadcrumb switcher; the system level and
 Home's cards; Generating; notifications; the §4.8 states; the phone width; the
-dark theme; the state without AI, the failed AI step and the partial read; the 21-line script; *Not
+dark theme; the partial read (the status pill, Update, the state without AI and the failed AI step are
+drawn in `design/Enhance with AI.dc.html`); the 21-line script; *Not
 drawn* in About these docs; the Review's own page and its points in place; a feature's three bands and
 its coverage list; Compare and saved views; every flow's own page; component, table and document
 pages.

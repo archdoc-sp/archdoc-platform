@@ -1,0 +1,28 @@
+{
+  "descriptions": {
+    "actor:user": "Person who runs the script to look up exchange rates.",
+    "app:small-script": "Runs the script logic, requesting exchange rate data and presenting the results to the user.",
+    "ext:api.exchangerate.host": "Third-party service that provides currency exchange rate data."
+  },
+  "enhancement": {
+    "at": "2026-11-24T21:40:40Z",
+    "where": "online",
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "cost": 0.007542,
+    "cost_known": true,
+    "descriptions": 4,
+    "parts": 1
+  },
+  "labels": {
+    "actor:user \u003e app:small-script": "runs to look up exchange rates",
+    "app:small-script \u003e ext:api.exchangerate.host": "fetches current exchange rates from"
+  },
+  "parts": {
+    "cmp:small-script/report": [
+      "The report component is a single small Python file, report.py, of about 21 lines, inside the small-script container.",
+      "It acts as the container's command entry point: the container runs it with the command python report.py."
+    ]
+  }
+}

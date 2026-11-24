@@ -729,3 +729,31 @@ the terminal) or on this machine (a local model, chosen in the app) — each che
 next step. Enhancing again replaces the current one; the run log keeps the earlier answers. On the
 platform the same place shows the state only. One design round on the button alone, then the build.
 → `docs/local-version.md` §14; `docs/experiments/2026-11-24-local-models/`; the local adapter: engine `858887a`
+
+**2026-11-24 — Enhance with AI as drawn: the line sparkle, and yes to the rest**
+The design's two rounds (`design/Enhance with AI.dc.html`, `design/Banners.dc.html`), checked by
+rendering every state. The user: the line-drawn ✦ on the button (◇ stays on what AI wrote), and yes to
+the rest — *Write about the new parts* first, then *Enhance again*; the environment shown when it
+decides; "stay in the run log"; the status pill beside the branch; Stop, keeping what was written;
+ochre for warnings too; the marks notice lists only the marks present; one notice at a time locally.
+Two fixes found in checking, also agreed: Home after a part-failed run, and a part's note only when
+the rest is enhanced.
+→ `docs/local-version.md` §14.9; `docs/app-design.md` §3.2, §6.5, §8; `design/`
+
+**2026-11-24 — One behaviour in both places; the platform writes all three**
+The user, after Enhance with AI was built: the local app and the platform should work alike. A version
+is one commit's documentation in both; "behind" is said as a status strip — locally when the commit
+checked out moves past the documented one (Update stays the person's click), on the platform when CI
+stops publishing or fails (a warning strip for Admins and Owners). Enhance with AI comes to the
+platform: what AI did with each version, the allowance's reasons when it didn't, and *Explain now* for
+Admins and Owners. **The platform writes all three**, like local — after measuring Haiku for labels and
+what each part does (still on Sonnet), a paid run asked first; the allowance's figures are measured
+again. Scenarios and the rest stay hidden until enhanced, in both places.
+→ `docs/local-version.md` §15; `docs/platform-plan.md` §8.6b
+
+**2026-11-24 — Haiku for all three, in both places**
+The measurement held (`experiments/2026-11-24-haiku-labels-parts/`, 13.1¢); the user: "yes switch to
+haiku". Descriptions and what each part does now default to Haiku in the engine (`e5f66fb`), like the
+whole system since 18 Nov; Sonnet stays a choice. A large repository's first read with all three is
+about 5¢ — what the platform will spend when its worker writes all three (§8.6b).
+→ engine `e5f66fb`; `docs/local-version.md` §15.7 step 2; `docs/platform-plan.md` §8.6b
