@@ -21,7 +21,7 @@
   .enh-box input { accent-color: var(--ink); margin: 0; }
 </style>
 </helmet>
-<div style="--sf:{{ T.sf }}; --pn:{{ T.pn }}; --ln:{{ T.ln }}; --ln2:{{ T.ln2 }}; --ink:{{ T.ink }}; --mu:{{ T.mu }}; --fa:{{ T.fa }}; --ac:{{ T.ac }}; --ip:{{ T.ip }}; --ipl:{{ T.ipl }}; --inv:{{ T.inv }}; --invf:{{ T.invf }}; --sel:{{ T.sel }}; --cv:{{ T.cv }}; --ok:{{ T.ok }}; --och:{{ T.och }}; --hat:{{ T.hat }}; --code:{{ T.code }}; font-family:'Public Sans',sans-serif; color:var(--ink); background:#E3E6E5; height:100vh; min-height:640px; display:flex; flex-direction:column; overflow:hidden">
+<div style="--sf:{{ T.sf }}; --pn:{{ T.pn }}; --st:{{ T.st }}; --ln:{{ T.ln }}; --ln2:{{ T.ln2 }}; --ink:{{ T.ink }}; --mu:{{ T.mu }}; --fa:{{ T.fa }}; --ac:{{ T.ac }}; --ip:{{ T.ip }}; --ipl:{{ T.ipl }}; --inv:{{ T.inv }}; --invf:{{ T.invf }}; --sel:{{ T.sel }}; --cv:{{ T.cv }}; --ok:{{ T.ok }}; --och:{{ T.och }}; --hat:{{ T.hat }}; --code:{{ T.code }}; font-family:'Public Sans',sans-serif; color:var(--ink); background:#E3E6E5; height:100vh; min-height:640px; display:flex; flex-direction:column; overflow:hidden">
 
   <!-- Review bar: for looking at the design, not part of it -->
   <div style="flex:0 0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:7px 14px; background:#E3E6E5; border-bottom:1px solid #C8CFCD; font-size:12px; color:#15201E">
@@ -81,7 +81,7 @@
 
     <!-- The band under the bar: a run in progress -->
     <sc-if value="{{ band.on }}" hint-placeholder-val="{{ false }}">
-      <div role="status" style="flex:0 0 auto; position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:8px 14px 10px; background:var(--pn); border-bottom:1px solid var(--ln); font-size:13px">
+      <div role="status" style="flex:0 0 auto; position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:8px 14px 10px; background:var(--st); box-shadow:inset 3px 0 0 var(--ink); border-bottom:1px solid var(--ln); font-size:13px">
         <span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg); flex:0 0 auto"></span>
         <span style="font-weight:600">{{ band.t }}</span>
         <span style="color:var(--mu); min-width:0; flex:1 1 220px">{{ band.s }}</span>
@@ -92,7 +92,7 @@
 
     <!-- A page without AI: the version note -->
     <sc-if value="{{ verNote }}" hint-placeholder-val="{{ false }}">
-      <div role="status" style="flex:0 0 auto; display:flex; align-items:flex-start; gap:10px; padding:9px 14px; background:var(--pn); border-bottom:1px solid var(--ln); font-size:13px">
+      <div role="status" style="flex:0 0 auto; display:flex; align-items:flex-start; gap:10px; padding:9px 14px; background:var(--st); box-shadow:inset 3px 0 0 var(--ink); border-bottom:1px solid var(--ln); font-size:13px">
         <span aria-hidden="true" style="flex:0 0 auto; width:9px; height:9px; margin-top:4px; border:1.3px solid var(--mu)"></span>
         <div style="min-width:0; display:grid; gap:2px"><span style="font-weight:600">This version isn’t enhanced.</span><span style="color:var(--mu)">Everything here is proven from the code; what AI writes is absent. Enhance with AI, {{ where2L }} writes it.</span></div>
       </div>
@@ -166,7 +166,7 @@
             </div>
           </sc-if>
           <sc-if value="{{ noAi }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--ln); background:var(--pn); font-size:13px; line-height:1.5">
+            <div role="note" style="display:flex; align-items:flex-start; gap:10px; padding:12px 16px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); font-size:13px; line-height:1.5">
               <span aria-hidden="true" style="flex:0 0 auto; width:9px; height:9px; margin-top:4px; border:1.3px solid var(--mu)"></span>
               <span><span style="font-weight:600">No description:</span> <span style="color:var(--mu)">nothing in the code states one. Enhance with AI, {{ where2L }} writes it.</span></span>
             </div>
@@ -348,8 +348,8 @@ class Component extends DCLogic {
     const s = this.state, set = o => this.setState(o), D = (window.NAV && window.NAV.data) || { features: [] };
     const dark = s.theme === 'dark', phone = s.width === 'phone', plat = s.place === 'platform';
     const T = dark
-      ? { sf: '#15201E', pn: '#1E2927', ln: '#3A4643', ln2: '#2A3533', ink: '#E3E6E5', mu: '#98A2A0', fa: '#7D8A87', ac: '#C4739B', ip: '#9FBAD3', ipl: '#7FA6C9', inv: '#E3E6E5', invf: '#15201E', sel: 'rgba(196,115,155,.12)', cv: '#111A18', ok: '#93B585', och: '#D9A441', hat: '#29261A', code: '#0D1513' }
-      : { sf: '#FBFCFC', pn: '#F5F7F6', ln: '#C8CFCD', ln2: '#E3E6E5', ink: '#15201E', mu: '#46514F', fa: '#7E8886', ac: '#A31F62', ip: '#2C4658', ipl: '#3F5B72', inv: '#15201E', invf: '#FBFCFC', sel: 'rgba(163,31,98,.07)', cv: '#FFFFFF', ok: '#4A6B3F', och: '#8A6512', hat: '#FBF4E2', code: '#15201E' };
+      ? { sf: '#15201E', pn: '#1E2927', st: '#26312F', ln: '#3A4643', ln2: '#2A3533', ink: '#E3E6E5', mu: '#98A2A0', fa: '#7D8A87', ac: '#C4739B', ip: '#9FBAD3', ipl: '#7FA6C9', inv: '#E3E6E5', invf: '#15201E', sel: 'rgba(196,115,155,.12)', cv: '#111A18', ok: '#93B585', och: '#D9A441', hat: '#29261A', code: '#0D1513' }
+      : { sf: '#FBFCFC', pn: '#F5F7F6', st: '#ECEFEE', ln: '#C8CFCD', ln2: '#E3E6E5', ink: '#15201E', mu: '#46514F', fa: '#7E8886', ac: '#A31F62', ip: '#2C4658', ipl: '#3F5B72', inv: '#15201E', invf: '#FBFCFC', sel: 'rgba(163,31,98,.07)', cv: '#FFFFFF', ok: '#4A6B3F', och: '#8A6512', hat: '#FBF4E2', code: '#15201E' };
 
     // ---- what this machine has ----
     const key = s.found === 'key' || s.found === 'both';

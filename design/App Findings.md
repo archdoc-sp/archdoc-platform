@@ -703,3 +703,55 @@ The popover's title carries whichever sign the button has. The blocks keep ◇ i
 | `App Findings.md` | 74,992 | this section |
 
 Every file is under 256 KB. Nav F and `nav-data.js` are unchanged.
+
+## Banners (24 Nov)
+
+The user found the banners easy to miss, the marks hint above all ("Three marks run through these docs. Select any of them to see what it means."). Only "These docs come from the code alone" read as something to act on.
+
+Most banners shared one pale ground, `#F5F7F6` on a `#FBFCFC` page, and a strip under the bar reads as part of the bar. The one that worked sits in the page and carries weight.
+
+The new page is `Banners.dc.html`. Its review bar picks the three kinds or the same in place (Nav F's Home, a first visit, on a branch not updated in 40 days), Before or After, theme and width.
+
+### The three kinds, one look each
+| | Where | Look | Goes |
+|---|---|---|---|
+| **Notice:** something to know once, or to do | The top of the page's content, above the first heading | Pale panel, a 3 px ink rule on its left, a bold first sentence, the rest in grey | When its action is done, or with *Got it* for one that teaches. Never on a timer |
+| **Status strip:** the whole page's state (branch, a version without AI, work going on) | Under the bar, full width | A neutral ground clearly darker than the page (`--st`: `#ECEFEE` light, `#26312F` dark), a 3 px ink rule at its left edge, a bold first phrase, one link at the right | When the state changes. No close |
+| **Warning strip:** something is wrong or about to be lost | Under the bar, above any status strip | The pale ochre ground and triangle it had, plus a 3 px ochre rule | When the cause is gone. No close |
+
+**How many:** one notice at a time on a page, something to do before something to learn; two strips at most under the bar. **The toast is not a banner:** inverse, at the bottom, gone by itself, for confirmations only.
+
+**No magenta on any banner** but its link. Kinds are told apart by place and weight, not by a colour.
+
+### Applied
+- **Nav F:**
+  - The two status strips (another branch; not explained yet) take `--st` and the ink rule.
+  - The two warnings (not updated; deleted) take the ochre rule.
+  - The marks hint is now a notice, first on Home for a first visit, with the three marks and their meanings shown, so it no longer asks for a click. *Got it* hides it.
+  - Nav F gains one token, `--st`.
+- **Enhance with AI:**
+  - The running band and "This version isn't enhanced" take the status look.
+  - A part's "No description" is a notice.
+  - Home's first-time notice already had the notice look and is unchanged.
+- **`App.dc.html` is not changed.** Its marks strip stays as round 6 drew it, and Nav F now supersedes it. The file is 251,896 bytes, too close to the 256 KB limit.
+
+### For you to decide
+- **Ochre beyond *Couldn't be resolved*.** `app-design.md` §6.5 keeps ochre for that mark alone, but the not-updated and deleted warnings have used ochre since 18 Nov, and this round names it the warning colour. Either §6.5 widens to "and warnings", or warnings need another colour.
+- **The marks notice on a version without AI** still lists *Written by AI*, though nothing on the page carries it. It could list only the marks on the page.
+- **Locally, the first visit has two notices to show:** "These docs come from the code alone" and the marks. By the one-at-a-time rule the first comes first, and the marks wait until after the first enhancement, when there is a diamond to explain. That isn't drawn in Nav F, which shows the platform.
+
+### What I had to guess
+- `#ECEFEE` and `#26312F` for the status ground, and 3 px for every rule.
+- An inset rule (`box-shadow`) on strips, so it doesn't shift their text; a border on notices.
+- The marks' one-line meanings, shortened from `App.dc.html`'s legend.
+- The in-place sample's pairing: a warning and a status together on the `release` branch.
+
+### Files
+| File | Bytes |
+|---|---|
+| `Banners.dc.html` | 27,153 |
+| `Nav F - Sections.dc.html` | 154,071 |
+| `Enhance with AI.dc.html` | 60,663 |
+| `App Findings.md` | this file |
+
+Every file is under 256 KB.
