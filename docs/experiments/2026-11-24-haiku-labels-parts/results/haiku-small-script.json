@@ -1,0 +1,27 @@
+{
+  "descriptions": {
+    "app:small-script": "Python script that the user runs to fetch currency exchange rates.",
+    "ext:api.exchangerate.host": "Third-party web API that supplies currency exchange rate data."
+  },
+  "enhancement": {
+    "at": "2026-11-24T21:39:55Z",
+    "where": "online",
+    "models": [
+      "claude-haiku-5-5"
+    ],
+    "cost": 0.0005436000000000001,
+    "cost_known": true,
+    "descriptions": 3,
+    "parts": 1
+  },
+  "labels": {
+    "actor:user \u003e app:small-script": "runs to look up exchange rates",
+    "app:small-script \u003e ext:api.exchangerate.host": "fetches exchange rate data"
+  },
+  "parts": {
+    "cmp:small-script/report": [
+      "The report component is a single file, report.py, of 21 lines inside the small-script container.",
+      "It runs as a Python script via the command python report.py, which is its only declared entry point."
+    ]
+  }
+}

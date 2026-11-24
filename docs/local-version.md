@@ -573,7 +573,9 @@ no *Where AI runs* on the platform: archdoc chooses the model, and says which.
 1. **The local behind strip** — the banners' status strip is drawn already; no design round needed. **Built 24 Nov** (engine `784ee38`): checked live — an empty commit showed within seconds,
    and Update cleared it.
 2. **The measurement**: Haiku for labels and what each part does, on the three repositories — paid,
-   asked first.
+   asked first. **Measured 24 Nov** (`experiments/2026-11-24-haiku-labels-parts/`, 13.1¢): Haiku reads
+   like Sonnet at about a twentieth of the price — Immich's 155 parts for 4.2¢; it left the user
+   undescribed. The switch is the user's to decide.
 3. **The design round** for the platform's faces, *Explain now*, the behind strips and the allowance —
    the prompt `docs/design-platform-enhance-prompt.md`.
 4. **The platform's worker**: all three, the memories, the allowance — then its endpoints and the
