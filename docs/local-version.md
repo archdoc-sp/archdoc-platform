@@ -4,7 +4,8 @@
 > the commands, tried by the user; the app's stopped band, Explain the whole system and Remove from
 > the list; Projects, Add a project and Share with your team; MCP registered once, and the texts.
 > Step 5 stays parked. The user's fixes come after, in one round; the first, decided 24 Nov, is
-> **Enhance with AI** — one button for everything AI does (§14, step 6). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> **Enhance with AI** — one button for everything AI does (§14, step 6), built 24 Nov; the next is **one
+> behaviour in both places** (§15, step 7). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -272,7 +273,10 @@ platform's setup screen run them; they do not change.
    commands they were written with.
 5. Parked until a release: install, `update`, `uninstall`; on hold: `connect claude`.
 6. **Enhance with AI** (§14) — the first of the user's fixes: one design round on the button, then the
-   engine, the app and the texts (§14.8).
+   engine, the app and the texts (§14.8). **Built 24 Nov.**
+7. **One behaviour in both places** (§15) — the local behind strip, then the measurement of Haiku for
+   labels and what each part does (paid, asked first), a design round for the platform's faces, the
+   platform writing all three, and its Enhance with AI. Decided 24 Nov.
 
 ## 14. Enhance with AI — one button for everything AI does
 
@@ -465,3 +469,113 @@ everything else.
   shows "These docs come from the code alone" first, and the marks after the first enhancement.
 - **Not drawn, left as they are:** a private project out of its AI allowance or paused (the accounts
   round); the run log's page; two models side by side.
+
+## 15. One behaviour in both places — a version, "behind", and Enhance with AI on the platform
+
+> Decided with the user, 24 Nov 2026, after Enhance with AI was built: the local app and the platform
+> should work alike, and the platform writes all three — descriptions, what each part does, the whole
+> system. The next round of the user's fixes.
+
+**Why.** The user, 24 Nov: locally every commit is like an update, so when a new commit is in the
+project the app should say the documentation is out of date and needs updating; on the platform the
+updates come as versions CI publishes, but the behaviour should be the same — more noticeable there;
+and the platform should have Enhance with AI too, so a reader has a clue of what was generated for
+what CI published. Scenarios and what else comes from the explanation stay hidden until enhanced.
+
+Today the two already share one idea — a version is the documentation of one commit — and show it
+differently: locally only the status pill turns to "Out of date", read when the page loads; the
+platform has the newer-version notice and the 40-day stale banner, and its button (since §14) only
+says what was written. And they write different things: locally Enhance writes three, the platform
+only the whole system — so on the platform a part reads "No description" in an enhanced version.
+
+### 15.1 One model
+
+| | On this machine | On the platform |
+|---|---|---|
+| A new commit | you commit | CI publishes after a push |
+| It becomes a version | **Update** — free, offline, seconds | CI made it already |
+| "These docs are behind" | the commit checked out is past the one documented | CI hasn't published since, or its last publish failed |
+| AI on top | **Enhance with AI**, when you choose | automatic, archdoc pays, within the allowance |
+| What AI writes | descriptions, what each part does, the whole system | **the same three** (§15.4) |
+| Scenarios, the review, Home's tour | hidden until enhanced | hidden until enhanced — normally seconds after publishing |
+
+### 15.2 On this machine: behind, said as a status strip
+
+- **The app watches the commit checked out**, as it already watches a running update (every few
+  seconds, while the page is visible). When it moves past the commit the latest version documents, a
+  **status strip** (the banners' look, §14.9): "The code moved on: you're on a1b2c3d; these docs are
+  from 9c3e7d1. **Update** — free, a few seconds." Changes not yet committed don't count, as today.
+- **Never on its own.** Update is free, and still it is the person's click: the page never changes on
+  its own, and AI never runs unasked locally (§12). After the update, parts added since show on the
+  button as **N left** (§14.9) — writing about them is a second, separate choice.
+
+### 15.3 On the platform: behind is CI's silence, said where it can be fixed
+
+- **A newer version** keeps its notice ("archdoc recorded a new version… Show it").
+- **Behind** on the platform means CI stopped publishing, or failed: a **status strip** to everyone —
+  "main as of 9c3e7d1, published 3 days ago" stays the pill's — and, for Admins and Owners, a
+  **warning strip** when the line's last publish failed, with the cause in the publish refusals' words
+  (§8 of `platform-plan.md`: the token is from another repository, the record too old…) and *Check its
+  setup →*. The 40-day stale banner stays as it is.
+- **A public repository pasted on the website** is documented when someone asks; when its branch has
+  moved on since, the strip says so, and that asking documents the latest. (Whether the platform reads
+  the remote's newest commit for this — one call to the provider — is a detail of the build.)
+
+### 15.4 The platform writes all three
+
+- **Descriptions, what each part does, and the whole system**, for every version it explains — so a
+  version reads the same wherever it is read. Until now the worker ran the whole system alone
+  (`internal/build/build.go`, `internal/generate/explain.go`).
+- **On Haiku, if it measures well.** The 18 Nov switch moved only the whole system to Haiku: labels and
+  what each part does still ask Sonnet (`semantic.Model`, `semantic.ExplainModel`), at about twenty
+  times the price — on Immich a first read of every part was estimated at about $0.69. First a
+  measurement, as for the writing request (`experiments/2026-11-18-cheaper-writing/`): Haiku for
+  labels and for what each part does on the same three repositories — **a paid run, asked first**.
+  If it holds, both places move to Haiku; Sonnet stays a choice.
+- **Paid once per part.** Locally, each part's answer is remembered against its facts
+  (`.archdoc/interpretations.json`) and labels against theirs (`.archdoc/labels.json`), so a later
+  version pays only for what changed. A record from CI does not carry them: the platform keeps both
+  memories per project, beside its versions.
+- **The allowance counts them**, with the whole system's request, from what each cost. §8.6b's figures
+  are measured again with all three before anything changes there.
+- **Locally too, the figures follow**: Where AI runs says "About 1¢" for online, true of the whole
+  system on Haiku alone; it says the measured figure once all three are on Haiku.
+
+### 15.5 Enhance with AI on the platform
+
+The button of §14, in the same place, says what AI did with the version on screen:
+
+- **◇ Enhanced · Haiku** — what it wrote (the three), by which model, when.
+- **Being written** — published, the explanation running.
+- **Not enhanced** — with the reason the platform already has (`internal/allowance`): the
+  organisation's month is used up ("back on 1 December"), or AI is paused for the day.
+- **Enhancing failed** — what happened, in one sentence.
+
+**Admins and Owners** also see the month's spending in one line, and **Explain now** — for a version
+skipped or failed — or **Enhance again**, each counted against the allowance and saying its estimate
+first, as locally. **Members, Guests and readers of a public project** see the state alone. There is
+no *Where AI runs* on the platform: archdoc chooses the model, and says which.
+
+### 15.6 What changes
+
+- **The engine (the app)**: the commit watched, and the local behind strip; the button's platform
+  faces and *Explain now* through the hosted Source; the "About 1¢" figure.
+- **The engine (models)**: after the measurement, labels and what each part does on Haiku.
+- **The platform**: the worker runs all three, with both memories per project; the allowance counts
+  them; endpoints for the button's state per version and for *Explain now*, with the roles; the
+  behind strips' data — the line's last publish and its refusal.
+- **One design round**: the button's platform faces, *Explain now* for Admins and Owners, the behind
+  strips in both places, and the allowance's states — the round the notes had parked ("draw the AI
+  allowance's states").
+
+### 15.7 Order
+
+1. **The local behind strip** — the banners' status strip is drawn already; no design round needed.
+2. **The measurement**: Haiku for labels and what each part does, on the three repositories — paid,
+   asked first.
+3. **The design round** for the platform's faces, *Explain now*, the behind strips and the allowance —
+   the prompt `docs/design-platform-enhance-prompt.md`.
+4. **The platform's worker**: all three, the memories, the allowance — then its endpoints and the
+   hosted Source.
+5. **The app's platform faces**, from the design.
+6. **The texts**: how-to-use, the README, §8.6b.

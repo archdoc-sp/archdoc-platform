@@ -797,6 +797,11 @@ changes. The limits:
 | Per question | refused when its estimate is above **3¢** | "This question would read too much; ask about one part" |
 | The whole platform, a day | **$10** | AI pauses everywhere until the next day; nothing else stops |
 
+**24 Nov: the platform writes all three** — descriptions, what each part does, the whole system — so a
+version reads the same locally and here (`docs/local-version.md` §15.4). The figures above are for the
+whole system alone; they are measured again with all three, on Haiku if it holds, before any limit
+changes.
+
 Nothing else depends on them: a version is published, stored and read whatever the AI allowance.
 Spending is counted from what each request cost (the runs' `ai_cost`, and the same for questions),
 never from estimates. Admins and Owners see the month's spending in the organisation's Settings

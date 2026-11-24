@@ -739,3 +739,14 @@ ochre for warnings too; the marks notice lists only the marks present; one notic
 Two fixes found in checking, also agreed: Home after a part-failed run, and a part's note only when
 the rest is enhanced.
 → `docs/local-version.md` §14.9; `docs/app-design.md` §3.2, §6.5, §8; `design/`
+
+**2026-11-24 — One behaviour in both places; the platform writes all three**
+The user, after Enhance with AI was built: the local app and the platform should work alike. A version
+is one commit's documentation in both; "behind" is said as a status strip — locally when the commit
+checked out moves past the documented one (Update stays the person's click), on the platform when CI
+stops publishing or fails (a warning strip for Admins and Owners). Enhance with AI comes to the
+platform: what AI did with each version, the allowance's reasons when it didn't, and *Explain now* for
+Admins and Owners. **The platform writes all three**, like local — after measuring Haiku for labels and
+what each part does (still on Sonnet), a paid run asked first; the allowance's figures are measured
+again. Scenarios and the rest stay hidden until enhanced, in both places.
+→ `docs/local-version.md` §15; `docs/platform-plan.md` §8.6b
