@@ -1,7 +1,8 @@
 # The local version — its commands, how it runs, and what moves into the app
 
-> Planned 21–23 Nov 2026 with the user, while preparing the demo. Built so far: step 1 of §13 (the
-> commands), tried by the user on 23 Nov. It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> Planned 21–23 Nov 2026 with the user, while preparing the demo. Built so far: steps 1 and 2 of §13
+> (the commands, tried by the user on 23 Nov; the app's stopped band, Explain the whole system and
+> Remove from the list). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -255,6 +256,9 @@ platform's setup screen run them; they do not change.
    and browser tests use, and `interpret`, until step 2 gives the app its button. `restart` asks first
    when the running archdoc is in the middle of an update or an AI run.
 2. The app: the stopped band, Explain the whole system in Enrich with AI, Remove from the list.
+   **Built 23 Nov** (engine decisions, 23 Nov): `interpret` is removed with it. The projects list
+   reads itself every few seconds, so it shows the band too and a project documented in a terminal
+   appears. `scan --considered` needed nothing new: the coverage page lists every file looked at.
 3. The projects list redrawn with the shared names (§6.2), Add a project with the picker, Share with
    your team.
 4. MCP registered once; the texts of §11.
