@@ -422,8 +422,12 @@ wrote, the mark **Written by AI**.
    and `GET /api/ai/enhanced` for the button. Found on the way: a remembered answer took the model set
    now — each now keeps its own, and when.
 3. **The app**: the button from the design; the status pill beside the branch; the notes adjusted; the
-   banners; the rename.
-4. **The texts.**
+   banners; the rename. **Built 24 Nov** (engine `2573237`): checked end to end on the user's machine
+   with `gpt-oss:20b` on petclinic — enhanced in 8 minutes, free; Stop part-way; *Write about the part
+   left*. Not as drawn: on a phone the button keeps its place in the bar, its sign alone, and opens a
+   sheet; the platform's *being written* face waits for the hosted pipeline to say so.
+4. **The texts.** **Done 24 Nov** with step 3: the README (a model chosen in the app), `how-it-works.md`,
+   the skill, the CHANGELOG, the engine's messages, and `docs/how-to-use.md` here.
 
 ### 14.9 What the design settled (24 Nov)
 

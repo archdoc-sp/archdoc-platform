@@ -121,10 +121,12 @@ AI is never automatic. It needs an Anthropic API key in the terminal archdoc run
    `archdoc .` in a terminal with a key while archdoc runs without one, it tells you to do this.)
 
 Then, in the app:
-- **Enrich with AI**, in the status menu: better descriptions for the parts, a sentence on what each
-  part does, and **Explain the whole system** — what it is, its features, a few key scenarios and a
-  review, about a cent for a large repository. It shows what each would send and cost, and sends
-  nothing until you agree. A page that is not explained yet has an **Explain it with AI…** button.
+- **Enhance with AI**, the one button for AI, last in the top bar: descriptions for the parts, what
+  each part does, and the whole system — what it is, its features, a few key scenarios and a review,
+  about a cent for a large repository online. It shows what each would send, where, and what it would
+  cost and take, and sends nothing until you press Enhance. **Where AI runs** chooses online (Claude,
+  on your key) or a model on this machine (Ollama or LM Studio, free, rougher). Afterwards it says
+  which model wrote what, and offers to write about parts added since, or to enhance again.
 - **Ask:** the search box answers a question in plain words, each sentence cited.
 - **Did it build what I asked?:** checks a plan or spec against the code.
 
@@ -347,7 +349,7 @@ Every publish is a new version, with Changes between them as on your machine. An
 | See everything I have documented | `archdoc` |
 | Update after changing the code | `archdoc .` again, or **Update** in the app |
 | Keep the docs as Markdown in the repository | Documentation › **Write the documents** |
-| Use AI | `export ANTHROPIC_API_KEY=…`, `archdoc restart`, then **Enrich with AI** in the app |
+| Use AI | `export ANTHROPIC_API_KEY=…`, `archdoc restart` — or a model on this machine — then **Enhance with AI** in the app |
 | Correct something | `.archdoc/rules.yaml` |
 | Give my AI agent access | `claude mcp add --scope user archdoc -- archdoc mcp`, once |
 | Know if the docs are current (CI) | `archdoc status .` |
