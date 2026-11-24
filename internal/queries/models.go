@@ -406,6 +406,13 @@ func (ns NullWayIn) Value() (driver.Value, error) {
 	return string(ns.WayIn), nil
 }
 
+type AiMemory struct {
+	RepositoryID int64
+	Memory       []byte
+	SealedMemory []byte
+	UpdatedAt    time.Time
+}
+
 type AiSpend struct {
 	ID             int64
 	At             time.Time

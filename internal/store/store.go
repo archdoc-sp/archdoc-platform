@@ -442,3 +442,18 @@ func (s *Store) VersionModel(ctx context.Context, repository, version int64) (ar
 func (s *Store) Waiting(ctx context.Context) (int64, error) {
 	return s.q.Waiting(ctx)
 }
+
+// AIMemory is what the AI answered for a public repository before (docs/local-version.md §15.4): the
+// engine's Memory, as its JSON bytes; nil when there is none.
+func (s *Store) AIMemory(ctx context.Context, repository int64) ([]byte, error) {
+	row, err := s.q.AIMemory(ctx, repository)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	return row.Memory, err
+}
+
+// KeepAIMemory replaces a public repository's AI memory.
+func (s *Store) KeepAIMemory(ctx context.Context, repository int64, memory []byte) error {
+	return s.q.KeepAIMemory(ctx, queries.KeepAIMemoryParams{RepositoryID: repository, Memory: memory})
+}

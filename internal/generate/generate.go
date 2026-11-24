@@ -190,6 +190,7 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 		return store.Outcome{}, err
 	}
 	log.Info("generated", "took", since(phase))
+	w.enhance(ctx, j, dir, log)
 	w.explain(ctx, j, dir, log)
 	w.phase(ctx, j.Run, store.Storing, log)
 

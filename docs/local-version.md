@@ -580,7 +580,14 @@ no *Where AI runs* on the platform: archdoc chooses the model, and says which.
 3. **The design round** for the platform's faces, *Explain now*, the behind strips and the allowance —
    the prompt `docs/design-platform-enhance-prompt.md`. **Drawn 24 Nov**, settled with the user the same day (§15.8).
 4. **The platform's worker**: all three, the memories, the allowance — then its endpoints and the
-   hosted Source.
+   hosted Source. **The worker built 24 Nov**: engine `EnhanceModel` (`00eeed7`, `3f485ab`, `1c8549d`);
+   both paths write descriptions and parts before the site is built — the private one on the record's
+   model, keeping CI's fingerprint for the version; the public one in-process, the site rebuilt by a child
+   without credentials — with one memory per repository (`ai_memory`, sealed for a private project), and
+   one charge per version. Remembered answers apply even when the allowance says no, for nothing.
+   **Not yet**: the endpoints for the button's state and *Explain now*, and the hosted Source; the pin
+   on the engine (`go.mod`), which waits for the engine's push — until then CI builds against the old
+   one and fails, locally `go.work` builds against the engine beside it.
 5. **The app's platform faces**, from the design.
 6. **The texts**: how-to-use, the README, §8.6b.
 

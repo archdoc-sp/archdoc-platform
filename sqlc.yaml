@@ -16,6 +16,7 @@ sql:
       - db/migrations/00010_accounts.sql
       - db/migrations/00011_publish.sql
       - db/migrations/00012_retention.sql
+      - db/migrations/00013_ai_memory.sql
     queries: db/queries
     gen:
       go:

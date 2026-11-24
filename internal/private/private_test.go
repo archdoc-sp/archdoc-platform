@@ -100,13 +100,19 @@ func fakeClaude(t *testing.T) *int {
 		n++
 		mu.Unlock()
 		answer := `{"concepts":[],"areas":[],"systems":[]}`
-		if strings.Contains(string(b), "You are writing") {
+		usage := map[string]any{"input_tokens": 200000, "output_tokens": 50000}
+		switch {
+		case strings.Contains(string(b), "You label software architecture"):
+			// The descriptions (all three, docs/local-version.md §15.4): small, as a real one is.
+			answer = `{"operations":[{"kind":"set_description","target":"svc:api","to":"","value":"Serves the shop's API."}]}`
+			usage = map[string]any{"input_tokens": 1000, "output_tokens": 100}
+		case strings.Contains(string(b), "You are writing"):
 			answer = `{"thesis":{"text":"A shop: an API in front of a database.","cites":["svc:api"]},"scenarios":[],"review":[{"text":"The API is the only way in.","kind":"observation","cites":["svc:api"]}],"notes":[]}`
 		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{"id": "msg", "type": "message", "role": "assistant", "model": archdoc.Haiku,
 			"stop_reason": "end_turn", "content": []map[string]any{{"type": "text", "text": answer}},
-			"usage": map[string]any{"input_tokens": 200000, "output_tokens": 50000}})
+			"usage": usage})
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("ANTHROPIC_BASE_URL", srv.URL)
@@ -287,8 +293,12 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 	if code, it := w.get(w.member, base+"/runs/"+itoa(v)+"/interpretation"); code != 200 || !bytes.Contains(it, []byte("A shop")) {
 		t.Errorf("the explanation, opened: %d %s", code, it)
 	}
-	if *sent != 2 {
-		t.Errorf("%d requests to the AI, want 2", *sent)
+	// The descriptions, then the whole system's two requests.
+	if *sent != 3 {
+		t.Errorf("%d requests to the AI, want 3", *sent)
+	}
+	if code, m := w.get(w.member, base+"/runs/"+itoa(v)+"/data/model.json"); code != 200 || !bytes.Contains(m, []byte("Serves the shop")) {
+		t.Errorf("the site's model has no AI description: %d %.200s", code, m)
 	}
 
 	// Everyone else: what a project that does not exist answers, byte for byte.
@@ -319,7 +329,7 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 		t.Fatalf("the second publish: %+v", b)
 	}
 	json.Unmarshal(mustGet(w, w.member, base+"/versions"), &vs)
-	if len(vs.Versions) != 1 || len(w.bucket.files) != files || *sent != 2 {
+	if len(vs.Versions) != 1 || len(w.bucket.files) != files || *sent != 3 {
 		t.Errorf("an unchanged publish: %d versions, %d files (was %d), %d requests", len(vs.Versions), len(w.bucket.files), files, *sent)
 	}
 	// A run of no version reads as the version it found unchanged.
@@ -355,8 +365,8 @@ func TestTheAllowance(t *testing.T) {
 	// The month nearly spent: $2.95 of $3.
 	al.Record(ctx, allowance.Spend{Org: w.org.ID, Project: w.project.ID, Kind: "question", Cost: 2.95})
 	w.publish(commitA, "main", "api", "db") // explained: the month isn't used up yet
-	if *sent != 2 {
-		t.Fatalf("%d requests, want 2", *sent)
+	if *sent != 3 {                         // the descriptions, then the whole system's two
+		t.Fatalf("%d requests, want 3", *sent)
 	}
 	month := allowance.MonthReport{}
 	json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/ai"), &month)
@@ -369,7 +379,7 @@ func TestTheAllowance(t *testing.T) {
 
 	// Used up: published, read, not explained, and why.
 	w.publish(commitB, "main", "api", "db", "cache")
-	if *sent != 2 {
+	if *sent != 3 {
 		t.Errorf("explained past the month's limit: %d requests", *sent)
 	}
 	var vs struct {
@@ -390,12 +400,12 @@ func TestTheAllowance(t *testing.T) {
 		t.Errorf("an unexplained version still reads: %d", code)
 	}
 	// Still November: catching up explains nothing.
-	if n, _ := w.builder.CatchUp(ctx); n != 0 || *sent != 2 {
+	if n, _ := w.builder.CatchUp(ctx); n != 0 || *sent != 3 {
 		t.Errorf("caught up in the same month: %d, %d requests", n, *sent)
 	}
 	// The 1st, 00:00 UTC: caught up, the newest of the line, counted against December.
 	w.now = time.Date(2026, 12, 1, 0, 0, 1, 0, time.UTC)
-	if n, err := w.builder.CatchUp(ctx); n != 1 || err != nil || *sent != 4 {
+	if n, err := w.builder.CatchUp(ctx); n != 1 || err != nil || *sent != 5 {
 		t.Fatalf("catching up on the 1st: %d, %v, %d requests", n, err, *sent)
 	}
 	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)

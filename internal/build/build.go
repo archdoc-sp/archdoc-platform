@@ -157,6 +157,13 @@ func (w *Worker) build(ctx context.Context, j queries.PrivateJobRow, log *slog.L
 		return latest.ID, false, nil
 	}
 
+	// All three (docs/local-version.md §15.4): the descriptions and what each part does are written on
+	// the record's model before its site is built; the whole system after, on the model CI sent, whose
+	// fingerprint the version keeps.
+	sent := rec.Model
+	target := Target{Run: j.ID, Repository: j.RepositoryID, Project: j.ProjectID, Org: j.OrganisationID, OrgName: j.OrganisationName,
+		Key: key, Model: sent, Fingerprint: fingerprint}
+	rec.Model, target.EnhanceCost = w.Enhance(ctx, target, log)
 	site, err := archdoc.BuildSiteFromRecord(ctx, rec)
 	if err != nil {
 		return 0, false, fmt.Errorf("building the site: %w", err)
@@ -178,8 +185,7 @@ func (w *Worker) build(ctx context.Context, j queries.PrivateJobRow, log *slog.L
 	}
 	// Explained before it is a version, as a pasted repository is: the version reads with its
 	// explanation from its first moment, or with why there is none.
-	w.Explain1(ctx, Target{Run: j.ID, Repository: j.RepositoryID, Project: j.ProjectID, Org: j.OrganisationID, OrgName: j.OrganisationName,
-		Key: key, Model: rec.Model, Fingerprint: fingerprint}, log)
+	w.Explain1(ctx, target, log)
 	n, err := w.Q.RecordPrivateVersion(ctx, queries.RecordPrivateVersionParams{ID: j.ID, Now: &now, ModelSha256: sum[:], Fingerprint: &fingerprint, SiteKey: &prefix})
 	if err != nil {
 		return 0, false, err
@@ -215,6 +221,9 @@ type Target struct {
 	Key                           seal.Key
 	Model                         archdoc.Model
 	Fingerprint                   string
+	// EnhanceCost is what its descriptions and parts cost (Enhance), charged with its explanation: one
+	// version's AI is one charge against the month.
+	EnhanceCost float64
 }
 
 // Explain1 explains one version as the allowance allows, and records what came of it: the explanation
@@ -235,8 +244,16 @@ func (b *Builder) Explain1(ctx context.Context, t Target, log *slog.Logger) {
 			log.Error("could not record the explanation", "error", err.Error())
 		}
 	}
+	charge := func(cost float64) {
+		if cost > 0 && b.Allowance != nil {
+			if err := b.Allowance.Record(context.WithoutCancel(ctx), allowance.Spend{Org: t.Org, Project: t.Project, Kind: "explanation", Run: t.Run, Cost: cost}); err != nil {
+				log.Error("could not count what it cost", "error", err.Error())
+			}
+		}
+	}
 	if prev, err := b.Q.SealedExplainedAt(ctx, queries.SealedExplainedAtParams{RepositoryID: t.Repository, Fingerprint: &t.Fingerprint}); err == nil {
-		record(prev, "", "", explained{})
+		charge(t.EnhanceCost)
+		record(prev, "", "", explained{cost: t.EnhanceCost})
 		log.Info("explanation reused: this architecture was explained before")
 		return
 	}
@@ -273,11 +290,8 @@ func (b *Builder) Explain1(ctx context.Context, t Target, log *slog.Logger) {
 		}
 		e.models = strings.Join(models, ", ")
 	}
-	if e.cost > 0 && b.Allowance != nil {
-		if err := b.Allowance.Record(context.WithoutCancel(ctx), allowance.Spend{Org: t.Org, Project: t.Project, Kind: "explanation", Run: t.Run, Cost: e.cost}); err != nil {
-			log.Error("could not count what it cost", "error", err.Error())
-		}
-	}
+	e.cost += t.EnhanceCost
+	charge(e.cost)
 	if err != nil {
 		why := "not explained: the model’s answer could not be used"
 		if errors.Is(err, archdoc.ErrOverCap) {
@@ -399,4 +413,61 @@ func deref(s *string) string {
 		return ""
 	}
 	return *s
+}
+
+// Enhance writes a private version's descriptions and what each part does (docs/local-version.md
+// §15.4), as the allowance allows, and returns the model to build its site from. What was answered
+// before for the project is applied whatever the allowance, for nothing — so a version the AI was not
+// allowed for reads as the last one did — and kept again, sealed with the organisation's key: it is
+// written about the private code. Its cost is returned, to be charged with the version's explanation
+// (Explain1) as one. It never fails the build; what it could not do, it logs.
+func (b *Builder) Enhance(ctx context.Context, t Target, log *slog.Logger) (archdoc.Model, float64) {
+	var mem archdoc.Memory
+	if row, err := b.Q.AIMemory(ctx, t.Repository); err == nil && row.SealedMemory != nil {
+		if plain, err := vault.OpenZipped(t.Key, row.SealedMemory, vault.MemoryOf(t.Project)); err != nil {
+			log.Error("could not open the AI memory", "error", err.Error())
+		} else if err := json.Unmarshal(plain, &mem); err != nil {
+			log.Error("could not read the AI memory", "error", err.Error())
+		}
+	} else if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		log.Error("could not read the AI memory", "error", err.Error())
+	}
+
+	allowed := b.Explain != nil
+	if allowed && b.Allowance != nil {
+		ans, err := b.Allowance.Explanation(ctx, t.Org)
+		if err != nil {
+			log.Error("could not read the allowance", "error", err.Error())
+		}
+		allowed = err == nil && ans.OK()
+	}
+	consent := func(r archdoc.Request) error {
+		if !allowed {
+			return archdoc.ErrStopped
+		}
+		if b.Explain.Cap > 0 && r.EstimateKnown && r.Estimate > b.Explain.Cap {
+			log.Info("not enhanced: above the cap", "what", r.What, "estimate", fmt.Sprintf("$%.4f", r.Estimate))
+			return archdoc.ErrStopped
+		}
+		log.Info("enhancing", "what", r.What, "models", r.Model, "estimate", fmt.Sprintf("$%.4f", r.Estimate))
+		return nil
+	}
+	m, kept, e, err := archdoc.EnhanceModel(ctx, t.Model, archdoc.EnhanceOptions{
+		Label: &archdoc.LabelOptions{Consent: consent}, Explain: &archdoc.ExplainOptions{Consent: consent}, Memory: mem})
+	if err != nil {
+		log.Info("enhancing stopped", "error", err.Error())
+	}
+	if len(kept.Labels) > 0 || len(kept.Parts) > 0 {
+		if plain, err := json.Marshal(kept); err == nil {
+			if sealed, err := vault.SealZipped(t.Key, plain, vault.MemoryOf(t.Project)); err != nil {
+				log.Error("could not seal the AI memory", "error", err.Error())
+			} else if err := b.Q.KeepAIMemory(context.WithoutCancel(ctx), queries.KeepAIMemoryParams{RepositoryID: t.Repository, SealedMemory: sealed}); err != nil {
+				log.Error("could not keep the AI memory", "error", err.Error())
+			}
+		}
+	}
+	if e.Descriptions > 0 || e.Parts > 0 {
+		log.Info("enhanced", "descriptions", e.Descriptions, "parts", e.Parts, "cost", fmt.Sprintf("$%.4f", e.Cost))
+	}
+	return m, e.Cost
 }

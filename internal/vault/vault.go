@@ -63,6 +63,9 @@ func InterpretationOf(project int64) []byte {
 }
 func FileAt(key string) []byte { return []byte("file " + key) }
 
+// MemoryOf is a private project's AI memory: what its descriptions and parts were answered before.
+func MemoryOf(project int64) []byte { return fmt.Appendf(nil, "ai memory of project %d", project) }
+
 // SealZipped compresses b, then seals it: records and explanations are text, and small zipped.
 func SealZipped(k seal.Key, b, what []byte) ([]byte, error) {
 	var buf bytes.Buffer

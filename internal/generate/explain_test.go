@@ -44,7 +44,10 @@ func fakeClaude(t *testing.T) *int {
 		n++
 		mu.Unlock()
 		answer := `{"concepts":[],"areas":[],"systems":[]}`
-		if strings.Contains(string(b), "You are writing") {
+		if strings.Contains(string(b), "You label software architecture") {
+			answer = `{"operations":[{"kind":"set_description","target":"svc:api","to":"","value":"Serves the shop's API."},` +
+				`{"kind":"set_description","target":"system","to":"","value":"A shop."}]}`
+		} else if strings.Contains(string(b), "You are writing") {
 			answer = `{"thesis":{"text":"A shop: an API in front of a database.","cites":["svc:api"]},"scenarios":[],` +
 				`"review":[{"text":"The API is the only way in.","kind":"observation","cites":["svc:api"]}],"notes":[]}`
 		}
@@ -66,7 +69,7 @@ func fakeClaude(t *testing.T) *int {
 func shopDir(t *testing.T) string {
 	t.Helper()
 	m := archdoc.Model{Name: "shop", Source: "docker-compose.yml",
-		Nodes: []archdoc.Node{{ID: "svc:api", Name: "api", Kind: "application", Prov: archdoc.Provenance{File: "docker-compose.yml", Line: 2}}}}
+		Nodes: []archdoc.Node{{ID: "svc:api", Name: "api", Kind: "application", Evidence: "declared", Prov: archdoc.Provenance{File: "docker-compose.yml", Line: 2}}}}
 	b, err := m.JSON()
 	if err != nil {
 		t.Fatal(err)
@@ -126,5 +129,66 @@ func TestARunIsExplainedOnce(t *testing.T) {
 	runOnce()
 	if *sent != 2 {
 		t.Errorf("with no key, %d requests in all", *sent)
+	}
+}
+
+// All three on a public repository: the descriptions are written on the model the engine wrote, the
+// site is built again from it, and what was answered is remembered — so the repository's next run,
+// the same architecture, reads the same descriptions for nothing. With no AI set up, nothing changes.
+func TestARunIsEnhancedAndRemembered(t *testing.T) {
+	sent := fakeClaude(t)
+	st, err := store.New(testdb.New(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	built := 0
+	was := buildSite
+	buildSite = func(context.Context, string) error { built++; return nil }
+	t.Cleanup(func() { buildSite = was })
+	w := &Worker{Store: st, Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Explain: &Explainer{Cap: 0.05}}
+
+	run := func() (string, store.Job) {
+		t.Helper()
+		id, err := st.Request(ctx, "acme", "shop")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := st.Start(ctx, id); err != nil {
+			t.Fatal(err)
+		}
+		j, err := st.ForJob(ctx, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		dir := shopDir(t)
+		w.enhance(ctx, j, dir, w.Log)
+		return dir, j
+	}
+	description := func(dir string) string {
+		t.Helper()
+		b, _ := os.ReadFile(filepath.Join(dir, modelFile))
+		var m archdoc.Model
+		json.Unmarshal(b, &m)
+		return m.Nodes[0].Description
+	}
+
+	dir, j := run()
+	if d := description(dir); d != "Serves the shop's API." || *sent != 1 || built != 1 {
+		t.Fatalf("first run: %q, %d requests, site built %d times", d, *sent, built)
+	}
+	if mem, err := st.AIMemory(ctx, j.Repository); err != nil || !strings.Contains(string(mem), "labels") {
+		t.Fatalf("the memory: %s, %v", mem, err)
+	}
+
+	dir, _ = run()
+	if d := description(dir); d != "Serves the shop's API." || *sent != 1 {
+		t.Errorf("the next run, remembered: %q, %d requests in all", d, *sent)
+	}
+
+	w.Explain = nil
+	dir, _ = run()
+	if d := description(dir); d != "" || *sent != 1 {
+		t.Errorf("with no AI: %q, %d requests in all", d, *sent)
 	}
 }

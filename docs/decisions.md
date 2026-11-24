@@ -766,3 +766,17 @@ version skipped or failed. Nav F's *Not explained* becomes *Not enhanced*. The w
 outage before a version shows *Enhancing failed*. A public reader may *Document the latest*. Ochre and
 the triangle only for whoever can act.
 → `docs/local-version.md` §15.8; `design/`
+
+**2026-11-24 — The worker writes all three**
+`docs/local-version.md` §15.4, built. The engine's `EnhanceModel` writes descriptions and what each part
+does on a model alone; the worker calls it on both paths before the site is built. **Private**: on the
+record's model, after the unchanged-architecture check — the version keeps the fingerprint of the model CI
+sent, and the whole system is explained on that model as before; the memory is sealed with the
+organisation's key (`vault.MemoryOf`). **Public**: in the worker's process, from the model the engine's
+child wrote, then a second child without credentials (`worker site <dir>`) builds the site again.
+`ai_memory` keeps one memory per repository, as bytes — the label memory's keys hold a character jsonb
+refuses, found by the test. When the allowance or the cap says no, nothing is sent and the remembered
+answers are applied all the same, so the version is the same model as the last. **One charge per
+version**: on the private path the enhancement's cost is charged with the explanation's, so the month's
+report counts one explanation per version (the test caught two).
+→ `db/migrations/00013_ai_memory.sql`; `internal/build/build.go` (`Enhance`); `internal/generate/enhance.go`; `cmd/worker` (`site`); `TestARunIsEnhancedAndRemembered`, the private tests' counts

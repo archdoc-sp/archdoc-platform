@@ -44,6 +44,14 @@ func main() {
 		}
 		return
 	}
+	// The site built again from an enhanced model, by a child without the worker's credentials.
+	if len(os.Args) == 3 && os.Args[1] == "site" {
+		if err := generate.ChildSite(os.Args[2]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("component", "worker")
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
