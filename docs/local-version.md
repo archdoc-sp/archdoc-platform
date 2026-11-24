@@ -570,7 +570,8 @@ no *Where AI runs* on the platform: archdoc chooses the model, and says which.
 
 ### 15.7 Order
 
-1. **The local behind strip** — the banners' status strip is drawn already; no design round needed.
+1. **The local behind strip** — the banners' status strip is drawn already; no design round needed. **Built 24 Nov** (engine `784ee38`): checked live — an empty commit showed within seconds,
+   and Update cleared it.
 2. **The measurement**: Haiku for labels and what each part does, on the three repositories — paid,
    asked first.
 3. **The design round** for the platform's faces, *Explain now*, the behind strips and the allowance —
