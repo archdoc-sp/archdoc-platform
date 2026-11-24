@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>archdoc · Enhance with AI</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="nav-data.js"></script>
+<style>
+  html, body { margin: 0; background: #E3E6E5; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #A31F62; outline-offset: 2px; }
+  .enh-ind { animation: enh-slide 1.4s ease-in-out infinite; }
+  @keyframes enh-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+  @media (prefers-reduced-motion: reduce) { .enh-ind { animation: none; transform: none; } }
+  .enh-box input { accent-color: var(--ink); margin: 0; }
+</style>
+</helmet>
+<div style="--sf:{{ T.sf }}; --pn:{{ T.pn }}; --st:{{ T.st }}; --ln:{{ T.ln }}; --ln2:{{ T.ln2 }}; --ink:{{ T.ink }}; --mu:{{ T.mu }}; --fa:{{ T.fa }}; --ac:{{ T.ac }}; --ip:{{ T.ip }}; --ipl:{{ T.ipl }}; --inv:{{ T.inv }}; --invf:{{ T.invf }}; --sel:{{ T.sel }}; --cv:{{ T.cv }}; --ok:{{ T.ok }}; --och:{{ T.och }}; --hat:{{ T.hat }}; --code:{{ T.code }}; font-family:'Public Sans',sans-serif; color:var(--ink); background:#E3E6E5; height:100vh; min-height:640px; display:flex; flex-direction:column; overflow:hidden">
+
+  <!-- Review bar: for looking at the design, not part of it -->
+  <div style="flex:0 0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:7px 14px; background:#E3E6E5; border-bottom:1px solid #C8CFCD; font-size:12px; color:#15201E">
+    <span style="font-weight:600; letter-spacing:.12em; font-size:10.5px; margin-right:8px">REVIEW · ENHANCE WITH AI</span>
+    <sc-for list="{{ rv }}" as="g" hint-placeholder-count="6">
+      <span style="display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; margin-right:10px"><span style="color:#46514F">{{ g.l }}</span><sc-for list="{{ g.c }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="padding:3px 9px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}">{{ c.label }}</button></sc-for></span>
+    </sc-for>
+    <a href="Nav F - Sections.dc.html" style="margin-left:auto; color:#46514F; font-size:11.5px">Nav F →</a>
+  </div>
+
+  <!-- Stage -->
+  <div style="flex:1 1 auto; min-height:0; display:flex; justify-content:center; align-items:{{ stage.al }}; padding:{{ stage.pad }}; overflow:auto">
+  <div style="position:relative; width:{{ stage.w }}; height:{{ stage.h }}; flex:0 0 auto; display:flex; flex-direction:column; overflow:hidden; background:var(--sf); border:{{ stage.bd }}; box-shadow:{{ stage.sh }}">
+
+    <!-- Top bar, desktop -->
+    <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+    <div style="flex:0 0 auto; display:flex; align-items:center; gap:16px; height:50px; padding:0 14px; border-bottom:1px solid var(--ln); background:var(--sf)">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0">
+        <div style="font-family:'Spectral',serif; font-size:19px; font-weight:600; letter-spacing:-.01em">archdoc</div>
+        <div style="width:1px; height:20px; background:var(--ln)"></div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:12px; white-space:nowrap; flex:0 0 auto">{{ repo }}</div>
+        <span style="display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; padding:2px 7px; border:1px solid var(--ln); font-family:'JetBrains Mono',monospace; font-size:11.5px"><svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="3" cy="2.5" r="1.5"></circle><circle cx="3" cy="9.5" r="1.5"></circle><circle cx="8.5" cy="4" r="1.5"></circle><path d="M3 4v4M8.5 5.5c0 2-2 2.4-4.6 3.2"></path></svg>main</span>
+        <button onClick="{{ togglePill }}" aria-expanded="{{ pillOpen }}" aria-label="Is this up to date? {{ pill }}" style="display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; padding:2px 8px; border:1px solid {{ pillBd }}; border-radius:11px; font-size:11.5px; color:var(--mu); white-space:nowrap"><span>{{ pill }}</span><span aria-hidden="true" style="font-size:9px">▾</span></button>
+      </div>
+      <div style="flex:1 1 auto; min-width:0; max-width:400px; margin:0 auto; display:flex; align-items:center; gap:10px; height:32px; padding:0 12px; box-sizing:border-box; border:1px solid var(--ln); background:var(--cv); color:var(--mu); font-size:13px">
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="5.5" r="4"></circle><path d="M8.6 8.6L12 12"></path></svg>
+        <span style="flex:1 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">Search, or ask about the code</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:1px 5px; border:1px solid var(--ln)">⌘K</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex:0 0 auto">
+        <button style="display:flex; align-items:center; gap:7px; padding:6px 12px; border:1px solid var(--ln); font-size:12.5px; white-space:nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 8a2.8 2.8 0 004 0l2.2-2.2a2.8 2.8 0 00-4-4L7.4 2.6M8 6a2.8 2.8 0 00-4 0L1.8 8.2a2.8 2.8 0 004 4l.8-.8"></path></svg>Copy link</button>
+        <button style="padding:6px 12px; border:1px solid var(--ln); font-size:12.5px">Share</button>
+        <div style="width:1px; height:20px; background:var(--ln2)"></div>
+        <button onClick="{{ toggleEnh }}" aria-expanded="{{ enhOpen }}" aria-label="{{ btn.aria }}" style="position:relative; overflow:hidden; display:flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid {{ btn.bd }}; background:{{ btn.bg }}; color:{{ btn.fg }}; font-size:12.5px; font-weight:{{ btn.w }}; white-space:nowrap">
+          <sc-if value="{{ btn.dia }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid {{ btn.sc }}; transform:rotate(45deg); flex:0 0 auto"></span></sc-if>
+          <sc-if value="{{ btn.spk }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{ btn.sc }}" stroke-width="1.3" stroke-linejoin="round" style="flex:0 0 auto"><path d="M7 1.8c.4 3.3 1.5 4.4 4.8 4.8-3.3.4-4.4 1.5-4.8 4.8-.4-3.3-1.5-4.4-4.8-4.8 3.3-.4 4.4-1.5 4.8-4.8z"></path><path d="M12.8 10.6v3.6M11 12.4h3.6"></path></svg></sc-if>
+          <sc-if value="{{ btn.warn }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:0 0 auto"><path d="M7 1.5l6 11H1z"></path><path d="M7 5.6v3.2M7 10.4v.6"></path></svg></sc-if>
+          <span>{{ btn.l }}<sc-if value="{{ btn.hasM }}" hint-placeholder-val="{{ true }}"><span style="font-family:{{ btn.mf }}; font-size:{{ btn.ms }}">{{ btn.m }}</span></sc-if></span>
+          <sc-if value="{{ btn.hasN }}" hint-placeholder-val="{{ false }}"><span style="padding:0 6px; border:1px solid var(--ln); border-radius:8px; font-size:10.5px; color:var(--mu); font-weight:400">{{ btn.n }}</span></sc-if>
+          <sc-if value="{{ btn.bar }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ln2)"><span style="display:block; height:2px; width:{{ btn.pct }}; background:var(--ipl)"></span></span></sc-if>
+          <sc-if value="{{ btn.ind }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ln2); overflow:hidden"><span class="enh-ind" style="display:block; height:2px; width:40%; background:var(--ipl)"></span></span></sc-if>
+        </button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- Top bar, phone: the drawer holds the button -->
+    <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+    <div style="flex:0 0 auto; display:flex; align-items:center; gap:10px; height:50px; padding:0 12px; border-bottom:1px solid var(--ln); background:var(--sf)">
+      <button onClick="{{ toggleDrawer }}" aria-label="Menu" aria-expanded="{{ drawer }}" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:1px solid var(--ln)"><svg aria-hidden="true" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1.5h12M1 6h12M1 10.5h12"></path></svg></button>
+      <div style="font-family:'Spectral',serif; font-size:18px; font-weight:600">archdoc</div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--mu); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ repo }}</div>
+      <sc-if value="{{ phoneDot }}" hint-placeholder-val="{{ false }}"><span aria-label="Not enhanced yet" style="width:7px; height:7px; border-radius:50%; background:var(--ink); flex:0 0 auto"></span></sc-if>
+      <button aria-label="Search, or ask about the code" style="margin-left:auto; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:1px solid var(--ln); flex:0 0 auto"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="5.5" r="4"></circle><path d="M8.6 8.6L12 12"></path></svg></button>
+    </div>
+    </sc-if>
+
+    <!-- The band under the bar: a run in progress -->
+    <sc-if value="{{ band.on }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="flex:0 0 auto; position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:8px 14px 10px; background:var(--st); box-shadow:inset 3px 0 0 var(--ink); border-bottom:1px solid var(--ln); font-size:13px">
+        <span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg); flex:0 0 auto"></span>
+        <span style="font-weight:600">{{ band.t }}</span>
+        <span style="color:var(--mu); min-width:0; flex:1 1 220px">{{ band.s }}</span>
+        <sc-if value="{{ band.hasOpen }}" hint-placeholder-val="{{ true }}"><button onClick="{{ openEnh }}" style="flex:0 0 auto; font-size:12.5px; color:var(--ac)">Details</button></sc-if>
+        <span aria-hidden="true" style="position:absolute; left:0; right:0; bottom:0; height:2px; overflow:hidden"><sc-if value="{{ band.ind }}" hint-placeholder-val="{{ false }}"><span class="enh-ind" style="display:block; height:2px; width:40%; background:var(--ipl)"></span></sc-if><sc-if value="{{ band.det }}" hint-placeholder-val="{{ true }}"><span style="display:block; height:2px; width:{{ band.pct }}; background:var(--ipl)"></span></sc-if></span>
+      </div>
+    </sc-if>
+
+    <!-- A page without AI: the version note -->
+    <sc-if value="{{ verNote }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="flex:0 0 auto; display:flex; align-items:flex-start; gap:10px; padding:9px 14px; background:var(--st); box-shadow:inset 3px 0 0 var(--ink); border-bottom:1px solid var(--ln); font-size:13px">
+        <span aria-hidden="true" style="flex:0 0 auto; width:9px; height:9px; margin-top:4px; border:1.3px solid var(--mu)"></span>
+        <div style="min-width:0; display:grid; gap:2px"><span style="font-weight:600">This version isn’t enhanced.</span><span style="color:var(--mu)">Everything here is proven from the code; what AI writes is absent. Enhance with AI, {{ where2L }} writes it.</span></div>
+      </div>
+    </sc-if>
+
+    <div style="flex:1 1 auto; min-height:0; display:flex">
+      <!-- Side menu -->
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:0 0 196px; background:var(--pn); border-right:1px solid var(--ln); display:flex; flex-direction:column; padding:10px 0; box-sizing:border-box; overflow:hidden auto">
+        <sc-for list="{{ menu }}" as="it" hint-placeholder-count="12">
+          <sc-if value="{{ it.head }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px 5px; font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu); white-space:nowrap">{{ it.l }}</div></sc-if>
+          <sc-if value="{{ it.item }}" hint-placeholder-val="{{ true }}"><button onClick="{{ it.pick }}" style="display:flex; align-items:center; gap:11px; width:100%; box-sizing:border-box; height:34px; padding:0 16px; background:{{ it.bg }}; color:{{ it.fg }}; border-left:2px solid {{ it.bar }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:0 0 auto"><path d="{{ it.icon }}"></path></svg><span style="font-size:13.5px; font-weight:{{ it.w }}; white-space:nowrap">{{ it.l }}</span></button></sc-if>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <!-- HOME -->
+      <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1 1 auto; min-width:0; overflow:auto">
+        <div style="max-width:900px; padding:{{ pagePad }}; display:grid; gap:34px">
+
+          <sc-if value="{{ firstNote }}" hint-placeholder-val="{{ true }}">
+            <div role="note" style="display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 12px; padding:14px 16px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); max-width:720px">
+              <span aria-hidden="true" style="grid-row:span 2; width:7px; height:7px; margin:6px 2px 0; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span>
+              <div style="font-size:14px; font-weight:600; line-height:1.5">These docs come from the code alone.</div>
+              <div style="font-size:13.5px; line-height:1.55; color:var(--mu)">AI adds what the code can’t say — what the system is for, its features, key scenarios and a review — with <span style="color:var(--ink); font-weight:600; white-space:nowrap">Enhance with AI</span>, {{ notePlace }}</div>
+            </div>
+          </sc-if>
+
+          <div style="display:grid; gap:14px">
+            <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">1 · What is it?</div>
+            <div style="font-family:'Spectral',serif; font-size:{{ thesisSize }}; line-height:1.55; text-wrap:pretty; max-width:820px">{{ thesis }}</div>
+            <sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}">
+              <div style="position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:9px">
+                <button onMouseEnter="{{ hintOn }}" onMouseLeave="{{ hintOff }}" onFocus="{{ hintOn }}" onBlur="{{ hintOff }}" aria-describedby="enh-hint" style="display:flex; align-items:center; gap:9px; cursor:help"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span><span style="font-size:12px; color:var(--ip)">Written by AI from the facts · every sentence opens onto its lines</span></button>
+                <sc-if value="{{ hintShown }}" hint-placeholder-val="{{ false }}">
+                  <div id="enh-hint" role="tooltip" style="position:absolute; left:-4px; bottom:calc(100% + 8px); z-index:20; padding:6px 10px; background:var(--inv); color:var(--invf); font-size:12px; white-space:nowrap; box-shadow:0 10px 24px -14px rgba(21,32,30,.7)">{{ hintText }}</div>
+                </sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{ noAi }}" hint-placeholder-val="{{ false }}"><div style="display:flex"><div style="padding:2px 9px; border:1px solid var(--ln); font-size:11.5px; line-height:1.5">Written from templates · nothing on this page is written by AI</div></div></sc-if>
+          </div>
+
+          <sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid; gap:12px">
+              <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">2 · What is it for?</div>
+              <div style="font-family:'Spectral',serif; font-size:{{ thesisSize }}; line-height:1.45; max-width:820px">A photo library first, with sharing, people and search around it.</div>
+              <div style="display:grid; max-width:560px">
+                <sc-for list="{{ feats }}" as="f" hint-placeholder-count="5"><div style="display:grid; gap:3px; padding:10px 12px; border-top:1px solid var(--ln2)"><span style="font-size:13.5px; font-weight:600">{{ f.l }}</span><span style="font-size:12.5px; color:var(--mu); line-height:1.45">{{ f.s }}</span></div></sc-for>
+                <div style="padding:10px 12px; border-top:1px solid var(--ln2); font-size:12.5px; color:var(--ac)">{{ featsAll }}</div>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- A PART -->
+      <sc-if value="{{ isPart }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1 1 auto; min-width:0; overflow:auto">
+        <div style="max-width:760px; padding:{{ pagePad }}; display:grid; gap:18px">
+          <div style="display:grid; gap:6px">
+            <div style="font-size:12px; color:var(--mu)">Architecture › Apps and services</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:22px">immich-web</div>
+            <div style="font-size:12.5px; color:var(--mu)">[Container: SvelteKit · TypeScript]</div>
+          </div>
+          <sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid; gap:8px">
+              <div style="font-family:'Spectral',serif; font-size:18px; line-height:1.5">The web app people open in a browser: the photo timeline, albums, sharing, search and the administration pages.</div>
+              <div style="display:flex; align-items:center; gap:9px"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span><span style="font-size:12px; color:var(--ip)">{{ hintText }}</span></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noAi }}" hint-placeholder-val="{{ false }}">
+            <div role="note" style="display:flex; align-items:flex-start; gap:10px; padding:12px 16px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); font-size:13px; line-height:1.5">
+              <span aria-hidden="true" style="flex:0 0 auto; width:9px; height:9px; margin-top:4px; border:1.3px solid var(--mu)"></span>
+              <span><span style="font-weight:600">No description:</span> <span style="color:var(--mu)">nothing in the code states one. Enhance with AI, {{ where2L }} writes it.</span></span>
+            </div>
+          </sc-if>
+          <div style="display:grid; border-top:1px solid var(--ln2)">
+            <div style="padding:10px 0 4px; font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Proven from the code</div>
+            <sc-for list="{{ facts }}" as="r" hint-placeholder-count="4"><div style="display:grid; grid-template-columns:120px minmax(0,1fr); gap:12px; padding:7px 0; border-bottom:1px solid var(--ln2); font-size:13px"><span style="color:var(--mu)">{{ r.k }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:12px; overflow-wrap:anywhere">{{ r.v }}</span></div></sc-for>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+    </div>
+
+    <!-- Phone drawer -->
+    <sc-if value="{{ drawerOn }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; inset:50px 0 0 0; z-index:30; background:rgba(21,32,30,.28)">
+        <div style="position:absolute; left:0; top:0; bottom:0; width:300px; max-width:86%; background:var(--pn); border-right:1px solid var(--ln); display:flex; flex-direction:column; overflow:auto">
+          <div style="display:grid; gap:10px; padding:14px; border-bottom:1px solid var(--ln)">
+            <button onClick="{{ toggleEnh }}" aria-label="{{ btn.aria }}" style="position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 12px; border:1px solid {{ btn.bd }}; background:{{ btn.bg }}; color:{{ btn.fg }}; font-size:13.5px; font-weight:{{ btn.w }}">
+              <sc-if value="{{ btn.dia }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid {{ btn.sc }}; transform:rotate(45deg)"></span></sc-if>
+              <sc-if value="{{ btn.spk }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{ btn.sc }}" stroke-width="1.3" stroke-linejoin="round"><path d="M7 1.8c.4 3.3 1.5 4.4 4.8 4.8-3.3.4-4.4 1.5-4.8 4.8-.4-3.3-1.5-4.4-4.8-4.8 3.3-.4 4.4-1.5 4.8-4.8z"></path><path d="M12.8 10.6v3.6M11 12.4h3.6"></path></svg></sc-if>
+              <sc-if value="{{ btn.warn }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1.5l6 11H1z"></path><path d="M7 5.6v3.2M7 10.4v.6"></path></svg></sc-if>
+              <span>{{ btn.l }}<sc-if value="{{ btn.hasM }}" hint-placeholder-val="{{ true }}"><span style="font-family:{{ btn.mf }}">{{ btn.m }}</span></sc-if></span>
+              <sc-if value="{{ btn.hasN }}" hint-placeholder-val="{{ false }}"><span style="padding:0 6px; border:1px solid var(--ln); border-radius:8px; font-size:10.5px; color:var(--mu); font-weight:400">{{ btn.n }}</span></sc-if>
+              <sc-if value="{{ btn.bar }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ln2)"><span style="display:block; height:2px; width:{{ btn.pct }}; background:var(--ipl)"></span></span></sc-if>
+              <sc-if value="{{ btn.ind }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ln2); overflow:hidden"><span class="enh-ind" style="display:block; height:2px; width:40%; background:var(--ipl)"></span></span></sc-if>
+            </button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px">
+              <span style="display:inline-flex; padding:2px 7px; border:1px solid var(--ln); font-family:'JetBrains Mono',monospace; font-size:11.5px">main</span>
+              <button onClick="{{ togglePill }}" aria-expanded="{{ pillOpen }}" style="display:inline-flex; align-items:center; gap:6px; padding:2px 8px; border:1px solid var(--ln); border-radius:11px; font-size:11.5px; color:var(--mu)"><span>{{ pill }}</span><span aria-hidden="true" style="font-size:9px">▾</span></button>
+            </div>
+          </div>
+          <div style="padding:6px 0">
+            <sc-for list="{{ menu }}" as="it" hint-placeholder-count="12">
+              <sc-if value="{{ it.head }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 18px 4px; font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ it.l }}</div></sc-if>
+              <sc-if value="{{ it.item }}" hint-placeholder-val="{{ true }}"><button onClick="{{ it.pick }}" style="display:flex; align-items:center; gap:11px; width:100%; box-sizing:border-box; height:38px; padding:0 16px; background:{{ it.bg }}; color:{{ it.fg }}; border-left:2px solid {{ it.bar }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="{{ it.icon }}"></path></svg><span style="font-size:14px; font-weight:{{ it.w }}">{{ it.l }}</span></button></sc-if>
+            </sc-for>
+          </div>
+          <div style="display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--ln); margin-top:auto">
+            <button style="flex:1 1 0; padding:8px 10px; border:1px solid var(--ln); font-size:12.5px; text-align:center">Copy link</button>
+            <button style="flex:1 1 0; padding:8px 10px; border:1px solid var(--ln); font-size:12.5px; text-align:center">Share</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- The status pill: Is this up to date? -->
+    <sc-if value="{{ pillOpen }}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="Is this up to date?" style="position:absolute; z-index:40; left:{{ pp.l }}; right:{{ pp.r }}; top:{{ pp.t }}; bottom:{{ pp.b }}; width:{{ pp.w }}; box-sizing:border-box; background:var(--sf); border:1px solid var(--ln); box-shadow:0 22px 44px -24px rgba(21,32,30,.6); display:grid; gap:10px; padding:14px 16px">
+        <div style="font-weight:600; font-size:14px">Is this up to date?</div>
+        <div style="font-size:13px; line-height:1.55">{{ pillPop.l1 }}</div>
+        <sc-if value="{{ pillPop.hasL2 }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px; line-height:1.55; color:var(--mu)">{{ pillPop.l2 }}</div></sc-if>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:2px">
+          <sc-if value="{{ pillPop.upd }}" hint-placeholder-val="{{ true }}"><button style="padding:6px 14px; border:1px solid var(--ink); font-size:12.5px; font-weight:600">Update</button></sc-if>
+          <button style="font-size:12.5px; color:var(--ac)">Every version →</button>
+          <button onClick="{{ closeAll }}" style="margin-left:auto; font-size:12.5px; color:var(--mu)">Close</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- What Enhance with AI opens -->
+    <sc-if value="{{ enhOpen }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeAll }}" style="position:absolute; inset:0; z-index:44; background:rgba(21,32,30,.32)"></div></sc-if>
+      <div role="dialog" aria-label="Enhance with AI" class="enh-box" style="position:absolute; z-index:45; left:{{ ep.l }}; right:{{ ep.r }}; top:{{ ep.t }}; bottom:{{ ep.b }}; width:{{ ep.w }}; max-height:{{ ep.mh }}; box-sizing:border-box; overflow:auto; background:var(--sf); border:1px solid var(--ln); box-shadow:0 22px 44px -24px rgba(21,32,30,.6); font-size:13px; line-height:1.5">
+
+        <div style="display:flex; align-items:center; gap:10px; padding:13px 16px 11px; border-bottom:1px solid var(--ln2)">
+          <sc-if value="{{ sign.dia }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:7px; height:7px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span></sc-if>
+          <sc-if value="{{ sign.spk }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="var(--ipl)" stroke-width="1.3" stroke-linejoin="round"><path d="M7 1.8c.4 3.3 1.5 4.4 4.8 4.8-3.3.4-4.4 1.5-4.8 4.8-.4-3.3-1.5-4.4-4.8-4.8 3.3-.4 4.4-1.5 4.8-4.8z"></path><path d="M12.8 10.6v3.6M11 12.4h3.6"></path></svg></sc-if>
+          <span style="font-weight:600; font-size:14.5px">{{ pv.title }}</span>
+          <button onClick="{{ closeAll }}" aria-label="Close" style="margin-left:auto; width:24px; height:24px; display:flex; align-items:center; justify-content:center; color:var(--mu)"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.4"><path d="M1 1l8 8M9 1L1 9"></path></svg></button>
+        </div>
+
+        <div style="display:grid; gap:14px; padding:14px 16px 16px">
+
+          <sc-if value="{{ pv.hasLead }}" hint-placeholder-val="{{ true }}"><div style="color:var(--mu)">{{ pv.lead }}</div></sc-if>
+
+          <!-- 3.5 Failed -->
+          <sc-if value="{{ pv.failed }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 10px; padding:11px 12px; border:1px solid var(--ln); background:var(--hat)">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--och)" stroke-width="1.5" style="margin-top:3px"><path d="M7 1.5l6 11H1z"></path><path d="M7 5.6v3.2M7 10.4v.6"></path></svg>
+              <div style="font-weight:600">{{ fl.t }}</div>
+              <span></span><div style="color:var(--mu)">{{ fl.s }}</div>
+            </div>
+            <sc-if value="{{ fl.hasCmd }}" hint-placeholder-val="{{ false }}"><div style="display:grid; gap:6px"><div style="color:var(--mu)">{{ fl.cmdL }}</div><sc-for list="{{ fl.cmds }}" as="k" hint-placeholder-count="1"><div style="display:flex; align-items:center; gap:8px; padding:6px 10px; background:var(--pn); border:1px solid var(--ln2)"><code style="flex:1 1 auto; min-width:0; font-family:'JetBrains Mono',monospace; font-size:12px; overflow-wrap:anywhere">{{ k.c }}</code><sc-if value="{{ k.can }}" hint-placeholder-val="{{ true }}"><button onClick="{{ k.copy }}" style="flex:0 0 auto; font-size:11.5px; color:var(--ac)">Copy</button></sc-if></div></sc-for></div></sc-if>
+          </sc-if>
+
+          <!-- 3.3 Running -->
+          <sc-if value="{{ pv.running }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid; gap:8px">
+              <div style="font-weight:600; font-size:14px">{{ run.now }}</div>
+              <div aria-hidden="true" style="height:4px; background:var(--ln2)"><div style="height:4px; width:{{ run.pct }}; background:var(--ipl)"></div></div>
+              <div style="display:flex; flex-wrap:wrap; gap:4px 12px; color:var(--mu); font-size:12.5px"><span>{{ run.time }}</span><span>{{ run.left }} <span style="font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:0 4px; border:1px dashed var(--ln)">estimate</span></span></div>
+            </div>
+            <div style="display:grid">
+              <sc-for list="{{ run.steps }}" as="r" hint-placeholder-count="3"><div style="display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:8px; padding:7px 0; border-top:1px solid var(--ln2); align-items:baseline"><span style="font-size:12px; color:{{ r.ic }}; font-weight:700">{{ r.mark }}</span><span style="color:{{ r.fg }}; font-weight:{{ r.w }}">{{ r.l }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--mu)">{{ r.n }}</span></div></sc-for>
+            </div>
+            <div style="color:var(--mu); font-size:12.5px">{{ run.where }} Closing this doesn’t stop it: the band under the bar follows it.</div>
+          </sc-if>
+
+          <!-- 3.4 Enhanced, and on the platform -->
+          <sc-if value="{{ pv.done }}" hint-placeholder-val="{{ false }}">
+            <div style="font-weight:600; font-size:14px; line-height:1.45">{{ dn.head }}</div>
+            <div style="display:grid">
+              <div style="padding-bottom:4px; font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">What it wrote</div>
+              <sc-for list="{{ dn.wrote }}" as="w" hint-placeholder-count="3"><div style="display:grid; grid-template-columns:14px minmax(0,1fr); gap:8px; padding:6px 0; border-top:1px solid var(--ln2)"><span aria-hidden="true" style="width:5px; height:5px; margin-top:6px; border:1.2px solid var(--ipl); transform:rotate(45deg)"></span><span>{{ w.l }}</span></div></sc-for>
+            </div>
+            <sc-if value="{{ dn.hasSince }}" hint-placeholder-val="{{ false }}"><div style="display:grid; grid-template-columns:14px minmax(0,1fr); gap:8px; padding:9px 10px; background:var(--pn); border:1px solid var(--ln2)"><span aria-hidden="true" style="font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.4; color:var(--mu)">+</span><span><span style="font-weight:600">Since then:</span> 4 parts added since aren’t written about yet. <span style="color:var(--mu)">immich-web’s new page /admin/queues, and three jobs in immich-server.</span></span></div></sc-if>
+            <sc-if value="{{ dn.hasPlat }}" hint-placeholder-val="{{ false }}"><div style="color:var(--mu)">archdoc explains every version it publishes. There is nothing to set up, choose or pay.</div></sc-if>
+          </sc-if>
+
+          <!-- 3.1 Ready, and Enhance again -->
+          <sc-if value="{{ pv.form }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ pv.hasAgain }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 12px; border:1px solid var(--ln); background:var(--pn)">{{ again }}</div></sc-if>
+            <fieldset style="margin:0; padding:0; border:0; display:grid; gap:2px">
+              <legend style="padding:0 0 6px; font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">What it writes</legend>
+              <sc-for list="{{ checks }}" as="k" hint-placeholder-count="3"><label style="display:grid; grid-template-columns:18px minmax(0,1fr); gap:8px; padding:6px 0; border-top:1px solid var(--ln2); cursor:pointer"><input type="checkbox" checked="{{ k.on }}" onChange="{{ k.flip }}" style="margin-top:3px"><span style="display:grid; gap:1px"><span style="font-weight:600">{{ k.l }}</span><span style="color:var(--mu); font-size:12.5px">{{ k.s }}</span></span></label></sc-for>
+            </fieldset>
+            <div style="display:grid; gap:4px; padding:10px 12px; border:1px solid var(--ln2); background:var(--pn)">
+              <div style="display:grid; grid-template-columns:16px minmax(0,1fr); gap:8px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--mu)" stroke-width="1.3" style="margin-top:3px"><path d="M1.5 7h9M7.5 3.5L11 7l-3.5 3.5M12.5 2v10"></path></svg><span>{{ est.sends }}</span></div>
+              <div style="display:grid; grid-template-columns:16px minmax(0,1fr); gap:8px; color:var(--mu)"><span></span><span>{{ est.cost }} <span style="margin-left:4px; font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:0 4px; border:1px dashed var(--ln); color:var(--mu)">estimate</span></span></div>
+            </div>
+            <sc-if value="{{ pv.noneChecked }}" hint-placeholder-val="{{ false }}"><div style="color:var(--mu)">Choose at least one thing to write.</div></sc-if>
+          </sc-if>
+
+          <!-- 4 Where AI runs, as one line -->
+          <sc-if value="{{ pv.whereLine }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; padding-top:10px; border-top:1px solid var(--ln2)">
+              <span style="color:var(--mu)">Where AI runs</span>
+              <span style="font-weight:600">{{ wl.l }}</span>
+              <span style="font-size:12.5px; color:{{ wl.fg }}">{{ wl.s }}</span>
+              <sc-if value="{{ wl.canChange }}" hint-placeholder-val="{{ true }}"><button onClick="{{ openWhere }}" style="margin-left:auto; font-size:12.5px; color:var(--ac)">Change</button></sc-if>
+            </div>
+          </sc-if>
+
+          <!-- 4 Where AI runs, open -->
+          <sc-if value="{{ pv.whereOpen }}" hint-placeholder-val="{{ false }}">
+            <fieldset style="margin:0; padding:0; border:0; display:grid; gap:8px">
+              <legend style="padding:0 0 6px; font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Where AI runs</legend>
+              <sc-for list="{{ opts }}" as="o" hint-placeholder-count="2">
+                <div style="display:grid; gap:6px; padding:10px 12px; border:1px solid {{ o.bd }}; background:{{ o.bg }}">
+                  <label style="display:flex; align-items:center; gap:9px; cursor:pointer"><input type="radio" name="enh-where" checked="{{ o.on }}" onChange="{{ o.pick }}"><span style="font-weight:600">{{ o.l }}</span><sc-if value="{{ o.rec }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:0 5px; border:1px solid var(--ln)">Recommended</span></sc-if></label>
+                  <div style="padding-left:23px; display:grid; gap:6px">
+                    <sc-if value="{{ o.okL }}" hint-placeholder-val="{{ true }}"><div style="color:var(--ok); font-weight:600; font-size:12.5px">{{ o.ok }}</div></sc-if>
+                    <sc-for list="{{ o.models }}" as="m" hint-placeholder-count="2"><label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px"><input type="radio" name="enh-model" checked="{{ m.on }}" onChange="{{ m.pick }}"><span style="font-family:'JetBrains Mono',monospace">{{ m.n }}</span><span style="color:var(--mu)">{{ m.s }}</span></label></sc-for>
+                    <sc-if value="{{ o.needL }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px">{{ o.need }}</div></sc-if>
+                    <sc-for list="{{ o.cmds }}" as="k" hint-placeholder-count="1"><div style="display:flex; align-items:center; gap:8px; padding:5px 9px; background:var(--pn); border:1px solid var(--ln2)"><code style="flex:1 1 auto; min-width:0; font-family:'JetBrains Mono',monospace; font-size:11.5px; overflow-wrap:anywhere">{{ k.c }}</code><sc-if value="{{ k.can }}" hint-placeholder-val="{{ true }}"><button onClick="{{ k.copy }}" style="flex:0 0 auto; font-size:11.5px; color:var(--ac)">Copy</button></sc-if></div></sc-for>
+                    <div style="font-size:12px; color:var(--mu)">{{ o.trade }}</div>
+                  </div>
+                </div>
+              </sc-for>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:12px; color:var(--mu)"><span>Ollama and LM Studio are found the same way. Your choice is remembered for this machine.</span><button onClick="{{ lookAgain }}" style="margin-left:auto; color:var(--ac); font-size:12.5px">Look again</button></div>
+            </fieldset>
+          </sc-if>
+
+          <!-- Actions -->
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:4px">
+            <sc-if value="{{ pv.hasLog }}" hint-placeholder-val="{{ false }}"><button style="font-size:12.5px; color:var(--ac)">What left this machine →</button></sc-if>
+            <span style="flex:1 1 auto"></span>
+            <sc-for list="{{ acts }}" as="a" hint-placeholder-count="2"><button onClick="{{ a.go }}" style="padding:7px 14px; border:1px solid {{ a.bd }}; background:{{ a.bg }}; color:{{ a.fg }}; font-size:12.5px; font-weight:{{ a.w }}">{{ a.l }}</button></sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute; z-index:60; left:50%; bottom:20px; transform:translateX(-50%); padding:8px 14px; background:var(--inv); color:var(--invf); font-size:12.5px">{{ toast }}</div></sc-if>
+  </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { place: 'local', face: 'new', pface: 'done', found: 'key', where: 'online', model: 'gpt-oss:20b', fail: 'key', sign: 'dia', theme: 'light', width: 'desktop', open: '', where2: false, again: false, checks: { desc: true, parts: true, whole: true }, screen: 'home', hint: false, hover: false, drawer: false, toast: '' };
+  componentDidUpdate() {
+    if (this.state.toast && this.state.toast !== this._t0) { clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2400); }
+    this._t0 = this.state.toast;
+  }
+  componentWillUnmount() { clearTimeout(this._tt); }
+  renderVals() {
+    const s = this.state, set = o => this.setState(o), D = (window.NAV && window.NAV.data) || { features: [] };
+    const dark = s.theme === 'dark', phone = s.width === 'phone', plat = s.place === 'platform';
+    const T = dark
+      ? { sf: '#15201E', pn: '#1E2927', st: '#26312F', ln: '#3A4643', ln2: '#2A3533', ink: '#E3E6E5', mu: '#98A2A0', fa: '#7D8A87', ac: '#C4739B', ip: '#9FBAD3', ipl: '#7FA6C9', inv: '#E3E6E5', invf: '#15201E', sel: 'rgba(196,115,155,.12)', cv: '#111A18', ok: '#93B585', och: '#D9A441', hat: '#29261A', code: '#0D1513' }
+      : { sf: '#FBFCFC', pn: '#F5F7F6', st: '#ECEFEE', ln: '#C8CFCD', ln2: '#E3E6E5', ink: '#15201E', mu: '#46514F', fa: '#7E8886', ac: '#A31F62', ip: '#2C4658', ipl: '#3F5B72', inv: '#15201E', invf: '#FBFCFC', sel: 'rgba(163,31,98,.07)', cv: '#FFFFFF', ok: '#4A6B3F', och: '#8A6512', hat: '#FBF4E2', code: '#15201E' };
+
+    // ---- what this machine has ----
+    const key = s.found === 'key' || s.found === 'both';
+    const server = s.found === 'ollama' || s.found === 'both' || s.found === 'nomodel';
+    const models = (s.found === 'ollama' || s.found === 'both') ? ['gpt-oss:20b', 'qwen3:14b'] : [];
+    const online = s.where === 'online';
+    const ready = online ? key : models.length > 0;
+    const mdl = online ? 'Haiku' : s.model;
+    const whereName = online ? 'online' : 'on this machine';
+
+    // ---- the faces ----
+    const face = plat ? (s.pface === 'run' ? 'prun' : 'pdone') : s.face;
+    const by = face === 'doneLocal' ? { m: 'gpt-oss:20b', w: 'on this machine', local: true } : { m: 'Haiku', w: 'online', local: false };
+    const enhanced = ['done', 'doneLocal', 'added', 'pdone'].includes(face);
+    const ai = enhanced;
+    const spk = s.sign === 'spk';
+    const quiet = { bd: 'var(--ln)', bg: 'transparent', fg: 'var(--ink)', w: 400, sc: 'var(--ipl)' };
+    let btn;
+    if (face === 'new') btn = { l: 'Enhance with AI', bd: 'var(--inv)', bg: 'var(--inv)', fg: 'var(--invf)', w: 600, sc: 'var(--invf)', aria: 'Enhance with AI' };
+    else if (face === 'run') btn = { ...quiet, l: 'Enhancing… ', m: '12 of 40', aria: 'Enhancing with AI, 12 of 40 parts. Details', bar: true, pct: '42%' };
+    else if (face === 'fail') btn = { ...quiet, bd: 'var(--ink)', l: 'Enhancing failed', aria: 'Enhancing with AI failed. Details', warn: true };
+    else if (face === 'prun') btn = { ...quiet, l: 'Enhancing…', aria: 'This version is being enhanced with AI. Details', ind: true };
+    else { const m = face === 'doneLocal' ? 'gpt-oss:20b' : 'Haiku'; btn = { ...quiet, l: 'Enhanced · ', m, aria: 'Enhanced with AI by ' + m + '. Details', hasN: face === 'added', n: '4 new' }; }
+    btn = { m: '', hasN: false, n: '', bar: false, ind: false, pct: '0', warn: false, ...btn };
+    btn.hasM = !!btn.m;
+    const mono = /[:\d]/.test(btn.m); btn.mf = mono ? "'JetBrains Mono',monospace" : 'inherit'; btn.ms = mono ? '11.5px' : '12.5px';
+    btn.dia = !btn.warn && !spk; btn.spk = !btn.warn && spk;
+
+    // ---- the review bar ----
+    const ch = (on, label, pick) => ({ on, label, pick, bd: on ? '#15201E' : '#C8CFCD', bg: on ? '#15201E' : '#FBFCFC', fg: on ? '#FBFCFC' : '#15201E' });
+    const seek = (found) => ({ found, where: (found === 'key' || found === 'both') ? 'online' : (found === 'ollama' ? 'local' : 'online') });
+    const rv = [
+      { l: 'Place', c: [ch(!plat, 'This machine', () => set({ place: 'local', open: '' })), ch(plat, 'The platform', () => set({ place: 'platform', open: '', screen: 'home' }))] },
+      plat
+        ? { l: 'Button', c: [ch(s.pface === 'done', '◇ Enhanced · Haiku', () => set({ pface: 'done' })), ch(s.pface === 'run', 'Being written', () => set({ pface: 'run' }))] }
+        : { l: 'Button', c: [['new', 'a · Not enhanced'], ['done', 'b · Haiku'], ['doneLocal', 'b · gpt-oss:20b'], ['run', 'c · Running'], ['added', 'd · Parts added'], ['fail', 'e · Failed']].map(([f, l]) => ch(s.face === f, l, () => set({ face: f, again: false, where2: false, ...(f === 'run' || f === 'doneLocal' ? (s.found === 'key' || s.found === 'nothing' || s.found === 'nomodel' ? { found: 'both' } : {}) : {}), ...(f === 'doneLocal' ? {} : {}) }))) },
+      !plat && s.face === 'fail' ? { l: 'Failed', c: [ch(s.fail === 'key', 'Key refused', () => set({ fail: 'key', found: 'key', where: 'online' })), ch(s.fail === 'down', 'Nothing at 11434', () => set({ fail: 'down', found: 'ollama', where: 'local' })), ch(s.fail === 'ctx', 'Context window', () => set({ fail: 'ctx', found: 'ollama', where: 'local' }))] } : null,
+      !plat ? { l: 'Found', c: [['key', 'A key'], ['ollama', 'Ollama'], ['both', 'Both'], ['nomodel', 'Ollama, no model'], ['nothing', 'Nothing']].map(([f, l]) => ch(s.found === f, l, () => set(seek(f)))) } : null,
+      !plat ? { l: 'Runs', c: [ch(online, 'Online', () => set({ where: 'online' })), ch(!online, 'This machine', () => set({ where: 'local' }))] } : null,
+      { l: 'Sign', c: [ch(!spk, '◇ for both', () => set({ sign: 'dia' })), ch(spk, '✦ on the button', () => set({ sign: 'spk' }))] },
+      { l: 'Open', c: [ch(!s.open, 'Nothing', () => set({ open: '', drawer: false })), ch(s.open === 'enh' && !s.where2 && !s.again, 'Enhance with AI', () => set({ open: 'enh', where2: false, again: false, drawer: false })), !plat ? ch(s.open === 'enh' && s.where2, 'Where AI runs', () => set({ open: 'enh', where2: true, again: false, drawer: false })) : null, !plat ? ch(s.open === 'enh' && s.again, 'Enhance again', () => set({ open: 'enh', again: true, where2: false, drawer: false, face: ['done', 'doneLocal', 'added'].includes(s.face) ? s.face : 'done' })) : null, ch(s.open === 'pill', 'Status pill', () => set({ open: 'pill', drawer: false })), ch(s.hint, 'The mark’s hint', () => set({ hint: !s.hint, open: '', screen: 'home', ...(plat ? { pface: 'done' } : s.hint ? {} : { face: 'doneLocal' }) }))].filter(Boolean) },
+      { l: 'Page', c: [ch(s.screen === 'home', 'Home', () => set({ screen: 'home' })), ch(s.screen === 'part', 'A part', () => set({ screen: 'part' }))] },
+      { l: 'Theme', c: [ch(!dark, 'Light', () => set({ theme: 'light' })), ch(dark, 'Dark', () => set({ theme: 'dark' }))] },
+      { l: 'Width', c: [ch(!phone, 'Desktop', () => set({ width: 'desktop', drawer: false })), ch(phone, 'Phone', () => set({ width: 'phone', drawer: true, open: '' }))] }
+    ].filter(Boolean);
+
+    // ---- the page ----
+    const IC = { home: 'M2.5 7.5L8 2.5l5.5 5v6H10v-4H6v4H2.5z', architecture: 'M1.5 2.5h5v4h-5zM9.5 9.5h5v4h-5zM4 6.5v5h5.5', data: 'M3 4.2c0-1 2.2-1.7 5-1.7s5 .7 5 1.7v7.6c0 1-2.2 1.7-5 1.7s-5-.7-5-1.7zM3 4.2c0 1 2.2 1.7 5 1.7s5-.7 5-1.7M3 8c0 1 2.2 1.7 5 1.7s5-.7 5-1.7', features: 'M2.5 2.5H7V7H2.5zM9 2.5h4.5V7H9zM2.5 9H7v4.5H2.5zM9 9h4.5v4.5H9z', scenarios: 'M4 2.5l8.5 5.5L4 13.5z', usage: 'M2 3h12v8H2zM6 13.5h4M8 11v2.5', changes: 'M8 2v4M8 10v4M5 8a3 3 0 106 0 3 3 0 00-6 0', plan: 'M2.5 8.5l3.5 3.5 7.5-8', reference: 'M3 2.5h8.5v11H3zM5.5 5.5h4M5.5 8h4M5.5 10.5h2.5' };
+    const M = [['home', 'Home'], ['h', 'How it’s built'], ['architecture', 'Architecture'], ['data', 'Data'], ['h', 'What it does'], ['features', 'Features'], ['scenarios', 'Scenarios'], ['usage', 'Usage'], ['h', 'Keeping up'], ['changes', 'Changes'], ['plan', 'Plan'], ['h', 'In detail'], ['reference', 'Reference']];
+    const cur = s.screen === 'part' ? 'architecture' : 'home';
+    const menu = M.map(m => m[0] === 'h' ? { item: false, head: true, l: m[1] } : (() => { const on = cur === m[0]; return { item: true, head: false, l: m[1], icon: IC[m[0]], bg: on ? 'var(--sf)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--mu)', bar: on ? 'var(--ac)' : 'transparent', w: on ? 600 : 400, pick: () => set({ screen: m[0] === 'architecture' ? 'part' : 'home', drawer: false }) }; })());
+    const thesis = ai ? D.thesis : '“Self-hosted photo and video management solution.” immich is made of seven parts. Three clients, immich-web, immich-mobile and immich-cli, call immich-server, which stores data in database, queues work in redis and calls machine-learning.';
+    const feats = D.features.slice(0, 5).map(f => ({ l: f[0], s: f[1] || '' }));
+    const wroteBy = plat ? 'Haiku' : by.m, wroteWhere = plat ? 'on the platform' : by.w;
+    const hintText = 'Written by AI · ' + wroteBy + ', ' + wroteWhere + ' · 24 Nov';
+    const firstNote = !plat && (face === 'new' || face === 'run' || face === 'fail') && s.screen === 'home';
+    const verNote = s.screen === 'part' && !ai && face !== 'run' && face !== 'prun';
+
+    // ---- the band ----
+    let band = { on: false, t: '', s: '', hasOpen: true, ind: false, det: false, pct: '0' };
+    if (face === 'run') band = { on: true, t: 'Enhancing with AI ' + whereName + (online ? '' : ', with ' + s.model), s: 'Writing what each part does · 12 of 40 · ' + (online ? '9 s' : '2 min 10 s') + ' so far', hasOpen: true, ind: false, det: true, pct: '42%' };
+    if (face === 'prun') band = { on: true, t: 'This version is being enhanced.', s: 'What AI writes appears when it’s done. Everything proven is here already.', hasOpen: true, ind: true, det: false, pct: '0' };
+
+    // ---- the pill ----
+    const pill = 'From 9c3e7d1 · 24 Nov';
+    const pillPop = plat
+      ? { l1: 'This is main at 9c3e7d1, published by CI on 24 Nov at 14:02.', hasL2: false, l2: '', upd: false }
+      : { l1: 'This is main at 9c3e7d1, read today at 14:02.', hasL2: true, l2: 'Your working copy has changed since: 3 files.', upd: true };
+
+    // ---- what the button opens ----
+    const cmd = (c, can = true) => ({ c, can, copy: () => { try { navigator.clipboard.writeText(c).then(() => set({ toast: 'Copied' }), () => set({ toast: 'Select it to copy' })); } catch (e) { set({ toast: 'Select it to copy' }); } } });
+    const C = s.checks, n = (C.desc ? 1 : 0) + (C.parts ? 1 : 0) + (C.whole ? 1 : 0);
+    const flip = k => () => set({ checks: { ...s.checks, [k]: !s.checks[k] } });
+    const checks = [
+      { k: 'desc', l: 'Descriptions', s: 'One line for each of the 40 parts whose code states none' },
+      { k: 'parts', l: 'What each part does', s: 'From its routes, jobs, tables and calls' },
+      { k: 'whole', l: 'The whole system', s: 'What it’s for, its features, key scenarios, a review' }
+    ].map(x => ({ ...x, on: !!C[x.k], flip: flip(x.k) }));
+    const est = online
+      ? { sends: 'Sends names, paths and the code’s own summaries — no code — to Anthropic, on your key.', cost: (C.whole ? 'About 1¢' : 'Under 1¢') + ' · under a minute' }
+      : { sends: 'Nothing leaves this machine.', cost: 'Free · ' + (C.whole ? (s.model === 'qwen3:14b' ? 'about 7 minutes with qwen3:14b' : 'about 5 minutes with gpt-oss:20b') : 'a few minutes with ' + s.model) };
+
+    const wl = online
+      ? { l: 'Online — Claude', s: key ? '✓ Key found' : 'No key', fg: key ? 'var(--ok)' : 'var(--mu)', canChange: true }
+      : { l: 'On this machine', s: models.length ? '✓ Ollama · ' + s.model : (server ? 'Ollama running, no model' : 'Nothing found'), fg: models.length ? 'var(--ok)' : 'var(--mu)', canChange: true };
+    if (face === 'fail' && s.fail === 'ctx') wl.s = '✓ LM Studio · qwen3:14b';
+    if (face === 'fail' && s.fail === 'key') { wl.s = 'The key was refused'; wl.fg = 'var(--mu)'; }
+    if (face === 'fail' && s.fail === 'down') { wl.s = 'Ollama isn’t answering'; wl.fg = 'var(--mu)'; }
+
+    const opts = [
+      { id: 'online', l: 'Online — Claude', rec: true, okL: key, ok: '✓ Key found', models: [], needL: !key, need: 'No key. Set ANTHROPIC_API_KEY in a terminal, then run archdoc restart there.', cmds: key ? [] : [cmd('export ANTHROPIC_API_KEY=…', false), cmd('archdoc restart')], trade: 'About 1¢ · names and paths go to Anthropic · the best quality · seconds' },
+      { id: 'local', l: 'On this machine', rec: false, okL: server, ok: models.length ? '✓ Ollama running' : '✓ Ollama running, with no model', models: models.map(m => ({ n: m, s: m === 'gpt-oss:20b' ? 'recommended · 13 GB' : '9 GB · for less memory', on: s.model === m, pick: () => set({ model: m, where: 'local' }) })), needL: !models.length, need: server ? 'In a terminal:' : 'Install Ollama (ollama.com), then:', cmds: models.length ? [] : [cmd('ollama pull gpt-oss:20b')], trade: 'Free · nothing leaves · rougher: plainer writing, more claims the facts don’t support, weak on a large project · 1–7 minutes' }
+    ].map(o => { const on = s.where === o.id; return { ...o, on, bd: on ? 'var(--ink)' : 'var(--ln)', bg: on ? 'var(--cv)' : 'transparent', pick: () => set({ where: o.id }) }; });
+
+    const close = () => set({ open: '', where2: false, again: false });
+    const startRun = () => set({ face: 'run', open: '', where2: false, again: false, toast: online ? 'Enhancing with AI, online' : 'Enhancing with AI, on this machine' });
+    const P = (l, go) => ({ l, go, bd: 'var(--inv)', bg: 'var(--inv)', fg: 'var(--invf)', w: 600 });
+    const Q = (l, go) => ({ l, go, bd: 'var(--ln)', bg: 'transparent', fg: 'var(--ink)', w: 400 });
+
+    let pv = { title: 'Enhance with AI', hasLead: false, lead: '', failed: false, running: false, done: false, form: false, hasAgain: false, noneChecked: false, whereLine: false, whereOpen: false, hasLog: false };
+    let acts = [], dn = { head: '', wrote: [], hasSince: false, hasPlat: false }, again = '', fl = { t: '', s: '', hasCmd: false, cmdL: '', cmds: [] }, run = { now: '', pct: '0', time: '', left: '', steps: [], where: '' };
+    const wrote = (local) => [
+      { l: 'Descriptions of 40 parts' },
+      { l: 'What 38 parts do' },
+      { l: local ? 'The whole system: what it’s for, 51 features, key scenarios, a review of 7 points' : 'The whole system: what it’s for, 15 features, key scenarios, a review of 8 points' }
+    ];
+
+    if (face === 'prun') {
+      pv = { ...pv, title: 'Being enhanced', hasLead: true, lead: 'Version 15 was published 1 minute ago. AI is writing what the code can’t say — descriptions, what each part does and the whole system. It appears here when it’s done, usually within a minute. Everything proven is here already.' };
+      acts = [Q('Close', close)];
+    } else if (face === 'pdone') {
+      pv = { ...pv, title: 'Enhanced with AI', done: true };
+      dn = { head: 'Enhanced with AI by Haiku · 24 Nov, when this version was published.', wrote: wrote(false), hasSince: false, hasPlat: true };
+      acts = [Q('Close', close)];
+    } else if (face === 'run') {
+      pv = { ...pv, title: 'Enhancing with AI', running: true };
+      run = {
+        now: 'Writing what each part does · 12 of 40', pct: '42%',
+        time: online ? '9 s so far' : '2 min 10 s so far', left: online ? 'under a minute in all' : 'about 5 minutes in all',
+        steps: [
+          { mark: '✓', ic: 'var(--ok)', l: 'Descriptions', n: '40 of 40', fg: 'var(--mu)', w: 400 },
+          { mark: '›', ic: 'var(--ac)', l: 'What each part does', n: '12 of 40', fg: 'var(--ink)', w: 600 },
+          { mark: '·', ic: 'var(--mu)', l: 'The whole system', n: 'next', fg: 'var(--mu)', w: 400 }
+        ],
+        where: online ? 'Online, with Haiku: names, paths and the code’s own summaries go to Anthropic, on your key.' : 'On this machine, with ' + s.model + ': nothing leaves it.'
+      };
+      acts = [Q('Stop', () => set({ face: 'new', open: '', toast: 'Stopped. What was written so far is kept.' })), Q('Close', close)];
+    } else if (face === 'fail') {
+      pv = { ...pv, title: 'Enhancing failed', failed: !s.where2, whereLine: !s.where2, whereOpen: s.where2, hasLog: true };
+      if (s.fail === 'key') fl = { t: 'Anthropic refused the key. This try cost nothing.', s: 'Nothing was written; the page is as it was.', hasCmd: true, cmdL: 'Set a key that works in a terminal, then restart archdoc there:', cmds: [cmd('export ANTHROPIC_API_KEY=…', false), cmd('archdoc restart')] };
+      else if (s.fail === 'down') fl = { t: 'Nothing answered at localhost:11434. Start Ollama, then try again.', s: 'Nothing was written, and nothing left this machine.', hasCmd: true, cmdL: 'In a terminal:', cmds: [cmd('ollama serve')] };
+      else fl = { t: 'The local model’s context window cut the request. Give it a larger one, then try again.', s: 'Descriptions and what each part does were written. The whole system needs about 25,000 tokens; LM Studio’s window for qwen3:14b is 8,192. Nothing left this machine.', hasCmd: false, cmdL: '', cmds: [] };
+      acts = [Q('Close', close), P('Try again', startRun)];
+      if (s.where2) acts = [Q('Done', () => set({ where2: false })), P('Try again', startRun)];
+    } else if (enhanced && !s.again) {
+      pv = { ...pv, title: 'Enhanced with AI', done: !s.where2, whereLine: !s.where2, whereOpen: s.where2, hasLog: true };
+      dn = { head: by.local ? 'Enhanced with AI by gpt-oss:20b, on this machine · 24 Nov · free.' : 'Enhanced with AI by Haiku, online · 24 Nov · $0.011.', wrote: wrote(by.local), hasSince: face === 'added', hasPlat: false };
+      const lead2 = face === 'added' || mdl !== by.m;
+      acts = s.where2 ? [Q('Done', () => set({ where2: false }))] : (ready ? [Q('Close', close), (lead2 ? P : Q)('Enhance again…', () => set({ again: true }))] : [Q('Close', close)]);
+    } else if (!ready) {
+      pv = { ...pv, title: 'Enhance with AI', hasLead: true, lead: enhanced ? 'Choose where AI runs first. Each choice says what it needs.' : 'AI isn’t set up on this machine yet. Choose where it runs; each says what it needs, and nothing is sent until you press Enhance.', whereOpen: true, hasLog: enhanced };
+      acts = enhanced ? [Q('Back', () => set({ again: false }))] : [Q('Close', close)];
+    } else {
+      // 3.1, or Enhance again
+      const isAgain = enhanced && s.again;
+      pv = { ...pv, title: isAgain ? 'Enhance again' : 'Enhance with AI', hasLead: !isAgain && !s.where2, lead: 'Writes what the code can’t say. Nothing is sent until you press Enhance.', form: !s.where2, hasAgain: isAgain && !s.where2, noneChecked: n === 0, whereLine: !s.where2, whereOpen: s.where2, hasLog: isAgain };
+      if (isAgain) again = mdl === by.m
+        ? 'Enhance again with ' + mdl + ', ' + whereName + ' — it asks anew and replaces what ' + by.m + ' wrote. The answers it replaces stay in What left this machine.'
+        : 'Enhance again with ' + mdl + ', ' + whereName + ' — it replaces what ' + by.m + ' wrote. ' + by.m + '’s answers stay in What left this machine.';
+      const cancel = isAgain ? () => set({ again: false, where2: false }) : close;
+      acts = s.where2 ? [Q('Done', () => set({ where2: false }))] : [Q('Cancel', cancel)].concat(n ? [P(isAgain ? 'Enhance again' : 'Enhance', startRun)] : []);
+    }
+
+    const ep = phone
+      ? { l: '0', r: '0', t: 'auto', b: '0', w: 'auto', mh: '88%' }
+      : { l: 'auto', r: '14px', t: '46px', b: 'auto', w: '440px', mh: 'calc(100% - 60px)' };
+    const pp = phone
+      ? { l: '12px', r: '12px', t: '150px', b: 'auto', w: 'auto' }
+      : { l: '178px', r: 'auto', t: '44px', b: 'auto', w: '360px' };
+
+    return {
+      T, rv, wide: !phone, phone, repo: plat ? D.repo || 'immich-app/immich' : 'immich',
+      stage: phone ? { al: 'flex-start', pad: '18px 16px 40px', w: '390px', h: '780px', bd: '1px solid #C8CFCD', sh: '0 30px 60px -30px rgba(21,32,30,.45)' } : { al: 'stretch', pad: '0', w: '100%', h: '100%', bd: '0', sh: 'none' },
+      btn, sign: { dia: !spk, spk },
+      pill, pillBd: 'var(--ln)', pillOpen: s.open === 'pill', pillPop, pp,
+      togglePill: () => set({ open: s.open === 'pill' ? '' : 'pill', drawer: false }),
+      toggleEnh: () => set({ open: s.open === 'enh' ? '' : 'enh', where2: false, again: false, drawer: false }),
+      openEnh: () => set({ open: 'enh', where2: false, again: false, drawer: false }),
+      openWhere: () => set({ where2: true }),
+      lookAgain: () => set({ toast: 'Looked again: ' + (key ? 'a key' : 'no key') + ', ' + (models.length ? 'Ollama with 2 models' : server ? 'Ollama with no model' : 'no local server') + '.' }),
+      closeAll: close, enhOpen: s.open === 'enh', ep,
+      toggleDrawer: () => set({ drawer: !s.drawer, open: '' }), drawer: s.drawer, drawerOn: phone && s.drawer,
+      phoneDot: phone && face === 'new' && !s.drawer,
+      band, verNote, firstNote, notePlace: phone ? 'in the menu.' : 'at the top.', where2L: phone ? 'in the menu,' : 'at the top,',
+      menu, isHome: s.screen === 'home', isPart: s.screen === 'part', pagePad: phone ? '22px 18px 50px' : '30px 36px 70px',
+      thesis, thesisSize: phone ? '17px' : '21px', ai, noAi: !ai, feats, featsAll: 'All ' + (by.local && !plat ? 51 : 15) + ' features →',
+      hintShown: s.hint || s.hover, hintText, hintOn: () => set({ hover: true }), hintOff: () => set({ hover: false }),
+      facts: [{ k: 'Kind', v: 'Container · web app' }, { k: 'Language', v: 'TypeScript · Svelte' }, { k: 'Calls', v: 'immich-server, over HTTP' }, { k: 'Pages', v: '55' }, { k: 'Read from', v: 'web/' }],
+      pv, acts, dn, again, fl, run, checks, est, wl, opts, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

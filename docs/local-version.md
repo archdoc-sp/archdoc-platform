@@ -294,9 +294,8 @@ design never drew any of it: the AI was added in the build, inside that popover.
   part with no description — the note says so and names the button ("Enhance with AI, at the top,
   writes it"). The notes' own link, *Explain it with AI…*, goes.
 - **The commit chip answers one question again**, *Is this up to date?*: Update and *Every version*.
-- **Its sign** is the design round's to settle. The user asked for ✨; the app's mark for what AI wrote
-  is ◇ (*Written by AI*), on every sentence it wrote. One sign for both, or the sparkle on the button
-  alone.
+- **Its sign** (settled 24 Nov, §14.9): a line-drawn sparkle ✦ on the button, in the button's colour —
+  not the colour emoji ✨. Everything AI wrote keeps ◇, *Written by AI*.
 
 ### 14.2 The first time
 
@@ -377,7 +376,11 @@ Where AI runs
 
 - **One current enhancement per version.** Enhancing again replaces it. Every piece says which model
   wrote it — the ◇ mark's hint: "Written by AI · gpt-oss:20b, on this machine".
-- **Nothing is lost**: the earlier answers stay in the run log, exactly as they came back.
+- **Nothing is lost**: the earlier answers stay in the run log, exactly as they came back. The sentence
+  says "stay in the run log": a local model's answers never left the machine.
+- **Only what's missing, first.** When parts were added since, the main action is *Write about the 4
+  new parts* — a part with a remembered answer isn't asked again, so it costs a fraction of a cent;
+  *Enhance again* comes second (settled 24 Nov, §14.9).
 - **The engine asks again when told to.** Today the whole system is not offered again for the same
   architecture, and a part with a remembered answer is not asked again. *Enhance again* asks anew and
   replaces what was remembered — offered when the chosen model differs from the one that wrote it, and
@@ -396,9 +399,11 @@ wrote, the mark **Written by AI**.
 - **The app**: the button and its five states; the first-time accent and Home's notice; the notes lose
   their link and name the button; the commit chip keeps Update and *Every version*; the platform's
   state-only button.
-- **The engine**: the settings file, read under the environment; the check for a key and for local
-  servers and their models; Ollama's own API with the context window; enhancing again; the model on
-  each piece's mark.
+- **The engine**: the settings file, read under the environment, and saying when the environment
+  decides; the check for a key and for local servers and their models; Ollama's own API with the
+  context window; enhancing again, and writing only what's missing; stopping a run, keeping what was
+  written; the model, where and when on each piece's mark; what the last enhancement wrote, by whom,
+  when and for what, for the button to show.
 - **"Enrich" becomes "Enhance"** in every text: the app, the engine's messages, the README, the
   CHANGELOG, `how-to-use.md`.
 - **Tests**: the button's states in the browser tests; in the engine, the settings, the check against
@@ -409,6 +414,45 @@ wrote, the mark **Written by AI**.
 1. **One design round, on this button alone** — its five states, where AI runs, its sign, the
    first-time accent and Home's notice — in the Claude Design project, from the copy in `design/`,
    with the prompt `docs/design-enhance-with-ai-prompt.md`. The rest of the app is not redrawn.
-2. **The engine**: settings, the check, Ollama's context window, enhancing again.
-3. **The app**: the button from the design; the commit chip and the notes adjusted; the rename.
+   **Drawn 24 Nov** (two rounds: this one and the banners'); settled with the user the same day (§14.9).
+2. **The engine**: settings, the check, Ollama's context window, enhancing again, stopping.
+3. **The app**: the button from the design; the status pill beside the branch; the notes adjusted; the
+   banners; the rename.
 4. **The texts.**
+
+### 14.9 What the design settled (24 Nov)
+
+Drawn in `design/Enhance with AI.dc.html`, with the banners' round (`design/Banners.dc.html`); both
+written down in `design/App Findings.md`. The user, the same day: the line-drawn sparkle, and yes to
+everything else.
+
+- **The button** is the last thing in the bar, after Copy link and Share, behind a thin rule. Not
+  enhanced, it is the bar's one filled button, in ink — not magenta. Its faces: *✦ Enhance with AI*;
+  *◇ Enhanced · Haiku*; *Enhancing… 12 of 40*, with a thin bar along its foot; *Enhanced · Haiku* with
+  *4 new*; *Enhancing failed*, with an ink border and a triangle.
+- **The sign**: ✦, line-drawn in the button's colour, on the button and its popover's title only.
+  Everything AI wrote keeps ◇.
+- **The status pill sits beside the branch**, where Nav F had "read 2 h ago": it is about the version.
+  Its popover: "This is main at 9c3e7d1, read today at 14:02. Your working copy has changed since: 3
+  files", Update, *Every version*. On the platform, no Update: "published by CI on 24 Nov at 14:02".
+- **On the phone**, the drawer holds the button at its top, then the branch and the pill; a dot beside
+  the repository's name until the first enhancement; what the button opens is a sheet from the bottom.
+  The notes say "in the menu" there, not "at the top".
+- **Running** lists the three jobs in order — descriptions, what each part does, the whole system —
+  with the time so far and the estimate, and **Stop**, which keeps what was written.
+- **Where AI runs** shows each local model with its size ("recommended · 13 GB", "9 GB · for less
+  memory"), commands with a Copy button (none for the key line, whose value is a placeholder), and
+  *Look again*. **When `ARCHDOC_MODEL_URL` or `ARCHDOC_MODEL` is set**, it says so — "Set in the terminal
+  by ARCHDOC_MODEL" — and the choice can't change it.
+- **The run log keeps its name**, *What left this machine*; a local run in it says it stayed on this
+  machine.
+- **Two fixes the design missed:** after a run that failed part-way, Home says what was written and
+  what wasn't, not "from the code alone"; a part's own note appears only when the version is enhanced
+  and that part isn't (added since) — otherwise the strip under the bar says it once.
+- **Banners, three kinds**: a *notice* in the page (pale panel, ink rule, one at a time, something to
+  do before something to learn); a *status strip* under the bar (a darker neutral ground, `--st`); a
+  *warning strip* (ochre). No magenta on any but its link. Ochre now marks warnings as well as
+  *Couldn't be resolved*. The marks notice lists only the marks on the page. Locally, a first visit
+  shows "These docs come from the code alone" first, and the marks after the first enhancement.
+- **Not drawn, left as they are:** a private project out of its AI allowance or paused (the accounts
+  round); the run log's page; two models side by side.

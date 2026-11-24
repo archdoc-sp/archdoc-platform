@@ -729,3 +729,13 @@ the terminal) or on this machine (a local model, chosen in the app) — each che
 next step. Enhancing again replaces the current one; the run log keeps the earlier answers. On the
 platform the same place shows the state only. One design round on the button alone, then the build.
 → `docs/local-version.md` §14; `docs/experiments/2026-11-24-local-models/`; the local adapter: engine `858887a`
+
+**2026-11-24 — Enhance with AI as drawn: the line sparkle, and yes to the rest**
+The design's two rounds (`design/Enhance with AI.dc.html`, `design/Banners.dc.html`), checked by
+rendering every state. The user: the line-drawn ✦ on the button (◇ stays on what AI wrote), and yes to
+the rest — *Write about the new parts* first, then *Enhance again*; the environment shown when it
+decides; "stay in the run log"; the status pill beside the branch; Stop, keeping what was written;
+ochre for warnings too; the marks notice lists only the marks present; one notice at a time locally.
+Two fixes found in checking, also agreed: Home after a part-failed run, and a part's note only when
+the rest is enhanced.
+→ `docs/local-version.md` §14.9; `docs/app-design.md` §3.2, §6.5, §8; `design/`

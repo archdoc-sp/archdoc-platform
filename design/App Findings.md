@@ -615,3 +615,143 @@ For Members and Guests, who never see amounts, the difference is in the words al
 | `App Findings.md` | 66,091 | this section |
 
 Every file is under 256 KB.
+
+## Enhance with AI (24 Nov)
+
+One control, drawn on a page of its own: `Enhance with AI.dc.html`, loading `nav-data.js`, with Nav F's top bar, its menu, Home and one part's page. Nav F is not changed. The brief is `../docs/design-enhance-with-ai-prompt.md`; the source is `../docs/local-version.md` §14.
+
+The review bar picks:
+- **Place:** this machine or the platform.
+- **Button:**
+  - on this machine: a · Not enhanced, b · Haiku, b · gpt-oss:20b, c · Running, d · Parts added, e · Failed;
+  - on the platform: Enhanced · Haiku, or Being written.
+- **Failed:** the three cases.
+- **Found:** a key, Ollama, both, Ollama with no model, nothing.
+- **Runs:** where AI runs.
+- **Sign:** ◇ for both, or ✦ on the button.
+- **Open:** what the button opens, Where AI runs, Enhance again, the status pill, the mark's hint.
+- **Page:** Home or a part.
+- **Theme** and **Width**.
+
+**Where it sits.** The button is the last thing in the bar, after Copy link and Share, with a thin rule before it. Not enhanced, it is the bar's one filled button, in ink, not magenta: magenta stays for links, selection and the current step.
+
+The status pill moved beside the branch, where Nav F had "read 2 h ago". It is about the version shown, not about AI, so it sits with the other thing about the version.
+
+On the phone, the drawer holds the button at its top, then the branch and the pill. A small dot beside the repository's name says the drawer has something to do: it shows until the first enhancement. What the button opens becomes a sheet from the bottom.
+
+### 1. What §14 asked that didn't fit on a screen
+- **Writing only what's missing.** In face d, §14.5 implies a plain run would ask only about the 4 new parts, since a part with a remembered answer isn't asked again. The brief gives one action, *Enhance again…*, which asks everything anew. A second action, "Write about the 4 new parts", would cost a fraction of a cent. It is not drawn: decide whether it belongs.
+- **`ARCHDOC_MODEL_URL` and `ARCHDOC_MODEL` win over the app's choice** (§14.4), and no screen says so. When either is set, Where AI runs should show it, for example "Set in the terminal by ARCHDOC_MODEL", and the choice can't change it. Not drawn.
+- **archdoc sets Ollama's context window itself.** It can't be seen, and that is the point. It is why the context-window failure is drawn with LM Studio, which archdoc can't set.
+- **The run log**, What left this machine, is a link only. Its page, and how it lists a local run, are not drawn.
+- **"A look carries nothing from the repository"** is a guarantee, not a choice, and no screen says it.
+- **Which model suits the machine's memory** (gpt-oss:20b for 24 GB, qwen3:14b for less): the app shows each model's size, 13 GB and 9 GB, not the machine's memory.
+- **A private project on the platform** whose organisation's month is used up, or whose AI is paused (18 Nov), is left as the AI allowance round drew it. The button's two platform faces don't cover "not explained yet".
+- **Two models' answers side by side:** later, as §14.5 says.
+
+### 2. The sign: what I kept, and why
+**Kept: the diamond, for both.** The diamond is already the app's one sign for AI: on the legend, on every block a model wrote, on the trust page. The button's quiet face, "◇ Enhanced · Haiku", then names the diamonds the reader sees on the page.
+
+A second sign would make the reader ask what the sparkle marks that the diamond doesn't. On the filled button the words say *AI* already.
+
+**The sparkle is drawn** (Sign › ✦ on the button) as a line star in the button's colour, not the colour emoji ✨. The emoji breaks the palette, looks different on every system and reads as decoration. It does say "AI action" faster to someone new, and that is its case.
+
+The popover's title carries whichever sign the button has. The blocks keep ◇ in both.
+
+### 3. Words that didn't fit
+- **"Enhancing failed"** is the failed button's face. The names given have none for this state. "Couldn't enhance" was too near *Couldn't be resolved*, the ochre term.
+- **"Enhanced · Haiku"** drops *with AI* for length. The popover's title keeps it, "Enhanced with AI".
+- **"Being enhanced"** is the platform popover's title, for a version just published. Its button says "Enhancing…".
+- **"What left this machine" also holds a local model's answers**, which never left. "Haiku's answers stay in What left this machine" reads well; its reverse, "gpt-oss:20b's answers stay in What left this machine", doesn't. Either the log takes a wider name, or the sentence says "stay in the run log".
+- **"Online — Claude"** is the choice, but the state names *Haiku*. The chooser says Claude and the button says Haiku. The popover joins them: "Enhanced with AI by Haiku, online".
+- **"at the top"** is wrong on the phone, where the button is in the menu. Home's notice and the page notes say "in the menu" there.
+- **"4 new"** on the button is short for "4 parts added since aren't written about yet".
+- **Others added:** "estimate" as a small dashed tag after every cost and time; "Look again", to check once more after installing; "Stop", while running.
+
+### 4. What I had to guess
+- **The button's place:** last in the bar, after Share, and the status pill beside the branch.
+- **The running face:** "Enhancing… 12 of 40", with a 2-pixel bar along its foot. The popover lists the three jobs in order, with ✓, › and "next", and shows the time so far and the estimate for the whole run. Online: 9 s so far, under a minute. On this machine: 2 min 10 s so far, about 5 minutes.
+- **The order of the jobs:** descriptions, then what each part does, then the whole system.
+- **Stop**, and that what was written so far is kept. The brief has no stop.
+- **Cost by what is ticked:** with the whole system, "About 1¢" online; without it, "Under 1¢". On this machine, "about 5 minutes with gpt-oss:20b" and "about 7 minutes with qwen3:14b" are measured (4 min 55 s and 6 min 51 s on Immich). "A few minutes" without the whole system is not measured.
+- **Nothing ticked:** Enhance is absent, and one line says to choose at least one thing to write.
+- **What it wrote,** in numbers:
+  - by Haiku: 15 features and 8 review points, from round 4's run;
+  - by gpt-oss:20b: 51 features and 7 review points, from the 24 Nov experiment, so the rougher result shows;
+  - for both: "What 38 parts do" out of 40, from the brief.
+- **The 4 parts added since:** "immich-web's new page /admin/queues, and three jobs in immich-server". Invented.
+- **"Online — Claude" runs Haiku.**
+- **The model chooser:** both of Ollama's models as radio buttons, gpt-oss:20b "recommended · 13 GB" and qwen3:14b "9 GB · for less memory". Commands show with a Copy button. `export ANTHROPIC_API_KEY=…` has none, since its value is a placeholder and archdoc never takes a key.
+- **When the chooser opens,** it replaces the form. *Done* brings the form back.
+- **The failed cases' second lines:**
+  - key refused: "Nothing was written; the page is as it was", and the two terminal lines;
+  - Ollama not answering: "Nothing was written, and nothing left this machine", and `ollama serve`;
+  - the context window: descriptions and what each part does were written, and the whole system was not. That case is drawn with LM Studio and qwen3:14b at 8,192 tokens, against the 25,000 the whole system needs.
+- **The failed button's style:** an ink border and a triangle. The popover's notice uses the stale band's ochre triangle on its pale ground, as Nav F does for a warning.
+- **On the platform:** the published version is "Version 15", "1 minute ago", "usually within a minute". The pill's popover there has no Update, since CI publishes: it reads "This is main at 9c3e7d1, published by CI on 24 Nov at 14:02".
+- **The status pill on this machine:** "This is main at 9c3e7d1, read today at 14:02. Your working copy has changed since: 3 files".
+- **The part shown,** immich-web, with its proven rows and its AI description, "The web app people open in a browser: the photo timeline, albums, sharing, search and the administration pages". The description is written for the drawing.
+- **Home without AI:** "Written from templates · nothing on this page is written by AI" under the template sentence, and chapter 2 absent.
+- **The notice's look:** a pale box with an ink rule on its left and a diamond, and no button.
+- **The phone's dot** beside the repository's name, until the first enhancement.
+
+### 5. The files saved, with their sizes
+| File | Bytes | |
+|---|---|---|
+| `Enhance with AI.dc.html` | 60,496 | the page: the button's faces, what it opens, Where AI runs, Home's notice, the notes, the pill, the platform |
+| `compat.json` | 4,914 | the canvas's page list: the new page after Accounts (canvas only; not copied here) |
+| `App Findings.md` | 74,992 | this section |
+
+Every file is under 256 KB. Nav F and `nav-data.js` are unchanged.
+
+## Banners (24 Nov)
+
+The user found the banners easy to miss, the marks hint above all ("Three marks run through these docs. Select any of them to see what it means."). Only "These docs come from the code alone" read as something to act on.
+
+Most banners shared one pale ground, `#F5F7F6` on a `#FBFCFC` page, and a strip under the bar reads as part of the bar. The one that worked sits in the page and carries weight.
+
+The new page is `Banners.dc.html`. Its review bar picks the three kinds or the same in place (Nav F's Home, a first visit, on a branch not updated in 40 days), Before or After, theme and width.
+
+### The three kinds, one look each
+| | Where | Look | Goes |
+|---|---|---|---|
+| **Notice:** something to know once, or to do | The top of the page's content, above the first heading | Pale panel, a 3 px ink rule on its left, a bold first sentence, the rest in grey | When its action is done, or with *Got it* for one that teaches. Never on a timer |
+| **Status strip:** the whole page's state (branch, a version without AI, work going on) | Under the bar, full width | A neutral ground clearly darker than the page (`--st`: `#ECEFEE` light, `#26312F` dark), a 3 px ink rule at its left edge, a bold first phrase, one link at the right | When the state changes. No close |
+| **Warning strip:** something is wrong or about to be lost | Under the bar, above any status strip | The pale ochre ground and triangle it had, plus a 3 px ochre rule | When the cause is gone. No close |
+
+**How many:** one notice at a time on a page, something to do before something to learn; two strips at most under the bar. **The toast is not a banner:** inverse, at the bottom, gone by itself, for confirmations only.
+
+**No magenta on any banner** but its link. Kinds are told apart by place and weight, not by a colour.
+
+### Applied
+- **Nav F:**
+  - The two status strips (another branch; not explained yet) take `--st` and the ink rule.
+  - The two warnings (not updated; deleted) take the ochre rule.
+  - The marks hint is now a notice, first on Home for a first visit, with the three marks and their meanings shown, so it no longer asks for a click. *Got it* hides it.
+  - Nav F gains one token, `--st`.
+- **Enhance with AI:**
+  - The running band and "This version isn't enhanced" take the status look.
+  - A part's "No description" is a notice.
+  - Home's first-time notice already had the notice look and is unchanged.
+- **`App.dc.html` is not changed.** Its marks strip stays as round 6 drew it, and Nav F now supersedes it. The file is 251,896 bytes, too close to the 256 KB limit.
+
+### For you to decide
+- **Ochre beyond *Couldn't be resolved*.** `app-design.md` §6.5 keeps ochre for that mark alone, but the not-updated and deleted warnings have used ochre since 18 Nov, and this round names it the warning colour. Either §6.5 widens to "and warnings", or warnings need another colour.
+- **The marks notice on a version without AI** still lists *Written by AI*, though nothing on the page carries it. It could list only the marks on the page.
+- **Locally, the first visit has two notices to show:** "These docs come from the code alone" and the marks. By the one-at-a-time rule the first comes first, and the marks wait until after the first enhancement, when there is a diamond to explain. That isn't drawn in Nav F, which shows the platform.
+
+### What I had to guess
+- `#ECEFEE` and `#26312F` for the status ground, and 3 px for every rule.
+- An inset rule (`box-shadow`) on strips, so it doesn't shift their text; a border on notices.
+- The marks' one-line meanings, shortened from `App.dc.html`'s legend.
+- The in-place sample's pairing: a warning and a status together on the `release` branch.
+
+### Files
+| File | Bytes |
+|---|---|
+| `Banners.dc.html` | 27,153 |
+| `Nav F - Sections.dc.html` | 154,071 |
+| `Enhance with AI.dc.html` | 60,663 |
+| `App Findings.md` | this file |
+
+Every file is under 256 KB.
