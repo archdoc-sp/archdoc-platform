@@ -799,8 +799,10 @@ changes. The limits:
 
 **24 Nov: the platform writes all three** — descriptions, what each part does, the whole system — so a
 version reads the same locally and here (`docs/local-version.md` §15.4). The figures above are for the
-whole system alone; they are measured again with all three, on Haiku if it holds, before any limit
-changes.
+whole system alone. **Measured with all three on Haiku** (`experiments/2026-11-24-haiku-labels-parts/`,
+the engine's default since 24 Nov): a large repository's first read about **5¢** — 4.2¢ for Immich's
+descriptions and 155 parts, about 1¢ for the whole system — and a later version pays only for the parts
+whose facts changed. The limits above stand; they are looked at again once the worker writes all three.
 
 Nothing else depends on them: a version is published, stored and read whatever the AI allowance.
 Spending is counted from what each request cost (the runs' `ai_cost`, and the same for questions),

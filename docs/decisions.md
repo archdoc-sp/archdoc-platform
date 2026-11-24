@@ -750,3 +750,10 @@ Admins and Owners. **The platform writes all three**, like local — after measu
 what each part does (still on Sonnet), a paid run asked first; the allowance's figures are measured
 again. Scenarios and the rest stay hidden until enhanced, in both places.
 → `docs/local-version.md` §15; `docs/platform-plan.md` §8.6b
+
+**2026-11-24 — Haiku for all three, in both places**
+The measurement held (`experiments/2026-11-24-haiku-labels-parts/`, 13.1¢); the user: "yes switch to
+haiku". Descriptions and what each part does now default to Haiku in the engine (`e5f66fb`), like the
+whole system since 18 Nov; Sonnet stays a choice. A large repository's first read with all three is
+about 5¢ — what the platform will spend when its worker writes all three (§8.6b).
+→ engine `e5f66fb`; `docs/local-version.md` §15.7 step 2; `docs/platform-plan.md` §8.6b
