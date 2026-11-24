@@ -375,7 +375,9 @@ its coverage list; Compare and saved views; every flow's own page; component, ta
 pages.
 
 **Drawn in another page:** sign-in, accounts, organisations, a project's setup and settings, and the
-trust page are in the `Accounts` page since 18 Nov (`accounts-design.md`).
+trust page are in the `Accounts` page since 18 Nov (`accounts-design.md`). The **Enhance with AI** button, its five
+states, Where AI runs, the state without AI's notes and the status pill's popover are in the
+`Enhance with AI` page since 24 Nov (`local-version.md` §14).
 
 **Discussed and held or parked:** `app-design-history.md` §4 and §5.
 

@@ -409,6 +409,10 @@ wrote, the mark **Written by AI**.
 1. **One design round, on this button alone** — its five states, where AI runs, its sign, the
    first-time accent and Home's notice — in the Claude Design project, from the copy in `design/`,
    with the prompt `docs/design-enhance-with-ai-prompt.md`. The rest of the app is not redrawn.
+   **Drawn, 24 Nov:** `design/Enhance with AI.dc.html`; what it settled and guessed in
+   `design/App Findings.md`, "Enhance with AI". Recommended there: the diamond for both, no sparkle.
+   Open for the user: writing only the parts added since, and whether *What left this machine* is the
+   right name for a log that holds local answers.
 2. **The engine**: settings, the check, Ollama's context window, enhancing again.
 3. **The app**: the button from the design; the commit chip and the notes adjusted; the rename.
 4. **The texts.**
