@@ -757,3 +757,12 @@ haiku". Descriptions and what each part does now default to Haiku in the engine 
 whole system since 18 Nov; Sonnet stays a choice. A large repository's first read with all three is
 about 5¢ — what the platform will spend when its worker writes all three (§8.6b).
 → engine `e5f66fb`; `docs/local-version.md` §15.7 step 2; `docs/platform-plan.md` §8.6b
+
+**2026-11-24 — Enhance with AI on the platform, as drawn**
+The design round (`design/Enhance with AI.dc.html`, Place › The platform), checked by rendering eleven
+states; the user: yes to all five. Behind on the platform is a refused publish, not a quiet line. No
+*Enhance again* there — archdoc chooses the model, so only *Explain now*, for Admins and Owners, on a
+version skipped or failed. Nav F's *Not explained* becomes *Not enhanced*. The worker retries a provider
+outage before a version shows *Enhancing failed*. A public reader may *Document the latest*. Ochre and
+the triangle only for whoever can act.
+→ `docs/local-version.md` §15.8; `design/`

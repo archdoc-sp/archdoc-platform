@@ -755,3 +755,87 @@ The new page is `Banners.dc.html`. Its review bar picks the three kinds or the s
 | `App Findings.md` | this file |
 
 Every file is under 256 KB.
+
+## Enhance with AI on the platform (24 Nov)
+
+The button of §14.9 brought to the platform, and "behind" drawn in both places. The brief is `../docs/design-platform-enhance-prompt.md`; the source is `../docs/local-version.md` §15. It is all in `Enhance with AI.dc.html`, whose review bar gains three rows:
+- **Reading** (on the platform): Ana · Owner, Chen · Member, or a public reader. A public reader reads a public immich pasted on the website, `immich-app/immich`; the other two read Acme Labs' private one, `acme-labs/immich`.
+- **AI** (on the platform): a · Enhanced, b · Being written, c · Month used up, d · AI paused, e · Failed. A public reader gets a, b and d.
+- **Behind:** on this machine, None or The code moved on; on the platform, None, A failed publish, or A public branch moved on. Choosing one also chooses who can see it.
+
+The **Sign** row is gone: §14.9 settled it. ✦ sits on *Enhance with AI*, on the popover's title when it is about to send, and on the platform's *Explain now* and *Enhance again*. ◇ marks everything AI wrote, and the button once it has written. Nav F is not changed.
+
+**What it draws:**
+- **The faces.** *◇ Enhanced · Haiku*; *Enhancing…* with a moving bar along its foot; *Not enhanced*, with the hollow square that already means "nothing here is written by AI", for the month used up and the pause alike (the reason is inside); *Enhancing failed*, with an ink border and a triangle, for Admins and Owners only.
+- **What it opens:**
+  - Everyone sees what was written, by which model and when, or why not in one sentence, with nothing to press.
+  - Admins and Owners also get *This month: $1.20 of Acme Labs' $3, $1.80 left, Settings →*.
+  - On a failed version, Admins and Owners get *✦ Explain now*, with its estimate box first: what it sends, "About 1¢ · under a minute · counted against Acme Labs' month", ESTIMATE.
+  - On an enhanced version, Admins and Owners get *Enhance again…*, a second step with its own estimate (about 5¢) and *✦ Enhance again*.
+  - When the month is used up, the line reads "$3.00 of Acme Labs' $3 · used up · back on 1 Dec", and Explain now is absent.
+  - There is no *Where AI runs*. Instead: "archdoc chooses the model".
+- **A version without AI** gets a status strip under the bar, on every page: Nav F's words for the month and the pause, a sentence for a failure, and *Details*, which opens the button. On the platform it replaces the part's own "No description" note: the strip says it once.
+- **Behind, on this machine:**
+  - A status strip: "The code moved on: you're on a1b2c3d; these docs are from 9c3e7d1." *Update*, "free · a few seconds".
+  - Update clears it, the pill reads a1b2c3d, and the button shows *Enhanced · Haiku* with **4 left**.
+- **Behind, on the platform:**
+  - For Admins and Owners, a warning strip in ochre: "main's last publish failed on 24 Nov: the token is from another repository." with *Check its setup →*.
+  - For a public reader, a status strip: "main has moved on: these docs are from 9c3e7d1, and main is at e4f5a6b now." with *Document the latest*, "free · about a minute".
+  - In both cases, the pill's popover adds one line.
+- **A part on the platform:** immich-web with its AI description and "◇ Written by AI · Haiku, on the platform · 24 Nov".
+
+At most two strips show at once: behind first, then a version without AI, or the running band.
+
+### 1. What §15 asked that didn't fit on a screen
+
+- **"Behind" as CI's silence.** §15.3 counts a line that simply stopped publishing as behind. The platform can't see a commit that was never sent, so only a *refused* publish gets a strip. A line that went quiet is said by the pill's date and, after 40 days, by the stale banner, which stays as it is.
+- **The catch-up rule** (§8.6b): only the newest version of a line is explained when AI comes back. It got half a sentence in the month-used-up popover ("if it is still main's newest version"), and nothing in the strip.
+- **The two memories per project** (§15.4) and the allowance counting all three are the worker's business. Nothing on a screen shows them, except that Enhance again costs more than Explain now (5¢ against 1¢): it asks anew for every part.
+- **The newer-version notice and the 40-day banner** were left as they are, and not redrawn here.
+- **Whether the platform knows a public branch's newest commit** is a detail of the build (§15.3). The strip names it (e4f5a6b). Without it, the strip would say "main may have moved on" and still offer *Document the latest*.
+
+### 2. Where who-is-reading changed what the button says
+
+| | Owner or Admin | Member or Guest | A public reader |
+|---|---|---|---|
+| Enhanced | what it wrote, the month's line, *Enhance again…* | what it wrote | what it wrote; "archdoc explains every version it documents… nothing to pay" |
+| Being written | the lead, the month's line | the lead | the lead, "documented" for "published by CI" |
+| Month used up | the reason, "$3.00 of $3 · used up · back on 1 Dec"; no Explain now | the reason | — |
+| Paused | the reason, the month's line ("not spent · the pause is archdoc's"); no Explain now | the reason, "Acme Labs' AI isn't spent" | the reason |
+| Failed | the face *Enhancing failed* (ink, triangle); the cause in ochre; estimate; *✦ Explain now* | the face *Not enhanced*; the cause in a plain panel; "An Admin or Owner can explain it now" | — |
+| A refused publish | warning strip, ochre, the refusal's words, *Check its setup →* | status strip: "didn't go through… Admins and Owners can see why" — no cause | — |
+
+The rule this settles: **ochre and the triangle go only to whoever can act.** For everyone else a failure is a state, said in the neutral panel. That is why a Member's failed version shows *Not enhanced* on the button and an Owner's shows *Enhancing failed*.
+
+### 3. Words that didn't fit
+
+- **"4 left", not "4 new".** §15.2 and the brief say *left*; §14.9 had *new*. The button now says **4 left**, on both places' drawings.
+- **"Back tomorrow" became "at 18:00".** The pause ends at 00:00 UTC, and §8.6b gives the time in the reader's zone. This is Nav F's wording from the accounts round.
+- **"Being written"** is the review bar's name for face b. On the button it stays *Enhancing…*, and in the popover *Being enhanced*, as drawn before.
+- **"Not enhanced" vs "Not explained".** Nav F's strips say *Not explained yet*; the button's word is *Enhanced*, so these strips say *Not enhanced*. Nav F's banners still say *Not explained* and need the same change once this settles.
+- **"Explain now" on a button called Enhance with AI** keeps the brief's word. On the platform, *explain* is the worker's verb for the whole job.
+
+### 4. What I had to guess
+
+- **The failure's cause:** "Anthropic was overloaded and didn't answer". It cost nothing.
+- **Whether the worker retries on its own.** Not said; the Member's popover points to an Admin or Owner instead.
+- **Explain now while AI is paused:** absent, like when the month is used up. The platform's own day limit stops every request.
+- **The figures:**
+  - Explain now: about 1¢ (the brief's figure for a new version).
+  - Enhance again: about 5¢, §8.6b's measured first read of Immich with all three, since it asks anew for every part.
+  - Both take "under a minute".
+- **The month's line:** "$1.80 left" beside the $1.20, and *Settings →* to the organisation's settings, where §8.6b already shows the spending.
+- **A Member's strip for a refused publish.** §15.3 has a status strip for everyone; I gave it no cause, since the refusal's words are Setup's, which only Admins and Owners see.
+- **The commits and times:** the refused publish at 16:10 (the version on screen at 14:02, both on 24 Nov); a1b2c3d checked out locally, read at 16:12 after Update; e4f5a6b for the public branch; "about a minute" to document the latest.
+- **The repositories:** the private immich is `acme-labs/immich`, as in the accounts round, and the public one is nav-data's `immich-app/immich`.
+- **Version 15**, as drawn before.
+- **Enhance again's ✦.** It acts, so it takes the sign, as Explain now does. The brief named only Explain now.
+
+### 5. Files
+
+| File | Bytes |
+|---|---|
+| `Enhance with AI.dc.html` | 72,657 |
+| `App Findings.md` | this file |
+
+`nav-data.js`, `Nav F - Sections.dc.html` and `Banners.dc.html` are unchanged. Every file is under 256 KB.

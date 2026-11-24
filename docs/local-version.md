@@ -578,8 +578,41 @@ no *Where AI runs* on the platform: archdoc chooses the model, and says which.
    undescribed. **Switched 24 Nov** at the user's word (engine `e5f66fb`): both default to Haiku,
    Sonnet a choice; the label prompt now asks for every actor.
 3. **The design round** for the platform's faces, *Explain now*, the behind strips and the allowance —
-   the prompt `docs/design-platform-enhance-prompt.md`.
+   the prompt `docs/design-platform-enhance-prompt.md`. **Drawn 24 Nov**, settled with the user the same day (§15.8).
 4. **The platform's worker**: all three, the memories, the allowance — then its endpoints and the
    hosted Source.
 5. **The app's platform faces**, from the design.
 6. **The texts**: how-to-use, the README, §8.6b.
+
+### 15.8 What the design settled (24 Nov)
+
+Drawn in `design/Enhance with AI.dc.html` (Place › The platform, with Reading, AI and Behind), written
+down in `design/App Findings.md`, "Enhance with AI on the platform". The user: yes to all five below.
+
+- **The platform's faces**: *◇ Enhanced · Haiku*; *Enhancing…* with a moving bar; *Not enhanced* (the
+  hollow square) for a month used up and the pause alike, the reason inside; *Enhancing failed* (ink
+  border, triangle) — **for Admins and Owners only**. The rule: ochre and the triangle go only to whoever
+  can act; for everyone else a failure is a state, in the neutral panel, "An Admin or Owner can explain
+  it now".
+- **What it opens**: everyone — what was written, by which model and when, or why not, nothing to press;
+  Admins and Owners — "This month: $1.20 of Acme Labs' $3 · $1.80 left · Settings →", and **✦ Explain
+  now** on a version skipped or failed, its estimate first ("about 1¢ · counted against Acme Labs'
+  month"). Absent when the month is used up or AI is paused. No *Where AI runs*: "archdoc chooses the
+  model".
+- **No *Enhance again* on the platform** (the user, 24 Nov): archdoc chooses the model, so it would ask
+  the same model again — Explain now covers what is missing. The design's drawing of it is not built.
+- **A version without AI** has a status strip on every page ("Not enhanced: …", *Details* opens the
+  button), which replaces a part's own "No description" there.
+- **Behind on the platform is a refused publish**, not a quiet line: the platform cannot see a commit
+  never sent. Admins and Owners get the warning strip with the refusal's words and *Check its setup →*;
+  Members a status strip with no cause. A quiet line is said by the pill's date and the 40-day banner.
+- **A public repository** whose branch moved on: "main has moved on: these docs are from 9c3e7d1, and
+  main is at e4f5a6b now", **Document the latest** — free, about a minute — for anyone, as public
+  repositories are documented when someone asks.
+- **Behind on this machine** is one line: "The code moved on: you're on a1b2c3d; these docs are from
+  9c3e7d1." with *Update* and "free · a few seconds" at its right — the built strip is brought to it.
+- **The worker retries before a version fails**: a provider outage is retried with backoff
+  (`platform-plan.md` §8, "AI failures cost nothing"); *Enhancing failed* shows only after.
+- **Words**: Nav F's banners' *Not explained* becomes *Not enhanced*; the pause ends at the reader's
+  time of day ("back at 18:00"); the button's *4 left* in both places. At most two strips at once,
+  behind first.
