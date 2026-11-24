@@ -43,3 +43,13 @@ func (q *Queries) KeepAIMemory(ctx context.Context, arg KeepAIMemoryParams) erro
 	_, err := q.db.Exec(ctx, keepAIMemory, arg.RepositoryID, arg.Memory, arg.SealedMemory)
 	return err
 }
+
+const queueExplain = `-- name: QueueExplain :exec
+UPDATE runs SET ai_queued_at = now() WHERE id = $1
+`
+
+// Explain now: the version is being written until the worker records it (PrivateExplained clears it).
+func (q *Queries) QueueExplain(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, queueExplain, id)
+	return err
+}

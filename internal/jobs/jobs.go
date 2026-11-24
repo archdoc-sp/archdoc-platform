@@ -34,6 +34,14 @@ type Build struct {
 
 func (Build) Kind() string { return "build" }
 
+// Explain writes one private version's AI again — descriptions, parts and the whole system — when an
+// Admin or Owner asks (Explain now, docs/local-version.md §15.5).
+type Explain struct {
+	RunID int64 `json:"run_id"`
+}
+
+func (Explain) Kind() string { return "explain" }
+
 // CatchUp explains the versions the AI allowance stopped, once the AI is back: each line's newest,
 // the default branch first (decisions, 18 Nov). Periodic.
 type CatchUp struct{}

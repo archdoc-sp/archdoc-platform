@@ -337,7 +337,7 @@ func (q *Queries) PlatformSpendSince(ctx context.Context, since time.Time) (floa
 const privateExplained = `-- name: PrivateExplained :exec
 UPDATE runs SET sealed_interpretation = $1, interpretation_error = $2,
     ai_cost = $3, ai_tokens_in = $4, ai_tokens_out = $5, ai_models = $6,
-    ai_skipped = $7
+    ai_skipped = $7, ai_queued_at = NULL
 WHERE id = $8
 `
 
@@ -442,7 +442,8 @@ func (q *Queries) PrivateRepository(ctx context.Context, projectID *int64) (Repo
 }
 
 const privateVersion = `-- name: PrivateVersion :one
-SELECT v.id, v.ref, v.commit_sha, v.site_key, v.sealed_interpretation, v.interpretation_error, v.ai_skipped, v.finished_at
+SELECT v.id, v.ref, v.commit_sha, v.site_key, v.sealed_interpretation, v.interpretation_error, v.ai_skipped, v.finished_at,
+    v.ai_models, v.ai_queued_at
 FROM runs r JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
 WHERE r.id = $1 AND r.repository_id = $2
 `
@@ -461,6 +462,8 @@ type PrivateVersionRow struct {
 	InterpretationError  *string
 	AiSkipped            *string
 	FinishedAt           *time.Time
+	AiModels             *string
+	AiQueuedAt           *time.Time
 }
 
 // One version of a project, as its documentation is read: a run that is one, or that found one unchanged.
@@ -476,6 +479,8 @@ func (q *Queries) PrivateVersion(ctx context.Context, arg PrivateVersionParams) 
 		&i.InterpretationError,
 		&i.AiSkipped,
 		&i.FinishedAt,
+		&i.AiModels,
+		&i.AiQueuedAt,
 	)
 	return i, err
 }

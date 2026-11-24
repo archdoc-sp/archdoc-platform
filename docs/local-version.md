@@ -585,9 +585,12 @@ no *Where AI runs* on the platform: archdoc chooses the model, and says which.
    model, keeping CI's fingerprint for the version; the public one in-process, the site rebuilt by a child
    without credentials — with one memory per repository (`ai_memory`, sealed for a private project), and
    one charge per version. Remembered answers apply even when the allowance says no, for nothing.
-   **Not yet**: the endpoints for the button's state and *Explain now*, and the hosted Source; the pin
-   on the engine (`go.mod`), which waits for the engine's push — until then CI builds against the old
-   one and fails, locally `go.work` builds against the engine beside it.
+   **The rest built 24 Nov**: the engine pinned at `1c8549d`; `GET …/runs/{id}/ai` for a private version
+   (its state; the month and *can explain* for Admins and Owners) and `GET /runs/{id}/ai` for a public
+   one, state only; `POST …/runs/{id}/explain` — *Explain now*, Admins and Owners, as the month allows —
+   queued (`jobs.Explain`), the version *being written* until done (`runs.ai_queued_at`); `Builder.Again`
+   writes a version's three again, its site sealed anew, for *Explain now* and for catching up, which now
+   writes all three too. The hosted Sources read `/api/ai/version` and send `/api/ai/explain`.
 5. **The app's platform faces**, from the design.
 6. **The texts**: how-to-use, the README, §8.6b.
 

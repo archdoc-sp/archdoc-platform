@@ -149,6 +149,7 @@ func run(ctx context.Context, log *slog.Logger) error {
 	river.AddWorker(workers, &generate.Worker{Store: st, Sites: bucket, Clones: clones, Limits: limits, Log: log, Explain: explain, Allowance: allow})
 	river.AddWorker(workers, &build.Worker{Builder: builder})
 	river.AddWorker(workers, &build.CatchUpWorker{Builder: builder})
+	river.AddWorker(workers, &build.ExplainWorker{Builder: builder})
 	river.AddWorker(workers, &recheck.Worker{Store: st, Files: bucket, Public: github.Public, Batch: batch, Log: log.With("from", "recheck")})
 	client, err := river.NewClient(riverpgxv5.New(db), &river.Config{
 		Queues: map[string]river.QueueConfig{

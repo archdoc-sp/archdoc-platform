@@ -83,7 +83,7 @@ ORDER BY id DESC LIMIT 1;
 -- A private version's explanation, or why there is none. Clears ai_skipped when explained.
 UPDATE runs SET sealed_interpretation = sqlc.narg(sealed_interpretation), interpretation_error = sqlc.narg(interpretation_error),
     ai_cost = @ai_cost, ai_tokens_in = @ai_tokens_in, ai_tokens_out = @ai_tokens_out, ai_models = sqlc.narg(ai_models),
-    ai_skipped = sqlc.narg(ai_skipped)
+    ai_skipped = sqlc.narg(ai_skipped), ai_queued_at = NULL
 WHERE id = @id;
 
 -- name: VersionNumber :one
@@ -118,7 +118,8 @@ ORDER BY r.finished_at DESC, r.id DESC;
 
 -- name: PrivateVersion :one
 -- One version of a project, as its documentation is read: a run that is one, or that found one unchanged.
-SELECT v.id, v.ref, v.commit_sha, v.site_key, v.sealed_interpretation, v.interpretation_error, v.ai_skipped, v.finished_at
+SELECT v.id, v.ref, v.commit_sha, v.site_key, v.sealed_interpretation, v.interpretation_error, v.ai_skipped, v.finished_at,
+    v.ai_models, v.ai_queued_at
 FROM runs r JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
 WHERE r.id = @id AND r.repository_id = @repository_id;
 

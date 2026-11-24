@@ -7,3 +7,7 @@ INSERT INTO ai_memory (repository_id, memory, sealed_memory, updated_at)
 VALUES (@repository_id, sqlc.narg(memory), sqlc.narg(sealed_memory), now())
 ON CONFLICT (repository_id) DO UPDATE
 SET memory = EXCLUDED.memory, sealed_memory = EXCLUDED.sealed_memory, updated_at = now();
+
+-- name: QueueExplain :exec
+-- Explain now: the version is being written until the worker records it (PrivateExplained clears it).
+UPDATE runs SET ai_queued_at = now() WHERE id = @id;

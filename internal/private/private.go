@@ -45,6 +45,9 @@ type Reader struct {
 	ActionRef string
 	Log       *slog.Logger
 	Now       func() time.Time
+	// Explain queues Explain now for a version (the worker's build.ExplainWorker); nil where there is no
+	// worker to do it, and then no one is offered it.
+	Explain func(ctx context.Context, run int64) error
 }
 
 // Routes adds the endpoints, under an organisation's project.
@@ -54,6 +57,8 @@ func (rd *Reader) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /orgs/{org}/projects/{project}/runs/{id}/interpretation", rd.interpretation)
 	mux.HandleFunc("GET /orgs/{org}/projects/{project}/setup", rd.setup)
 	mux.HandleFunc("POST /orgs/{org}/projects/{project}/branches", rd.Accounts.Post(rd.branches))
+	mux.HandleFunc("GET /orgs/{org}/projects/{project}/runs/{id}/ai", rd.ai)
+	mux.HandleFunc("POST /orgs/{org}/projects/{project}/runs/{id}/explain", rd.Accounts.Post(rd.explainNow))
 	mux.HandleFunc("GET /orgs/{org}/ai", rd.month)
 	mux.HandleFunc("GET /orgs/{org}/projects/{project}/export", rd.export)
 }
@@ -364,4 +369,88 @@ func slicesContains(xs []string, x string) bool {
 		}
 	}
 	return false
+}
+
+// GET …/runs/{id}/ai → what the AI did with a version, for Enhance with AI's button on the platform
+// (docs/local-version.md §15.5, §15.8): explained, being written, not explained and why, or failed — and,
+// for Admins and Owners, the month in one line and whether they may Explain now. What it wrote, the app
+// counts from the version's model and explanation.
+func (rd *Reader) ai(w http.ResponseWriter, r *http.Request) {
+	a, pr, v, _, ok := rd.version(w, r)
+	if !ok {
+		return
+	}
+	state := "failed"
+	switch {
+	case v.SealedInterpretation != nil:
+		state = "enhanced"
+	case v.AiQueuedAt != nil:
+		state = "running"
+	case v.AiSkipped != nil:
+		state = *v.AiSkipped // "month" or "paused"
+	case v.InterpretationError == nil:
+		state = "running" // published, its explanation not recorded yet
+	}
+	out := map[string]any{"state": state, "models": v.AiModels, "at": v.FinishedAt, "why": v.InterpretationError}
+	if a.Manages() && rd.Allowance != nil {
+		month, err := rd.Allowance.Month(r.Context(), pr.OrganisationID)
+		if err != nil {
+			rd.fail(w, "the month", err)
+			return
+		}
+		out["month"] = map[string]any{"spent": month.Spent, "limit": month.Limit, "used_up": month.UsedUp, "resets": month.Resets,
+			"paused_until": month.Paused}
+		ans, err := rd.Allowance.Explanation(r.Context(), pr.OrganisationID)
+		if err != nil {
+			rd.fail(w, "the allowance", err)
+			return
+		}
+		out["can_explain"] = rd.Explain != nil && ans.OK() && (state == "failed" || state == "month" || state == "paused")
+		if !ans.OK() {
+			out["back"] = ans.Back
+		}
+	}
+	reply(w, http.StatusOK, out)
+}
+
+// POST …/runs/{id}/explain → Explain now: for Admins and Owners, on a version the AI skipped or failed on,
+// as the month allows; the worker writes its descriptions, parts and the whole system. 202, then the
+// version reads as being written until it is done.
+func (rd *Reader) explainNow(w http.ResponseWriter, r *http.Request) {
+	a, pr, v, _, ok := rd.version(w, r)
+	if !ok {
+		return
+	}
+	if !a.Manages() {
+		reply(w, http.StatusForbidden, map[string]string{"error": "An Admin or Owner can explain it now."})
+		return
+	}
+	if rd.Explain == nil {
+		reply(w, http.StatusConflict, map[string]string{"error": "explaining isn’t possible here"})
+		return
+	}
+	if v.SealedInterpretation != nil || v.AiQueuedAt != nil {
+		reply(w, http.StatusConflict, map[string]string{"error": "this version is explained, or being explained, already"})
+		return
+	}
+	if rd.Allowance != nil {
+		ans, err := rd.Allowance.Explanation(r.Context(), pr.OrganisationID)
+		if err != nil {
+			rd.fail(w, "the allowance", err)
+			return
+		}
+		if !ans.OK() {
+			reply(w, http.StatusConflict, map[string]string{"error": rd.Allowance.Words(ans.Reason, a.Org.Name, ans.Back)})
+			return
+		}
+	}
+	if err := rd.Q.QueueExplain(r.Context(), v.ID); err != nil {
+		rd.fail(w, "queue", err)
+		return
+	}
+	if err := rd.Explain(r.Context(), v.ID); err != nil {
+		rd.fail(w, "queue", err)
+		return
+	}
+	reply(w, http.StatusAccepted, map[string]any{"queued": true})
 }

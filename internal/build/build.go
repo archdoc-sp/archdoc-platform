@@ -164,24 +164,9 @@ func (w *Worker) build(ctx context.Context, j queries.PrivateJobRow, log *slog.L
 	target := Target{Run: j.ID, Repository: j.RepositoryID, Project: j.ProjectID, Org: j.OrganisationID, OrgName: j.OrganisationName,
 		Key: key, Model: sent, Fingerprint: fingerprint}
 	rec.Model, target.EnhanceCost = w.Enhance(ctx, target, log)
-	site, err := archdoc.BuildSiteFromRecord(ctx, rec)
+	prefix, err := w.sealSite(ctx, key, j.ProjectID, j.ID, rec)
 	if err != nil {
-		return 0, false, fmt.Errorf("building the site: %w", err)
-	}
-	prefix := Prefix(j.ProjectID, j.ID) + "site/"
-	for _, name := range sortedNames(site.Files) {
-		k := prefix + name
-		sealed, err := seal.Seal(key, site.Files[name], vault.FileAt(k))
-		if err != nil {
-			return 0, false, err
-		}
-		ct := "application/octet-stream"
-		if w.ContentType != nil {
-			ct = w.ContentType(name)
-		}
-		if err := w.Bucket.PutBytes(ctx, k, sealed, ct); err != nil {
-			return 0, false, fmt.Errorf("storing the site: %w", err)
-		}
+		return 0, false, err
 	}
 	// Explained before it is a version, as a pasted repository is: the version reads with its
 	// explanation from its first moment, or with why there is none.
@@ -359,25 +344,11 @@ func (b *Builder) CatchUp(ctx context.Context) (int, error) {
 				continue
 			}
 		}
-		j, err := b.Q.PrivateJob(ctx, v.ID)
-		if err != nil {
-			return done, err
-		}
-		key, err := b.Vault.Opened(j.OrganisationID, j.DataKey)
-		if err != nil {
-			return done, err
-		}
-		rec, err := OpenRecord(key, j.ProjectID, j.SealedRecord)
-		if err != nil {
-			b.Log.Error("catching up: the record does not open", "run", v.ID, "error", err.Error())
+		// All three, as a build writes them: the descriptions and parts too, its site built again.
+		if err := b.Again(ctx, v.ID, b.Log.With("run", v.ID, "from", "catch-up")); err != nil {
+			b.Log.Error("catching up", "run", v.ID, "error", err.Error())
 			continue
 		}
-		fp, err := archdoc.Fingerprint(rec.Model)
-		if err != nil {
-			continue
-		}
-		b.Explain1(ctx, Target{Run: v.ID, Repository: v.RepositoryID, Project: v.ProjectID, Org: v.OrganisationID, OrgName: j.OrganisationName,
-			Key: key, Model: rec.Model, Fingerprint: fp}, b.Log.With("run", v.ID, "from", "catch-up"))
 		done++
 	}
 	return done, nil
@@ -470,4 +441,74 @@ func (b *Builder) Enhance(ctx context.Context, t Target, log *slog.Logger) (arch
 		log.Info("enhanced", "descriptions", e.Descriptions, "parts", e.Parts, "cost", fmt.Sprintf("$%.4f", e.Cost))
 	}
 	return m, e.Cost
+}
+
+// sealSite builds a version's site from its record and seals every file of it into the private bucket,
+// at the run's prefix — over what was there, when a version is written again.
+func (b *Builder) sealSite(ctx context.Context, key seal.Key, project, run int64, rec *archdoc.Record) (string, error) {
+	site, err := archdoc.BuildSiteFromRecord(ctx, rec)
+	if err != nil {
+		return "", fmt.Errorf("building the site: %w", err)
+	}
+	prefix := Prefix(project, run) + "site/"
+	for _, name := range sortedNames(site.Files) {
+		k := prefix + name
+		sealed, err := seal.Seal(key, site.Files[name], vault.FileAt(k))
+		if err != nil {
+			return "", err
+		}
+		ct := "application/octet-stream"
+		if b.ContentType != nil {
+			ct = b.ContentType(name)
+		}
+		if err := b.Bucket.PutBytes(ctx, k, sealed, ct); err != nil {
+			return "", fmt.Errorf("storing the site: %w", err)
+		}
+	}
+	return prefix, nil
+}
+
+// Again writes one private version's AI anew — its descriptions and parts, its site built again with
+// them, and the whole system — for catching up, and for Explain now (docs/local-version.md §15.5). The
+// version keeps the fingerprint of the model CI sent.
+func (b *Builder) Again(ctx context.Context, run int64, log *slog.Logger) error {
+	j, err := b.Q.PrivateJob(ctx, run)
+	if err != nil {
+		return err
+	}
+	key, err := b.Vault.Opened(j.OrganisationID, j.DataKey)
+	if err != nil {
+		return fmt.Errorf("the organisation’s key: %w", err)
+	}
+	rec, err := OpenRecord(key, j.ProjectID, j.SealedRecord)
+	if err != nil {
+		return err
+	}
+	fp, err := archdoc.Fingerprint(rec.Model)
+	if err != nil {
+		return err
+	}
+	t := Target{Run: run, Repository: j.RepositoryID, Project: j.ProjectID, Org: j.OrganisationID, OrgName: j.OrganisationName,
+		Key: key, Model: rec.Model, Fingerprint: fp}
+	rec.Model, t.EnhanceCost = b.Enhance(ctx, t, log)
+	if _, err := b.sealSite(ctx, key, j.ProjectID, run, rec); err != nil {
+		return err
+	}
+	b.Explain1(ctx, t, log)
+	return nil
+}
+
+// ExplainWorker runs Explain now.
+type ExplainWorker struct {
+	river.WorkerDefaults[jobs.Explain]
+	*Builder
+}
+
+func (w *ExplainWorker) Work(ctx context.Context, job *river.Job[jobs.Explain]) error {
+	log := w.Log.With("run", job.Args.RunID, "from", "explain now")
+	if err := w.Again(ctx, job.Args.RunID, log); err != nil {
+		log.Error("explain now failed", "error", err.Error())
+		return river.JobCancel(err)
+	}
+	return nil
 }

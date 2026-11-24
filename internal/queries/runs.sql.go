@@ -82,7 +82,7 @@ func (q *Queries) FailRun(ctx context.Context, arg FailRunParams) (int64, error)
 }
 
 const getRun = `-- name: GetRun :one
-SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure, progress, ref, interpretation, interpretation_error, ai_cost, ai_tokens_in, ai_tokens_out, ai_models, sealed_record, sealed_interpretation, ai_skipped FROM runs WHERE id = $1
+SELECT id, repository_id, status, commit_sha, engine, queued_at, started_at, finished_at, error, model, coverage, model_sha256, fingerprint, site_key, same_as, phase, failure, progress, ref, interpretation, interpretation_error, ai_cost, ai_tokens_in, ai_tokens_out, ai_models, sealed_record, sealed_interpretation, ai_skipped, ai_queued_at FROM runs WHERE id = $1
 `
 
 func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
@@ -117,6 +117,7 @@ func (q *Queries) GetRun(ctx context.Context, id int64) (Run, error) {
 		&i.SealedRecord,
 		&i.SealedInterpretation,
 		&i.AiSkipped,
+		&i.AiQueuedAt,
 	)
 	return i, err
 }
@@ -466,7 +467,8 @@ func (q *Queries) RunForJob(ctx context.Context, id int64) (RunForJobRow, error)
 
 const runInterpretation = `-- name: RunInterpretation :one
 SELECT COALESCE(v.interpretation, r.interpretation)::jsonb AS interpretation,
-    COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error
+    COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error,
+    COALESCE(v.ai_models, r.ai_models) AS ai_models
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = r.same_as
@@ -476,6 +478,7 @@ WHERE r.id = $1 AND repo.unseen_since IS NULL AND repo.visibility = 'public'
 type RunInterpretationRow struct {
 	Interpretation      []byte
 	InterpretationError *string
+	AiModels            *string
 }
 
 // A run's explanation as the API serves it: its version's, or its own while it has no version; and
@@ -483,7 +486,7 @@ type RunInterpretationRow struct {
 func (q *Queries) RunInterpretation(ctx context.Context, id int64) (RunInterpretationRow, error) {
 	row := q.db.QueryRow(ctx, runInterpretation, id)
 	var i RunInterpretationRow
-	err := row.Scan(&i.Interpretation, &i.InterpretationError)
+	err := row.Scan(&i.Interpretation, &i.InterpretationError, &i.AiModels)
 	return i, err
 }
 

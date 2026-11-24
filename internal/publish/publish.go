@@ -411,3 +411,9 @@ func firstLine(s string) string {
 	}
 	return s
 }
+
+// Explain queues Explain now for a private version (build.ExplainWorker).
+func (p *Publisher) Explain(ctx context.Context, run int64) error {
+	_, err := p.river.Insert(ctx, jobs.Explain{RunID: run}, nil)
+	return err
+}

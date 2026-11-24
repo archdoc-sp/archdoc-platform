@@ -163,6 +163,8 @@ func newWorld(t *testing.T) *world {
 	rd := &Reader{Accounts: acc, Q: w.q, Vault: v, Bucket: w.bucket, Allowance: al, URL: app, Audience: aud, ActionRef: "", Log: log, Now: clock}
 	w.builder = &build.Builder{DB: w.db, Q: w.q, Vault: v, Bucket: w.bucket, Allowance: al, Explain: &build.Explainer{Cap: 1}, Log: log, Now: clock,
 		ContentType: sites.ContentType}
+	// Explain now, done at once here: the worker's job, without the queue.
+	rd.Explain = func(ctx context.Context, run int64) error { return w.builder.Again(ctx, run, log) }
 	mux := http.NewServeMux()
 	acc.Routes(mux)
 	pub.Routes(mux)
@@ -405,7 +407,7 @@ func TestTheAllowance(t *testing.T) {
 	}
 	// The 1st, 00:00 UTC: caught up, the newest of the line, counted against December.
 	w.now = time.Date(2026, 12, 1, 0, 0, 1, 0, time.UTC)
-	if n, err := w.builder.CatchUp(ctx); n != 1 || err != nil || *sent != 5 {
+	if n, err := w.builder.CatchUp(ctx); n != 1 || err != nil || *sent != 6 { // all three again: the descriptions, then the whole system's two
 		t.Fatalf("catching up on the 1st: %d, %v, %d requests", n, err, *sent)
 	}
 	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
@@ -528,5 +530,79 @@ func TestExportAndHeaders(t *testing.T) {
 	h := res.Header
 	if !strings.Contains(h.Get("Content-Security-Policy"), "sandbox") || h.Get("X-Content-Type-Options") != "nosniff" || !strings.HasPrefix(h.Get("Cache-Control"), "private") {
 		t.Errorf("a private file's headers: %v", h)
+	}
+}
+
+// post sends a change as the website does: JSON, from the app's own origin, with the session.
+func (w *world) post(session, path string) (int, []byte) {
+	w.t.Helper()
+	req, _ := http.NewRequest(http.MethodPost, w.api.URL+path, strings.NewReader("{}"))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Origin", app)
+	req.AddCookie(&http.Cookie{Name: accounts.SessionCookie, Value: session})
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	defer res.Body.Close()
+	b, _ := io.ReadAll(res.Body)
+	return res.StatusCode, b
+}
+
+// Enhance with AI on the platform (docs/local-version.md §15.5, §15.8): a version the month stopped says
+// so to everyone; to Admins and Owners the month too, and — once the AI is back — Explain now, which
+// writes all three, its site built again. A Member may not; a version explained already isn't again.
+func TestExplainNow(t *testing.T) {
+	sent := fakeClaude(t)
+	w := newWorld(t)
+	ctx := context.Background()
+	w.builder.Allowance.Record(ctx, allowance.Spend{Org: w.org.ID, Project: w.project.ID, Kind: "question", Cost: 3})
+	w.publish(commitA, "main", "api", "db")
+	if *sent != 0 {
+		t.Fatalf("sent %d requests past the month", *sent)
+	}
+	var vs struct {
+		Versions []struct{ ID int64 } `json:"versions"`
+	}
+	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
+	v := itoa(vs.Versions[0].ID)
+	base := "/orgs/acme-labs/projects/shop/runs/" + v
+
+	type state struct {
+		State      string          `json:"state"`
+		Month      json.RawMessage `json:"month"`
+		CanExplain *bool           `json:"can_explain"`
+	}
+	read := func(session string) state {
+		t.Helper()
+		var s state
+		json.Unmarshal(mustGet(w, session, base+"/ai"), &s)
+		return s
+	}
+	if s := read(w.owner); s.State != "month" || s.Month == nil || s.CanExplain == nil || *s.CanExplain {
+		t.Errorf("the owner, the month used up: %+v", s)
+	}
+	if s := read(w.member); s.State != "month" || s.Month != nil || s.CanExplain != nil {
+		t.Errorf("a member reads the state alone: %+v", s)
+	}
+
+	w.now = time.Date(2026, 12, 1, 0, 0, 1, 0, time.UTC) // the month starts again
+	if s := read(w.owner); s.CanExplain == nil || !*s.CanExplain {
+		t.Fatalf("the owner may explain it now: %+v", s)
+	}
+	if code, _ := w.post(w.member, base+"/explain"); code != http.StatusForbidden {
+		t.Errorf("a member explained it: %d", code)
+	}
+	if code, b := w.post(w.owner, base+"/explain"); code != http.StatusAccepted {
+		t.Fatalf("explain now: %d %s", code, b)
+	}
+	if s := read(w.member); s.State != "enhanced" || *sent != 3 {
+		t.Errorf("after explain now: %+v, %d requests", s, *sent)
+	}
+	if code, m := w.get(w.member, base+"/data/model.json"); code != 200 || !bytes.Contains(m, []byte("Serves the shop")) {
+		t.Errorf("the site was not built again with its descriptions: %d", code)
+	}
+	if code, _ := w.post(w.owner, base+"/explain"); code != http.StatusConflict {
+		t.Errorf("explained twice: %d", code)
 	}
 }

@@ -585,6 +585,7 @@ type Run struct {
 	SealedRecord         []byte
 	SealedInterpretation []byte
 	AiSkipped            *string
+	AiQueuedAt           *time.Time
 }
 
 type SeenToken struct {

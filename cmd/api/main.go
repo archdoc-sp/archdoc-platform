@@ -376,6 +376,37 @@ func run(log *slog.Logger) error {
 		w.Write(it.Interpretation)
 	})
 
+	// GET /runs/{id}/ai → what the AI did with a public run's version, for Enhance with AI's button
+	// (docs/local-version.md §15.5): explained, not explained and why. State only: archdoc explains what
+	// it documents, and there is nothing for a reader to press.
+	mux.HandleFunc("GET /runs/{id}/ai", func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+		if err != nil {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such run"})
+			return
+		}
+		it, err := st.Interpretation(r.Context(), id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such run"})
+			return
+		}
+		if err != nil {
+			log.Error("ai", "run", id, "error", err.Error())
+			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be read"})
+			return
+		}
+		state := "running"
+		switch {
+		case it.Interpretation != nil:
+			state = "enhanced"
+		case it.InterpretationError != nil && strings.Contains(*it.InterpretationError, "paused"):
+			state = "paused"
+		case it.InterpretationError != nil:
+			state = "failed"
+		}
+		reply(w, http.StatusOK, map[string]any{"state": state, "models": it.AiModels, "why": it.InterpretationError})
+	})
+
 	mux.HandleFunc("GET /runs/{id}/data/{file...}", func(w http.ResponseWriter, r *http.Request) {
 		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 		file := r.PathValue("file")
@@ -594,7 +625,7 @@ func privateFromEnv(db *pgxpool.Pool, acc *accounts.Service, bucket *sites.Store
 		return nil, nil, err
 	}
 	rd := &private.Reader{Accounts: acc, Q: q, Vault: v, Bucket: bucket, Allowance: &allowance.Allowance{Q: q, Limits: limits},
-		URL: url, Audience: audience, ActionRef: config.Get("ACTION_REF", ""), Log: log.With("from", "private")}
+		URL: url, Audience: audience, ActionRef: config.Get("ACTION_REF", ""), Log: log.With("from", "private"), Explain: pub.Explain}
 	return pub, rd, nil
 }
 

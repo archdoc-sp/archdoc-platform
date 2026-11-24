@@ -780,3 +780,15 @@ answers are applied all the same, so the version is the same model as the last. 
 version**: on the private path the enhancement's cost is charged with the explanation's, so the month's
 report counts one explanation per version (the test caught two).
 → `db/migrations/00013_ai_memory.sql`; `internal/build/build.go` (`Enhance`); `internal/generate/enhance.go`; `cmd/worker` (`site`); `TestARunIsEnhancedAndRemembered`, the private tests' counts
+
+**2026-11-24 — Explain now, and catching up writes all three**
+The rest of §15.7 step 4. `Builder.Again` redoes one private version's AI: its record opened, descriptions
+and parts written (`Enhance`), its site built and sealed again at its own prefix, the whole system
+explained — one charge. Catch-up uses it, so a version the month stopped gets all three when the month
+starts again, not the whole system alone. *Explain now* (`POST …/runs/{id}/explain`, Admins and Owners)
+refuses a Member (403), a version explained or queued already, and a month used up (409, the allowance's
+words); otherwise it marks the run `ai_queued_at` and queues `jobs.Explain`, cleared when the explanation
+is recorded. `GET …/runs/{id}/ai` says the state — enhanced, running, month, paused, failed — and to
+Admins and Owners the month and whether they may explain it now; the public `GET /runs/{id}/ai`, the
+state only. The engine is pinned at `1c8549d`.
+→ `internal/build/build.go` (`Again`, `ExplainWorker`, `sealSite`); `internal/private/private.go` (`ai`, `explainNow`); `cmd/api/main.go`; `db/migrations/00014_ai_queued.sql`; `web/src/hosted.ts`; `TestExplainNow`

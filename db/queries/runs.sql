@@ -152,7 +152,8 @@ WHERE runs.id = @version AND runs.interpretation IS NULL
 -- A run's explanation as the API serves it: its version's, or its own while it has no version; and
 -- why there is none. A public repository's only, as ViewRun.
 SELECT COALESCE(v.interpretation, r.interpretation)::jsonb AS interpretation,
-    COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error
+    COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error,
+    COALESCE(v.ai_models, r.ai_models) AS ai_models
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = r.same_as

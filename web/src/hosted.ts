@@ -176,6 +176,11 @@ function repository(repo: HostedRepository): Source {
             : { ...body, version: newest },
         )
       }
+      // What the AI did with a version, for Enhance with AI's button (docs/local-version.md §15.5).
+      if (p === '/api/ai/version' || p.startsWith('/api/ai/version?')) {
+        const v = Number(new URLSearchParams(p.split('?')[1] ?? '').get('version')) || latest
+        return answer(await json(await fetch(`/api/runs/${v}/ai`)))
+      }
       // The explanation is the run's, kept beside its documentation rather than in its site.
       if (p === '/api/interpretation' || p.startsWith('/api/interpretation?')) {
         const v = Number(new URLSearchParams(p.split('?')[1] ?? '').get('version')) || latest
@@ -258,10 +263,23 @@ export function projectSource(org: string, project: string, provider: string, ve
         const v = Number(new URLSearchParams(p.split('?')[1] ?? '').get('version')) || latest
         return read(`${base}/runs/${v}/interpretation`)
       }
+      // What the AI did with a version, and for Admins and Owners the month and Explain now (§15.5).
+      if (p === '/api/ai/version' || p.startsWith('/api/ai/version?')) {
+        const v = Number(new URLSearchParams(p.split('?')[1] ?? '').get('version')) || latest
+        return read(`${base}/runs/${v}/ai`)
+      }
       return read(at(p))
     },
     url: (path) => (path.startsWith('/api/') ? at(path) : path),
-    act: () => Promise.reject(new Error('the website shows documentation; it changes nothing')),
+    // The one change a reader of a private project may make here: Explain now, for Admins and Owners.
+    async act<T>(path: string, body?: unknown): Promise<T> {
+      if (path !== '/api/ai/explain') throw new Error('the website shows documentation; it changes nothing')
+      const v = Number((body as { version?: number } | undefined)?.version) || latest
+      const res = await fetch(`${base}/runs/${v}/explain`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      const out = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(out.error ?? res.statusText)
+      return out as T
+    },
     // The file, at the commit, on the repository's host: no line, which archdoc never had.
     link(place, file) {
       if (!place.remote || !place.commit) return undefined
