@@ -719,3 +719,13 @@ project — and the form is filled in from the link; nothing is created until th
 already a reserved organisation address. The engine finds the platform at `ARCHDOC_URL`, the Dev
 Container's (`http://localhost:5173`) until the first release.
 → `web/src/accounts/org.tsx` (`ShareProject`, `NewProject`), `Accounts.tsx`; engine `docs/decisions.md`, 23 Nov
+
+**2026-11-24 — Enhance with AI: one button for everything AI does, online or on this machine**
+The user, on the local version: AI worked but was hidden in the commit chip's popover. Decided: one
+button, **Enhance with AI**, in the top bar — writing, writing again, where AI runs, and what was
+written by which model; the page notes name it and have no link of their own. Home says the first time
+that the docs come from the code alone. Where AI runs is a choice of two — online (Claude, the key in
+the terminal) or on this machine (a local model, chosen in the app) — each checked and shown with its
+next step. Enhancing again replaces the current one; the run log keeps the earlier answers. On the
+platform the same place shows the state only. One design round on the button alone, then the build.
+→ `docs/local-version.md` §14; `docs/experiments/2026-11-24-local-models/`; the local adapter: engine `858887a`

@@ -3,7 +3,8 @@
 > Planned 21–23 Nov 2026 with the user, while preparing the demo. Steps 1–4 of §13 are built (23 Nov):
 > the commands, tried by the user; the app's stopped band, Explain the whole system and Remove from
 > the list; Projects, Add a project and Share with your team; MCP registered once, and the texts.
-> Step 5 stays parked. The user's fixes come after, in one round. It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> Step 5 stays parked. The user's fixes come after, in one round; the first, decided 24 Nov, is
+> **Enhance with AI** — one button for everything AI does (§14, step 6). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -124,7 +125,8 @@ off.
   only; the picker sits behind the session token every action already needs, and a test holds that.
 - **Enrich with AI** gains a third choice, **Explain the whole system** (what `archdoc interpret` does
   today), beside the descriptions and what each part does. Without it, Scenarios and the review cannot
-  be made locally once `interpret` is removed.
+  be made locally once `interpret` is removed. (24 Nov: renamed **Enhance with AI** and given a button
+  of its own — §14.)
 - **"Correct something archdoc got wrong"**: the app points to `.archdoc/rules.yaml`, which now always
   exists.
 
@@ -159,7 +161,7 @@ Before the redraw, one name for each thing, in both places:
 |---|---|---|---|
 | The list of projects | Library | Projects | **Projects** — settled 23 Nov. Nav F's Home is a project's first page, so "Home" stays free of it |
 | Adding one | (a terminal command) | + Create a project | **+ Add a project** locally (it exists already); **+ Create a project** on the platform |
-| The AI's explanation | Enrich with AI (a click, your key) | Explaining (automatic) | To settle with the redraw |
+| The AI's explanation | Enrich with AI (a click, your key) | Explaining (automatic) | **Enhance with AI** — settled 24 Nov: the action locally; on the platform the same place shows **Enhanced with AI**, with nothing to do (§14.6) |
 
 ## 7. `archdoc help` and `archdoc version`
 
@@ -244,7 +246,8 @@ platform's setup screen run them; they do not change.
 - **The AI on the person's own key locally**, against free within the allowance on the platform:
   locally there are no Scenarios or review until the person runs it. Signing in locally to use the
   platform's allowance would send the facts to the platform — a change to local's "nothing leaves the
-  machine". Open, not decided.
+  machine". Open, not decided. A local model (§14.4) answers part of it since 24 Nov: free, and nothing
+  leaves the machine, at lower quality.
 - **A desktop app** (a native folder dialog, no terminal): signing, notarising, an installer and an
   update channel per system. Not now; it could wrap this setup later without changing the commands.
 - **Noticing code changes by itself** and offering Update: later.
@@ -268,3 +271,144 @@ platform's setup screen run them; they do not change.
    the skill, `how-to-use.md`, the CHANGELOG and the Action's comment; the design documents keep the
    commands they were written with.
 5. Parked until a release: install, `update`, `uninstall`; on hold: `connect claude`.
+6. **Enhance with AI** (§14) — the first of the user's fixes: one design round on the button, then the
+   engine, the app and the texts (§14.8).
+
+## 14. Enhance with AI — one button for everything AI does
+
+> Decided with the user, 24 Nov 2026: the five points below, the name, and one button. The first of the
+> user's fixes. The measurements behind §14.4: `experiments/2026-11-24-local-models/`.
+
+**Why.** Everything AI does in the app worked and was hard to find. Its only way in was the commit chip
+in the top bar ("From a1b2c3d · 24 Nov ▾"), whose popover asks *Is this up to date?* and held Update,
+*Enrich with AI…* and *Every version →* — freshness, AI and history in one place. A page without AI said
+so in a grey line that is easy to read past. Which model answered, and whether a key or a local model was
+there at all, could not be seen or changed in the app. And the button and the line used two names. The
+design never drew any of it: the AI was added in the build, inside that popover.
+
+### 14.1 One button
+
+- **Enhance with AI** sits in the top bar, apart from the commit chip. Everything AI does starts there:
+  writing, writing again, choosing where AI runs, and seeing what was written and by which model.
+- **Nothing else on a page is a button for AI.** Where something is missing — a page not explained, a
+  part with no description — the note says so and names the button ("Enhance with AI, at the top,
+  writes it"). The notes' own link, *Explain it with AI…*, goes.
+- **The commit chip answers one question again**, *Is this up to date?*: Update and *Every version*.
+- **Its sign** is the design round's to settle. The user asked for ✨; the app's mark for what AI wrote
+  is ◇ (*Written by AI*), on every sentence it wrote. One sign for both, or the sparkle on the button
+  alone.
+
+### 14.2 The first time
+
+After the first `archdoc .`, nothing on the page is written by AI. Until the first enhancement:
+
+- the button is **accented** — the one filled button in the top bar;
+- **Home opens with a notice**: these docs come from the code alone, and AI adds what the code cannot
+  say — what the system is for, its features, key scenarios, a review — with Enhance with AI, at the top.
+
+Once enhanced, the notice goes and the button turns quiet, saying what it holds: **◇ Enhanced · Haiku**.
+
+### 14.3 What it opens
+
+```
+┌──────────────────────── Enhance with AI ────────────────────────┐
+│  Writes what the code can't say. Nothing is sent until you      │
+│  press Enhance.                                                 │
+│                                                                 │
+│  ☑ Descriptions            ☑ What each part does                │
+│  ☑ The whole system: what it's for, features, scenarios, review │
+│                                                                 │
+│  Sends names, paths and the code's own summaries — no code —    │
+│  to Anthropic, on your key.  About 1¢ · under a minute.         │
+│                                                                 │
+│  Where AI runs:  ● Online — Claude   ○ On this machine   ▾      │
+│                                         [ Cancel ]  [ Enhance ] │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+Its states, each the design round's to draw:
+
+1. **Never enhanced, AI ready** — what it will write, what it sends and where, what it should cost and
+   take; *Enhance*.
+2. **AI not ready** — no key and no local model: where AI runs (§14.4), with the steps for each.
+3. **Running** — what it is doing; the band follows it, as an update's does.
+4. **Enhanced** — by which model, when, for what it cost; what is missing since (parts added since the
+   last enhancement); *Enhance again…*, with the model chosen now.
+5. **Failed** — what happened, and what it cost: nothing, or what was spent before it stopped.
+
+### 14.4 Where AI runs: online, or on this machine
+
+Two choices, not a list of models:
+
+| | Online — Claude | On this machine |
+|---|---|---|
+| Cost | about 1¢ for a large project; less for a small one | free |
+| What leaves | names, paths and the code's own summaries, to Anthropic | nothing |
+| Quality | the best measured | rougher: plainer, more claims the facts don't support, weak on a large project |
+| Time | seconds | 1–7 minutes |
+| Needs | `ANTHROPIC_API_KEY` | Ollama or LM Studio, and a model |
+
+**Online is recommended**; the local choice says its trade-off where it is chosen, so nobody picks it
+expecting Claude.
+
+**The app checks both and shows what it found**, with the next step for what is missing:
+
+```
+Where AI runs
+ ● Online — Claude        ✓ key found
+ ○ On this machine        ✓ Ollama running · gpt-oss:20b ✓ recommended
+                          ✗ nothing found → install Ollama, then: ollama pull gpt-oss:20b
+```
+
+- **The key stays in the terminal.** archdoc never asks for, stores or shows a key: the app says to set
+  `ANTHROPIC_API_KEY` and run `archdoc restart` there, as today.
+- **A local model is chosen with a click** — it needs no secret — and remembered in archdoc's settings
+  folder, beside the Projects list: for the machine, not in the repository. `ARCHDOC_MODEL_URL` and
+  `ARCHDOC_MODEL` (engine, 24 Nov) stay, and win, for CI and scripts.
+- **Looking**: Ollama at `localhost:11434` and LM Studio at `localhost:1234`, and the models each has.
+  Recommended: **gpt-oss:20b** (13 GB) for a 24 GB machine, **qwen3:14b** (9 GB) for less. A look
+  carries nothing from the repository: it is not a run, and the run log does not list it.
+- **archdoc sets the context window itself** when the server is Ollama, through Ollama's own API,
+  which takes one per request: no one should have to restart Ollama with `OLLAMA_CONTEXT_LENGTH`. The
+  engine's adapter today speaks only the OpenAI-style API, which cannot.
+- **The run log** lists a local run like any other, and says it stayed on this machine.
+
+### 14.5 Enhancing again, with another model
+
+- **One current enhancement per version.** Enhancing again replaces it. Every piece says which model
+  wrote it — the ◇ mark's hint: "Written by AI · gpt-oss:20b, on this machine".
+- **Nothing is lost**: the earlier answers stay in the run log, exactly as they came back.
+- **The engine asks again when told to.** Today the whole system is not offered again for the same
+  architecture, and a part with a remembered answer is not asked again. *Enhance again* asks anew and
+  replaces what was remembered — offered when the chosen model differs from the one that wrote it, and
+  on request.
+- Two models' answers side by side: later, if wanted.
+
+### 14.6 On the platform
+
+archdoc pays and explains automatically: no key, no setup, no choice. The same place in the top bar
+shows the state — **◇ Enhanced · Haiku** — and opens what was written and when, with nothing to do.
+The names, in both places: the action **Enhance with AI**; the state **Enhanced with AI**; on what it
+wrote, the mark **Written by AI**.
+
+### 14.7 What changes
+
+- **The app**: the button and its five states; the first-time accent and Home's notice; the notes lose
+  their link and name the button; the commit chip keeps Update and *Every version*; the platform's
+  state-only button.
+- **The engine**: the settings file, read under the environment; the check for a key and for local
+  servers and their models; Ollama's own API with the context window; enhancing again; the model on
+  each piece's mark.
+- **"Enrich" becomes "Enhance"** in every text: the app, the engine's messages, the README, the
+  CHANGELOG, `how-to-use.md`.
+- **Tests**: the button's states in the browser tests; in the engine, the settings, the check against
+  fake servers, and enhancing again.
+
+### 14.8 Order
+
+1. **One design round, on this button alone** — its five states, where AI runs, its sign, the
+   first-time accent and Home's notice — in the Claude Design project, from the copy in `design/`.
+   The rest of the app is not redrawn.
+2. **The engine**: settings, the check, Ollama's context window, enhancing again.
+3. **The app**: the button from the design; the commit chip and the notes adjusted; the rename.
+4. **The texts.**
