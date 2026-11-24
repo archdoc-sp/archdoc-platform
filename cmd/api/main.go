@@ -19,6 +19,7 @@ import (
 	"os/signal"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -312,6 +313,37 @@ func run(log *slog.Logger) error {
 			}
 		}
 		reply(w, http.StatusOK, out)
+	})
+
+	// GET /repos/{owner}/{name}/head?at=… → the commit a line of a public repository is at now, asked of
+	// GitHub — for the strip that says the branch moved on since the version shown (local-version
+	// §15.8). Kept ten minutes, so a page opened often asks GitHub rarely.
+	heads := &headCache{at: map[string]headSeen{}}
+	mux.HandleFunc("GET /repos/{owner}/{name}/head", func(w http.ResponseWriter, r *http.Request) {
+		repo, ok := repository(w, r, st, log)
+		if !ok {
+			return
+		}
+		line := r.URL.Query().Get("at")
+		if c := r.URL.Query().Get("commit"); c != "" {
+			reply(w, http.StatusOK, map[string]any{"commit": c}) // a commit never moves
+			return
+		}
+		if line != "" {
+			line = "heads/" + line
+		}
+		key := repo.Owner + "/" + repo.Name + "@" + line
+		if commit, ok := heads.get(key); ok {
+			reply(w, http.StatusOK, map[string]any{"commit": commit})
+			return
+		}
+		commit, _, err := github.At(r.Context(), github.Repo{Owner: repo.Owner, Name: repo.Name}, line)
+		if err != nil {
+			reply(w, http.StatusNotFound, map[string]string{"error": "GitHub didn’t say where it is now"})
+			return
+		}
+		heads.put(key, commit)
+		reply(w, http.StatusOK, map[string]any{"commit": commit})
 	})
 
 	// GET /repos/{owner}/{name}/diff?from=…&to=… → what changed between two of its versions, as
@@ -654,4 +686,31 @@ func maintenanceFromEnv(db *pgxpool.Pool, bucket *sites.Store, acc *accounts.Ser
 		SkipUnknownJobCheck: true,
 		Logger:              log.With("from", "river"),
 	})
+}
+
+// headCache keeps where each public line was found, for ten minutes.
+type headCache struct {
+	mu sync.Mutex
+	at map[string]headSeen
+}
+
+type headSeen struct {
+	commit string
+	when   time.Time
+}
+
+func (h *headCache) get(key string) (string, bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	s, ok := h.at[key]
+	if !ok || time.Since(s.when) > 10*time.Minute {
+		return "", false
+	}
+	return s.commit, true
+}
+
+func (h *headCache) put(key, commit string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.at[key] = headSeen{commit: commit, when: time.Now()}
 }

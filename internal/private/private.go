@@ -142,12 +142,21 @@ func (rd *Reader) versions(w http.ResponseWriter, r *http.Request) {
 		out["versions"] = vs
 	}
 	out["default_branch"] = def
-	if a.Manages() {
-		ps, err := rd.Q.ProjectPublishes(r.Context(), queries.ProjectPublishesParams{ProjectID: pr.ID, Most: 50})
-		if err != nil {
-			rd.fail(w, "publishes", err)
-			return
+	ps, err := rd.Q.ProjectPublishes(r.Context(), queries.ProjectPublishesParams{ProjectID: pr.ID, Most: 50})
+	if err != nil {
+		rd.fail(w, "publishes", err)
+		return
+	}
+	// Each branch's last publish, refused or not — without why, which is Setup's, for Admins and
+	// Owners (local-version §15.8): everyone else is told only that it didn't go through.
+	last := map[string]any{}
+	for _, p := range ps {
+		if _, seen := last[p.Branch]; !seen {
+			last[p.Branch] = map[string]any{"at": p.At, "refused": p.Outcome == queries.PublishOutcomeRefused}
 		}
+	}
+	out["last_publish"] = last
+	if a.Manages() {
 		list := make([]map[string]any, 0, len(ps))
 		for _, p := range ps {
 			list = append(list, map[string]any{"id": p.ID, "at": p.At, "outcome": p.Outcome, "refusal": p.Refusal, "message": p.Message,

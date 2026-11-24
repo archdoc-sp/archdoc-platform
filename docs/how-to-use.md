@@ -127,6 +127,10 @@ Then, in the app:
   cost and take, and sends nothing until you press Enhance. **Where AI runs** chooses online (Claude,
   on your key) or a model on this machine (Ollama or LM Studio, free, rougher). Afterwards it says
   which model wrote what, and offers to write about parts added since, or to enhance again.
+- **On the platform** the same button says what the AI did with each version: enhanced, being written,
+  or not enhanced and why — the month's AI used up, or paused for the day. Admins and Owners also see
+  the month's spending and can **Explain now** a version the AI skipped or failed on. A project whose CI's
+  last publish was refused says so on its page — the cause, with *Check its setup*, for Admins and Owners.
 - **Ask:** the search box answers a question in plain words, each sentence cited.
 - **Did it build what I asked?:** checks a plan or spec against the code.
 

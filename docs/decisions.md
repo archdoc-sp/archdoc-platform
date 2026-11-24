@@ -792,3 +792,12 @@ is recorded. `GET …/runs/{id}/ai` says the state — enhanced, running, month,
 Admins and Owners the month and whether they may explain it now; the public `GET /runs/{id}/ai`, the
 state only. The engine is pinned at `1c8549d`.
 → `internal/build/build.go` (`Again`, `ExplainWorker`, `sealSite`); `internal/private/private.go` (`ai`, `explainNow`); `cmd/api/main.go`; `db/migrations/00014_ai_queued.sql`; `web/src/hosted.ts`; `TestExplainNow`
+
+**2026-11-24 — §15 built: one behaviour in both places**
+Steps 5 and 6 (engine `ffd8bbc`, pinned): the button's platform states and its strips in the app; on the
+platform, `GET /repos/{owner}/{name}/head` (GitHub's ref advertisement, kept ten minutes) for a public
+branch that moved on, and `last_publish` on a project's versions — each branch's last publish, refused
+or not, to everyone; why stays in `publishes`, for Admins and Owners — for the refused-publish strip on
+the project page. The texts: how-to-use, the engine's CHANGELOG and README. Not yet seen in a browser on
+the platform.
+→ `cmd/api/main.go` (`head`, `headCache`); `internal/private/private.go` (`last_publish`); `web/src/accounts/project.tsx`, `api.ts`, `hosted.ts`

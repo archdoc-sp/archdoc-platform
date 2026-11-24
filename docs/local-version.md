@@ -591,8 +591,15 @@ no *Where AI runs* on the platform: archdoc chooses the model, and says which.
    queued (`jobs.Explain`), the version *being written* until done (`runs.ai_queued_at`); `Builder.Again`
    writes a version's three again, its site sealed anew, for *Explain now* and for catching up, which now
    writes all three too. The hosted Sources read `/api/ai/version` and send `/api/ai/explain`.
-5. **The app's platform faces**, from the design.
-6. **The texts**: how-to-use, the README, §8.6b.
+5. **The app's platform faces**, from the design. **Built 24 Nov** (engine `ffd8bbc`): the button's
+   states off this machine, its popover with the month and *Explain now* for Admins and Owners; the "Not
+   enhanced" strip on every page; "main has moved on…" with *Document the latest* on a public
+   repository (`GET /repos/{owner}/{name}/head`, asked of GitHub, kept ten minutes); the refused-publish
+   strip on a project's page — why for Admins and Owners, that it didn't go through for Members
+   (`last_publish`); the local strip one line. Not checked in a browser on the platform yet: its
+   browser test (`web/test/private.browser.mjs`) runs against the running stack.
+6. **The texts**: how-to-use, the README, §8.6b. **Done 24 Nov**: the engine's CHANGELOG and README,
+   `docs/how-to-use.md` here, §8.6b's figures (with the measurement).
 
 ### 15.8 What the design settled (24 Nov)
 

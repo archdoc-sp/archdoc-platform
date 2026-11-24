@@ -160,6 +160,8 @@ export interface Versions {
   versions: ProjectVersion[]
   default_branch: string
   publishes?: Publish[]
+  /** Each branch's last publish, refused or not — why only in publishes, for Admins and Owners. */
+  last_publish?: Record<string, { at: string; refused: boolean }>
 }
 
 export interface Setup {

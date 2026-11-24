@@ -126,6 +126,11 @@ const runs: Runs = {
     return res.status === 404 ? undefined : json<HostedRepository>(res)
   },
   openRepository: (repo) => repository(repo),
+  async head(owner, name, at) {
+    const res = await fetch(repoPath(owner, name) + '/head' + lineQuery(at))
+    if (!res.ok) return undefined
+    return (await res.json()).commit as string | undefined
+  },
   async branches(link) {
     const res = await fetch(`/api/branches?url=${encodeURIComponent(link)}`)
     const body = await res.json().catch(() => ({}))

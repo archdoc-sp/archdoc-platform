@@ -81,6 +81,18 @@ export function ProjectDocs({ org, project, branch }: { org: string; project: st
     )
   }
   const deleted = v.project.deleted_at
+  // Behind on the platform (local-version §15.8): the line's last publish was refused, after the version
+  // shown. Why, with Check its setup, for Admins and Owners; that it didn't go through, for everyone else.
+  const line = branch || v.default_branch
+  const last = v.last_publish?.[line]
+  const refused =
+    last?.refused && Date.parse(last.at) > Date.parse(shown![0].created_at)
+      ? {
+          branch: line,
+          at: last.at,
+          why: v.publishes?.find((p) => p.branch === line && p.outcome === 'refused')?.message,
+        }
+      : undefined
   return (
     <>
       {deleted && (
@@ -93,6 +105,20 @@ export function ProjectDocs({ org, project, branch }: { org: string; project: st
         <div className="acc-banner" role="status">
           No update in 40 days. This is {v.project.name}’s {branch || v.default_branch} as of {day(shown![0].created_at)}: its CI may have stopped running.{' '}
           {manages(v.organisation.role) && <a href={`/o/${org}/${project}/setup`}>Check its setup →</a>}
+        </div>
+      )}
+      {!deleted && refused && (
+        <div className="acc-banner" role="status">
+          {refused.why ? (
+            <>
+              ! {refused.branch}’s last publish failed on {day(refused.at)}: {refused.why}{' '}
+              <a href={`/o/${org}/${project}/setup`}>Check its setup →</a>
+            </>
+          ) : (
+            <>
+              {refused.branch}’s last publish didn’t go through on {day(refused.at)}. Admins and Owners can see why.
+            </>
+          )}
         </div>
       )}
       {branch && (
