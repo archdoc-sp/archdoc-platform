@@ -93,11 +93,26 @@ sit here indefinitely.
   parts; every question landing on a view, not a list; correcting AI-written text in place. Drawn in
   Nav F the same day: keys for the scenario player, a link to the exact view and step, finding a part
   by name on any diagram — 2026-11-16
-- [ ] Draw the AI allowance's states (platform-plan §8.6b): the month's spending in the organisation's
+- [x] Draw the AI allowance's states (platform-plan §8.6b): the month's spending in the organisation's
   Settings, "used up" on explanations and questions, the per-person and per-question refusals — next
   design round — 2026-11-18
 - [ ] Trust page: "Anthropic's API doesn't train on the data" — check against the provider's terms;
   pending, nothing is published yet — 2026-11-18
+
+- [ ] Platform, held while the local version is the focus (24 Nov): see Enhance with AI's platform states in a
+  browser — the button's faces, Explain now, the refused-publish and moved-on strips (`web/test/private.browser.mjs`
+  against the running stack) — 2026-11-24
+- [ ] A public repository's version is charged twice against the platform's day (descriptions and parts, then the
+  whole system); private versions are one charge (`internal/generate/enhance.go`, `explain.go`) — 2026-11-24
+- [ ] A private project's Markdown documents lack the AI descriptions: CI's engine writes them without AI; the
+  app's pages have them — 2026-11-24
+- [ ] Enhance with AI on a phone stays in the bar, its sign alone, where the design put it in the drawer — 2026-11-24
+- [ ] The real CI publish on GitHub, then GitLab and Bitbucket — waits for the user's private test repository
+  and a tunnel — 2026-11-24
+- [ ] Asking questions on the website: the limits are built, the feature is not — 2026-11-24
+- [ ] Wire Sentry; make the hand-run checks (the worker's limits, the browser walk-through) CI jobs; rulesets on
+  `main` — 2026-11-24
+- [ ] After the presentation: the licence, the first tag, `develop` into `main` — 2026-11-24
 
 ---
 

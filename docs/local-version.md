@@ -251,7 +251,7 @@ platform's setup screen run them; they do not change.
   leaves the machine, at lower quality.
 - **A desktop app** (a native folder dialog, no terminal): signing, notarising, an installer and an
   update channel per system. Not now; it could wrap this setup later without changing the commands.
-- **Noticing code changes by itself** and offering Update: later.
+- **Noticing code changes by itself** and offering Update: done 24 Nov, as the behind strip (§15.2) — offered, never run on its own.
 
 ## 13. Order to build
 
