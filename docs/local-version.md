@@ -871,6 +871,16 @@ before it is built, in the Claude Design project, both places and the phone. The
   feature shows the process with every branch, still; the scenario plays one path through it.
 - **The Scenarios list** says what it is: examples of the features, each naming its feature, never all.
 
+**Drawn 25 Nov**, in `design/Features as processes.dc.html` (brief `docs/design-features-processes-prompt.md`;
+findings in `design/App Findings.md`, "Features as processes"). The feature is a still rail: the starts side by side,
+numbered steps each with its part and what it writes, reads and queues, forks with their exits — ✕ where it ends
+early — the background dashed, side-by-side jobs in lanes; beside it, its parts on the map, data in and out,
+what it sets off, its examples. A scenario is one path through it, played, with the feature's steps as a strip above
+the playhead; each links to the other, the feature by lighting the example's path (the highlight). Open for the
+user: supporting at the foot of Features (drawn) or in Reference; without AI, twenty chains rather than fourteen
+and six, since saying which is no process is the model's; a rail rather than swimlanes; Nav F's Home, Usage and
+Changes still name the old features.
+
 ## 17. The documentation as a PDF
 
 > The user, 24 Nov 2026: "it would be nice to be able to download arc42 documentation as pdf". Three

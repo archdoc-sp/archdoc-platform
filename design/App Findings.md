@@ -839,3 +839,133 @@ The rule this settles: **ochre and the triangle go only to whoever can act.** Fo
 | `App Findings.md` | this file |
 
 `nav-data.js`, `Nav F - Sections.dc.html` and `Banners.dc.html` are unchanged. Every file is under 256 KB.
+
+## Features as processes (25 Nov)
+
+The redefinition of 25 Nov, drawn. A feature is one process, end to end; a scenario is one example of it; entry points that are no process are *supporting*. The source is `../docs/local-version.md` §16.4 and §16.11, and the brief is `../docs/design-features-processes-prompt.md`.
+
+It is all in a new page, **`Features as processes.dc.html`**, built on Nav F's shell, as `Enhance with AI.dc.html` is. Nav F itself is desktop only and draws neither this machine nor the dark theme, so this page carries the round, and Nav F is not changed. Its sample content is a new file, **`process-data.js`**: fourteen Immich processes, six supporting entry points, three processes drawn whole, and six scenarios.
+
+Its review bar picks:
+- **Place:** this machine or the platform.
+- **AI:** ◇ Enhanced or Not enhanced.
+- **Page:** Features, a feature, Scenarios or a scenario.
+- **Feature:** Uploading; Albums; From a folder, which is the partial one.
+- **Show:** every branch, or one example's path.
+- **Scenario:** Maya's photo, Tom's duplicate, Ana shares, the NAS.
+- **Theme and width.**
+
+**What it draws:**
+- **The Features list.** One row per process, in four columns:
+  - *The process*: its name, and ◇ one line.
+  - *What starts it*: each start with its icon — a person, a schedule, another process, or something outside what archdoc read.
+  - *What it ends in*.
+  - *Its steps*: how many, how many in the background, and how many examples, if any.
+
+  A partial process carries a hatched chip, "Starts outside what archdoc read" (the honesty map's hatch). **Supporting** sits at the foot, in its own short table: entry point, what it is, who uses it. Then the coverage sentence ("every other entry point — 300 routes, 64 jobs, 55 pages, 18 commands — is in one of the 14") and *Every entry point, in Reference →*.
+- **A feature's page.** From the top:
+  - the band (*Feature · a process, end to end*, its name, ◇ one line, the mark);
+  - for a partial process, a notice;
+  - four facts in a row: what starts it, what it ends in, how it fails (each failure jumps to its place in the process), and its steps;
+  - then two columns.
+
+  The left column is **the process, standing still**: a rail from top to bottom.
+  - The starts sit side by side, as cards.
+  - Each step is a numbered circle with ◇ one sentence, the part that does it, and a mono line of what it writes, reads, stores, queues and sends.
+  - A fork is a diamond, with its question and each exit. An exit that fails ends in ✕. An exit that does something is numbered, then "on down the line". An exit that is another process links to it.
+  - At *the answer is sent*, the rail turns dashed for the background. Jobs that run side by side sit in lanes.
+  - A ✕ note says how the background fails, and a filled circle says how it ends.
+  - Selecting a step opens *Proven from the code*: the call, the citation, and "◇ The sentence above is written by AI from these facts". It also lights that step's parts on the map.
+
+  The right column holds:
+  - **Its parts**: Apps and services, small, the same boxes in the same places, pinned while the process scrolls;
+  - **Data in and out**: writes, reads, files, sends;
+  - **What it sets off in the background**: each job and what it is for;
+  - **Examples**;
+  - **One step away**.
+- **The Scenarios list**, grouped by feature. Each group is "Examples of" a feature, with that feature's starts and ends. Its cards show the person and the moment, a small strip of the feature's steps (filled where this walk goes), *Play it* and *Its path in the feature*. At the foot: "Ten of the 14 features have no example. Each one's page shows its whole process."
+- **A scenario's page.** The band (*Scenario · one example of a feature*, the person and the moment), then **One path through *its feature***: the feature's steps as a strip, filled where this walk goes, hollow where it doesn't, lit where the playhead is, and *Every branch, with this path lit →*. Then the playhead, *Played on the parts*, and *As steps*, which ends in *It ends* or *Where this walk ends*.
+- **Not enhanced.**
+  - The status strip of the banners round.
+  - The list shows twenty chains named by their entry point (`POST /assets, and the 10 jobs it sets off`), each with its last step. The six that reach nothing else are among them, and a sentence says that calling them supporting is AI's to say.
+  - The rail shows the calls and the conditions in mono, with no sentences.
+  - Examples and Scenarios say they come with Enhance with AI.
+- **On the platform**, the pages are the same. Only the bar (`immich-app/immich`, Share, the button's platform face) and the mark ("Haiku, on the platform") differ.
+- **On the phone**, every page is one column:
+  - The four facts sit two by two.
+  - The starts and the lanes stack.
+  - The side column follows the process.
+  - The map is not pinned.
+- **Dark** is the tokens of the Enhance with AI page, and a dark hatch.
+
+### 1. Not the same story twice
+
+Round 7 found a scenario's page telling the same story as its feature's. Here they differ in five ways, and each points to the other:
+
+| | A feature | A scenario |
+|---|---|---|
+| What it is | The process, every branch | One path through it |
+| Who | Nobody: "the server receives the file" | A person and a moment: "Saturday, 18:40, at a café in Lisbon" |
+| Motion | Still. A rail you read and select in | Played. The playhead walks it on the parts |
+| Its failures | All of them, each with its ✕ | Only the one it takes, if any (Tom's ends at the duplicate) |
+| Numbers | The process's steps (1–17) | The walk's steps (1–10); the strip above shows the feature's numbers |
+
+**The links, both ways:**
+- On a feature, *Show* lights one example's path on the rail and dims the rest. That is the highlight of §5.2, with a band ("Lit: the path Maya's walk takes — 16 of the 17 steps; skips video encoding") and *Play this example*. Each example card has *Show its path* and *Play it*.
+- On a scenario, *One path through* names the feature, shows the strip, and opens the feature with the path lit.
+- On Scenarios, each card's *Its path in the feature* does the same.
+
+**One mechanism each:** the highlight for the feature, the playhead for the scenario (`../docs/app-design.md` §5). Nothing new to learn.
+
+### 2. What §16.4 asked that didn't fit on a screen
+
+- **"Built from how data moves"** shows only as its result: each step's mono line and the side's *Data in and out*. How chains were joined (a route that queues a job, a page that calls a route) is not drawn. *Its entry points*, in Reference, is where it would go.
+- **"Exact and complete"** is said by the coverage sentence under Supporting, and by each step's citation. No screen claims completeness on its own.
+- **Without AI, supporting can't be said.** §16.4 has the model say which chain is no process. So the not-enhanced list has twenty chains, not fourteen and six, and says the six are AI's to name. If a rule could set health checks apart, that changes.
+- **Where a process passes through something unread**, as sign-in through an identity provider does, it is not drawn: only the partial *start* the brief asked for. A step drawn hatched, like the start, would do it.
+- **Capabilities**, the second level, are not drawn (§16.4: only if one level behaves badly).
+- **Home, Usage and Changes** still name Nav F's old features ("Background processing", "Uploads and sync"). They are not redrawn here. Home's five become five processes, each with its start and its end. A change lands in a process, and a Usage entry belongs to one.
+
+### 3. Words
+
+- **"What starts it" / "What it ends in" / "How it fails" / "Its steps"**: the four facts, as the brief names them.
+- **"Supporting"**, with "entry points that are no process of the people who use immich" beside it. That is §16.4's wording, made concrete.
+- **"Partial: it starts outside what archdoc read."** On a scenario: "Its first step is outside what archdoc read. It is told so the walk makes sense; nothing in the code shows it."
+- **"Examples of"** on Scenarios, and **"Scenario · one example of a feature"** on its band. "Stories" is gone.
+- **"Every branch, standing still"** under the process's heading, and **"Played on the parts"** on the scenario. They say the difference in a few words.
+- **The scenarios' titles are sentences with a person** ("Maya backs up a photo from her phone"), no longer questions ("What happens when you upload a photo?"). The question belonged to "What happens when…?", which stays as Scenarios' heading.
+
+### 4. What I had to guess
+
+- **The fourteen processes** and their starts, ends and counts. Upload is the brief's. The rest are a reading of Immich, to be checked against the test set (§16.2):
+  - Albums and sharing, as the brief's example of one level;
+  - naming and merging people; searching; keeping a phone in step; opening a shared link; importing from a folder; deleting and the trash; memories; signing in; managing users; settings and job queues; backing up the database; recovering the server from its terminal.
+- **The six supporting entry points:** `GET /server/ping`, `GET /server/version`, `:8081/metrics`, `GET /api/docs`, `npm run migrations:generate`, `make open-api`. They are Nav F's "in a feature but 6".
+- **Upload's 17 steps.** The brief's chain, plus:
+  - the quota check and its ✕;
+  - the album and shared link exit;
+  - adding to storage used;
+  - the storage-template move before thumbnails, as Nav F's review notes;
+  - the album email;
+  - how a background job fails.
+- **The partial example** is importing from a folder: something archdoc didn't read — a NAS, Syncthing — puts the files there. Immich has no CI workflow that starts a user's process. archdoc-platform's *publishing from CI* is the brief's own example, and would draw the same way.
+- **The citations and table names** are plausible, not read. They are sample content, like Nav F's (`../docs/app-design.md` §9).
+- **The scenarios:** Maya (the old "Uploading a photo", now told with a person), Tom (the duplicate), Ana sharing "Lisbon", Ines's NAS. Nav F's sign-in and deletion are kept as cards, but not drawn.
+- **Counts on the strip:** a step counts once whichever lane it is in, and a side exit counts as a step. A fork is not a step.
+
+### 5. For you to decide
+
+- **Supporting at the foot of Features, or in Reference.** Drawn at the foot, with a link to Reference. That keeps the coverage sentence beside the list it covers.
+- **Not enhanced: twenty chains, or fourteen and six.** Drawn as twenty, since §16.4 gives the model the call. A rule-made "supporting" would make the two states look alike.
+- **The process as a rail, not swimlanes.** Lanes by part read well for a straight line, but Upload's four jobs side by side bounce between immich-server and machine-learning. The rail keeps the part on each step and lights it on the map instead.
+- **Old names.** Nav F, Home, Usage and Changes still use the old features until this settles.
+
+### 6. Files
+
+| File | Bytes |
+|---|---|
+| `Features as processes.dc.html` | 97,900 |
+| `process-data.js` | 26,415 |
+| `App Findings.md` | this file |
+
+`nav-data.js` is loaded but not changed. `Nav F - Sections.dc.html` and `Enhance with AI.dc.html` are unchanged. Every file is under 256 KB.
