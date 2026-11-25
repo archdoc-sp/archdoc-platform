@@ -816,3 +816,11 @@ relaxed: read, never written); features proposed by purpose; the work split per 
 with a review pass. Up to about 10¢ and a few minutes online for a large repository's first read; as long
 as it needs locally. Each step kept only if it measures better.
 → `docs/local-version.md` §16; `docs/platform-plan.md` §8.6b
+
+**2026-11-24 — The documents and the Reference join the quality round**
+The user: the Reference and the arc42 documents are poor too. Read: seven of the twelve sections are the
+person's own, written once as questions and never touched again; the five generated ones list facts without
+explanation; and nothing the explanation writes reaches them. Planned: the generated sections carry the
+explanation, marked and cited; the person's sections get a draft — shown in the app with Copy, or written
+into a section archdoc wrote and nobody touched (open, the user's).
+→ `docs/local-version.md` §16.9

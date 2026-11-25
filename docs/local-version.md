@@ -279,8 +279,8 @@ platform's setup screen run them; they do not change.
    labels and what each part does (paid, asked first), a design round for the platform's faces, the
    platform writing all three, and its Enhance with AI. Decided 24 Nov. **Built 24 Nov.**
 8. **The quality of what AI writes** (§16) — a test set first, then the evidence the model reads,
-   features by purpose, and depth by splitting the work, each kept only if it measures better. Decided
-   24 Nov.
+   features by purpose, depth by splitting the work, and the documents and the Reference carrying what it
+   writes, each kept only if it measures better. Decided 24 Nov.
 
 ## 14. Enhance with AI — one button for everything AI does
 
@@ -744,13 +744,47 @@ Up to about 10¢ and a few minutes online for a large repository's first read; a
 On the platform the allowance's figures (§8.6b) are measured again once a step changes what a version
 costs.
 
-### 16.9 Order
+### 16.9 The documents and the Reference
+
+The user, 24 Nov: the Reference section and the arc42 documents are poor too, and belong in this round.
+Read in archdoc-platform's own `docs/architecture/`:
+
+- **Seven of the twelve sections are the person's own** — introduction and goals, constraints, solution
+  strategy, cross-cutting concepts, decisions, quality requirements, risks: archdoc writes each once as a
+  page of questions and never reads or writes it again (the engine's rule 2, `OUT-02`/`OUT-03`). They read
+  as empty because they are.
+- **The five generated ones are facts without explanation.** The runtime view is the eight widest flows as
+  bare sequence diagrams; the glossary lists tables and components with no meaning; the building blocks
+  carry the descriptions' one line, generic where the model was.
+- **Nothing the explanation writes reaches the documents.** The thesis, features, concepts, scenarios and
+  review stay in the app — though they are what those sections ask for: the thesis is the introduction
+  and the solution strategy, the review the risks, the concepts the glossary, the areas the cross-cutting
+  concepts, the scenarios the runtime view.
+- **The Reference pages** are facts with their proof; what AI writes there is the descriptions and what each
+  part does, which §16.3 improves.
+
+So, in this round:
+
+- **The generated sections carry the explanation**, marked *Written by AI* and cited as in the app: the
+  context with the thesis and what each outside system is for; the building blocks with what each part
+  does and the areas; the runtime view with the scenarios told in prose above their diagrams, chosen as in
+  §16.5 rather than by width; the glossary with the concepts and what each table holds.
+- **The person's sections get a draft** from what AI wrote — introduction and goals from the thesis and
+  features, solution strategy from the thesis and areas, cross-cutting concepts from the areas, risks from
+  the review. **Open, the user's**: (a) the draft is shown in the app's Documentation page, with Copy, and
+  never written; or (b) a section archdoc wrote and nobody has touched — its bytes still archdoc's own — is
+  still archdoc's: filled with the draft, marked, and the person's from the moment they edit it.
+- **The test set covers the documents**: the judge reads the sections too.
+
+### 16.10 Order
 
 1. **The test set**: the user writes the features and scenarios of archdoc, archdoc-platform and Immich;
    the judge and the runner are built; the baseline measured (paid: asked first).
 2. **Evidence** (§16.3), measured.
 3. **Features by purpose** (§16.4), measured.
 4. **Depth** (§16.5), measured.
-5. **The small levers** (§16.7), alongside, each measured.
+5. **The documents and the Reference** (§16.9): the generated sections carry the explanation; the person's
+   sections get their draft, as the user decides.
+6. **The small levers** (§16.7), alongside, each measured.
 
 Each step is kept only if it beats the one before on the test set. The deep mode (§16.6) is a later round.
