@@ -825,7 +825,8 @@ The user: the Reference and the arc42 documents are poor too. Read: seven of the
 person's own, written once as questions and never touched again; the five generated ones list facts without
 explanation; and nothing the explanation writes reaches them. Planned: the generated sections carry the
 explanation, marked and cited; the person's sections get a draft — shown in the app with Copy, or written
-into a section archdoc wrote and nobody touched (open, the user's).
+into a section archdoc wrote and nobody touched (open, the user's). Settled 25 Nov: beside, never in
+— see "The person's chapters get a draft beside them", 25 Nov.
 → `docs/local-version.md` §16.9
 
 **2026-11-24 — The documentation as a PDF, the team's chapters in it**
@@ -836,3 +837,23 @@ library in the binary; built straight away, no design round. A published site, a
 none of the team's writing: there the PDF says where each chapter is. Carrying them in a private project's
 record — so its PDF is whole on the platform — changes what a customer's CI sends, and waits for the user.
 → `docs/local-version.md` §17; engine `docs/decisions.md`, 24 Nov
+
+**2026-11-25 — Features are processes; scenarios are examples**
+The user: features look random — "this should more like explain processes, data flows" — and scenarios
+can never all be found. Read: a feature is today a slice of the entry points by address, and every entry
+point must land in one, so archdoc-platform's read as services (*Health Check*, *Background Worker*).
+Decided, "yes to all": a feature is one process end to end — what starts it, its steps, the data in and
+out, what it sets off, how it fails — exact and complete, built from how data moves; a scenario is a
+chosen example of one. Entry points that are no process are named *supporting*. One level first;
+capabilities only if it behaves badly. The feature page is redesigned in a design round first.
+→ `docs/local-version.md` §16.4, §16.11
+
+**2026-11-25 — The person's chapters get a draft beside them, never in them**
+Chosen over filling an untouched chapter: each chapter archdoc created promises in writing never to be
+overwritten, and archdoc tells an untouched one by size and time alone — on a fresh checkout by size —
+so it could eat a person's writing. archdoc writes its draft in a `.generated.md` of its own beside the
+chapter, rewritten every run and marked; the app shows both, with Copy; rule 2 unchanged. Four chapters
+drafted — introduction, solution strategy, cross-cutting concepts, risks; constraints, decisions and
+quality requirements stay questions, since a draft would invent intent. What needs no model comes first;
+components keep one line.
+→ `docs/local-version.md` §16.9

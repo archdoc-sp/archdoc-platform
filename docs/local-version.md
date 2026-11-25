@@ -278,9 +278,10 @@ platform's setup screen run them; they do not change.
 7. **One behaviour in both places** (§15) — the local behind strip, then the measurement of Haiku for
    labels and what each part does (paid, asked first), a design round for the platform's faces, the
    platform writing all three, and its Enhance with AI. Decided 24 Nov. **Built 24 Nov.**
-8. **The quality of what AI writes** (§16) — a test set first, then the evidence the model reads,
-   features by purpose, depth by splitting the work, and the documents and the Reference carrying what it
-   writes, each kept only if it measures better. Decided 24 Nov.
+8. **The quality of what AI writes** (§16) — the documents improved where no model is needed, a test set,
+   then the evidence the model reads, features as processes and scenarios as examples (the feature page
+   redesigned in a design round), depth by splitting the work, and the documents carrying what it writes,
+   each kept only if it measures better. Decided 24 Nov; features and scenarios redefined 25 Nov.
 9. **The documentation as a PDF** (§17) — asked and decided 24 Nov, built before step 8 the same day.
 10. **Ask as a conversation** — asked 25 Nov, built the same day (engine decisions, 25 Nov): a
     progress indicator while an answer is written; follow-ups as a chat in the rail, each confirmed,
@@ -653,6 +654,13 @@ down in `design/App Findings.md`, "Enhance with AI on the platform". The user: y
 > own README and docs to explain them (read, never written); a run may take up to about 10¢ and a few
 > minutes online for a large repository, as long as it needs locally. Both places: the local app and the
 > platform run the same explanation.
+>
+> Redefined with the user, 25 Nov 2026, "yes to all": **a feature is a process, followed end to end** —
+> exact and complete; **a scenario is an example of a feature** — chosen, a few, never claimed complete
+> (§16.4). One level first; a second level, capabilities grouping processes, only if one level behaves
+> badly. The feature page is redesigned in a design round (§16.11). The documents: archdoc's drafts go in
+> files of its own beside the person's chapters, four chapters drafted, the improvements that need no
+> model first, components kept to one line (§16.9).
 
 **Why.** The user, 24 Nov: what AI writes is low in quality, mainly in *What it does* — Features don't
 capture the real features, Scenarios miss better ones, and every subsection could say more; some diagrams'
@@ -668,7 +676,10 @@ Read in the engine (`internal/semantic/interpret*.go`), not guessed:
    /orgs/{org}/handover` it has to guess what the feature is for; a person would open the handler.
 2. **Features can only be merges of groups archdoc made by rule.** The grouping request "never splits a
    seed": where the rule grouped routes by controller or container, the features follow the code's layout,
-   not what its users do.
+   not what its users do. And every entry point must land in exactly one feature. archdoc-platform's eleven
+   read as a list of services — *Organization Service*, *Run Service*, *Publish Service* — with *Health
+   Check* a feature only because its route had to go somewhere, and *Background Worker*, a container. Its
+   main process, publishing the docs from CI, is cut in five by where its code sits.
 3. **Scenarios are chosen from four flows** — the widest flow of each of the four largest features
    (`stepped = 4`). A better scenario is never offered.
 4. **One request writes everything** — thesis, scenarios, review, notes — in about 3,000 tokens: a sentence
@@ -679,12 +690,14 @@ Read in the engine (`internal/semantic/interpret*.go`), not guessed:
 
 So a change is measured, not hoped for — the loop the user named is what this stops.
 
-- **Subjects the user knows**: archdoc and archdoc-platform, and Immich. For each, the user writes the real
-  features (what its users do — five to fifteen) and the key scenarios worth telling (three to five), in
-  plain words: about fifteen minutes a repository. Kept in `docs/experiments/quality-set/`.
-- **A judge scores each run against them**: real features found, features that are code layout rather than
-  purpose, scenarios that match, specificity, and claims the facts don't support — a model as the judge,
-  with the user's own read beside it. Scored the same way every time, so two runs compare.
+- **Subjects the user knows**: archdoc and archdoc-platform, and Immich. For each, the user writes the
+  processes (five to fifteen, §16.4), each with what starts it and what it ends in, and three to five
+  example stories worth telling, in plain words: about fifteen minutes a repository. Kept in
+  `docs/experiments/quality-set/`.
+- **A judge scores each run against them**: processes found, features that are code layout or services
+  rather than processes, entry points wrongly called supporting, stories that match, specificity, and
+  claims the facts don't support — a model as the judge, with the user's own read beside it. Scored the
+  same way every time, so two runs compare. It reads the documents too (§16.9).
 - **The baseline first**: today's explanation on each subject, Haiku and gpt-oss:20b. Every later step must
   beat it, or is not kept.
 - A judge or an online run is a paid run: asked first, with its estimate, every time.
@@ -711,22 +724,48 @@ Each piece is bounded, so a large repository's request stays a size a run can af
   within its promise of "short excerpts it cites" (§8.5 of `platform-plan.md`), which the trust page then
   says plainly.
 
-### 16.4 Features by purpose
+### 16.4 Features as processes, scenarios as examples
 
-The model proposes features from a user's point of view — "Share an album", "Search by face" — and assigns
-the entry points to them; archdoc checks every assignment (each entry point exists; each feature has at
-least one) and marks the features *Written by AI*. The rule-made groups become a hint the model starts from,
-not a cage it can only merge. A feature whose entry points all sit in one controller is still flagged, as
-today.
+Redefined with the user, 25 Nov: "features have to be exact … this should more like explain processes,
+data flows"; scenarios "we cannot get all of them … just to show usage examples".
+
+- **A feature is one process, followed end to end**: what starts it — a person, CI, a schedule; what
+  happens, step by step, across the parts; the data it writes and reads; what it sets off in the background;
+  what comes out, and how it fails. **Exact and complete**: every real process found, every step resting on
+  a fact.
+- **A scenario is an example of a feature**: one walk through it, told with a person and a moment — "a
+  team's CI publishes a private repository's docs for the first time". Chosen because it is telling, a few,
+  never claimed complete; each belongs to a feature. The feature is the process with all its branches; the
+  scenario is one path through it, played. The design already called them "the chosen stories".
+- **Built from how data moves, not from addresses.** archdoc knows what each entry point calls, which
+  tables it writes and reads, which jobs it queues, which page calls which route. Chained, they are the
+  processes: a route that queues a job joins it; a page joins the routes it calls; what writes something
+  joins what later reads it. Tables and parts nearly everything touches — users, organisations — are set
+  aside, as shared code is today (the engine's `sharedMin`). The chains replace the rule-made groups; the
+  model names each process and tells its steps, splits or merges only along those links, and says which
+  chain is no process. archdoc checks every assignment (each entry point exists; each feature has at least
+  one) and marks the features *Written by AI*.
+- **One level.** Small actions on the same thing are one feature: "Organisations and people — create,
+  invite, change roles, hand over, delete". Capabilities — a second level grouping processes — come only if
+  one level behaves badly on the test set, a large repository above all: the user's call then.
+- **Supporting, not features.** Entry points that are no process of the system's users — health checks,
+  development tools, seeding — are named *supporting* and listed apart, not forced into a feature. What
+  "covered" means changes with it: every entry point is in a feature or named supporting.
+- **Partial, said so.** A process that starts outside what archdoc read — a CI workflow, an outside
+  webhook — says where it starts and that archdoc did not see that part.
+
+For archdoc-platform, roughly: signing in; organisations and people; projects; publishing from CI;
+reading the docs; Enhance with AI and its allowance; the emails; retention.
 
 ### 16.5 Depth: the work split, then checked
 
 Where time buys quality:
 
-- **One request per feature**: what it does, how it works, which parts and tables it touches, what it sets
-  off in the background — a paragraph, cited, instead of a line.
-- **Scenarios from fifteen to twenty flows**, ranked — the ones a user starts, that reach the most (tables
-  written, jobs queued), that tests cover — then each chosen scenario told in its own request.
+- **One request per feature**: its process — what starts it, its steps and branches, the data in and out,
+  what it sets off in the background, how it fails — cited, instead of a line.
+- **Scenarios chosen from the features**: from fifteen to twenty flows, ranked — the ones a person starts,
+  that reach the most (tables written, jobs queued), that tests cover — one or two for the features that
+  matter most; each told in its own request, as one walk through its feature.
 - **A review pass**: a request that reads each sentence against the facts it cites and rewrites what is
   vague or unsupported, or drops it.
 - A first read of a large repository: a few minutes and a few cents online, longer locally. A later version
@@ -772,31 +811,65 @@ Read in archdoc-platform's own `docs/architecture/`:
 - **The Reference pages** are facts with their proof; what AI writes there is the descriptions and what each
   part does, which §16.3 improves.
 
-So, in this round:
+So, in this round — decided with the user, 25 Nov, "yes to all four":
 
+- **First, what needs no model.** Most runs are never enhanced — AI never runs on its own — so the
+  documents improve without it too, free, deterministic and always true: the runtime view chosen by what
+  people start and how far it reaches (tables written, jobs queued), not by width; the glossary built from
+  the tables and what uses them; the deployment view told in sentences from its facts.
 - **The generated sections carry the explanation**, marked *Written by AI* and cited as in the app: the
   context with the thesis and what each outside system is for; the building blocks with what each part
-  does and the areas; the runtime view with the scenarios told in prose above their diagrams, chosen as in
-  §16.5 rather than by width; the glossary with the concepts and what each table holds.
-- **The person's sections get a draft** from what AI wrote — introduction and goals from the thesis and
-  features, solution strategy from the thesis and areas, cross-cutting concepts from the areas, risks from
-  the review. **Open, the user's**: (a) the draft is shown in the app's Documentation page, with Copy, and
-  never written; or (b) a section archdoc wrote and nobody has touched — its bytes still archdoc's own — is
-  still archdoc's: filled with the draft, marked, and the person's from the moment they edit it.
+  does and the areas; the runtime view with the scenarios told in prose above their diagrams; the glossary
+  with the concepts and what each table holds. Written from what is remembered, so a run that does not
+  enhance writes the same bytes (AC-7); a new enhancement shows as a change in the repository.
+- **The person's chapters get a draft beside them, never in them.** archdoc writes its draft into a file
+  of its own next to the chapter — a `.generated.md`, inside the write set its rule 2 already names —
+  rewritten on every run, always marked *Written by AI*. The Documentation page shows the person's chapter
+  and archdoc's draft side by side, with Copy. The person's file is neither read nor written; the rule is
+  unchanged. Not into an untouched chapter: every chapter archdoc created says in writing that archdoc will
+  never overwrite it; archdoc tells an untouched one only by its size and time — on a fresh checkout, in CI
+  and on the platform, by size alone — so it could overwrite a person's writing; and AI text in a chapter
+  someone then edits would freeze there, theirs, never refreshed.
+- **Four chapters drafted, the ones the code can show**: introduction and goals — what it does and who
+  uses it, from the thesis and features, not its quality goals; solution strategy, from the thesis and
+  areas; cross-cutting concepts, from the areas; risks, from the review. Constraints, decisions and quality
+  requirements stay questions: code shows what was built, not what the team intended, and a draft there
+  would be the model inventing intent.
+- **Components keep one line** — better through the evidence (§16.3). A *what it does* for each component
+  is not this round: a large repository has hundreds.
 - **The test set covers the documents**: the judge reads the sections too.
 
 ### 16.10 Order
 
-1. **The test set**: the user writes the features and scenarios of archdoc, archdoc-platform and Immich;
-   the judge and the runner are built; the baseline measured (paid: asked first).
-2. **Evidence** (§16.3), measured.
-3. **Features by purpose** (§16.4), measured.
-4. **Depth** (§16.5), measured.
-5. **The documents and the Reference** (§16.9): the generated sections carry the explanation; the person's
-   sections get their draft, as the user decides.
-6. **The small levers** (§16.7), alongside, each measured.
+1. **The documents without a model** (§16.9): the runtime view, the glossary, the deployment view —
+   free; no test set needed.
+2. **The test set**: the user writes the processes and example stories of archdoc, archdoc-platform and
+   Immich; the judge and the runner are built; the baseline measured (paid: asked first).
+3. **The feature page's design round** (§16.11), alongside: it waits on nothing in the engine.
+4. **Evidence** (§16.3), measured.
+5. **Features as processes, scenarios as examples** (§16.4), measured; built to the design.
+6. **Depth** (§16.5), measured.
+7. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
+8. **The small levers** (§16.7), alongside, each measured.
 
-Each step is kept only if it beats the one before on the test set. The deep mode (§16.6) is a later round.
+Each step is kept only if it beats the one before on the test set. The deep mode (§16.6) and capabilities,
+the second level (§16.4), are later rounds.
+
+### 16.11 The feature page's design round
+
+The user, 25 Nov: "it is worth doing a redesign of that page in a design round". A feature's page changes
+what it is for — from what a feature is for and where it sits, to how a process works — so it is drawn
+before it is built, in the Claude Design project, both places and the phone. The round covers:
+
+- **The Features list**: processes, one level; each with what starts it and what it ends in; the
+  supporting entry points apart, at its foot or in Reference.
+- **A feature's page**: what starts it; its steps across the parts, with their branches and how it fails;
+  the data in and out — tables written and read, files stored; what it sets off in the background; its parts
+  on the map; its example scenarios; *partial* where it starts outside what archdoc read; the ◇ marks and the
+  citations.
+- **A feature and a scenario are not the same story twice** — round 7's finding for a scenario's page. The
+  feature shows the process with every branch, still; the scenario plays one path through it.
+- **The Scenarios list** says what it is: examples of the features, each naming its feature, never all.
 
 ## 17. The documentation as a PDF
 
