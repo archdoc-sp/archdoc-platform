@@ -11,11 +11,10 @@ Draft — correct it, then change this line to "Checked".
 - **Fails when**: the email link has expired or was already used; the provider refuses; the sign-in didn't
   start in this browser
 
-### Your account — ways in, emails, signing out everywhere, deleting it
+### Your account — ways in, signing out everywhere, deleting it
 - **Starts with**: a person in Account settings
-- **Ends with**: a way in added or removed (never the last); which emails they get — refused publishes,
-  projects gone quiet — and projects muted; every session ended; or the account gone at once. Each change
-  is emailed to them, whatever they chose
+- **Ends with**: a way in added or removed (never the last); every session ended; or the account gone at
+  once. Each change is emailed to them
 - **Fails when**: deleting the account while it is the only Owner of an organisation
 
 ### Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete
@@ -72,6 +71,14 @@ Draft — correct it, then change this line to "Checked".
 - **Starts with**: a schedule, every hour
 - **Ends with**: the versions the allowance stopped, explained — each branch's newest, the default branch
   first — while the allowance allows
+
+### Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes
+- **Starts with**: a person asking for a sign-in link; an invite sent or sent again; a refused publish, the
+  first in a row; the daily sweep finding a project with no new version for 40 days; a change to
+  someone's account. And a person choosing, in Account settings, which of them they get
+- **Ends with**: a plain-text email to the person, to the invited address, or to the project's Admins and
+  Owners. The refused-publish and gone-quiet emails stop for anyone who turned that kind off or muted the
+  project; sign-in links, invites and account changes are always sent
 
 ### Retention
 - **Starts with**: a schedule, every day
