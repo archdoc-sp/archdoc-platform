@@ -32,7 +32,7 @@ it**, pulled from the canvas the project moved to on 7 Nov,
 | `support.js` | Claude Design's runtime, which the pages load; it fetches React from a CDN |
 | `fonts/` | The three families. **Not from the project:** the same faces from the `@fontsource` packages the app bundles, named as `fonts.css` expects |
 
-Every file but `fonts/` is byte for byte the canvas's (checked by SHA-256 on 17 Nov; the accounts round's files on 18 Nov, canvas version `1795043932-c375`; the Enhance with AI and banners rounds' on 24 Nov — `Enhance with AI.dc.html`, `Banners.dc.html`, `Nav F - Sections.dc.html` (its banners) and `App Findings.md` — canvas version `1795542463-4f27`; the platform round's `Enhance with AI.dc.html` and `App Findings.md` the same day, canvas version `1795558156-d766`). The features round's `Features as processes.dc.html` and `process-data.js`, and its section of `App Findings.md` (25 Nov), are not on the canvas yet. Not copied: the
+Every file but `fonts/` is byte for byte the canvas's (checked by SHA-256 on 17 Nov; the accounts round's files on 18 Nov, canvas version `1795043932-c375`; the Enhance with AI and banners rounds' on 24 Nov — `Enhance with AI.dc.html`, `Banners.dc.html`, `Nav F - Sections.dc.html` (its banners) and `App Findings.md` — canvas version `1795542463-4f27`; the platform round's `Enhance with AI.dc.html` and `App Findings.md` the same day, canvas version `1795558156-d766`). The features round's `Features as processes.dc.html` and `process-data.js`, and its section of `App Findings.md`, on 25 Nov, canvas version `1795640960-d2ec`. Not copied: the
 canvas's own bookkeeping (`compat.json`, `github.md`).
 
 **To look at it:** serve this folder and open `Nav F - Sections.dc.html` (or `App.dc.html`) — for
