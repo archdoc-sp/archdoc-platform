@@ -840,15 +840,49 @@ So, in this round — decided with the user, 25 Nov, "yes to all four":
   is not this round: a large repository has hundreds.
 - **The test set covers the documents**: the judge reads the sections too.
 
+**Built 25 Nov — the documents without a model.** Checked on archdoc-platform and Immich, byte-identical
+across two runs:
+
+- **The runtime view tells a flow whole**: what it does while the caller waits, then each job it sets off,
+  in the order they run, and what each writes and queues. A job another flow queues is no start of its own.
+  Immich's upload now reads as the process the design drew — metadata, the storage move, thumbnails, faces
+  and recognition, OCR, smart search, duplicates, video, the album email, workflows.
+- **Chosen by a stated rule**, not by width: each next flow adds the most the ones before did not show (a
+  table written or a job set off twice, a table read once); a flow that writes itself before one that only
+  sets off jobs — an admin's "run every queue" no longer comes first; a person's before a request's. Up to
+  ten told in full; every flow a line at the end; each job's sequence drawn once.
+- **Tables nearly every flow writes, or reads, are said once** and left out of the lines — the platform's
+  `sessions` and `audit` written, `users`, `organisations`, `projects` read — written and read kept apart,
+  so `runs` still shows where it is written.
+- **The glossary is grouped**: what it keeps (columns, key, what it points to, the flows that write and
+  read it), the jobs (who starts each, what it does), the parts (what each handles), outside (who reaches
+  what).
+- **The deployment view opens in sentences**: built and pulled, what the outside reaches, what an internal
+  network cuts off, what waits for what, what the environment points at.
+
+**Found on the way, for the forks step (§16.10, step 4)** — facts the flows miss, which a process needs:
+
+- **A flow cut at forty steps hides what comes after.** The platform's `POST /publish` queues its build
+  past the cut, so the runtime view says it sets off nothing and the build looks started by nobody. Reads
+  fill the budget; the forks step revisits it (a separate budget for what leads somewhere, or reads
+  collapsed per table).
+- **River's periodic jobs are not read as schedules** (`river.NewPeriodicJob`): retention, catch-up and
+  recheck say "a schedule or another program starts it". Schedules are read only where a decorator
+  declares them (`@Cron`, `@Interval`).
+- **The web app's own calls** are linked to routes only through a generated client: Immich's upload page
+  uses its own request, so uploading is started by "a request", not "a person, from the page".
+
 ### 16.10 Order
 
 1. **The documents without a model** (§16.9): the runtime view, the glossary, the deployment view —
-   free; no test set needed.
+   free; no test set needed. **Built 25 Nov** (engine decisions, 25 Nov) — see below.
 2. **The test set**: the user writes the processes and example stories of archdoc, archdoc-platform and
    Immich; the judge and the runner are built; the baseline measured (paid: asked first).
 3. **The feature page's design round** (§16.11), alongside — drawn 25 Nov.
 4. **Forks and failures read from the code** (§16.11): checks around calls, early returns, thrown errors,
-   in the handler and the methods flows follow — TypeScript and Go first. Facts, so tested, not measured.
+   in the handler and the methods flows follow — TypeScript and Go first; with the gaps the documents step
+   found (§16.9): the forty-step cut, River's schedules, a page's own requests. Facts, so tested, not
+   measured.
 5. **Evidence** (§16.3), measured.
 6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design.
 7. **Depth** (§16.5), measured.
