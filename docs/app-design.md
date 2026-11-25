@@ -128,7 +128,7 @@ the group labels become separators.
 | | **Scenarios** | What happens when…? | The chosen stories; each read three ways |
 | | **Usage** | How is it used? | Screens, API and the command lines, on one layout |
 | Keeping up | **Changes** | What changed since you last looked? | Each change, and where it landed. A count sits on the entry on a return visit |
-| | **Plan** | Did it build what you asked? | The plan check, as a checker |
+| | **Plan** | Did it build what you asked? | The plan check, as a checker — **hidden since 24 Nov** (decisions): archdoc can't tell a person works from plans |
 | In detail | **Reference** | Where is the complete detail? | Every part, route, table and flow |
 
 **Settings** is not drawn in this design; it stays as the App design has it.

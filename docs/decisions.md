@@ -801,3 +801,7 @@ or not, to everyone; why stays in `publishes`, for Admins and Owners — for the
 the project page. The texts: how-to-use, the engine's CHANGELOG and README. Not yet seen in a browser on
 the platform.
 → `cmd/api/main.go` (`head`, `headCache`); `internal/private/private.go` (`last_publish`); `web/src/accounts/project.tsx`, `api.ts`, `hosted.ts`
+
+**2026-11-24 — Plan hidden, in the app every place shares**
+Nav F's *Keeping up › Plan* ("Did it build what you asked?") is hidden: the user, "we don't have any way to
+know" a person works from plans. It comes back when archdoc can tell. Engine `planShown`.
