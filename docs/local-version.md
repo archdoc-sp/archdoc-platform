@@ -658,7 +658,8 @@ down in `design/App Findings.md`, "Enhance with AI on the platform". The user: y
 > Redefined with the user, 25 Nov 2026, "yes to all": **a feature is a process, followed end to end** —
 > exact and complete; **a scenario is an example of a feature** — chosen, a few, never claimed complete
 > (§16.4). One level first; a second level, capabilities grouping processes, only if one level behaves
-> badly. The feature page is redesigned in a design round (§16.11). The documents: archdoc's drafts go in
+> badly. The feature page is redesigned in a design round (§16.11) — drawn 25 Nov; its forks and failures
+> are read from the code, a fact, and a scenario makes up only its person and moment. The documents: archdoc's drafts go in
 > files of its own beside the person's chapters, four chapters drafted, the improvements that need no
 > model first, components kept to one line (§16.9).
 
@@ -845,12 +846,14 @@ So, in this round — decided with the user, 25 Nov, "yes to all four":
    free; no test set needed.
 2. **The test set**: the user writes the processes and example stories of archdoc, archdoc-platform and
    Immich; the judge and the runner are built; the baseline measured (paid: asked first).
-3. **The feature page's design round** (§16.11), alongside: it waits on nothing in the engine.
-4. **Evidence** (§16.3), measured.
-5. **Features as processes, scenarios as examples** (§16.4), measured; built to the design.
-6. **Depth** (§16.5), measured.
-7. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
-8. **The small levers** (§16.7), alongside, each measured.
+3. **The feature page's design round** (§16.11), alongside — drawn 25 Nov.
+4. **Forks and failures read from the code** (§16.11): checks around calls, early returns, thrown errors,
+   in the handler and the methods flows follow — TypeScript and Go first. Facts, so tested, not measured.
+5. **Evidence** (§16.3), measured.
+6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design.
+7. **Depth** (§16.5), measured.
+8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
+9. **The small levers** (§16.7), alongside, each measured.
 
 Each step is kept only if it beats the one before on the test set. The deep mode (§16.6) and capabilities,
 the second level (§16.4), are later rounds.
@@ -870,6 +873,63 @@ before it is built, in the Claude Design project, both places and the phone. The
 - **A feature and a scenario are not the same story twice** — round 7's finding for a scenario's page. The
   feature shows the process with every branch, still; the scenario plays one path through it.
 - **The Scenarios list** says what it is: examples of the features, each naming its feature, never all.
+
+**Drawn 25 Nov** — `design/Features as processes.dc.html` with `design/process-data.js` (the prompt:
+`docs/design-features-processes-prompt.md`; the designer's account: `design/App Findings.md`, "Features as
+processes"). Checked in every state; the user, "yes to all":
+
+- **What it draws, to build as drawn**:
+  - *The Features list*: one row per process — its name and ◇ one line, what starts it (each start with
+    its icon: a person, a schedule, another process, outside what archdoc read), what it ends in, its steps
+    (how many, how many in the background, how many examples). A partial process carries the hatched chip.
+  - *A feature's page*: the band; a notice when partial; four facts — what starts it, what it ends in, how
+    it fails, its steps; then the process **standing still on a rail** — the starts as cards, numbered
+    steps with ◇ one sentence, the part and a mono line of what it writes, reads, stores and queues; forks
+    as diamonds with their exits, a failing exit ending in ✕; the background dashed, jobs side by side in
+    lanes; how the background fails; how it ends. Selecting a step opens *Proven from the code* and lights
+    its parts. Beside it: its parts on the map, data in and out, what it sets off, examples, one step away.
+  - *An example's path*: *Show* lights one example's path on the rail and dims the rest — the highlight,
+    with *Play this example*.
+  - *Scenarios*: grouped by feature as "Examples of" it; each card the person and the moment, a strip of
+    the feature's steps filled where the walk goes, *Play it*, *Its path in the feature*; at the foot how
+    many features have no example. Titles are sentences with a person ("Maya backs up a photo from her
+    phone"); "What happens when…?" stays the section's question.
+  - *A scenario's page*: *One path through* its feature, as a strip, with *Every branch, with this path
+    lit*; then the playhead, *Played on the parts*, *As steps*.
+  - *Before AI*: the status strip; the chains named by their entry point (`POST /assets, and the 10 jobs it
+    sets off`), each with its last step; the rail's calls and conditions in mono, no sentences; examples
+    and scenarios come with Enhance with AI.
+  - The platform the same but for the bar and the mark; the phone one column; dark from the Enhance with
+    AI tokens.
+- **The forks and failures are read from the code — a fact, not AI's.** The engine follows calls in order
+  and never read an `if`; the design's forks ("Is it already in the library? → ends as a duplicate", "over
+  quota") and its state before AI assume it does. archdoc learns to read them: a check around a call, an
+  early return or a thrown error, in the handler and in the methods its flows follow, each cited at its
+  line and shown without AI — TypeScript and Go first (Immich, archdoc, the platform), the other languages
+  after. Where a language is not read for them, the rail is straight and says so. A fork is a fact about
+  the code, and how a process fails is its most important part: written by the model, it would be its
+  least proven (the engine's rule 4).
+- **Fewer facts, never wrong ones.** Other things the page draws archdoc does not read today: the phone
+  app as a start (Dart is read for its imports alone), a job's retries, where files are stored, emails
+  sent; schedules only where the code declares them. A process missing them shows less, and a start
+  archdoc cannot link is *a request*.
+- **A scenario makes up the person and the moment, nothing else.** The sample's Maya "has used 31 of her
+  100 GB", her photo "found by 'harbour'", "4.2 MB": made-up values read as facts. The model is told to
+  keep every value that sounds like data general — "she has room in her quota".
+- **Supporting at the foot of Features**, with *Every entry point, in Reference →* — the coverage sentence
+  stays beside the list it covers.
+- **Before AI, the ones on their own go to the foot.** A chain that answers and calls nothing — a health
+  check, the version, metrics, the API's description, two development tools — is set at the foot as *on its
+  own*: a fact. Only AI calls them *supporting*, with their names. The two states look alike, and no rule
+  makes a judgment.
+- **A rail, not lanes by part**: a straight line reads well in lanes, but upload's four jobs side by side
+  would bounce between immich-server and machine-learning; the rail keeps the part on each step and lights
+  it on the map.
+- **Home, Usage and Changes** still name Nav F's old features; they follow when this is built — Home's
+  five become five processes, a change lands in a process, a Usage entry belongs to one. Not redrawn now.
+- **Left for a later touch of the design**: a process where no fork is known (a language not read for
+  them) — the straight rail and its sentence; and one numbering on a scenario's page — today the walk's
+  steps (1–10) and the feature's in its strip (1–17) show together.
 
 ## 17. The documentation as a PDF
 

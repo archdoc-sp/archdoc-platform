@@ -857,3 +857,12 @@ drafted — introduction, solution strategy, cross-cutting concepts, risks; cons
 quality requirements stay questions, since a draft would invent intent. What needs no model comes first;
 components keep one line.
 → `docs/local-version.md` §16.9
+
+**2026-11-25 — Features as processes, drawn; forks read from the code**
+The design round drew the Features list as processes, a feature's page as the process standing still on a
+rail with its forks and failures, an example's path lit on it, and Scenarios as examples played. Checked
+in every state; the user, "yes to all": the forks and failures are read from the code — a fact, TypeScript
+and Go first — not written by the model, since the engine never read an `if` and a process's failures are
+its most important part; a scenario makes up only its person and moment; supporting at the foot of
+Features; before AI, chains that call nothing set at the foot as *on their own*; a rail, not lanes.
+→ `docs/local-version.md` §16.11; `design/Features as processes.dc.html`

@@ -124,8 +124,8 @@ the group labels become separators.
 | — | **Home** | What is this, and what is new? | The story on a first visit; what changed on a return visit |
 | How it's built | **Architecture** | How is it put together? | The C4 diagrams, and nothing else (§4) |
 | | **Data** | What does it store, and how does data move? | What it stores; how data moves. Not C4, so kept apart |
-| What it does | **Features** | What is it for? | All the features; each opens its own view |
-| | **Scenarios** | What happens when…? | The chosen stories; each read three ways |
+| What it does | **Features** | What is it for? | All the features — since 25 Nov each a process, end to end, its page the process standing still (`design/Features as processes.dc.html`, `docs/local-version.md` §16.11) |
+| | **Scenarios** | What happens when…? | The chosen stories — since 25 Nov examples of the features, each one path through its feature; each read three ways |
 | | **Usage** | How is it used? | Screens, API and the command lines, on one layout |
 | Keeping up | **Changes** | What changed since you last looked? | Each change, and where it landed. A count sits on the entry on a return visit |
 | | **Plan** | Did it build what you asked? | The plan check, as a checker — **hidden since 24 Nov** (decisions): archdoc can't tell a person works from plans |
