@@ -106,6 +106,9 @@ sit here indefinitely.
   whole system); private versions are one charge (`internal/generate/enhance.go`, `explain.go`) — 2026-11-24
 - [ ] A private project's Markdown documents lack the AI descriptions: CI's engine writes them without AI; the
   app's pages have them — 2026-11-24
+- [ ] The PDF of the documentation on the platform: a private project's has none of the team's chapters, since a
+      record carries only archdoc's (`local-version.md` §17, left for later — changes what CI sends, the
+      user's call); and the platform shows the PDF only once its engine pin moves past it — 2026-11-24
 - [ ] Enhance with AI on a phone stays in the bar, its sign alone, where the design put it in the drawer — 2026-11-24
 - [ ] The real CI publish on GitHub, then GitLab and Bitbucket — waits for the user's private test repository
   and a tunnel — 2026-11-24

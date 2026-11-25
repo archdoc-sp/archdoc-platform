@@ -824,3 +824,12 @@ explanation; and nothing the explanation writes reaches them. Planned: the gener
 explanation, marked and cited; the person's sections get a draft — shown in the app with Copy, or written
 into a section archdoc wrote and nobody touched (open, the user's).
 → `docs/local-version.md` §16.9
+
+**2026-11-24 — The documentation as a PDF, the team's chapters in it**
+The user asked to download the arc42 documentation as a PDF. Three choices, each as suggested: the team's
+own chapters go in it, read on this machine only when the PDF is made and never written — the engine's
+rule 2 names it as its second read; the browser makes the PDF from a print-ready page rather than a PDF
+library in the binary; built straight away, no design round. A published site, and so the platform, carries
+none of the team's writing: there the PDF says where each chapter is. Carrying them in a private project's
+record — so its PDF is whole on the platform — changes what a customer's CI sends, and waits for the user.
+→ `docs/local-version.md` §17; engine `docs/decisions.md`, 24 Nov

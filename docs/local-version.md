@@ -6,7 +6,7 @@
 > Step 5 stays parked. The user's fixes come after, in one round; the first, decided 24 Nov, is
 > **Enhance with AI** — one button for everything AI does (§14, step 6), built 24 Nov; then **one
 > behaviour in both places** (§15, step 7), built 24 Nov; the next is **the quality of what AI writes**
-> (§16, step 8). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> (§16, step 8). Asked between them and built 24 Nov: **the documentation as a PDF** (§17, step 9). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -281,6 +281,7 @@ platform's setup screen run them; they do not change.
 8. **The quality of what AI writes** (§16) — a test set first, then the evidence the model reads,
    features by purpose, depth by splitting the work, and the documents and the Reference carrying what it
    writes, each kept only if it measures better. Decided 24 Nov.
+9. **The documentation as a PDF** (§17) — asked and decided 24 Nov, built before step 8 the same day.
 
 ## 14. Enhance with AI — one button for everything AI does
 
@@ -751,8 +752,8 @@ Read in archdoc-platform's own `docs/architecture/`:
 
 - **Seven of the twelve sections are the person's own** — introduction and goals, constraints, solution
   strategy, cross-cutting concepts, decisions, quality requirements, risks: archdoc writes each once as a
-  page of questions and never reads or writes it again (the engine's rule 2, `OUT-02`/`OUT-03`). They read
-  as empty because they are.
+  page of questions and never writes it again (the engine's rule 2, `OUT-02`/`OUT-03`; since §17 it reads
+  them for the PDF alone). They read as empty because they are.
 - **The five generated ones are facts without explanation.** The runtime view is the eight widest flows as
   bare sequence diagrams; the glossary lists tables and components with no meaning; the building blocks
   carry the descriptions' one line, generic where the model was.
@@ -788,3 +789,56 @@ So, in this round:
 6. **The small levers** (§16.7), alongside, each measured.
 
 Each step is kept only if it beats the one before on the test set. The deep mode (§16.6) is a later round.
+
+## 17. The documentation as a PDF
+
+> The user, 24 Nov 2026: "it would be nice to be able to download arc42 documentation as pdf". Three
+> choices, each as suggested: the team's chapters go in it; the browser makes the PDF; built straight
+> away, without a design round. Built 24 Nov (engine `1491af8`, engine decisions, 24 Nov).
+
+**What it is.** On the Documentation page, *Download ▾ › PDF* — beside the diagrams' Download, in its
+look — opens the whole documentation as one sheet over the app, paper-white in both themes:
+
+- **A cover**: the project; the commit the chapters were written from, read from archdoc's stamp in them;
+  the date that version was documented; the PDF's own date; the build; and "A snapshot. The code may have
+  moved on since commit cbf5d83…" — the product definition's condition for a PDF (§8: stamped with commit
+  and date, so nobody reads a stale architecture with confidence).
+- **The contents**, each chapter with who wrote it: *Written by archdoc from the code*, *Written by the
+  team*, *… · may be out of date*, *Not written yet · its questions*, *… · not in this PDF*, *Missing*.
+- **The twelve chapters** in arc42's order, each on its own page, then *What archdoc could not see*.
+
+The print window opens by itself once every diagram has loaded; *Save as PDF* opens it again, *Close* or
+Escape leaves. The file is named from the page's title: "immich — architecture documentation (arc42)
+cbf5d83". Download also gives the chapter on screen as its Markdown.
+
+**The team's chapters.** On this machine they are read when the PDF is made — the one read of them, of the
+seven files archdoc created, never through a link, up to 1 MB, never written — and printed as written; one
+written before the architecture last changed says so. A chapter nobody started shows its questions, as the
+page does. A published site and the platform carry none of the team's writing (their export never asks for
+it — tested), so there each chapter says where it is, with a link on the repository host when the place
+knows it.
+
+**On paper.** The diagrams are the committed SVGs, drawn rather than pictured; the Mermaid source and
+archdoc's stamp are left out (the cover carries the stamp); a link to another chapter goes to it in the
+PDF, one to a file the PDF doesn't carry keeps its words; a team's picture that isn't an SVG beside the
+documents is named instead of left broken; tables keep words whole, repeat their heads on each page, and
+the notes of where a value was found are set small.
+
+**Why the browser makes it.** A PDF library in the binary would have to draw the SVG diagrams itself, worse
+than a browser does, for a file the browser already makes; this way the text can be selected, the diagrams
+stay sharp, and the same page works on this machine, on a published site and on the platform.
+
+**Left for later.**
+
+- **A private project's PDF on the platform with the team's chapters**: a record would carry them — CI
+  sending the seven files with the record, the platform sealing them with the rest. It changes what a
+  customer's CI sends, so it waits for the user. Until then the platform's PDF says where each one is.
+- On the platform, the PDF arrives when its engine pin moves past this.
+- `archdoc export --pdf` for CI: not built; the browser makes the PDF.
+- Not in the PDF: the team's pictures other than SVGs beside the documents, and the pages the chapters link
+  to beyond the twelve (`components.generated.md`, `features.generated.md`).
+
+**Checked.** The engine's Go tests (the read: only the seven, no link followed, the file unchanged, gone and
+too long refused; no published site carries a team chapter); the app's tests (`pdf.test.ts`); the platform's
+web type check; and in Chrome on a copy of Immich's documentation — light, dark, a phone's width, and a
+published site: 50 pages, every diagram drawn.
