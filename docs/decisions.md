@@ -805,3 +805,14 @@ the platform.
 **2026-11-24 — Plan hidden, in the app every place shares**
 Nav F's *Keeping up › Plan* ("Did it build what you asked?") is hidden: the user, "we don't have any way to
 know" a person works from plans. It comes back when archdoc can tell. Engine `planShown`.
+
+**2026-11-24 — The quality of what AI writes: a test set, then evidence, purpose and depth**
+The user found what AI writes weak, mainly in *What it does*, and a better model a loop. Read in the engine:
+the model sees no code, features can only merge rule-made groups, scenarios come from four flows, and one
+request writes everything. Decided, "yes to all": a test set first — the user's own features and scenarios
+for archdoc, archdoc-platform and Immich, a judge scoring each run, today's as the baseline; then the model
+reads code excerpts, test names, what users see, and the project's README and docs (the engine's rule
+relaxed: read, never written); features proposed by purpose; the work split per feature and per scenario,
+with a review pass. Up to about 10¢ and a few minutes online for a large repository's first read; as long
+as it needs locally. Each step kept only if it measures better.
+→ `docs/local-version.md` §16; `docs/platform-plan.md` §8.6b

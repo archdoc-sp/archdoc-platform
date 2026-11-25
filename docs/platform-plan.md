@@ -804,6 +804,10 @@ the engine's default since 24 Nov): a large repository's first read about **5¢*
 descriptions and 155 parts, about 1¢ for the whole system — and a later version pays only for the parts
 whose facts changed. The limits above stand; they are looked at again once the worker writes all three.
 
+**24 Nov, the quality round** (`docs/local-version.md` §16): a large repository's first read may come to
+about 10¢ once the model reads code and the work is split; the limits are looked at again with each step's
+measured cost.
+
 Nothing else depends on them: a version is published, stored and read whatever the AI allowance.
 Spending is counted from what each request cost (the runs' `ai_cost`, and the same for questions),
 never from estimates. Admins and Owners see the month's spending in the organisation's Settings

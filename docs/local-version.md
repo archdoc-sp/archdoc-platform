@@ -4,8 +4,9 @@
 > the commands, tried by the user; the app's stopped band, Explain the whole system and Remove from
 > the list; Projects, Add a project and Share with your team; MCP registered once, and the texts.
 > Step 5 stays parked. The user's fixes come after, in one round; the first, decided 24 Nov, is
-> **Enhance with AI** — one button for everything AI does (§14, step 6), built 24 Nov; the next is **one
-> behaviour in both places** (§15, step 7). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> **Enhance with AI** — one button for everything AI does (§14, step 6), built 24 Nov; then **one
+> behaviour in both places** (§15, step 7), built 24 Nov; the next is **the quality of what AI writes**
+> (§16, step 8). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -276,7 +277,10 @@ platform's setup screen run them; they do not change.
    engine, the app and the texts (§14.8). **Built 24 Nov.**
 7. **One behaviour in both places** (§15) — the local behind strip, then the measurement of Haiku for
    labels and what each part does (paid, asked first), a design round for the platform's faces, the
-   platform writing all three, and its Enhance with AI. Decided 24 Nov.
+   platform writing all three, and its Enhance with AI. Decided 24 Nov. **Built 24 Nov.**
+8. **The quality of what AI writes** (§16) — a test set first, then the evidence the model reads,
+   features by purpose, and depth by splitting the work, each kept only if it measures better. Decided
+   24 Nov.
 
 ## 14. Enhance with AI — one button for everything AI does
 
@@ -633,3 +637,120 @@ down in `design/App Findings.md`, "Enhance with AI on the platform". The user: y
 - **Words**: Nav F's banners' *Not explained* becomes *Not enhanced*; the pause ends at the reader's
   time of day ("back at 18:00"); the button's *4 left* in both places. At most two strips at once,
   behind first.
+
+## 16. The quality of what AI writes
+
+> Decided with the user, 24 Nov 2026: yes to all — a test set first; archdoc reads code and the project's
+> own README and docs to explain them (read, never written); a run may take up to about 10¢ and a few
+> minutes online for a large repository, as long as it needs locally. Both places: the local app and the
+> platform run the same explanation.
+
+**Why.** The user, 24 Nov: what AI writes is low in quality, mainly in *What it does* — Features don't
+capture the real features, Scenarios miss better ones, and every subsection could say more; some diagrams'
+notes are fine, others not. A better model is the obvious answer, and a loop: it would write better-sounding
+guesses from the same evidence. "We can sacrifice time but gain quality."
+
+### 16.1 Why it is weak
+
+Read in the engine (`internal/semantic/interpret*.go`), not guessed:
+
+1. **The model never sees a line of code.** It gets names, routes, tables, each flow's calls, and a route's
+   own one-line summary cut to 60 characters (`interpret_input.go`: "never a line of code"). From `POST
+   /orgs/{org}/handover` it has to guess what the feature is for; a person would open the handler.
+2. **Features can only be merges of groups archdoc made by rule.** The grouping request "never splits a
+   seed": where the rule grouped routes by controller or container, the features follow the code's layout,
+   not what its users do.
+3. **Scenarios are chosen from four flows** — the widest flow of each of the four largest features
+   (`stepped = 4`). A better scenario is never offered.
+4. **One request writes everything** — thesis, scenarios, review, notes — in about 3,000 tokens: a sentence
+   or two each.
+5. **The models**: Haiku online; locally gpt-oss, weaker again.
+
+### 16.2 A test set first
+
+So a change is measured, not hoped for — the loop the user named is what this stops.
+
+- **Subjects the user knows**: archdoc and archdoc-platform, and Immich. For each, the user writes the real
+  features (what its users do — five to fifteen) and the key scenarios worth telling (three to five), in
+  plain words: about fifteen minutes a repository. Kept in `docs/experiments/quality-set/`.
+- **A judge scores each run against them**: real features found, features that are code layout rather than
+  purpose, scenarios that match, specificity, and claims the facts don't support — a model as the judge,
+  with the user's own read beside it. Scored the same way every time, so two runs compare.
+- **The baseline first**: today's explanation on each subject, Haiku and gpt-oss:20b. Every later step must
+  beat it, or is not kept.
+- A judge or an online run is a paid run: asked first, with its estimate, every time.
+
+### 16.3 Evidence: what the model reads
+
+The biggest lever. Beside the facts, the model reads, each piece cited at its file and line like any other
+fact — so every sentence still rests on something archdoc can show:
+
+- **The handler's first lines** of each entry point, and its docstring.
+- **Test names** — `it("uploads an asset and queues thumbnails")`, `func TestExplainNow` — which are
+  scenarios and behaviours written by the people who know.
+- **What users see** — page titles, button labels, menu text, the strings a web or mobile app shows.
+- **The project's own README and docs**: what its people say it is for. **The engine's rule changes**: it
+  never writes a person's own file, and now reads these to explain them — as it reads the plan files a
+  person names today (engine `CLAUDE.md`, rule 2, changed when this is built).
+
+Each piece is bounded, so a large repository's request stays a size a run can afford. Where it goes:
+
+- **Locally**: read by the engine on the machine; sent to the model chosen — free and private with a local
+  model; with Claude, *Enhance with AI* says before sending that code excerpts leave the machine.
+- **On the platform**: the engine's child, without the key, collects the excerpts into what the worker
+  explains from — for a public repository from its clone; for a private project in the record CI sends,
+  within its promise of "short excerpts it cites" (§8.5 of `platform-plan.md`), which the trust page then
+  says plainly.
+
+### 16.4 Features by purpose
+
+The model proposes features from a user's point of view — "Share an album", "Search by face" — and assigns
+the entry points to them; archdoc checks every assignment (each entry point exists; each feature has at
+least one) and marks the features *Written by AI*. The rule-made groups become a hint the model starts from,
+not a cage it can only merge. A feature whose entry points all sit in one controller is still flagged, as
+today.
+
+### 16.5 Depth: the work split, then checked
+
+Where time buys quality:
+
+- **One request per feature**: what it does, how it works, which parts and tables it touches, what it sets
+  off in the background — a paragraph, cited, instead of a line.
+- **Scenarios from fifteen to twenty flows**, ranked — the ones a user starts, that reach the most (tables
+  written, jobs queued), that tests cover — then each chosen scenario told in its own request.
+- **A review pass**: a request that reads each sentence against the facts it cites and rewrites what is
+  vague or unsupported, or drops it.
+- A first read of a large repository: a few minutes and a few cents online, longer locally. A later version
+  asks only about what changed, as the memories already do.
+
+### 16.6 Later: a deep mode
+
+The model explores the code with tools — open a file, follow a call, read a test — before writing, as a
+person reading the repository does. The highest quality, and the slowest; online first, since local models
+are still weak at using tools. Not in this round.
+
+### 16.7 The small levers
+
+- **Worked examples** in the instructions: one good feature, one good scenario — for every model, not only
+  a local one. (An Ollama Modelfile would bake a prompt, a temperature and a context size into a local
+  model; archdoc already sends its instructions and sets the context window, so only the examples and the
+  temperature carry over, and both go in archdoc's own requests.)
+- **A lower temperature** for a local model: steadier answers.
+- **Sonnet for the writing** stays a setting, measured against the test set like everything else.
+
+### 16.8 Cost and time
+
+Up to about 10¢ and a few minutes online for a large repository's first read; as long as it needs locally.
+On the platform the allowance's figures (§8.6b) are measured again once a step changes what a version
+costs.
+
+### 16.9 Order
+
+1. **The test set**: the user writes the features and scenarios of archdoc, archdoc-platform and Immich;
+   the judge and the runner are built; the baseline measured (paid: asked first).
+2. **Evidence** (§16.3), measured.
+3. **Features by purpose** (§16.4), measured.
+4. **Depth** (§16.5), measured.
+5. **The small levers** (§16.7), alongside, each measured.
+
+Each step is kept only if it beats the one before on the test set. The deep mode (§16.6) is a later round.
