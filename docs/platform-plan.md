@@ -869,7 +869,7 @@ the sandbox, the App's private key, installation tokens, webhooks.
 | 7 | An invite forwarded or stolen | Single-use, seven days, revocable; only Admins invite; who accepted is shown | B3 |
 | 8 | A forged or replayed publish | Issuer allowlist; signature against the issuer's keys; audience; expiry; each token id once | B4 |
 | 9 | Publishing into someone else's project, or the docs of a repository one does not own | Binding to the repository id (§8.2); the project id grants nothing | B4 |
-| 10 | **A crafted record** — huge, deeply nested, a path for a document name, a script for a remote, or text meant for a viewer | Size limits before reading; `ReadRecord`'s strict checks; every string shown as text, never markup — the app's rendering, the site builder's escaping, the CSP | B4 |
+| 10 | **A crafted record** — huge, deeply nested, a path for a document name, a script for a remote, or text meant for a viewer | Size limits before reading; `ReadRecord`'s strict checks; every string shown as text, never markup (but for the four bare tags archdoc writes itself, which can only fold or shrink text — engine decisions, 25 Nov) — the app's rendering, the site builder's escaping, the CSP | B4 |
 | 11 | A leaked database, bucket or backup | The host's encryption; private output sealed per organisation; the private bucket | B4 |
 | 12 | A token or a model in a log, or in an error shown to a person | Tokens only in headers; nothing from a request body logged | B4 |
 | 13 | Too many publishes | Rate limit per project; one line's publishes coalesced | B4 |

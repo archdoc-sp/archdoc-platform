@@ -286,6 +286,10 @@ platform's setup screen run them; they do not change.
     progress indicator while an answer is written; follow-ups as a chat in the rail, each confirmed,
     each carrying the questions before it; *What left this machine* renamed **What was sent to AI**,
     linked from the Enhance with AI box only.
+11. **The documents show archdoc's own tags** — from the engine's notes for the round of fixes, built
+    25 Nov (engine decisions, 25 Nov): on the Documentation page each diagram's Mermaid is folded under
+    it and the notes of where a value was found are set small, as on paper, instead of showing as
+    text. Any other HTML in a document is still shown as text.
 
 ## 14. Enhance with AI — one button for everything AI does
 

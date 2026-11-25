@@ -133,7 +133,10 @@ is now `@archdoc/app` through a hosted adapter, reading the run's exported data 
 Markdown is escaped then sanitised (DOMPurify), the page runs under a Content-Security-Policy
 allowing only its own scripts and no frames, and the data is served sandboxed and `nosniff`, never
 as a page. Chosen over keeping the frame: one app in every place, sharing the platform's shell.
-→ `web/src/hosted.ts`; `cmd/api`; `../archdoc/web/app/src/ui/safeMarkdown.ts`; `platform-plan.md` step 7
+*Narrowed 25 Nov* (engine decisions, 25 Nov): the four bare tags archdoc writes in its own chapters —
+`<details>`, `<summary>`, `<sup>`, `<sub>`, with nothing inside their brackets — are no longer escaped;
+still sanitised.
+→ `web/src/hosted.ts`; `cmd/api`; `../archdoc/web/app/src/ui/safeMarkdown.ts`, `markdownHtml.ts`; `platform-plan.md` step 7
 
 **2026-10-22 — Updating from the app is built switched off; on the platform, not before a security analysis**
 The Update action (platform-surface §4.3) and Home's "Show its architecture" would let a page make
