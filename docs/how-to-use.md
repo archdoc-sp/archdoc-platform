@@ -135,8 +135,9 @@ Then, in the app:
 - **Did it build what I asked?:** checks a plan or spec against the code.
 
 It never sends your code: only names, paths and the code's own one-line summaries. Answers are
-remembered, so asking the same thing twice is free. **What left this machine** (in the app) lists
-every request ever sent, byte for byte, and what it cost.
+remembered, so asking the same thing twice is free. A follow-up, typed under the answer, carries the
+questions before it. **What was sent to AI** (in the app, and linked from Enhance with AI) lists every
+request ever sent to a model, byte for byte, and what it cost.
 
 ### Correct something archdoc got wrong
 

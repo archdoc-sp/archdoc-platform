@@ -282,6 +282,10 @@ platform's setup screen run them; they do not change.
    features by purpose, depth by splitting the work, and the documents and the Reference carrying what it
    writes, each kept only if it measures better. Decided 24 Nov.
 9. **The documentation as a PDF** (§17) — asked and decided 24 Nov, built before step 8 the same day.
+10. **Ask as a conversation** — asked 25 Nov, built the same day (engine decisions, 25 Nov): a
+    progress indicator while an answer is written; follow-ups as a chat in the rail, each confirmed,
+    each carrying the questions before it; *What left this machine* renamed **What was sent to AI**,
+    linked from the Enhance with AI box only.
 
 ## 14. Enhance with AI — one button for everything AI does
 
