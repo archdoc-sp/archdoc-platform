@@ -703,6 +703,35 @@ So a change is measured, not hoped for — the loop the user named is what this 
   beat it, or is not kept.
 - A judge or an online run is a paid run: asked first, with its estimate, every time.
 
+**The baseline, measured 25 Nov.** The user's keys were checked; the runner and the judge
+(`quality-set/tool/`) were built; each subject was enhanced once with Haiku 5.5 online and once with
+gpt-oss:20b on this machine, then judged by Sonnet 5.5. Runs are in `quality-set/runs/`.
+
+| | Features found | Shaped by the code | Stories found | Wrong claims |
+|---|---|---|---|---|
+| Haiku: archdoc · platform · Immich | 33% · 58% · 70% | 40% · 12% · 26% | 30% · 20% · 20% | 3 · 3 · 2 |
+| gpt-oss: archdoc · platform · Immich | 33% · 54% · 40% | 100% · 58% · 55% | 0% · 0% · 0% | 2 · 6 · 3 |
+
+"Shaped by the code" is the share of the output's features the judge called code layout (lower is
+better). What the judge found, in every run:
+
+- **Features follow the code's layout, not processes.** Both models name services and route buckets
+  ("AssetManagementService", "AdminAndConfigService"). gpt-oss does it everywhere, with all eight of
+  archdoc's features. This is what §16.4 is for.
+- **Plumbing gets called a feature**: fakeci, the health check, ML predict, CLI login. That is the
+  supporting group (§16.4).
+- **Stories rarely match.** gpt-oss wrote one scenario for archdoc and one for Immich, and no story
+  matched. Haiku's scenarios are concrete but mostly not the telling ones.
+- **archdoc is the weakest subject**: Enhance with AI, Corrections, CI checks, export, sharing and the PDF
+  are all missed. Every feature hangs on the same CLI entry points.
+- **The wrong claims are about purpose**: the platform publishes "to a Git repository" (Haiku), or is
+  "a generic CI/CD runner" (gpt-oss).
+
+Cost: the Haiku runs were about 7¢, and the six judgements 23¢ (about 4¢ each). gpt-oss is free but slow:
+Immich took 72 minutes on this machine, against 7 minutes online. One run per subject, so model noise is
+not yet known; a change that moves a score by a few points is not yet a result. Haiku's Immich run
+collapsed same-named parts (112 of 155). That is fixed in the runner, and it touches only the parts sample.
+
 ### 16.3 Evidence: what the model reads
 
 The biggest lever. Beside the facts, the model reads, each piece cited at its file and line like any other
@@ -877,7 +906,8 @@ across two runs:
 1. **The documents without a model** (§16.9): the runtime view, the glossary, the deployment view —
    free; no test set needed. **Built 25 Nov** (engine decisions, 25 Nov) — see below.
 2. **The test set**: the user writes the processes and example stories of archdoc, archdoc-platform and
-   Immich; the judge and the runner are built; the baseline measured (paid: asked first).
+   Immich; the judge and the runner are built; the baseline measured (paid: asked first). **Done 25 Nov**
+   — the baseline is in §16.2.
 3. **The feature page's design round** (§16.11), alongside — drawn 25 Nov.
 4. **Forks and failures read from the code** (§16.11): checks around calls, early returns, thrown errors,
    in the handler and the methods flows follow — TypeScript and Go first; with the gaps the documents step

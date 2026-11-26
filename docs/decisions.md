@@ -866,3 +866,11 @@ and Go first — not written by the model, since the engine never read an `if` a
 its most important part; a scenario makes up only its person and moment; supporting at the foot of
 Features; before AI, chains that call nothing set at the foot as *on their own*; a rail, not lanes.
 → `docs/local-version.md` §16.11; `design/Features as processes.dc.html`
+
+**2026-11-25 — The quality baseline: measured by a judge, against the user's keys**
+The quality set is scored by a runner and a judge of its own (`docs/experiments/quality-set/tool/`, a separate
+module so the platform's dependencies don't change). The judge is Sonnet 5.5, held to a schema item by item;
+Haiku was judged too weak to grade Haiku. Where AI runs is named for each run, never inherited, and a run answered
+by another model is refused. The baseline: features follow the code's layout (gpt-oss everywhere), plumbing is
+called a feature, and stories rarely match. Every later step must beat it. One run each, so noise is not yet known.
+→ `docs/local-version.md` §16.2

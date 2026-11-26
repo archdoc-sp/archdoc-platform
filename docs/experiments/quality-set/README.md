@@ -4,10 +4,8 @@ The answer key for the quality of what AI writes (`docs/local-version.md` §16.2
 user's own list of its features and example stories. archdoc's output is scored against these, so each
 change is measured, not hoped for.
 
-**The files are drafts written by Claude from reading the code — the user corrects them.** Cross out
-what is wrong, add what is missing, reword. A line kept only because it was in the draft makes the test
-set measure Claude's reading instead of the truth. When a file is done, change its first line's
-"Draft" to "Checked".
+**Written by the user, 25 Nov, from Claude's drafts** — each marked "Checked" on its first line. The
+judge refuses a key that is not.
 
 - `archdoc.md`
 - `archdoc-platform.md`
@@ -27,3 +25,38 @@ share, delete").
 what happens, how it ends. Chosen because they are telling; they don't cover everything.
 
 **Not a feature** (optional): entry points that are plumbing — a health check, a dev tool, seeding.
+
+## The runner and the judge
+
+`tool/` is a small Go module of its own (`GOWORK=off`), so the platform's dependencies don't change. It
+imports the engine from the folder beside this repository, and the Anthropic SDK for the judge.
+
+    cd tool && GOWORK=off go build -o qualityset .
+    ./qualityset run    -subject immich -repo <path> -where online [-model claude-haiku-5-5] -out ../runs/<date>-<label> [-dry]
+    ./qualityset run    -subject immich -repo <path> -where local -model gpt-oss:20b -out ../runs/<date>-<label>
+    ./qualityset judge  -subject immich -run ../runs/<date>-<label> -model <judge> [-dry]
+    ./qualityset report -run ../runs/<date>-<label>
+
+- **run** clones the repository's committed state, removes archdoc's memory from `.archdoc/` (keeping
+  what a person wrote: `rules.yaml`, `layout.yaml`, `views.yaml`, `plans.json`), and enhances it as Enhance
+  with AI does — descriptions, what each part does, the whole system. It saves `<subject>.json`: what the
+  AI wrote, the models, the cost, the time, the commit. **Where AI runs is said, never inherited**: online
+  runs with an empty configuration folder, so the person's own choice of a local model can't answer in
+  Claude's place; local names the model. A run answered by any other model is refused, not saved.
+  `-dry` says what would be sent and what it should cost, and sends nothing.
+- **judge** sends the answer key and the run's output to a model, which answers item by item against a
+  fixed rubric, held to a schema: each key feature found, partly or not; each output feature that is a
+  real process, shaped by the code, plumbing, a duplicate or wrong; each story matched; each scenario's
+  concreteness and accuracy; specificity of the thesis, the features and a sample of 15 parts; claims the
+  key contradicts. The scores are counts of those verdicts — `<subject>.judged.json` keeps both. It
+  refuses a key not marked "Checked". A paid run: asked first, every time.
+- **report** prints a run's judged subjects as one table.
+
+## Runs
+
+| Run | What | Cost |
+|---|---|---|
+| `2026-11-25-baseline-haiku` | The baseline online: Haiku 5.5, judged by Sonnet 5.5 | runs 7¢, judge 11¢ |
+| `2026-11-25-baseline-gpt-oss` | The baseline on this machine: gpt-oss:20b, judged by Sonnet 5.5 | runs free (Immich 72 min), judge 12¢ |
+
+The scores and what the judge found are in `docs/local-version.md` §16.2.

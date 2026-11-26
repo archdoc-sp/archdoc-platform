@@ -1,4 +1,4 @@
-Draft — correct it, then change this line to "Checked".
+Checked.
 
 # archdoc (the engine and the local app)
 

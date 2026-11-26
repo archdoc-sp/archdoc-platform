@@ -1,4 +1,4 @@
-Draft — correct it, then change this line to "Checked". The least certain of the three: known only from
+Checked. The least certain of the three: known only from
 Immich's code, as checked out in `subjects/immich` (version 3).
 
 # Immich
