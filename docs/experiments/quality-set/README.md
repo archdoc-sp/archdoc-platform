@@ -59,5 +59,8 @@ imports the engine from the folder beside this repository, and the Anthropic SDK
 |---|---|---|
 | `2026-11-25-baseline-haiku` | The baseline online: Haiku 5.5, judged by Sonnet 5.5 | runs 7¢, judge 11¢ |
 | `2026-11-25-baseline-gpt-oss` | The baseline on this machine: gpt-oss:20b, judged by Sonnet 5.5 | runs free (Immich 72 min), judge 12¢ |
+| `2026-11-25-baseline-haiku-rejudge` | The noise: the baseline's Haiku outputs for archdoc and Immich, judged again | judge 8¢ |
+| `2026-11-25-evidence-haiku` | The evidence step online: Haiku 5.5, judged by Sonnet 5.5 | runs 8¢, judge 12¢ |
+| `2026-11-25-evidence-gpt-oss` | The evidence step on this machine: gpt-oss:20b; Immich failed (the grouping answer cut off at 16,000 tokens, saved with its error), so two judged | runs free (Immich 66 min, failed), judge 8¢ |
 
-The scores and what the judge found are in `docs/local-version.md` §16.2.
+The scores and what the judge found are in `docs/local-version.md` §16.2 (the baseline) and §16.3 (evidence).

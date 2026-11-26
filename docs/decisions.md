@@ -889,3 +889,11 @@ show and doc comments, each a short cited excerpt; the handler's first lines are
 carrying a process's conditions and failures instead. The evidence is in the model, so a private record
 carries it (format 3): the trust page must say so, and the engine pin moves before a CI publish.
 → `docs/local-version.md` §16.3; the engine's decisions, 25 Nov
+
+**2026-11-25 — Evidence kept: measured against the baseline, and the judge's noise**
+Judged a second time, unchanged outputs moved by up to ten points, so smaller changes are not counted. With
+evidence, Haiku's features are named in users' words and stop following the folders (shaped by the code 0–11%,
+was 12–40%), with fewer wrong claims; stories fell, since scenarios are still chosen from the widest flows —
+the next step's work. Kept. On gpt-oss it improved where it finished, but Immich's grouping answer passed its
+16,000-token cap: the local version's largest subject must finish before the step is whole there.
+→ `docs/local-version.md` §16.3

@@ -782,7 +782,35 @@ private project is explained from the same evidence with no platform code. The p
 moves before a CI run of the new engine publishes. The trust page has to say plainly that a private
 record carries these short excerpts — the promise in §8.5 of `platform-plan.md`.
 
-**Measured:** waiting for the paid run, asked first.
+**Measured** — the baseline's commits, judged by Sonnet 5.5 (`docs/experiments/quality-set/README.md`, Runs).
+First, the noise: the baseline's Haiku outputs for archdoc and Immich were judged a second time, unchanged —
+features found 33 → 23% and 70 → 67%, shaped by the code 40 → 40% and 26 → 21%, stories the same. **The judge
+alone moves a score by up to ten points**, so only a larger change counts.
+
+| Haiku 5.5: archdoc · platform · Immich | Features found | Shaped by the code | Stories found | Wrong claims |
+|---|---|---|---|---|
+| Baseline (second judgement where there is one) | 23 · 58 · 67% | 40 · 12 · 21% | 30 · 20 · 20% | 2 · 3 · 3 |
+| With evidence | 63 · 62 · 60% | 11 · 0 · 8% | 0 · 10 · 0% | 2 · 0 · 2 |
+
+| gpt-oss:20b: archdoc · platform · Immich | Features found | Shaped by the code | Stories found | Wrong claims |
+|---|---|---|---|---|
+| Baseline | 33 · 54 · 40% | 100 · 58 · 55% | 0 · 0 · 0% | 2 · 6 · 3 |
+| With evidence | 43 · 58 · — | 65 · 67 · — | 20 · 10 · — | 4 · 5 · — |
+
+- **Haiku: kept.** Features are named in their users' words and no longer follow the folders: the share shaped
+  by the code fell from 12–40% to 0–11%, archdoc's features found nearly tripled, and the platform's output had
+  no wrong claim. Its scenarios were judged more concrete and more accurate (4.0 / 5.0 on the platform). Immich's
+  features found moved within the noise; it names fewer, broader features (12, was 19), folding a few of the key's
+  together, and still misses trash, external libraries and memories.
+- **Stories fell**, to 0–10%. Scenarios are still chosen the old way, from the widest flow of the largest groups,
+  and fewer are written (2–3); what they tell are internal walks, not the key's stories. Choosing scenarios from
+  the features is the next step's work (§16.4), so evidence alone could not move it.
+- **gpt-oss: better on the two it finished, but Immich failed.** On archdoc and the platform, features found and
+  stories rose and the layout's share fell on archdoc, with wrong claims about the same. On Immich the grouping
+  answer ran past its 16,000-token cap, and the explanation failed after 66 minutes (every part was still
+  described). The evidence doubled that request; whether the model then answered at length or looped is not
+  known, since a run keeps no answer that failed. **Open, for the local version:** the largest subject must finish
+  on the local model — a smaller grouping input for a local model, or a cap sized to the seeds, measured.
 
 ### 16.4 Features as processes, scenarios as examples
 
@@ -945,7 +973,7 @@ All three were resolved in the forks step, 25 Nov (§16.10, step 4).
    in the handler and the methods flows follow — TypeScript and Go first; with the gaps the documents step
    found (§16.9): the forty-step cut, River's schedules, a page's own requests. Facts, so tested, not
    measured. **Built 25 Nov** (engine decisions, "Forks and failures read from the code") — see below.
-5. **Evidence** (§16.3), measured. **Built 25 Nov** — see §16.3; the measurement is the next paid run.
+5. **Evidence** (§16.3), measured. **Built and measured 25 Nov: kept** — see §16.3. Open: Immich must finish on gpt-oss.
 6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design.
 7. **Depth** (§16.5), measured.
 8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
