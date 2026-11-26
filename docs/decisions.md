@@ -916,3 +916,19 @@ scenario's flow by its feature's ID, and every one was dropped. The feature's ID
 gpt-oss's stories wait for a rerun and its judgement (about 17¢). The tool now keeps what the engine fixed
 in each answer, so a run says what was corrected.
 → `docs/local-version.md` §16.4; the engine's decisions, 25 and 26 Nov
+
+**2026-11-26 — Vendor logos on diagrams: allowed**
+A box showed only its kind's icon — "the icon says what a thing is, not who made it" (the engine's
+`web/app/src/ui/kinds.ts`, never logged here). Reversed: a box may carry its technology's logo — Go,
+PostgreSQL, GitHub, Claude — because a reader knows the stack at a glance. Kind still shows by hue and cap;
+a technology with no mark keeps its kind's icon and its name. Marks from Simple Icons (CC0), a pinned
+version, shipped with the app, never fetched. First used in the general architecture for the slides.
+→ `docs/academic/diagrams/`; `kinds.ts`'s comment changes when the overview is built
+
+**2026-11-26 — The overview: the general architecture as a view, laid out in zones**
+Beside the C4 diagrams, one compact picture: where things run, what talks to what, over which protocol
+and port. Named the overview — free since the page once called Overview became Home. Our own zone layout,
+not Graphviz: zones are where things run, outside services sit at the edge grouped by provider, arrows
+carry protocol chips. Facts first: the engine reads the Dev Container's Compose, keeps ports, routes calls
+through a proxy and knows an SDK's service — gaps the C4 views share. Its design base: the slides' drawing.
+→ `docs/academic/diagrams/general-architecture.*`
