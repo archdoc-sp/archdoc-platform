@@ -874,3 +874,11 @@ Haiku was judged too weak to grade Haiku. Where AI runs is named for each run, n
 by another model is refused. The baseline: features follow the code's layout (gpt-oss everywhere), plumbing is
 called a feature, and stories rarely match. Every later step must beat it. One run each, so noise is not yet known.
 → `docs/local-version.md` §16.2
+
+**2026-11-25 — Forks read from the code; records of format 2**
+A process's forks and failures are facts the engine reads (TypeScript and Go first), not the model's
+writing: conditions on each step, early stops and failures, a Go flow's steps past its cut that lead
+somewhere, River's schedules, an app's own calls to routes. They travel in the record as short excerpts,
+so a published record is format 2: the platform's engine pin moves before a CI run of the new engine
+publishes, or the record is refused as too new.
+→ `docs/local-version.md` §16.10, step 4; the engine's decisions, 25 Nov

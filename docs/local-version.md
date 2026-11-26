@@ -901,6 +901,8 @@ across two runs:
 - **The web app's own calls** are linked to routes only through a generated client: Immich's upload page
   uses its own request, so uploading is started by "a request", not "a person, from the page".
 
+All three were resolved in the forks step, 25 Nov (§16.10, step 4).
+
 ### 16.10 Order
 
 1. **The documents without a model** (§16.9): the runtime view, the glossary, the deployment view —
@@ -912,12 +914,57 @@ across two runs:
 4. **Forks and failures read from the code** (§16.11): checks around calls, early returns, thrown errors,
    in the handler and the methods flows follow — TypeScript and Go first; with the gaps the documents step
    found (§16.9): the forty-step cut, River's schedules, a page's own requests. Facts, so tested, not
-   measured.
+   measured. **Built 25 Nov** (engine decisions, "Forks and failures read from the code") — see below.
 5. **Evidence** (§16.3), measured.
 6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design.
 7. **Depth** (§16.5), measured.
 8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
 9. **The small levers** (§16.7), alongside, each measured.
+
+**Built 25 Nov — forks and failures read from the code.** A flow now carries how it forks. Each step
+carries the conditions it is made under, as written. These come from the ifs, elses, switch cases, catches
+and named functions around it; an else is negated (`a <= 1`), and nested conditions are joined with `&&`.
+Each method the flow follows adds the places where it stops early: a throw, or a return under a branch,
+each cited at its line. A stop **fails** only where the code shows it:
+
+- a throw or a panic;
+- an error the function makes;
+- an HTTP status of 400 or more, given or carried in a value made in place;
+- an error made in place for a call.
+
+An error only handed on is no fork of its own: under `err != nil`, returning it, or giving it to every
+call. A helper that leads nowhere is no step, but its failures stay as the caller's. The gaps above:
+
+- **The cut.** A Go flow goes on past forty steps and keeps up to twenty more that lead somewhere: a table
+  changed, a job queued, a request out. `POST /publish` now ends in "queues `build`".
+- **River's schedules.** `NewPeriodicJob` is read as a schedule, in the call or through a helper like the
+  platform's `every(…)`: retention every 24 hours, catch-up and recheck every hour.
+- **A web app's own calls.** These are callers of the route they reach: a client's function in a file
+  that isn't a page, and a request sent to a path. The method is the one a helper sends unasked
+  (`options.method || 'POST'`). On Immich, uploading is now "a person, in `web` — `uploadRequest`", and
+  152 of its 304 routes have callers, against 49 reached from pages before.
+
+The runtime view draws a condition as an `opt` box and a stop as a note (✕ where it fails), and lists both
+under each flow it tells. On Immich, upload reads as the process:
+
+- refused when access fails or the quota is exceeded;
+- ending as a duplicate when the checksum is already there, read from
+  `catch (error) && isAssetChecksumConstraint(error)`;
+- removing the file when anything else fails.
+
+Across the three subjects: Immich 496 failures and 342 early ends over 408 flows; the platform 189 and
+228 over 59; archdoc 143 and 142 over 49. Two runs are byte-identical.
+
+Not yet:
+
+- Python, Java and C# (a straight flow);
+- a TypeScript flow's steps past its cut (its handler's own exits and hand-offs are kept);
+- requests where no API document says the app calls the server. The platform's own app is one, so its
+  routes still say "a request".
+
+**Records are now format 2.** They carry the conditions and stops as short code excerpts, up to 80
+characters. A platform pinned to an older engine refuses a format-2 record as too new. Its pin moves to
+this engine before a CI run of it publishes.
 
 Each step is kept only if it beats the one before on the test set. The deep mode (§16.6) and capabilities,
 the second level (§16.4), are later rounds.
