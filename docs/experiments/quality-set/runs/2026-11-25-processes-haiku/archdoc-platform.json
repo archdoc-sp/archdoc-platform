@@ -1,0 +1,289 @@
+{
+  "subject": "archdoc-platform",
+  "commit": "d1ae16608d0c",
+  "where": "online",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "seconds": 80.429981333,
+  "cost_usd": 0.013636100000000002,
+  "cost_known": true,
+  "estimate_usd": 0.0121237,
+  "thesis": "archdoc is a hosted platform, written in Go with a React web app, that turns a repository's code into a published architecture site and an optional plain-language AI explanation. The API (cmd/api) takes requests from the web app and from CI, while a River-based worker does the slow work of cloning, running the engine and building versions, with Postgres holding both the data and the job queue. The main path is a request that queues a run, then the worker producing the site, sealed for private projects with per-organisation keys, and the AI explanation kept behind an allowance.",
+  "features": [
+    {
+      "name": "Organisations and their people",
+      "says": "A person creates an organisation, invites people, changes roles, renames or hands over the organisation, and reads its audit log and AI usage.",
+      "starts": "A person signed in to the web app, on their personal space or an organisation's page.",
+      "ends": "The organisation, its members and roles, or its audit log show the change, or the organisation is gone.",
+      "entries": [
+        "route:cmd/api POST /orgs",
+        "route:cmd/api GET /orgs/{org}",
+        "route:cmd/api GET /orgs/{org}/ai",
+        "route:cmd/api GET /orgs/{org}/people",
+        "route:cmd/api POST /orgs/{org}/delete",
+        "route:cmd/api POST /orgs/{org}/handover",
+        "route:cmd/api POST /orgs/{org}/rename",
+        "route:cmd/api POST /invites/accept",
+        "route:cmd/api POST /invites/peek",
+        "route:cmd/api POST /orgs/{org}/invites",
+        "route:cmd/api POST /orgs/{org}/invites/{id}/resend",
+        "route:cmd/api POST /orgs/{org}/invites/{id}/revoke",
+        "route:cmd/api POST /me/delete",
+        "route:cmd/api POST /orgs/{org}/guests/{user}/remove",
+        "route:cmd/api POST /orgs/{org}/leave",
+        "route:cmd/api GET /orgs/{org}/audit"
+      ]
+    },
+    {
+      "name": "Sign in and out",
+      "says": "A person signs in with GitHub, GitLab, Bitbucket or an email link, adds or removes ways in, and signs out.",
+      "starts": "A person on the sign-in page of the web app, choosing a way in.",
+      "ends": "The person is signed in and lands in their personal space, or their session is over.",
+      "entries": [
+        "route:cmd/api GET /auth/ways",
+        "route:cmd/api GET /auth/{way}/start",
+        "route:cmd/api GET /auth/{way}/callback",
+        "route:cmd/api GET /me",
+        "route:cmd/api POST /me/ways/{id}/remove",
+        "route:cmd/api POST /orgs/{org}/people/{user}/remove",
+        "route:cmd/api POST /orgs/{org}/people/{user}/role",
+        "route:cmd/api POST /auth/email/confirm",
+        "job:cmd/api retention",
+        "route:cmd/api POST /auth/email",
+        "route:cmd/api POST /auth/email/peek",
+        "route:cmd/api POST /auth/signout",
+        "route:cmd/api POST /auth/signout-everywhere"
+      ]
+    },
+    {
+      "name": "Document a public repository",
+      "says": "Someone pastes a link to a public GitHub repository, picks a branch, and reads its documentation as it is.",
+      "starts": "A person pasting a GitHub repository link at the web app's address.",
+      "ends": "The repository's documentation for the chosen commit is shown, or the link is refused with a reason.",
+      "entries": [
+        "route:cmd/api POST /runs",
+        "job:worker generate",
+        "route:cmd/api GET /branches",
+        "route:cmd/api GET /repos/{owner}/{name}",
+        "route:cmd/api GET /repos/{owner}/{name}/diff",
+        "route:cmd/api GET /repos/{owner}/{name}/head",
+        "route:cmd/api GET /runs/{id}",
+        "route:cmd/api GET /runs/{id}/ai",
+        "route:cmd/api GET /runs/{id}/data/{file...}",
+        "route:cmd/api GET /runs/{id}/interpretation"
+      ]
+    },
+    {
+      "name": "Create and manage projects",
+      "says": "An Admin or Owner creates a project for a repository, chooses its branches, renames it or deletes it, and checks its setup.",
+      "starts": "An Admin or Owner in the web app, on their organisation's page.",
+      "ends": "The project is listed with its new name or branches, or it is read-only and then gone.",
+      "entries": [
+        "route:cmd/api POST /orgs/{org}/projects",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/branches",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/delete",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/rename",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/setup",
+        "route:cmd/api GET /orgs/{org}/projects/{project}"
+      ]
+    },
+    {
+      "name": "Read a project's versions and explanations",
+      "says": "A person browses a project's versions, opens the site and the AI explanation of a version, exports the project, or asks for an explanation now.",
+      "starts": "A person signed in to the web app, opening a project in their organisation.",
+      "ends": "The version's site, its explanation or its export file is shown or downloaded.",
+      "entries": [
+        "route:cmd/api GET /orgs/{org}/projects/{project}/export",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/ai",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/data/{file...}",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/interpretation",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/runs/{id}/explain"
+      ]
+    },
+    {
+      "name": "Publish a version from CI",
+      "says": "A project's CI workflow publishes its repository's documentation, which archdoc builds as a new version.",
+      "starts": "A CI run on GitHub, GitLab or Bitbucket for the project's repository, sending its token.",
+      "ends": "A new version is built and listed on the project, or the publish is refused with a reason.",
+      "entries": [
+        "route:cmd/api POST /publish",
+        "job:worker build",
+        "job:worker explain",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/versions"
+      ]
+    },
+    {
+      "name": "Choose which emails to get",
+      "says": "A person chooses whether to get emails about sign-ins and project changes, and mutes individual projects.",
+      "starts": "A person signed in to the web app, on their email settings page.",
+      "ends": "The chosen switches and muted projects are saved and no longer send the email they turn off.",
+      "entries": [
+        "route:cmd/api POST /me/emails",
+        "route:cmd/api GET /me/emails",
+        "route:cmd/api POST /me/emails/projects/{project}"
+      ]
+    },
+    {
+      "name": "Stop showing a repository GitHub hides",
+      "says": "A repository that GitHub stops showing is hidden at once, then removed with its files after a later check agrees.",
+      "starts": "A schedule that checks public repositories not asked about recently.",
+      "ends": "The repository's rows and files are deleted, or it is shown again if GitHub shows it again.",
+      "entries": [
+        "job:worker recheck"
+      ]
+    },
+    {
+      "name": "Explain versions the allowance held back",
+      "says": "Versions whose AI explanation was held back by the allowance are explained once the allowance allows it.",
+      "starts": "A schedule, and the allowance of an organisation being restored.",
+      "ends": "Each held-back version has its explanation, or it stays held back because the allowance is still spent.",
+      "entries": [
+        "job:worker catch_up"
+      ]
+    }
+  ],
+  "supporting": [
+    {
+      "name": "route:cmd/api GET /healthz",
+      "says": "GET /healthz reports that the API is up.. The platform's monitoring and the deployment checks."
+    },
+    {
+      "name": "route:cmd/fakeci GET /.well-known/jwks",
+      "says": "GET /.well-known/jwks publishes the public keys that check CI tokens.. The API itself and anyone verifying an archdoc publish token."
+    },
+    {
+      "name": "route:cmd/fakeci GET /.well-known/openid-configuration",
+      "says": "GET /.well-known/openid-configuration describes where and how archdoc's CI token keys are found.. CI providers and tools that verify archdoc publish tokens."
+    },
+    {
+      "name": "route:cmd/fakeci GET /mint",
+      "says": "GET /mint issues fake CI tokens for tests and the local development environment.. Developers and the test suite, never a person using archdoc."
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Maya pastes a public GitHub link and reads its documentation",
+      "moment": "Weekday afternoon, on her laptop, at a desk",
+      "feature": "Document a public repository",
+      "flow": "route:cmd/api POST /runs",
+      "steps": [
+        "The API checks that she has not sent too many links from this address in the last minute.",
+        "It checks that the queue of runs waiting for a worker is not full, and that the link is a GitHub repository link.",
+        "It asks GitHub for the repository's size and default branch, and refuses it if it is too large.",
+        "It records the repository and a new run, then queues the run for the worker.",
+        "Later the worker clones the commit, runs the engine and uploads the site, and the run's documentation is then ready to read."
+      ]
+    },
+    {
+      "title": "Priya accepts an invite to join a client's organisation",
+      "moment": "Tuesday evening, on her laptop, at home",
+      "feature": "Organisations and their people",
+      "flow": "route:cmd/api POST /invites/accept",
+      "steps": [
+        "The API checks that she is signed in and reads the invite from its token.",
+        "It refuses the invite if it has expired or was already used.",
+        "It locks the organisation, then adds her as a member, or as a Guest if the invite says so.",
+        "It records the change in the audit log."
+      ]
+    },
+    {
+      "title": "Tomas exports his project's versions and their explanations",
+      "moment": "Friday afternoon, on his laptop, in his office",
+      "feature": "Read a project's versions and explanations",
+      "flow": "route:cmd/api GET /orgs/{org}/projects/{project}/export",
+      "steps": [
+        "The API checks that he may read the project and that it has a repository.",
+        "It checks that he is an Admin or Owner, since only they may export.",
+        "It gets the organisation's key, opens the sealed records and files, and packs every version into one zip.",
+        "It records the export in the audit log and sends the file to him."
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Accounts",
+      "says": "The people who sign in to archdoc, the ways they sign in, and their sessions."
+    },
+    {
+      "name": "Organisations and people",
+      "says": "Organisations, their members, invitations, Guests and the addresses they can be reached at."
+    },
+    {
+      "name": "Audit log",
+      "says": "The record of who changed what in an organisation, shown to its Admins and Owners."
+    },
+    {
+      "name": "Projects",
+      "says": "A project an organisation publishes documentation for, linked to a repository on GitHub, GitLab or Bitbucket."
+    },
+    {
+      "name": "Repositories and runs",
+      "says": "The repositories archdoc has read, and each attempt to read one and document it."
+    },
+    {
+      "name": "Published versions",
+      "says": "A version of a project's documentation built from a publish from its CI."
+    },
+    {
+      "name": "AI explanations",
+      "says": "The plain-language explanations written by AI for a version, and the memory and spend behind them."
+    },
+    {
+      "name": "Email preferences",
+      "says": "Which emails a person gets, and which projects they have muted."
+    },
+    {
+      "name": "Background jobs",
+      "says": "The internal queue that runs builds, explanations and checks outside the web requests."
+    }
+  ],
+  "review": [
+    "The request path for a run and the worker path are split across a queue, so a run can wait a long time. The API limits how many runs wait, and refuses new ones when the queue is full, which is a visible failure for the user.",
+    "Each repository's clone is limited by size, checked against GitHub's reported size before cloning and enforced while cloning, and the whole run is capped at ten minutes. A run that exceeds these limits fails with a reason on the page.",
+    "Private projects depend on per-organisation data keys held in the database and sealed with a master key. Losing or misplacing the master key would make every sealed record unreadable, and this is not stated as a recovery plan.",
+    "The retention sweep deletes sessions, invites, audit entries and whole projects, and it also removes files that no longer belong to a live project. Its order of steps matters because a failure part-way could leave files and rows out of step.",
+    "A repository hidden by GitHub is removed only after a later check agrees, which guards against a temporary outage causing deletion. The check depends on how often the schedule runs, and that frequency is not stated in the facts.",
+    "The AI explanation depends on an allowance per organisation. When the allowance is spent, explanations are held back and a later job explains them, so a version can be published without its explanation for a while.",
+    "The concepts, areas and features are archdoc's own grouping of the code rather than the code's structure, so the features listed are a reading of the system, not something the code declares."
+  ],
+  "notes": [
+    "Look first at the arrows to GitHub, GitLab and Bitbucket: the API and the worker both reach them, but for different things, so the diagram hides which path each one takes.",
+    "Notice the build and explain jobs and the catch-up job, which are the ones that touch the AI allowance and the sealed records; the arrows show the order, not the conditions under which a step is skipped.",
+    "The worker reaches the internet only through the egress proxy, and the services network has no route to the internet, so the proxy is the one place outbound traffic can be checked."
+  ],
+  "described": {
+    "User": "A person who signs in to the archdoc web app to browse and maintain architecture documentation.",
+    "api": "Serves the archdoc API and reaches out to source-hosting providers on the platform's behalf.",
+    "api.bitbucket.org": "Bitbucket's REST API, used to read repository data.",
+    "api.github.com": "GitHub's REST API, used to read repository data.",
+    "bitbucket.org": "Bitbucket's git hosting, a source of repositories the platform documents.",
+    "fakeci": "Simulates CI provider callbacks for local development and testing.",
+    "github.com": "GitHub's git hosting, a source of repositories the platform documents.",
+    "gitlab.com": "GitLab's git hosting, a source of repositories the platform documents.",
+    "mailpit": "Captures outgoing email from the platform so it can be inspected during development.",
+    "postgres": "Stores the platform's relational data.",
+    "proxy": "Outbound proxy that mediates requests from internal services to external hosts.",
+    "seaweedfs": "Object storage for files and attachments.",
+    "seed": "Loads sample repository data into the platform for development and demos.",
+    "token.actions.githubusercontent.com": "GitHub Actions' identity token issuer, used to verify CI workflow identities.",
+    "worker": "Runs background jobs such as repository sync and indexing."
+  },
+  "parts": {
+    "accounts": "The accounts component lives in web/src/accounts of the platform-web container and spans eight files totalling 2295 lines, covering the accounts page, API calls, email, organisation, project, sign-in, trust and shared UI parts. It depends on the top-level src component, which it imports from eight times. The top-level src component imports it once, so it is consumed from the application root rather than by many other parts.",
+    "cmd/api": "The cmd/api component is the API service's entry point, a single main.go file of about 716 lines that starts the server. It registers the HTTP routes in its run function, including health checks, branch and repository lookups, diffs, heads, and run creation, retrieval, AI, data file, and interpretation endpoints. It wires together the internal packages it depends on, such as accounts, publish, queries, store, config, and vault, to serve those routes.",
+    "cmd/fakeci": "The cmd/fakeci component is a single 64-line main.go file that forms the entry point of the fakeci container. It uses the internal/oidctest component, which it imports. It handles GET /mint requests in its main.main.func handler.",
+    "internal/accounts": "The internal/accounts component is the accounts package of the api container, spanning five files that cover accounts, email, the current user, organisations and sign-in. It serves the sign-in routes, including provider start and callback under /auth, email sign-in request, confirm and peek, and sign-out for the session or all sessions. It also serves the signed-in person's profile at /me, organisation and project routes under /orgs, and invite handling such as creating, accepting and peeking at invites. It depends on internal/queries, internal/mail and internal/limit, and is used by cmd/api and internal/private.",
+    "internal/build": "The internal/build component is a single 514-line file that defines the worker jobs for build, catch_up, and explain, each handled by its own Work method. It depends on internal/queries (six imports) for data access, and on internal/allowance, internal/jobs, internal/seal, and internal/vault for its supporting logic. The cmd/worker component imports it, so it is wired into the worker binary as the source of these job handlers.",
+    "internal/generate": "The internal/generate component, 641 lines across three files in the worker container, is used by cmd/worker, which wires it into the worker process. It handles the generate job type through generate.Worker.Work, and it draws on internal/jobs for job handling. It depends on internal/allowance, internal/github, internal/queries, internal/sites, and internal/store to check allowances, reach GitHub, read data, look up sites, and persist results.",
+    "internal/oidctest": "The internal/oidctest component is a single 125-line file, oidctest.go, within the fakeci container. Its Issuer handler serves GET /.well-known/jwks and GET /.well-known/openid-configuration, the OIDC discovery and key endpoints. It is used by the cmd/fakeci component, which imports it.",
+    "internal/private": "The internal/private component in the api container is a three-file, 712-line package that cmd/api uses to expose the private, owner-facing read and action endpoints. Its handlers cover the organisation's AI month, project export as an archive, the AI record and explanation for a run, opening a version's files, the project setup and versions listing, branch selection, and Explain now, with several limited to Admins and Owners. It depends on internal/accounts, internal/allowance, internal/queries, internal/seal, internal/sites and internal/vault for the access rules, monthly AI allowance, data queries, sealing, site contents and storage it relies on.",
+    "internal/publish": "The internal/publish component, holding 740 lines across three files in the api container, is imported by cmd/api, so it is wired into the API's startup path. It handles POST /publish through the publish.Publisher.publish method. It depends on internal/queries for database access, internal/vault for secrets, internal/jobs for background work, internal/limit for rate limiting, and internal/mail for email.",
+    "internal/queries": "internal/queries is a component of the api container spanning 8 files and about 4424 lines. Its files cover accounts, AI memory, publish, repositories, retention and runs, each as a separate SQL-backed Go file. Several components import it, most heavily internal/accounts with 11 imports, followed by internal/publish and internal/store with 5 each. Other consumers include cmd/api, internal/private, internal/allowance, internal/retention and internal/vault.",
+    "internal/queries (cmp:cmd/seed/internal/queries)": "The internal/queries component is part of the seed container and spans 8 files totalling 4424 lines. Its files are grouped by topic, covering accounts, AI memory, publishing, repositories, retention and runs, which suggests it holds the data-access code for those areas. A db.go file and a models.go file sit alongside them, forming the shared database handle and the model types the query files use. The internal/store component imports it, making it the query layer that store builds on.",
+    "internal/queries (cmp:worker/internal/queries)": "The internal/queries component in the worker container is a 4424-line package of eight generated-style Go files covering accounts, AI memory, publishing, repositories, retention and runs, plus shared database and model definitions. It is imported by cmd/worker, internal/allowance, internal/build, internal/generate, internal/store and internal/vault, with internal/build being the heaviest consumer at six imports. The db.go and models.go files hold the database handle and model types that the query functions in the other files rely on.",
+    "internal/recheck": "The internal/recheck component is a single 102-line file, recheck.go, in the worker container, and it handles the recheck job through recheck.Worker.Work. It draws on internal/github, internal/jobs, internal/sites and internal/store, which suggests it checks sites against GitHub and records the results, though the facts do not show the detail of that work. The cmd/worker component imports it, so it is started from the worker's entry point.",
+    "internal/retention": "x",
+    "src (top level)": "The top-level src directory of the platform-web container holds two entry files, hosted.ts and main.tsx, totalling 322 lines. It uses the accounts component for one import, and the accounts component imports from it eight times, so it sits between the web shell and accounts."
+  }
+}

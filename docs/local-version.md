@@ -845,6 +845,75 @@ data flows"; scenarios "we cannot get all of them … just to show usage example
 For archdoc-platform, roughly: signing in; organisations and people; projects; publishing from CI;
 reading the docs; Enhance with AI and its allowance; the emails; retention.
 
+**Built 25 Nov** (engine decisions, "Features as processes") — the chains, the grouping into processes, the
+scenarios as examples, and the pages as drawn in §16.11:
+
+- **Chains, as facts.** Entry points joined by how data moves. Each is keyed by the first table its members
+  write (the one the path names, when a flow writes several), leaving out the tables a quarter of the entry
+  points touch and those the schema hangs from, which a fifth of the tables reference. What writes nothing joins the first such table it reads; a page joins the chain most of its
+  routes are in; a job queued from one place joins it when it writes no table of its own or its chain is
+  background work alone, and a place that queues four jobs or more dispatches them and joins none. Two
+  keyed chains never join through a reader or a page: chaining joins made one chain of 144 on Immich.
+  Immich has 202 chains, the platform 39, archdoc 56 — about as many as the rule-made seeds they replace,
+  so the request is the same size. The platform's `POST /publish` is one chain with its build and explain;
+  Immich's albums, people, memories, tags, shared links, API keys and libraries each one. A chain whose
+  members call nothing at all is *alone* — one call archdoc does not follow is not enough, since a ping and
+  sending mail look alike. Records are format 4.
+- **Processes, from chains.** The grouping request merges the chains into 5 to 15 processes, each with what
+  starts it and what it ends in, and names the *supporting* chains with what each is and who uses it; every
+  chain is in one process or supporting, the process kept when it is in both.
+- **Scenarios as examples.** One flow is given for each of the five largest features — a person's or a
+  schedule's, a job's own when there is no other — and each scenario is told as an example of its feature,
+  with a person and a moment, the only things it makes up.
+- **The pages.** Features lists the processes, supporting at its foot; before AI, the chains, those alone
+  at its foot. A feature's page is its main chain's flow on a rail: what starts it, from the facts (the
+  pages and apps that call it, its schedule, what queues it, or *a request*), each step with its condition
+  and data, where it ends early, the background in lanes, its other ways in to put on the rail instead.
+  Scenarios are grouped as examples of their feature; a scenario's page shows its path through the feature,
+  and the feature can light it.
+- **Departures.** The model may merge any chains, not only linked ones: archdoc's own routes, for one, are
+  linked by no table. The rail's steps carry the calls in mono, no sentence: one request per feature is
+  depth's work (§16.5). The rail is the main chain's flow, not a process composed across actions as the
+  design's Albums is.
+
+**Measured** — the baseline's commits, judged by Sonnet 5.5; the judge moves a score by up to ten points
+alone (§16.3).
+
+| Haiku 5.5: archdoc · platform · Immich | Features found | Shaped by the code | Stories found | Wrong claims |
+|---|---|---|---|---|
+| Evidence (§16.3) | 63 · 62 · 60% | 11 · 0 · 8% | 0 · 10 · 0% | 2 · 0 · 2 |
+| Processes | 60 · 71 · 70% | 17 · 11 · 42% | 10 · 10 · 20% | 2 · 2 · 2 |
+| Processes, the schema's hubs left out | — · — · 63% | — · — · 20% | — · — · 10% | — · — · 3 |
+
+| gpt-oss:20b: archdoc · platform · Immich | Features found | Shaped by the code | Stories found | Wrong claims |
+|---|---|---|---|---|
+| Evidence (§16.3) | 43 · 58 · — | 65 · 67 · — | 20 · 10 · — | 4 · 5 · — |
+| Processes (before the hubs' fix) | 47 · 50 · 57% | 13 · 45 · 4% | 20 · 20 · 0% | 4 · 5 · 5 |
+
+- **Haiku: about level on the numbers, better in shape.** Features found moved within the noise (62% to 65%
+  on average). Each feature is now a process with what starts it and what it ends in, in its users' words —
+  "Publish a version from CI", "Choose which emails to get", "Stop showing a repository GitHub hides" — and
+  the supporting lists are right: the platform's health check and fake CI, Immich's pings, versions and
+  configuration. Scenarios have a person and a moment.
+- **Immich's catch-alls.** The first run made "Sign in and manage your account" of 92 entry points, from a
+  chain of 40 joined only by writing the users table, which 14% of the entry points touch. Tables the schema
+  hangs from — a fifth of the tables reference them — now join nothing either: the share shaped by the code
+  fell from 42% to 20%. Two catch-alls remain, "Administer the server" (62) and "Sign in and manage your
+  devices" (56), merged by the model from single-entry chains, which the chains cannot prevent.
+- **Stories are still few.** Haiku wrote one to three scenarios of the five flows given, one of them filed
+  under the wrong feature. Choosing them, one request each, is depth's work (§16.5).
+- **The grouping request was cut off** on Immich — gpt-oss's in §16.3, Haiku's here. A rerun through a relay
+  that kept the local model's answers showed why: it thought for about 12,500 tokens before an answer of
+  1,700, and thinking counts against the cap. The cap is now 32,000, the request streamed; Immich finished
+  on both. The same rerun's writing answer cited bare numbers, so nothing resolved: the instruction now
+  shows what an ID looks like.
+- **gpt-oss leaves chains out.** On Immich it placed about 50 of 181 chains; the other 128 became features of
+  their own by the rule, 134 in all. On archdoc, 17 of its 30. **Open, for the local version:** a chain left
+  out should join the process it shares most with, by rule, rather than stand alone.
+
+Spent: about 55¢ — Haiku's runs 21¢ (the cut-off one about 6¢), the Immich rerun 7¢, seven judgements 34¢,
+against the 32¢ asked; the rerun was asked for apart.
+
 ### 16.5 Depth: the work split, then checked
 
 Where time buys quality:
@@ -974,7 +1043,7 @@ All three were resolved in the forks step, 25 Nov (§16.10, step 4).
    found (§16.9): the forty-step cut, River's schedules, a page's own requests. Facts, so tested, not
    measured. **Built 25 Nov** (engine decisions, "Forks and failures read from the code") — see below.
 5. **Evidence** (§16.3), measured. **Built and measured 25 Nov: kept** — see §16.3. Open: Immich must finish on gpt-oss.
-6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design.
+6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design. **Built and measured 25 Nov** — see §16.4: level on the numbers, better in shape. Open: gpt-oss's chains left out.
 7. **Depth** (§16.5), measured.
 8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
 9. **The small levers** (§16.7), alongside, each measured.

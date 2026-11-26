@@ -29,26 +29,32 @@ type Output struct {
 	Estimate float64  `json:"estimate_usd,omitempty"`
 	Error    string   `json:"error,omitempty"`
 
-	Thesis    string            `json:"thesis"`
-	Features  []Feature         `json:"features"`
-	Scenarios []Scenario        `json:"scenarios"`
-	Concepts  []Named           `json:"concepts"`
-	Review    []string          `json:"review"`
-	Notes     []string          `json:"notes"`
-	Described map[string]string `json:"described"` // element → its description, those the AI wrote
-	Parts     map[string]string `json:"parts"`     // element → what it does, as the AI wrote it
+	Thesis   string    `json:"thesis"`
+	Features []Feature `json:"features"`
+	// Supporting are the entry points it says are no process of the system's users, with what each is.
+	Supporting []Named           `json:"supporting,omitempty"`
+	Scenarios  []Scenario        `json:"scenarios"`
+	Concepts   []Named           `json:"concepts"`
+	Review     []string          `json:"review"`
+	Notes      []string          `json:"notes"`
+	Described  map[string]string `json:"described"` // element → its description, those the AI wrote
+	Parts      map[string]string `json:"parts"`     // element → what it does, as the AI wrote it
 }
 
 type Feature struct {
 	Name    string   `json:"name"`
 	Says    string   `json:"says"`
+	Starts  string   `json:"starts,omitempty"`
+	Ends    string   `json:"ends,omitempty"`
 	Entries []string `json:"entries"`
 }
 
 type Scenario struct {
-	Title string   `json:"title"`
-	Flow  string   `json:"flow"`
-	Steps []string `json:"steps"`
+	Title   string   `json:"title"`
+	Moment  string   `json:"moment,omitempty"`
+	Feature string   `json:"feature,omitempty"` // the feature it is an example of, by name
+	Flow    string   `json:"flow"`
+	Steps   []string `json:"steps"`
 }
 
 type Named struct {
@@ -264,10 +270,17 @@ func collect(root string, res *Output) error {
 	}
 	res.Thesis = it.Thesis.Text
 	for _, f := range it.Features {
-		res.Features = append(res.Features, Feature{Name: f.Name, Says: f.Says, Entries: f.Members})
+		res.Features = append(res.Features, Feature{Name: f.Name, Says: f.Says, Starts: f.Starts, Ends: f.Ends, Entries: f.Members})
+	}
+	for _, x := range it.Supporting {
+		res.Supporting = append(res.Supporting, Named{Name: strings.Join(x.Members, "; "), Says: strings.TrimSpace(x.What + ". " + x.Who)})
 	}
 	for _, s := range it.Scenarios {
-		sc := Scenario{Title: s.Title, Flow: s.Flow}
+		sc := Scenario{Title: s.Title, Moment: s.Moment, Flow: s.Flow}
+		var n int
+		if _, err := fmt.Sscanf(s.Feature, "feature:%d", &n); err == nil && n >= 1 && n <= len(it.Features) {
+			sc.Feature = it.Features[n-1].Name
+		}
 		for _, st := range s.Steps {
 			sc.Steps = append(sc.Steps, st.Text)
 		}

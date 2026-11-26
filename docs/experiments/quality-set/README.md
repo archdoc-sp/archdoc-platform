@@ -62,5 +62,8 @@ imports the engine from the folder beside this repository, and the Anthropic SDK
 | `2026-11-25-baseline-haiku-rejudge` | The noise: the baseline's Haiku outputs for archdoc and Immich, judged again | judge 8¢ |
 | `2026-11-25-evidence-haiku` | The evidence step online: Haiku 5.5, judged by Sonnet 5.5 | runs 8¢, judge 12¢ |
 | `2026-11-25-evidence-gpt-oss` | The evidence step on this machine: gpt-oss:20b; Immich failed (the grouping answer cut off at 16,000 tokens, saved with its error), so two judged | runs free (Immich 66 min, failed), judge 8¢ |
+| `2026-11-25-processes-haiku` | Features as processes online: Haiku 5.5, judged by Sonnet 5.5. Immich's first run was cut off (thinking filled the 16,000-token cap) and ran again with a cap of 32,000 | runs 21¢ with the cut-off one, judge 13¢ |
+| `2026-11-25-processes-haiku-hubs` | Immich again, with the tables the schema hangs from left out of the chains | run 7¢, judge 5¢ |
+| `2026-11-25-processes-gpt-oss` | Features as processes on this machine: gpt-oss:20b, before the fix for the schema's hubs | runs free (Immich 65 min), judge 17¢ |
 
-The scores and what the judge found are in `docs/local-version.md` §16.2 (the baseline) and §16.3 (evidence).
+The scores and what the judge found are in `docs/local-version.md` §16.2 (the baseline) §16.3 (evidence) and §16.4 (features as processes).

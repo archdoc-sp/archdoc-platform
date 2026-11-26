@@ -897,3 +897,13 @@ was 12–40%), with fewer wrong claims; stories fell, since scenarios are still 
 the next step's work. Kept. On gpt-oss it improved where it finished, but Immich's grouping answer passed its
 16,000-token cap: the local version's largest subject must finish before the step is whole there.
 → `docs/local-version.md` §16.3
+
+**2026-11-25 — Features as processes: built and measured**
+A feature is one process, from what starts it to what it ends in, made of chains — entry points the engine
+joins by how data moves (records format 4) — and the explanation names the supporting ones apart; a
+scenario is an example of a feature, with a person and a moment. On Haiku, features found moved within the
+judge's noise and stories rose a little; the share shaped by the code rose on Immich until tables the
+schema hangs from were left out of the chains (42% to 20%). The grouping request's cap rose to 32,000: on
+Immich thinking filled 16,000. gpt-oss leaves most of Immich's chains out, each then a feature by rule — the
+local version's open item. The pages are built as drawn; steps carry no sentence until depth.
+→ `docs/local-version.md` §16.4; the engine's decisions, 25 Nov

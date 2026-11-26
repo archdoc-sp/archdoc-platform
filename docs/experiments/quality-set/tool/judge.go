@@ -24,8 +24,9 @@ answer key written by a person who knows the repository well.
 The ANSWER KEY lists the repository's real features — each one process, from what starts it to what it
 ends with — its example stories, and what is not a feature. It is the truth.
 
-The OUTPUT is what the tool's AI wrote: a thesis, a list of features, scenarios (walks through one flow),
-concepts, review points, and what each part of the code does (a sample).
+The OUTPUT is what the tool's AI wrote: a thesis, a list of features, the entry points it set apart as
+supporting (no process of the system's users), scenarios (walks through one flow), concepts, review
+points, and what each part of the code does (a sample).
 
 Judge, item by item:
 
@@ -129,11 +130,28 @@ func shown(o Output) string {
 		if len(entries) > 8 {
 			entries = append(entries[:8:8], fmt.Sprintf("and %d more", len(f.Entries)-8))
 		}
-		fmt.Fprintf(&b, "- %s — %s [entry points: %s]\n", f.Name, f.Says, strings.Join(entries, "; "))
+		ends := ""
+		if f.Starts != "" || f.Ends != "" {
+			ends = fmt.Sprintf(" Starts: %s. Ends: %s.", strings.TrimSuffix(f.Starts, "."), strings.TrimSuffix(f.Ends, "."))
+		}
+		fmt.Fprintf(&b, "- %s — %s%s [entry points: %s]\n", f.Name, f.Says, ends, strings.Join(entries, "; "))
+	}
+	if len(o.Supporting) > 0 {
+		fmt.Fprintf(&b, "\nSUPPORTING (%d)\n", len(o.Supporting))
+		for _, x := range o.Supporting {
+			fmt.Fprintf(&b, "- %s — %s\n", x.Name, x.Says)
+		}
 	}
 	fmt.Fprintf(&b, "\nSCENARIOS (%d)\n", len(o.Scenarios))
 	for _, s := range o.Scenarios {
-		fmt.Fprintf(&b, "- %s (flow %s)\n", s.Title, s.Flow)
+		head := s.Title
+		if s.Moment != "" {
+			head += " — " + s.Moment
+		}
+		if s.Feature != "" {
+			head += " (an example of " + s.Feature + ")"
+		}
+		fmt.Fprintf(&b, "- %s (flow %s)\n", head, s.Flow)
 		for i, st := range s.Steps {
 			fmt.Fprintf(&b, "  %d. %s\n", i+1, st)
 		}
