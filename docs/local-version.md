@@ -6,7 +6,7 @@
 > Step 5 stays parked. The user's fixes come after, in one round; the first, decided 24 Nov, is
 > **Enhance with AI** — one button for everything AI does (§14, step 6), built 24 Nov; then **one
 > behaviour in both places** (§15, step 7), built 24 Nov; the next is **the quality of what AI writes**
-> (§16, step 8). Asked between them and built 24 Nov: **the documentation as a PDF** (§17, step 9). Asked 26 Nov, written up and not built: **OpenAI and Gemini online beside Claude** (§18, step 12). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> (§16, step 8). Asked between them and built 24 Nov: **the documentation as a PDF** (§17, step 9). Asked 26 Nov: **OpenAI and Gemini online beside Claude** (§18, step 12) — the engine built, the app next. It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -291,9 +291,9 @@ platform's setup screen run them; they do not change.
     25 Nov (engine decisions, 25 Nov): on the Documentation page each diagram's Mermaid is folded under
     it and the notes of where a value was found are set small, as on paper, instead of showing as
     text. Any other HTML in a document is still shown as text.
-12. **OpenAI and Gemini online beside Claude** (§18) — asked 26 Nov, written up: the card, the engine
-    against fake servers, the real check (a few cents, asked first), the app and the texts, then the
-    measurement (paid, asked first).
+12. **OpenAI and Gemini online beside Claude** (§18) — asked 26 Nov: the card, the engine against fake
+    servers (**built 26 Nov**, engine `a714fd5`), the real check (a few cents, asked first), the app and the
+    texts, then the measurement (paid, asked first).
 
 ## 14. Enhance with AI — one button for everything AI does
 
@@ -1355,7 +1355,8 @@ truth.
   repeated. Step 3 checks which do.
 - **Errors in the provider's name**: "OpenAI refused the key — check `OPENAI_API_KEY`, then run archdoc
   restart where it is set. This try cost nothing"; rate limits and outages likewise.
-- **The cut-prompt check stays**: harmless where windows are large.
+- **The cut-prompt check stays a local server's**: a provider refuses a prompt longer than its window
+  instead of cutting it.
 
 ### 18.3 Where AI runs, and what the app shows it found
 
@@ -1385,7 +1386,11 @@ Where AI runs
   ARCHDOC_PROVIDER". `ARCHDOC_MODEL_URL` still wins over both.
 - **A model for each**: one default and one setting, as Haiku and Sonnet are. They come from each
   provider's smaller models, never its largest, as with Claude. The names are taken from each
-  provider's model list when built, since names move, and chosen by step 5's measurement.
+  provider's model list when built, since names move, and chosen by step 5's measurement. Read on
+  26 Nov, the cheaper of each pair the default until then: OpenAI **gpt-5.4-mini** ($0.75 / $4.50 a million
+  tokens in / out) and **gpt-6.1-terra** ($1 / $5); Gemini **gemini-3.5-flash-lite** ($0.30 / $2.50) and
+  **gemini-3.8-flash** ($0.75 / $3.75 until 31 Dec, then $1.50 / $7.50). A request for Haiku goes to the
+  default and one for Sonnet to the other; a model chosen in the app answers both.
 - **Prices**: each listed model's published price, read from the provider's page when built, with the date
   read. A model not listed shows its tokens and "cost unknown", as today: a wrong figure is worse than
   none (NFR-6).
@@ -1397,7 +1402,7 @@ Where AI runs
   `claude-` prefix go: where a model ran, and whether enhancing again replaces another's answers. An
   older entry, online with no provider, is Anthropic.
 - **Every sentence that says Anthropic says the provider instead**: the consent line, "Sends … to OpenAI,
-  on your key (`OPENAI_API_KEY`)" (`semantic.Destination`); the ◇ hint, "Written by AI · <model>, online
+  on your key" (`semantic.Destination`) — the card beside it names the variable the key was found in; the ◇ hint, "Written by AI · <model>, online
   with OpenAI"; *What was sent to AI*, "Online, that is what went to OpenAI"; Ask's and the plan check's
   key errors; the box's line under each choice.
 - **What each provider does with what it is sent**, one line under its choice. It is checked against
@@ -1438,7 +1443,15 @@ On the platform that is always Anthropic, so its texts read as today.
 
 1. **The card**, to the sketch in §18.3 — a design round only if the user asks for one.
 2. **The engine**: the providers, the adapter's provider mode, the choice, the records; tested against
-   fake servers.
+   fake servers. **Built 26 Nov** (engine `a714fd5`, engine decisions, "OpenAI and Gemini online"): every
+   request through `semantic.New` goes to the provider chosen, so labels, explanations, the whole system,
+   Ask and the plan check all follow. Found on the way: Gemini's compatible endpoint leaves its thinking
+   out of `completion_tokens` and bills it, so output is counted as the total beyond the prompt; Gemini
+   answers a key it doesn't know with 400, not 401; OpenAI's refusal of a key repeats part of it, so that
+   message is never shown. A chosen provider whose key goes stays chosen and says it isn't ready, rather
+   than another provider sending. Cached input is priced as input, so a figure is at most what was
+   billed. The app still shows *Online — Claude* until step 4; it already gets each provider's key
+   found or not (`GET /api/ai`) and can choose one (`/api/ai/where`, `provider`).
 3. **The real check**: each of archdoc's schemas sent once to OpenAI and to Gemini — labels, an
    explanation, the interpretation's requests, Ask, the plan check — with each effort sent. A few cents,
    asked first. Whatever they refuse is fixed here.
