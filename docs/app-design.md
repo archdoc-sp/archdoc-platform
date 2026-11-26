@@ -23,7 +23,7 @@
 |---|---|
 | §1 | What the product is, as this design reads it |
 | §2 | The principles the design follows |
-| §3 | The navigation: nine entries, and the views that have none |
+| §3 | The navigation: ten entries, and the views that have none |
 | §4 | The two kinds of diagram: C4, kept pure, and archdoc's own views |
 | §5 | The two mechanisms everything reuses: the playhead and the highlight |
 | §6 | What is the same on every screen: search, the link, finding a part, the keys; each place (§6.6) |
@@ -114,7 +114,7 @@ What is new is that it is generated, provable, and holds from a script to severa
 
 ## 3. Navigation
 
-### 3.1 The side menu: nine entries in four groups
+### 3.1 The side menu: ten entries in four groups
 
 Single words, an icon each. Hovering an entry gives its question. The menu narrows to its icons, and
 the group labels become separators.
@@ -122,7 +122,8 @@ the group labels become separators.
 | Group | Entry | Its question | Holds |
 |---|---|---|---|
 | — | **Home** | What is this, and what is new? | The story on a first visit; what changed on a return visit |
-| How it's built | **Architecture** | How is it put together? | The C4 diagrams, and nothing else (§4) |
+| How it's built | **Overview** | Where does it run, and what talks to what? | Since 26 Nov: the whole system in one picture — zones by where each part runs, outside services by provider at the edge, logos, host and port on each box, protocol and port on each arrow; a box selected or found. Not C4, so apart from Architecture. Not drawn in the Claude Design copy; its look is the slides' drawing (`docs/academic/diagrams/general-architecture.*`). On a system, on the System map below the links |
+| | **Architecture** | How is it put together? | The C4 diagrams, and nothing else (§4) |
 | | **Data** | What does it store, and how does data move? | What it stores; how data moves. Not C4, so kept apart |
 | What it does | **Features** | What is it for? | All the features — since 25 Nov each a process, end to end, its page the process standing still (`design/Features as processes.dc.html`, `docs/local-version.md` §16.11) |
 | | **Scenarios** | What happens when…? | The chosen stories — since 25 Nov examples of the features, each one path through its feature; each read three ways |
