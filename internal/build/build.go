@@ -143,6 +143,8 @@ func (w *Worker) build(ctx context.Context, j queries.PrivateJobRow, log *slog.L
 	}
 	sum := sha256.Sum256(model)
 	now := w.now()
+	// What the setup page says while it waits: building, then explaining once the AI is asked.
+	w.step(ctx, j.ID, queries.RunPhaseGenerating, log)
 
 	// The line's latest architecture again: no new version, and nothing built.
 	latest, err := w.Q.LatestVersion(ctx, queries.LatestVersionParams{RepositoryID: j.RepositoryID, Ref: j.Ref})
@@ -188,6 +190,14 @@ func (w *Worker) build(ctx context.Context, j queries.PrivateJobRow, log *slog.L
 		log.Error("could not log the version", "error", err.Error())
 	}
 	return j.ID, true, nil
+}
+
+// step records what a running build is doing, for the setup page; a build already recorded is left
+// as it is (SetPhase touches only a running one), so explaining a version again changes nothing.
+func (b *Builder) step(ctx context.Context, run int64, phase queries.RunPhase, log *slog.Logger) {
+	if err := b.Q.SetPhase(context.WithoutCancel(ctx), queries.SetPhaseParams{ID: run, Phase: &phase}); err != nil {
+		log.Error("could not record the build's step", "error", err.Error())
+	}
 }
 
 // OpenRecord opens a run's sealed record, and reads it as strictly as the publish did.
@@ -260,6 +270,7 @@ func (b *Builder) Explain1(ctx context.Context, t Target, log *slog.Logger) {
 	}
 	it, err := archdoc.Interpret(ctx, t.Model, archdoc.InterpretOptions{Cap: b.Explain.Cap, Consent: func(r archdoc.Request) error {
 		log.Info("explaining", "models", r.Model, "estimate", fmt.Sprintf("$%.4f", r.Estimate))
+		b.step(ctx, t.Run, queries.RunPhaseExplaining, log)
 		return nil
 	}})
 	e := explained{}
@@ -421,6 +432,7 @@ func (b *Builder) Enhance(ctx context.Context, t Target, log *slog.Logger) (arch
 			return archdoc.ErrStopped
 		}
 		log.Info("enhancing", "what", r.What, "models", r.Model, "estimate", fmt.Sprintf("$%.4f", r.Estimate))
+		b.step(ctx, t.Run, queries.RunPhaseExplaining, log)
 		return nil
 	}
 	m, kept, e, err := archdoc.EnhanceModel(ctx, t.Model, archdoc.EnhanceOptions{

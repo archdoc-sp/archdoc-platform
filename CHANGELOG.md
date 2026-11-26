@@ -8,6 +8,11 @@ says what is different, not why.
 
 Nothing deployed yet. The repository holds the plan, the direction and the workspace's records.
 
+- **A project's setup page says what became of its first publish.** Once CI's publish arrives it no
+  longer reads "Waiting for the first publish…": it says the publish arrived and what the build is
+  doing — waiting for the worker, building the documentation, then explaining it with AI, the minute
+  or two that takes longest — or that the build failed, or that the publish was refused, and why.
+
 - **Citations open on GitHub, at the line, in a new tab.** Every read now records where its
   repository is, so a site's citations link to the file at the commit; on the website, versions read
   before that link through the repository's own address.

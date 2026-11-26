@@ -142,6 +142,8 @@ export interface Publish {
   same_as: number | null
   finished_at: string | null
   started_at: string | null
+  /** What a running build is doing: building the documentation, then explaining it with AI. */
+  run_phase: 'generating' | 'explaining' | null
 }
 
 export interface Versions {

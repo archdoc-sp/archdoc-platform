@@ -102,7 +102,7 @@ SELECT outcome FROM publishes WHERE project_id = @project_id ORDER BY id DESC LI
 -- A project's publishes, newest first, each with what became of its run.
 SELECT pb.id, pb.at, pb.outcome, pb.refusal, pb.message, pb.branch, pb.commit_sha, pb.sent_by, pb.run_id,
     r.status AS run_status, r.error AS run_error, r.same_as, r.finished_at AS run_finished_at,
-    r.started_at AS run_started_at
+    r.started_at AS run_started_at, r.phase AS run_phase
 FROM publishes pb LEFT JOIN runs r ON r.id = pb.run_id
 WHERE pb.project_id = @project_id
 ORDER BY pb.id DESC

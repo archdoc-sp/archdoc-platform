@@ -568,7 +568,7 @@ func (q *Queries) ProjectByPublicID(ctx context.Context, publicID string) (Proje
 const projectPublishes = `-- name: ProjectPublishes :many
 SELECT pb.id, pb.at, pb.outcome, pb.refusal, pb.message, pb.branch, pb.commit_sha, pb.sent_by, pb.run_id,
     r.status AS run_status, r.error AS run_error, r.same_as, r.finished_at AS run_finished_at,
-    r.started_at AS run_started_at
+    r.started_at AS run_started_at, r.phase AS run_phase
 FROM publishes pb LEFT JOIN runs r ON r.id = pb.run_id
 WHERE pb.project_id = $1
 ORDER BY pb.id DESC
@@ -595,6 +595,7 @@ type ProjectPublishesRow struct {
 	SameAs        *int64
 	RunFinishedAt *time.Time
 	RunStartedAt  *time.Time
+	RunPhase      *RunPhase
 }
 
 // A project's publishes, newest first, each with what became of its run.
@@ -622,6 +623,7 @@ func (q *Queries) ProjectPublishes(ctx context.Context, arg ProjectPublishesPara
 			&i.SameAs,
 			&i.RunFinishedAt,
 			&i.RunStartedAt,
+			&i.RunPhase,
 		); err != nil {
 			return nil, err
 		}

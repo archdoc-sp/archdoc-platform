@@ -90,8 +90,9 @@ func (m *memory) Remove(_ context.Context, prefix string) error {
 	return nil
 }
 
-// fakeClaude answers an explanation's requests, and counts them.
-func fakeClaude(t *testing.T) *int {
+// fakeClaude answers an explanation's requests, and counts them; during, given, runs at each request
+// before it is answered — while the build waits on the AI.
+func fakeClaude(t *testing.T, during ...func()) *int {
 	t.Helper()
 	var mu sync.Mutex
 	n := 0
@@ -100,6 +101,9 @@ func fakeClaude(t *testing.T) *int {
 		mu.Lock()
 		n++
 		mu.Unlock()
+		for _, f := range during {
+			f()
+		}
 		answer := `{"concepts":[],"areas":[],"systems":[]}`
 		usage := map[string]any{"input_tokens": 200000, "output_tokens": 50000}
 		switch {
@@ -232,6 +236,25 @@ func (w *world) get(session, path string) (int, []byte) {
 // publish sends a record of services at commit on branch, and builds what it queued.
 func (w *world) publish(commit, branch string, services ...string) publish.Answer {
 	w.t.Helper()
+	a := w.send(commit, branch, services...)
+	if a.Outcome == "accepted" {
+		w.build(a.Run)
+	}
+	return a
+}
+
+// build is the worker's job for one queued run, without the queue.
+func (w *world) build(run int64) {
+	w.t.Helper()
+	worker := &build.Worker{Builder: w.builder}
+	if err := worker.Work(context.Background(), &river.Job[jobs.Build]{JobRow: &rivertype.JobRow{Attempt: 1}, Args: jobs.Build{RunID: run}}); err != nil {
+		w.t.Fatalf("building run %d: %v", run, err)
+	}
+}
+
+// send publishes a record of services at commit on branch, and leaves what it queued unbuilt.
+func (w *world) send(commit, branch string, services ...string) publish.Answer {
+	w.t.Helper()
 	body := recordtest.Gzip(recordtest.Record(w.t, commit, services...))
 	req, _ := http.NewRequest(http.MethodPost, w.api.URL+"/publish?project=prj_shop", bytes.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+w.gh.Mint(oidctest.GitHub(aud, "acme-labs/shop", "701458223", branch, commit)))
@@ -242,12 +265,6 @@ func (w *world) publish(commit, branch string, services ...string) publish.Answe
 	defer res.Body.Close()
 	var a publish.Answer
 	json.NewDecoder(res.Body).Decode(&a)
-	if a.Outcome == "accepted" {
-		worker := &build.Worker{Builder: w.builder}
-		if err := worker.Work(context.Background(), &river.Job[jobs.Build]{JobRow: &rivertype.JobRow{Attempt: 1}, Args: jobs.Build{RunID: a.Run}}); err != nil {
-			w.t.Fatalf("building run %d: %v", a.Run, err)
-		}
-	}
 	return a
 }
 
@@ -376,6 +393,64 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 // The AI allowance: a used-up month publishes and reads, unexplained, saying why; on the 1st the
 // newest version of each line is explained, the default branch first, and counted against the new
 // month. The platform's day pauses everyone. Amounts are for Admins and Owners.
+// The setup page, before the first version: the publish arrived and waits for the worker; then, while
+// the AI is asked, it is being explained; then it is a version. What it says comes from here.
+func TestTheSetupPageSeesTheBuildsStep(t *testing.T) {
+	var w *world
+	var mu sync.Mutex
+	var during []string
+	step := func() string {
+		var vs struct {
+			Versions  []any `json:"versions"`
+			Publishes []struct {
+				RunStatus *string `json:"run_status"`
+				RunPhase  *string `json:"run_phase"`
+			} `json:"publishes"`
+		}
+		json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/projects/shop/versions"), &vs)
+		if len(vs.Publishes) == 0 {
+			return "no publish"
+		}
+		p := vs.Publishes[0]
+		deref := func(s *string) string {
+			if s == nil {
+				return "-"
+			}
+			return *s
+		}
+		return fmt.Sprintf("%d versions, %s, %s", len(vs.Versions), deref(p.RunStatus), deref(p.RunPhase))
+	}
+	fakeClaude(t, func() {
+		s := step()
+		mu.Lock()
+		during = append(during, s)
+		mu.Unlock()
+	})
+	w = newWorld(t)
+
+	a := w.send(commitA, "main", "api", "db")
+	if a.Outcome != "accepted" {
+		t.Fatalf("the publish: %+v", a)
+	}
+	if got := step(); got != "0 versions, queued, -" {
+		t.Errorf("before the worker starts: %s", got)
+	}
+	w.build(a.Run)
+	mu.Lock()
+	defer mu.Unlock()
+	if len(during) == 0 {
+		t.Fatal("the AI was never asked")
+	}
+	for _, s := range during {
+		if s != "0 versions, running, explaining" {
+			t.Errorf("while the AI is asked: %s, want 0 versions, running, explaining", s)
+		}
+	}
+	if got := step(); !strings.HasPrefix(got, "1 versions, done") {
+		t.Errorf("once built: %s", got)
+	}
+}
+
 func TestTheAllowance(t *testing.T) {
 	sent := fakeClaude(t)
 	w := newWorld(t)

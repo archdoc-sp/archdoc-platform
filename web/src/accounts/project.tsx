@@ -275,6 +275,40 @@ export function ProjectVersions({ org, project }: { org: string; project: string
 const promise =
   'Your code never leaves your CI. We receive one file that describes your architecture, with short excerpts it cites. Download it from any run and read exactly what we got.'
 
+/**
+ * Before the first version: what became of the last publish. Arrived and being built — waiting for the
+ * worker, building, then explaining with AI, which takes the longest — failed, refused, or none yet.
+ */
+function Arriving({ latest }: { latest?: Publish }) {
+  if (!latest) return <H>Waiting for the first publish…</H>
+  const from = `From ${latest.branch} at ${latest.commit.slice(0, 7)}, ${ago(latest.at)}.`
+  if (latest.outcome === 'refused') {
+    return (
+      <Notice title="The last publish was refused">
+        {from} {latest.message}
+      </Notice>
+    )
+  }
+  if (latest.run_status === 'failed') {
+    return (
+      <Notice title="The first publish arrived, but its build failed">
+        {from} {latest.run_error} The next publish builds it again.
+      </Notice>
+    )
+  }
+  const step =
+    latest.run_status === 'queued' || !latest.run_status
+      ? 'It waits for the worker to start building it.'
+      : latest.run_phase === 'explaining'
+        ? 'Explaining it with AI: what each part does, then the features and scenarios. This takes a minute or two; the documentation opens here when it’s done.'
+        : 'Building the documentation from it…'
+  return (
+    <Notice quiet title="The first publish arrived · building it">
+      {from} {step}
+    </Notice>
+  )
+}
+
 /** Setup: the workflow that publishes, for the project's provider; waiting, live, for the first publish. */
 export function ProjectSetup({ org, project }: { org: string; project: string }) {
   useSignedIn()
@@ -298,7 +332,7 @@ export function ProjectSetup({ org, project }: { org: string; project: string })
           Version 1, from {first.branch} at {first.commit.slice(0, 7)}, {ago(first.created_at)}.
         </Notice>
       ) : (
-        <H>Waiting for the first publish…</H>
+        <Arriving latest={v.publishes?.[0]} />
       )}
       {s.bound && (
         <Row

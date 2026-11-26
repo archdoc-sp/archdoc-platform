@@ -161,7 +161,8 @@ func (rd *Reader) versions(w http.ResponseWriter, r *http.Request) {
 		for _, p := range ps {
 			list = append(list, map[string]any{"id": p.ID, "at": p.At, "outcome": p.Outcome, "refusal": p.Refusal, "message": p.Message,
 				"branch": p.Branch, "commit": p.CommitSha, "sent_by": p.SentBy, "run": p.RunID, "run_status": p.RunStatus,
-				"run_error": p.RunError, "same_as": p.SameAs, "finished_at": p.RunFinishedAt, "started_at": p.RunStartedAt})
+				"run_error": p.RunError, "same_as": p.SameAs, "finished_at": p.RunFinishedAt, "started_at": p.RunStartedAt,
+				"run_phase": p.RunPhase})
 		}
 		out["publishes"] = list
 	}
