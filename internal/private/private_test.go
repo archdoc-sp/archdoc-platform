@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -89,7 +90,7 @@ func (m *memory) Remove(_ context.Context, prefix string) error {
 	return nil
 }
 
-// fakeClaude answers an explanation's two requests, and counts them.
+// fakeClaude answers an explanation's requests, and counts them.
 func fakeClaude(t *testing.T) *int {
 	t.Helper()
 	var mu sync.Mutex
@@ -108,6 +109,13 @@ func fakeClaude(t *testing.T) *int {
 			usage = map[string]any{"input_tokens": 1000, "output_tokens": 100}
 		case strings.Contains(string(b), "You are writing"):
 			answer = `{"thesis":{"text":"A shop: an API in front of a database.","cites":["svc:api"]},"scenarios":[],"review":[{"text":"The API is the only way in.","kind":"observation","cites":["svc:api"]}],"notes":[]}`
+		}
+		if strings.Contains(string(b), "You are checking what was written") { // the check: nothing to correct
+			answer = `{"verdicts":[]}`
+		}
+		if strings.Contains(string(b), `"stream":true`) { // the engine streams what may answer at length
+			streamed(w, answer)
+			return
 		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{"id": "msg", "type": "message", "role": "assistant", "model": archdoc.Haiku,
@@ -296,8 +304,8 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 		t.Errorf("the explanation, opened: %d %s", code, it)
 	}
 	// The descriptions, then the whole system's two requests.
-	if *sent != 3 {
-		t.Errorf("%d requests to the AI, want 3", *sent)
+	if *sent != 4 { // the descriptions, then the whole system's three: grouped, written, checked
+		t.Errorf("%d requests to the AI, want 4", *sent)
 	}
 	if code, m := w.get(w.member, base+"/runs/"+itoa(v)+"/data/model.json"); code != 200 || !bytes.Contains(m, []byte("Serves the shop")) {
 		t.Errorf("the site's model has no AI description: %d %.200s", code, m)
@@ -331,7 +339,7 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 		t.Fatalf("the second publish: %+v", b)
 	}
 	json.Unmarshal(mustGet(w, w.member, base+"/versions"), &vs)
-	if len(vs.Versions) != 1 || len(w.bucket.files) != files || *sent != 3 {
+	if len(vs.Versions) != 1 || len(w.bucket.files) != files || *sent != 4 {
 		t.Errorf("an unchanged publish: %d versions, %d files (was %d), %d requests", len(vs.Versions), len(w.bucket.files), files, *sent)
 	}
 	// A run of no version reads as the version it found unchanged.
@@ -367,8 +375,8 @@ func TestTheAllowance(t *testing.T) {
 	// The month nearly spent: $2.95 of $3.
 	al.Record(ctx, allowance.Spend{Org: w.org.ID, Project: w.project.ID, Kind: "question", Cost: 2.95})
 	w.publish(commitA, "main", "api", "db") // explained: the month isn't used up yet
-	if *sent != 3 {                         // the descriptions, then the whole system's two
-		t.Fatalf("%d requests, want 3", *sent)
+	if *sent != 4 {                         // the descriptions, then the whole system's three
+		t.Fatalf("%d requests, want 4", *sent)
 	}
 	month := allowance.MonthReport{}
 	json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/ai"), &month)
@@ -381,7 +389,7 @@ func TestTheAllowance(t *testing.T) {
 
 	// Used up: published, read, not explained, and why.
 	w.publish(commitB, "main", "api", "db", "cache")
-	if *sent != 3 {
+	if *sent != 4 {
 		t.Errorf("explained past the month's limit: %d requests", *sent)
 	}
 	var vs struct {
@@ -402,12 +410,12 @@ func TestTheAllowance(t *testing.T) {
 		t.Errorf("an unexplained version still reads: %d", code)
 	}
 	// Still November: catching up explains nothing.
-	if n, _ := w.builder.CatchUp(ctx); n != 0 || *sent != 3 {
+	if n, _ := w.builder.CatchUp(ctx); n != 0 || *sent != 4 {
 		t.Errorf("caught up in the same month: %d, %d requests", n, *sent)
 	}
 	// The 1st, 00:00 UTC: caught up, the newest of the line, counted against December.
 	w.now = time.Date(2026, 12, 1, 0, 0, 1, 0, time.UTC)
-	if n, err := w.builder.CatchUp(ctx); n != 1 || err != nil || *sent != 6 { // all three again: the descriptions, then the whole system's two
+	if n, err := w.builder.CatchUp(ctx); n != 1 || err != nil || *sent != 8 { // all four again: the descriptions, then the whole system's three
 		t.Fatalf("catching up on the 1st: %d, %v, %d requests", n, err, *sent)
 	}
 	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
@@ -596,7 +604,7 @@ func TestExplainNow(t *testing.T) {
 	if code, b := w.post(w.owner, base+"/explain"); code != http.StatusAccepted {
 		t.Fatalf("explain now: %d %s", code, b)
 	}
-	if s := read(w.member); s.State != "enhanced" || *sent != 3 {
+	if s := read(w.member); s.State != "enhanced" || *sent != 4 {
 		t.Errorf("after explain now: %+v, %d requests", s, *sent)
 	}
 	if code, m := w.get(w.member, base+"/data/model.json"); code != 200 || !bytes.Contains(m, []byte("Serves the shop")) {
@@ -605,4 +613,21 @@ func TestExplainNow(t *testing.T) {
 	if code, _ := w.post(w.owner, base+"/explain"); code != http.StatusConflict {
 		t.Errorf("explained twice: %d", code)
 	}
+}
+
+// streamed answers a request the engine streams — one that may answer at length — as the API does:
+// its events, the answer in one delta.
+func streamed(w http.ResponseWriter, answer string) {
+	w.Header().Set("Content-Type", "text/event-stream")
+	event := func(name string, data map[string]any) {
+		b, _ := json.Marshal(data)
+		fmt.Fprintf(w, "event: %s\ndata: %s\n\n", name, b)
+	}
+	event("message_start", map[string]any{"type": "message_start", "message": map[string]any{"id": "msg", "type": "message", "role": "assistant",
+		"model": archdoc.Haiku, "content": []any{}, "usage": map[string]any{"input_tokens": 2000, "output_tokens": 1}}})
+	event("content_block_start", map[string]any{"type": "content_block_start", "index": 0, "content_block": map[string]any{"type": "text", "text": ""}})
+	event("content_block_delta", map[string]any{"type": "content_block_delta", "index": 0, "delta": map[string]any{"type": "text_delta", "text": answer}})
+	event("content_block_stop", map[string]any{"type": "content_block_stop", "index": 0})
+	event("message_delta", map[string]any{"type": "message_delta", "delta": map[string]any{"stop_reason": "end_turn"}, "usage": map[string]any{"output_tokens": 500}})
+	event("message_stop", map[string]any{"type": "message_stop"})
 }

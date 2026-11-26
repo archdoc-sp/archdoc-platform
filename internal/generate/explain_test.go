@@ -3,6 +3,7 @@ package generate
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -50,6 +51,13 @@ func fakeClaude(t *testing.T) *int {
 		} else if strings.Contains(string(b), "You are writing") {
 			answer = `{"thesis":{"text":"A shop: an API in front of a database.","cites":["svc:api"]},"scenarios":[],` +
 				`"review":[{"text":"The API is the only way in.","kind":"observation","cites":["svc:api"]}],"notes":[]}`
+		}
+		if strings.Contains(string(b), "You are checking what was written") { // the check: nothing to correct
+			answer = `{"verdicts":[]}`
+		}
+		if strings.Contains(string(b), `"stream":true`) { // the engine streams what may answer at length
+			streamed(w, answer)
+			return
 		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{"id": "msg", "type": "message", "role": "assistant", "model": archdoc.Haiku,
@@ -114,20 +122,20 @@ func TestARunIsExplainedOnce(t *testing.T) {
 		return id
 	}
 	first := runOnce()
-	if *sent != 2 {
-		t.Fatalf("the first run sent %d requests, want 2", *sent)
+	if *sent != 3 { // grouped, written, checked
+		t.Fatalf("the first run sent %d requests, want 3", *sent)
 	}
 	got, err := st.Interpretation(ctx, first)
 	if err != nil || !strings.Contains(string(got.Interpretation), "A shop") {
 		t.Fatalf("the first run's explanation: %s, %v", got.Interpretation, err)
 	}
 	runOnce()
-	if *sent != 2 {
+	if *sent != 3 {
 		t.Errorf("the same architecture was paid for again: %d requests in all", *sent)
 	}
 	w.Explain = nil
 	runOnce()
-	if *sent != 2 {
+	if *sent != 3 {
 		t.Errorf("with no key, %d requests in all", *sent)
 	}
 }
@@ -191,4 +199,21 @@ func TestARunIsEnhancedAndRemembered(t *testing.T) {
 	if d := description(dir); d != "" || *sent != 1 {
 		t.Errorf("with no AI: %q, %d requests in all", d, *sent)
 	}
+}
+
+// streamed answers a request the engine streams — one that may answer at length — as the API does:
+// its events, the answer in one delta.
+func streamed(w http.ResponseWriter, answer string) {
+	w.Header().Set("Content-Type", "text/event-stream")
+	event := func(name string, data map[string]any) {
+		b, _ := json.Marshal(data)
+		fmt.Fprintf(w, "event: %s\ndata: %s\n\n", name, b)
+	}
+	event("message_start", map[string]any{"type": "message_start", "message": map[string]any{"id": "msg", "type": "message", "role": "assistant",
+		"model": archdoc.Haiku, "content": []any{}, "usage": map[string]any{"input_tokens": 2000, "output_tokens": 1}}})
+	event("content_block_start", map[string]any{"type": "content_block_start", "index": 0, "content_block": map[string]any{"type": "text", "text": ""}})
+	event("content_block_delta", map[string]any{"type": "content_block_delta", "index": 0, "delta": map[string]any{"type": "text_delta", "text": answer}})
+	event("content_block_stop", map[string]any{"type": "content_block_stop", "index": 0})
+	event("message_delta", map[string]any{"type": "message_delta", "delta": map[string]any{"stop_reason": "end_turn"}, "usage": map[string]any{"output_tokens": 500}})
+	event("message_stop", map[string]any{"type": "message_stop"})
 }
