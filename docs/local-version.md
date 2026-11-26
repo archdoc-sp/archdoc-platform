@@ -6,7 +6,7 @@
 > Step 5 stays parked. The user's fixes come after, in one round; the first, decided 24 Nov, is
 > **Enhance with AI** — one button for everything AI does (§14, step 6), built 24 Nov; then **one
 > behaviour in both places** (§15, step 7), built 24 Nov; the next is **the quality of what AI writes**
-> (§16, step 8). Asked between them and built 24 Nov: **the documentation as a PDF** (§17, step 9). Asked 26 Nov: **OpenAI and Gemini online beside Claude** (§18, step 12) — the engine built, the app next. It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> (§16, step 8). Asked between them and built 24 Nov: **the documentation as a PDF** (§17, step 9). Asked 26 Nov: **OpenAI and Gemini online beside Claude** (§18, step 12) — the engine and the app built; the real check and the measurement wait, paid. It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -292,8 +292,8 @@ platform's setup screen run them; they do not change.
     it and the notes of where a value was found are set small, as on paper, instead of showing as
     text. Any other HTML in a document is still shown as text.
 12. **OpenAI and Gemini online beside Claude** (§18) — asked 26 Nov: the card, the engine against fake
-    servers (**built 26 Nov**, engine `a714fd5`), the real check (a few cents, asked first), the app and the
-    texts, then the measurement (paid, asked first).
+    servers (**built 26 Nov**, engine `a714fd5`), the app and the texts (**built 26 Nov**, engine `674bbed`),
+    the real check (a few cents, asked first), then the measurement (paid, asked first).
 
 ## 14. Enhance with AI — one button for everything AI does
 
@@ -1441,7 +1441,8 @@ On the platform that is always Anthropic, so its texts read as today.
 
 ### 18.8 Order
 
-1. **The card**, to the sketch in §18.3 — a design round only if the user asks for one.
+1. **The card**, to the sketch in §18.3 — a design round only if the user asks for one. **Built 26 Nov**
+   with step 4, from the blocks the box already had; no design round.
 2. **The engine**: the providers, the adapter's provider mode, the choice, the records; tested against
    fake servers. **Built 26 Nov** (engine `a714fd5`, engine decisions, "OpenAI and Gemini online"): every
    request through `semantic.New` goes to the provider chosen, so labels, explanations, the whole system,
@@ -1455,7 +1456,18 @@ On the platform that is always Anthropic, so its texts read as today.
 3. **The real check**: each of archdoc's schemas sent once to OpenAI and to Gemini — labels, an
    explanation, the interpretation's requests, Ask, the plan check — with each effort sent. A few cents,
    asked first. Whatever they refuse is fixed here.
-4. **The app and the texts.**
+4. **The app and the texts.** **Built 26 Nov** (engine `674bbed`, engine decisions, "Where AI runs, in the
+   app"): the card as sketched, each key said found by its variable and never more; OpenAI's and Gemini's
+   two models, *not yet measured*; Gemini's free-tier line, from its terms read the same day — no
+   sentence about training for Claude or OpenAI until the trust page decides it. Who answered comes from
+   the records, never the model's name alone: `gpt-oss:20b`, recommended locally, starts like OpenAI's.
+   Claude stays "online"; another provider is "online with OpenAI". The consent line, the marks, the
+   running line, a refused key, Ask and the run log name the provider; enhancing again compares the model
+   each ask goes to now, so Haiku to Sonnet says it replaces. The README, the CHANGELOG, `how-it-works.md`
+   and `docs/how-to-use.md` here. Checked in Chrome on a fixture with only a fake `OPENAI_API_KEY`: OpenAI
+   chosen by default, the estimate at its price, Gemini's steps when chosen without a key, OpenAI's
+   stronger model remembered; nothing sent. Done before step 3 so the app could be tried with a key
+   before anything is paid for.
 5. **The measurement** (§18.5) — paid, asked first; the defaults and their notes chosen from it.
 
 **Left for later**: DeepSeek and xAI, once DeepSeek's support for a strict schema is confirmed; Azure

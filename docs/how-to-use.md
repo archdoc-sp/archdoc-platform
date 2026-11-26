@@ -114,18 +114,21 @@ archdoc already running and gives you your prompt back — no second server, no 
 
 ### Optional: AI (costs money, your own key)
 
-AI is never automatic. It needs an Anthropic API key in the terminal archdoc runs in:
+AI is never automatic. It needs an API key — Anthropic's, OpenAI's or Gemini's — in the terminal archdoc
+runs in, or a model on this machine. archdoc reads the key from the terminal, never from a file:
 
-1. `export ANTHROPIC_API_KEY=...`
+1. `export ANTHROPIC_API_KEY=...` (or `OPENAI_API_KEY`, or `GEMINI_API_KEY`)
 2. `archdoc restart`, in that same terminal. It moves archdoc there, so it can use the key. (If you run
-   `archdoc .` in a terminal with a key while archdoc runs without one, it tells you to do this.)
+   `archdoc .` in a terminal with a key while archdoc runs without one, it names the key and tells you to
+   do this.)
 
 Then, in the app:
 - **Enhance with AI**, the one button for AI, last in the top bar: descriptions for the parts, what
   each part does, and the whole system — what it is, its features, a few key scenarios and a review,
   about a cent for a large repository online. It shows what each would send, where, and what it would
-  cost and take, and sends nothing until you press Enhance. **Where AI runs** chooses online (Claude,
-  on your key) or a model on this machine (Ollama or LM Studio, free, rougher). Afterwards it says
+  cost and take, and sends nothing until you press Enhance. **Where AI runs** chooses online — Claude,
+  recommended, or OpenAI or Gemini, not yet measured against it, each on your key — or a model on this
+  machine (Ollama or LM Studio, free, rougher). It shows which keys it found, never a key itself. Afterwards it says
   which model wrote what, and offers to write about parts added since, or to enhance again.
 - **On the platform** the same button says what the AI did with each version: enhanced, being written,
   or not enhanced and why — the month's AI used up, or paused for the day. Admins and Owners also see
@@ -354,7 +357,7 @@ Every publish is a new version, with Changes between them as on your machine. An
 | See everything I have documented | `archdoc` |
 | Update after changing the code | `archdoc .` again, or **Update** in the app |
 | Keep the docs as Markdown in the repository | Documentation › **Write the documents** |
-| Use AI | `export ANTHROPIC_API_KEY=…`, `archdoc restart` — or a model on this machine — then **Enhance with AI** in the app |
+| Use AI | `export ANTHROPIC_API_KEY=…` (or `OPENAI_API_KEY`, `GEMINI_API_KEY`), `archdoc restart` — or a model on this machine — then **Enhance with AI** in the app |
 | Correct something | `.archdoc/rules.yaml` |
 | Give my AI agent access | `claude mcp add --scope user archdoc -- archdoc mcp`, once |
 | Know if the docs are current (CI) | `archdoc status .` |
