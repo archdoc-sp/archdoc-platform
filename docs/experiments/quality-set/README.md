@@ -67,5 +67,6 @@ imports the engine from the folder beside this repository, and the Anthropic SDK
 | `2026-11-25-processes-gpt-oss` | Features as processes on this machine: gpt-oss:20b, before the fix for the schema's hubs | runs free (Immich 65 min), judge 17¢ |
 | `2026-11-25-left-out-gpt-oss` | gpt-oss:20b again, with the schema's hubs left out and chains it left out joined to their nearest process; its scenarios dropped for naming the feature as the flow, fixed after | runs free (Immich 73 min), judge 17¢ |
 | `2026-11-26-scenarios-gpt-oss` | gpt-oss:20b again with the scenarios' fix, every answer kept through a relay: scenarios still lost to flows named wrongly in other ways | runs free (Immich 63 min), judge 17¢ |
+| `2026-11-26-depth-haiku` | Depth on Haiku 5.5, judged by Sonnet 5.5: a request per feature, scenarios on flows chosen by rule, the check; the engine with the other session's facts merged | runs 16¢ with archdoc's first, judge 15¢ |
 
 The scores and what the judge found are in `docs/local-version.md` §16.2 (the baseline) §16.3 (evidence) and §16.4 (features as processes).

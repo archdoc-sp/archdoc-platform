@@ -941,3 +941,13 @@ not Graphviz: zones are where things run, outside services sit at the edge group
 carry protocol chips. Facts first: the engine reads the Dev Container's Compose, keeps ports, routes calls
 through a proxy and knows an SDK's service — gaps the C4 views share. Its design base: the slides' drawing.
 → `docs/academic/diagrams/general-architecture.*`
+
+**2026-11-26 — Depth: built, measured on Haiku, kept; the local model once at the end**
+Each feature told in its own request, scenarios walked on flows chosen by rule, a check of what cites.
+On Haiku, features found stayed level (65%), stories found rose from 10% to 23%, scenarios from 6 to 21
+across the three subjects, for 13.7¢ against 9.1¢. Kept. The user, after four local reruns of hours each:
+a change is tried on one small subject and its answers read before any full run; each step is measured on
+Haiku alone, and gpt-oss once, at the end of the quality round. Next: scenarios that walk a fork, not
+only the happy path, belong to choosing them; first, the documents carry the explanation.
+→ `docs/local-version.md` §16.5, §16.10; the engine's decisions, 26 Nov
+

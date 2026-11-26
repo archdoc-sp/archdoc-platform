@@ -1,0 +1,1164 @@
+{
+  "subject": "immich",
+  "commit": "cbf5d83a693d",
+  "where": "online",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "seconds": 496.853886167,
+  "cost_usd": 0.08123490000000004,
+  "cost_known": true,
+  "estimate_usd": 0.06910680000000001,
+  "thesis": "Immich is a self-hosted photo and video library built as a client-server system: web, mobile and CLI clients talk over HTTP to one NestJS server (immich-server), which stores metadata in PostgreSQL, uses Redis for caching and job queues, and hands machine learning work to a separate FastAPI service. The server is organised into eleven areas, with a large shared platform core that most other areas import, and much of its behaviour runs as background jobs queued from requests. Its own documentation describes a traditional client-server design with a dedicated database.",
+  "features": [
+    {
+      "name": "Running maintenance and backups",
+      "says": "Admins back up and restore the database, set maintenance mode, change server settings and run background jobs.",
+      "starts": "An admin opens Administration or runs an admin command, or a schedule runs a backup.",
+      "ends": "A backup file exists or has been restored, settings are saved, or maintenance mode is switched on or off.",
+      "entries": [
+        "route:immich-server POST /api/admin/database-backups/start-restore",
+        "command:immich-server disable-maintenance-mode",
+        "command:immich-server enable-maintenance-mode",
+        "job:immich-server VersionCheck",
+        "page:web /",
+        "route:immich-server DELETE /api/server/license",
+        "route:immich-server GET /api/server/about",
+        "route:immich-server GET /api/server/config",
+        "route:immich-server GET /api/server/license",
+        "route:immich-server GET /api/server/version-check",
+        "route:immich-server GET /api/system-metadata/admin-onboarding",
+        "route:immich-server GET /api/system-metadata/reverse-geocoding-state",
+        "route:immich-server GET /api/system-metadata/version-check-state",
+        "route:immich-server POST /api/admin/maintenance",
+        "route:immich-server POST /api/system-metadata/admin-onboarding",
+        "route:immich-server PUT /api/server/license",
+        "command:immich-server change-media-location",
+        "job:immich-server AssetEncodeVideo",
+        "job:immich-server AssetEncodeVideoQueueAll",
+        "job:immich-server SidecarCheck",
+        "job:immich-server SidecarQueueAll",
+        "job:immich-server SidecarWrite",
+        "job:immich-server SmartSearchQueueAll",
+        "route:immich-server DELETE /api/asset-files/:id",
+        "route:immich-server GET /api/asset-files",
+        "route:immich-server GET /api/asset-files/:id",
+        "route:immich-server GET /api/asset-files/:id/download",
+        "route:immich-server GET /api/assets/:id/video/playback",
+        "page:web /maintenance",
+        "route:immich-server GET /api/server/version",
+        "route:immich-server GET /api/queues",
+        "page:web /admin/queues",
+        "command:immich-server disable-oauth-login",
+        "command:immich-server disable-password-login",
+        "command:immich-server enable-oauth-login",
+        "command:immich-server enable-password-login",
+        "command:immich-server schema-check",
+        "job:immich-server AuditTableCleanup",
+        "job:immich-server DatabaseBackup",
+        "job:immich-server StorageTemplateMigration",
+        "job:immich-server UserSyncUsage",
+        "page:web /admin/queues/[name]",
+        "page:web /admin/server-status",
+        "page:web /admin/system-settings",
+        "route:immich-server DELETE /api/admin/database-backups",
+        "route:immich-server DELETE /api/admin/database-backups MaintenanceWorkerController.deleteDatabaseBackup",
+        "route:immich-server DELETE /api/queues/:name/jobs",
+        "route:immich-server GET /api/admin/config",
+        "route:immich-server GET /api/admin/config/defaults",
+        "route:immich-server GET /api/admin/database-backups",
+        "route:immich-server GET /api/admin/database-backups MaintenanceWorkerController.listDatabaseBackups",
+        "route:immich-server GET /api/admin/database-backups/:filename",
+        "route:immich-server GET /api/admin/database-backups/:filename MaintenanceWorkerController.downloadDatabaseBackup",
+        "route:immich-server GET /api/admin/maintenance/detect-install",
+        "route:immich-server GET /api/admin/maintenance/detect-install MaintenanceWorkerController.detectPriorInstall",
+        "route:immich-server GET /api/admin/maintenance/status",
+        "route:immich-server GET /api/admin/maintenance/status MaintenanceWorkerController.maintenanceStatus",
+        "route:immich-server GET /api/jobs",
+        "route:immich-server GET /api/queues/:name",
+        "route:immich-server GET /api/queues/:name/jobs",
+        "route:immich-server GET /api/server/config MaintenanceWorkerController.getServerConfig",
+        "route:immich-server GET /api/server/statistics",
+        "route:immich-server GET /api/server/storage",
+        "route:immich-server GET /api/system-config",
+        "route:immich-server GET /api/system-config/defaults",
+        "route:immich-server GET /api/system-config/storage-template-options",
+        "route:immich-server POST /api/admin/database-backups/upload",
+        "route:immich-server POST /api/admin/database-backups/upload MaintenanceWorkerController.uploadDatabaseBackup",
+        "route:immich-server POST /api/admin/maintenance MaintenanceWorkerController.setMaintenanceMode",
+        "route:immich-server POST /api/admin/maintenance/login",
+        "route:immich-server POST /api/admin/maintenance/login MaintenanceWorkerController.maintenanceLogin",
+        "route:immich-server POST /api/jobs",
+        "route:immich-server PUT /api/admin/config",
+        "route:immich-server PUT /api/jobs/:name",
+        "route:immich-server PUT /api/queues/:name",
+        "route:immich-server PUT /api/system-config"
+      ],
+      "told": {
+        "overview": "An admin starts a database backup restore from the web admin area, and the server enters maintenance mode before restoring. The flow runs through the database backup controller, the maintenance, system metadata, app, notification and websocket parts of the server, and it writes to the system_metadata table.",
+        "steps": [
+          "The restore request enters the database backup controller, which hands it to the maintenance service to start the restore flow.",
+          "The maintenance service turns maintenance mode on by writing the flag into system_metadata, then asks the app to restart.",
+          "Before the app exits, the service tells connected clients through the notification service, both to those already in the app and to the server side, so the pages can show the restart."
+        ],
+        "fails": "The flow shows no early return or failure branch in its main steps; the restart itself ends the running app process."
+      }
+    },
+    {
+      "name": "Signing in and managing your account",
+      "says": "People sign in with a password, OAuth or the CLI, then manage their sessions, PIN, API keys and profile.",
+      "starts": "A person opens the web app, mobile app or CLI.",
+      "ends": "The person is signed in with a session, or their settings and keys are saved.",
+      "entries": [
+        "route:immich-server POST /api/sync/stream",
+        "command:immich-server reset-admin-password",
+        "job:immich-server SessionCleanup",
+        "page:web /auth/login",
+        "page:web /auth/pin-prompt",
+        "page:web /locked/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server DELETE /api/auth/pin-code",
+        "route:immich-server DELETE /api/sessions",
+        "route:immich-server DELETE /api/sessions/:id",
+        "route:immich-server GET /api/admin/users/:id/sessions",
+        "route:immich-server GET /api/auth/status",
+        "route:immich-server GET /api/sessions",
+        "route:immich-server PATCH /api/sessions/:id",
+        "route:immich-server POST /api/auth/change-password",
+        "route:immich-server POST /api/auth/login",
+        "route:immich-server POST /api/auth/logout",
+        "route:immich-server POST /api/auth/session/lock",
+        "route:immich-server POST /api/auth/session/unlock",
+        "route:immich-server POST /api/oauth/backchannel-logout",
+        "route:immich-server POST /api/oauth/link",
+        "route:immich-server POST /api/oauth/unlink",
+        "route:immich-server POST /api/sessions",
+        "route:immich-server POST /api/sessions/:id/lock",
+        "route:immich-server POST /api/sync/ack",
+        "route:immich-server PUT /api/sessions/:id",
+        "route:immich-server POST /api/api-keys/:id/rotate",
+        "route:immich-server DELETE /api/api-keys/:id",
+        "route:immich-server GET /api/api-keys",
+        "route:immich-server GET /api/api-keys/:id",
+        "route:immich-server GET /api/api-keys/me",
+        "route:immich-server PATCH /api/api-keys/:id",
+        "route:immich-server POST /api/api-keys",
+        "route:immich-server PUT /api/api-keys/:id",
+        "route:immich-server DELETE /api/sync/ack",
+        "route:immich-server GET /api/sync/ack",
+        "route:immich-server PUT /api/users/me",
+        "page:web /auth/change-password",
+        "command:packages/cli login",
+        "command:packages/cli logout",
+        "page:web /auth/logout",
+        "page:web /auth/onboarding",
+        "page:web /buy",
+        "page:web /user-settings",
+        "route:immich-server DELETE /api/users/profile-image",
+        "route:immich-server GET /api/oauth/mobile-redirect",
+        "route:immich-server GET /api/users/:id/profile-image",
+        "route:immich-server GET /api/users/me",
+        "route:immich-server PATCH /api/users/me",
+        "route:immich-server POST /api/auth/pin-code",
+        "route:immich-server POST /api/auth/validateToken",
+        "route:immich-server POST /api/oauth/authorize",
+        "route:immich-server POST /api/users/profile-image",
+        "route:immich-server PUT /api/auth/pin-code"
+      ],
+      "told": {
+        "overview": "People sign in with a password, OAuth or the CLI, then manage their sessions, PIN, API keys and profile. The process is built from 53 entry points reaching the session, user, auth, crypto, api-key and oauth parts of immich-server, and it keeps the session, session_sync_checkpoint, user and api_key tables along with a FileDelete queue.",
+        "steps": [
+          "A sync stream request first goes to the sync controller and its service, which refuse API-key callers and any request without a session.",
+          "When a reset is asked for, the service clears the session's sync progress and checks whether a reset is still pending.",
+          "The service loads the stored sync checkpoints and stops early if a full sync is needed.",
+          "It reads the current time marker and rejects the deprecated sync request types, which must now use the newer versions.",
+          "For partner assets it runs the version 2 sync and, when there are partners and no checkpoint was written, stores a backfill checkpoint.",
+          "Any error raised along the way is passed to the global exception filter to be turned into a response."
+        ],
+        "fails": "The request ends early with no session, and fails with a forbidden error for API keys or a bad request for deprecated sync types; a pending reset or a needed full sync also stops it early."
+      }
+    },
+    {
+      "name": "Organising photos: stacks, tags, edits and duplicates",
+      "says": "People group photos into stacks, label them with tags, edit them and resolve duplicates.",
+      "starts": "A person selects photos and picks an action, or opens Utilities.",
+      "ends": "The photos show the new stack, tag, edit or duplicate result.",
+      "entries": [
+        "route:immich-server PATCH /api/tags/:id",
+        "job:immich-server TagCleanup",
+        "page:web /tags/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server DELETE /api/tags/:id",
+        "route:immich-server GET /api/tags",
+        "route:immich-server GET /api/tags/:id",
+        "route:immich-server POST /api/tags",
+        "route:immich-server PUT /api/tags/:id",
+        "route:immich-server POST /api/stacks",
+        "job:immich-server AssetDelete",
+        "route:immich-server DELETE /api/stacks",
+        "route:immich-server DELETE /api/stacks/:id",
+        "route:immich-server GET /api/stacks",
+        "route:immich-server GET /api/stacks/:id",
+        "route:immich-server PATCH /api/stacks/:id",
+        "route:immich-server PUT /api/stacks/:id",
+        "route:immich-server PATCH /api/assets",
+        "page:web /places",
+        "page:web /utilities/duplicates/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server GET /api/duplicates",
+        "route:immich-server GET /api/search/cities",
+        "route:immich-server GET /api/search/explore",
+        "route:immich-server PUT /api/assets",
+        "route:immich-server PUT /api/tags/:id/assets",
+        "job:immich-server AssetExtractMetadata",
+        "job:immich-server StorageTemplateMigrationSingle",
+        "route:immich-server DELETE /api/tags/:id/assets",
+        "route:immich-server PATCH /api/assets/:id",
+        "route:immich-server PUT /api/assets/:id",
+        "route:immich-server PUT /api/tags/assets",
+        "page:web /utilities/large-files/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server POST /api/search/large-assets",
+        "route:immich-server POST /api/search/metadata",
+        "route:immich-server POST /api/search/random",
+        "route:immich-server POST /api/search/statistics",
+        "route:immich-server DELETE /api/assets/:id/edits",
+        "route:immich-server GET /api/assets/:id/edits",
+        "route:immich-server PUT /api/assets/:id/edits",
+        "route:immich-server PUT /api/assets/copy",
+        "route:immich-server GET /api/timeline/bucket",
+        "route:immich-server POST /api/duplicates/resolve",
+        "page:web /utilities",
+        "page:web /utilities/geolocation",
+        "route:immich-server DELETE /api/duplicates",
+        "route:immich-server DELETE /api/duplicates/:id",
+        "route:immich-server DELETE /api/stacks/:id/assets/:assetId",
+        "route:immich-server PUT /api/tags"
+      ],
+      "told": {
+        "overview": "Organising photos lets a person group photos into stacks, label them with tags, edit them and resolve duplicates. The shown flow is the tag update path, running from the tag controller through the tag service and repository to the tag table, while the wider feature also reaches the stack, asset and duplicate components.",
+        "steps": [
+          "A tag update enters through the tag controller, which hands it to the tag service. The service first confirms that every asset the request names is one the caller may change under the requested permission, and stops if any is not.",
+          "It then looks up the existing tag through the repository and stops if no such tag exists.",
+          "Finally the service asks the repository to update the tag, which reads and then writes the tag table."
+        ],
+        "fails": "The update stops early when some requested assets are not accessible with the requested permission, returning a bad request that says they are not found or lack access, and when the tag itself is not found, returning a bad request that says the tag is not found."
+      }
+    },
+    {
+      "name": "Recognising people in photos",
+      "says": "People check and name the faces the server found, merge or hide people, and answer cluster group requests.",
+      "starts": "Face detection finishes for a photo, or a person opens the people page.",
+      "ends": "Faces are grouped into named people, which are merged or removed.",
+      "entries": [
+        "route:immich-server POST /api/people/:id/merge",
+        "job:immich-server AssetFileMigration",
+        "job:immich-server AssetGenerateThumbnailsQueueAll",
+        "job:immich-server FileMigrationQueueAll",
+        "job:immich-server PersonCleanup",
+        "job:immich-server PersonFileMigration",
+        "job:immich-server PersonGenerateThumbnail",
+        "page:web /people",
+        "page:web /people/[personId]/[[photos=photos]]/[[assetId=id]]",
+        "page:web /people/manage",
+        "route:immich-server DELETE /api/people",
+        "route:immich-server GET /api/people",
+        "route:immich-server GET /api/people/:id",
+        "route:immich-server GET /api/people/:id/thumbnail",
+        "route:immich-server PATCH /api/people/:id",
+        "route:immich-server PUT /api/people",
+        "route:immich-server PUT /api/people/:id",
+        "route:immich-server POST /api/faces",
+        "job:immich-server AssetDetectFaces",
+        "job:immich-server AssetDetectFacesQueueAll",
+        "job:immich-server AssetEditThumbnailGeneration",
+        "job:immich-server AssetGenerateThumbnails",
+        "job:immich-server FacialRecognitionQueueAll",
+        "route:immich-server DELETE /api/faces/:id",
+        "route:immich-server GET /api/assets/:id",
+        "route:immich-server GET /api/faces",
+        "route:immich-server GET /api/people/:id/statistics",
+        "route:immich-server GET /api/timeline/buckets",
+        "route:immich-server PUT /api/faces/:id",
+        "route:immich-server PUT /api/people/:id/reassign",
+        "route:immich-server PUT /api/cluster-groups/:id/requests",
+        "route:immich-server DELETE /api/cluster-groups/requests/:id",
+        "route:immich-server GET /api/cluster-groups/:id/requests",
+        "route:immich-server GET /api/cluster-groups/requests",
+        "route:immich-server POST /api/cluster-groups/requests/:id/accept",
+        "job:immich-server FacialRecognition",
+        "route:immich-server POST /api/people",
+        "route:immich-server DELETE /api/people/:id",
+        "route:immich-server GET /api/cluster-groups/:id/users"
+      ],
+      "told": {
+        "overview": "People check and name the faces the server found in photos, merge or hide people, and answer cluster group requests. Its main flow is a merge: the person controller hands the request to the person service, which moves faces to the surviving person through the person repository and then removes the emptied person and person groups. The web people page shows and edits these results.",
+        "steps": [
+          "The person controller passes a merge request to the person service, which first refuses to merge a person into themselves and refuses ids the user has no access to.",
+          "The service loads the people involved from the person table through the repository, and if the primary person belongs to a different owner it looks up the group of the merged person.",
+          "Any changes to the primary person, such as a new name or visibility, are saved only when there are some.",
+          "All faces of the merged people are reassigned to the primary person in the asset face table.",
+          "The service then removes every person group that belonged to the merged people, and stops early when there were none.",
+          "The merged people are deleted from the person table, their thumbnail file is unlinked from storage, and any person groups left empty are deleted."
+        ],
+        "fails": "The merge stops with a bad request when a person is merged into themselves or when some of the given ids are not found or not accessible to the user, and the person lookup can end with a not found error."
+      }
+    },
+    {
+      "name": "Adding and checking libraries",
+      "says": "Admins add folders outside Immich as libraries, scan them and check that their files are intact.",
+      "starts": "An admin creates or scans a library, or runs an integrity check.",
+      "ends": "Library files appear as assets, and problem files are listed in the integrity report.",
+      "entries": [
+        "route:immich-server DELETE /api/admin/integrity/report/:id",
+        "job:immich-server IntegrityChecksumFiles",
+        "job:immich-server IntegrityChecksumFilesRefresh",
+        "job:immich-server IntegrityDeleteReportType",
+        "job:immich-server IntegrityDeleteReports",
+        "job:immich-server IntegrityMissingFiles",
+        "job:immich-server IntegrityMissingFilesQueueAll",
+        "job:immich-server IntegrityMissingFilesRefresh",
+        "job:immich-server IntegrityUntrackedFiles",
+        "job:immich-server IntegrityUntrackedFilesQueueAll",
+        "job:immich-server IntegrityUntrackedRefresh",
+        "page:web /admin/maintenance",
+        "page:web /admin/maintenance/integrity-report/[type]",
+        "route:immich-server GET /api/admin/integrity/report",
+        "route:immich-server GET /api/admin/integrity/report/:id/file",
+        "route:immich-server GET /api/admin/integrity/report/:type/csv",
+        "route:immich-server GET /api/admin/integrity/summary",
+        "route:immich-server DELETE /api/libraries/:id",
+        "job:immich-server LibraryDelete",
+        "job:immich-server LibraryDeleteCheck",
+        "job:immich-server LibraryScanAssetsQueueAll",
+        "job:immich-server LibraryScanQueueAll",
+        "job:immich-server LibrarySyncAssets",
+        "job:immich-server LibrarySyncFiles",
+        "job:immich-server LibrarySyncFilesQueueAll",
+        "route:immich-server GET /api/libraries",
+        "route:immich-server GET /api/libraries/:id",
+        "route:immich-server GET /api/libraries/:id/statistics",
+        "route:immich-server PATCH /api/libraries/:id",
+        "route:immich-server POST /api/libraries",
+        "route:immich-server POST /api/libraries/:id/scan",
+        "route:immich-server PUT /api/libraries/:id",
+        "job:immich-server LibraryRemoveAsset",
+        "page:web /admin/library-management",
+        "page:web /admin/library-management/[id]",
+        "page:web /admin/library-management/[id]/edit",
+        "page:web /admin/library-management/new",
+        "route:immich-server POST /api/libraries/:id/validate"
+      ],
+      "told": {
+        "overview": "Admins add folders outside Immich as libraries, scan them, and check that their files are intact. The process is built from 38 entry points spanning library routes, scheduled and queued jobs, and integrity jobs, reaching the library, integrity, asset, storage, job and notification parts of the server, along with the library, integrity and asset tables. Library files appear as assets, and problem files are listed in an integrity report in the web admin maintenance page.",
+        "steps": [
+          "When an admin deletes an integrity report item, the admin controller hands the request to the integrity service, which first loads the report row.",
+          "If the report points at an asset, the service marks that asset as trashed and tells connected clients about it, then removes the report row; if there is no asset, nothing is changed in the asset table.",
+          "If the report instead points at a stray file, the service deletes that file's record from the asset file table when one is given, and otherwise deletes the file from storage."
+        ],
+        "fails": "The flow ends early when no asset ids or asset file rows are found, returning without changes. If the report cannot be loaded, the request fails with a not-found error for the report."
+      }
+    },
+    {
+      "name": "Managing users as an administrator",
+      "says": "Admins create, edit, search, remove and check the statistics of user accounts.",
+      "starts": "An admin opens Admin then Users in the web app, or runs an admin command.",
+      "ends": "The account is created, changed or deleted, and the user list shows it.",
+      "entries": [
+        "route:immich-server PATCH /api/admin/users/:id/preferences",
+        "route:immich-server DELETE /api/users/me/license",
+        "route:immich-server DELETE /api/users/me/onboarding",
+        "route:immich-server GET /api/admin/users/:id/preferences",
+        "route:immich-server GET /api/users/me/license",
+        "route:immich-server GET /api/users/me/onboarding",
+        "route:immich-server GET /api/users/me/preferences",
+        "route:immich-server PATCH /api/users/me/preferences",
+        "route:immich-server POST /api/download/info",
+        "route:immich-server PUT /api/admin/users/:id/preferences",
+        "route:immich-server PUT /api/users/me/license",
+        "route:immich-server PUT /api/users/me/onboarding",
+        "route:immich-server PUT /api/users/me/preferences",
+        "route:immich-server POST /api/cluster-groups/:id/leave",
+        "job:immich-server NotifyUserSignup",
+        "page:web /auth/register",
+        "route:immich-server POST /api/admin/users",
+        "route:immich-server POST /api/auth/admin-sign-up",
+        "route:immich-server POST /api/oauth/callback",
+        "command:immich-server grant-admin",
+        "command:immich-server list-users",
+        "command:immich-server revoke-admin",
+        "job:immich-server UserDeleteCheck",
+        "page:web /admin",
+        "page:web /admin/users",
+        "page:web /admin/users/[id]",
+        "page:web /admin/users/[id]/edit",
+        "page:web /admin/users/new",
+        "route:immich-server GET /api/admin/users",
+        "route:immich-server GET /api/admin/users/:id",
+        "route:immich-server GET /api/admin/users/:id/calendar-heatmap",
+        "route:immich-server GET /api/admin/users/:id/statistics",
+        "route:immich-server GET /api/users",
+        "route:immich-server PATCH /api/admin/users/:id",
+        "route:immich-server POST /api/admin/auth/unlink-all",
+        "route:immich-server PUT /api/admin/users/:id"
+      ],
+      "told": {
+        "overview": "Admins create, edit, search, remove and check the statistics of user accounts, from the Admin then Users pages in the web app or from admin commands. It is built across the user component of immich-server, touching the user and user_metadata tables, and crosses the crypto, cluster-group, job, telemetry and auth parts. Its web screens include Create new user and Edit user.",
+        "steps": [
+          "An admin's request to change a user's preferences goes first to the admin user controller, which hands it to the admin user service.",
+          "The service first looks the user up and rejects the request if no such user exists.",
+          "It then reads the user's record from the user table through the user repository.",
+          "It loads the user's existing metadata from the user_metadata table.",
+          "Finally it writes the updated preferences back as user metadata."
+        ],
+        "fails": "A request for a user that does not exist fails with a bad request saying the entity was not found, and the flow otherwise ends after the metadata write."
+      }
+    },
+    {
+      "name": "Browsing and viewing your photos",
+      "says": "People browse the timeline, folders, favourites, archive, map and memories, and open originals.",
+      "starts": "A person opens a page in the web app or mobile app.",
+      "ends": "The chosen photos or memory are shown at full size or as thumbnails.",
+      "entries": [
+        "route:immich-server POST /api/memories",
+        "job:immich-server MemoryGenerate",
+        "route:immich-server DELETE /api/memories/:id",
+        "route:immich-server DELETE /api/memories/:id/assets",
+        "route:immich-server GET /api/memories",
+        "route:immich-server GET /api/memories/statistics",
+        "route:immich-server PATCH /api/memories/:id",
+        "route:immich-server PUT /api/memories/:id",
+        "route:immich-server PUT /api/memories/:id/assets",
+        "route:immich-server GET /api/assets/:id/ocr",
+        "job:immich-server Ocr",
+        "job:immich-server MemoryCleanup",
+        "page:web /archive/[[photos=photos]]/[[assetId=id]]",
+        "page:web /explore",
+        "page:web /favorites/[[photos=photos]]/[[assetId=id]]",
+        "page:web /folders/[[photos=photos]]/[[assetId=id]]",
+        "page:web /map/[[photos=photos]]/[[assetId=id]]",
+        "page:web /memory/[[photos=photos]]/[[assetId=id]]",
+        "page:web /photos/[[assetId=id]]",
+        "page:web /recently-added/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server GET /api/assets/:id/original",
+        "route:immich-server GET /api/assets/:id/thumbnail",
+        "route:immich-server GET /api/assets/statistics",
+        "route:immich-server GET /api/map/reverse-geocode",
+        "route:immich-server GET /api/memories/:id",
+        "route:immich-server GET /api/users/me/calendar-heatmap",
+        "route:immich-server GET /api/view/folder",
+        "route:immich-server GET /api/view/folder/unique-paths",
+        "route:immich-server POST /api/download/archive"
+      ],
+      "told": {
+        "overview": "People browse their timeline, folders, favourites, archive, map and memories, and open originals, starting from a page in the web or mobile app. The process is built from the memory, asset, user, OCR, logging and view components of the immich server, with the web app's routes calling into them, and it keeps memories and their assets in the memory and memory_asset tables.",
+        "steps": [
+          "The memory controller hands a request to create a memory to the memory service, which passes it on to the memory repository.",
+          "The repository writes the memory row and, only when assets were given, links those assets to it in the memory_asset table.",
+          "It then reads the new memory back together with its assets so the caller gets the complete result."
+        ]
+      }
+    },
+    {
+      "name": "Creating and sharing albums",
+      "says": "People create albums, add photos, invite others, comment and see activity.",
+      "starts": "A person chooses Create album in the web or mobile app.",
+      "ends": "The album holds the chosen photos, and the people it is shared with can see it.",
+      "entries": [
+        "route:immich-server POST /api/albums",
+        "job:immich-server UserDelete",
+        "page:web /albums",
+        "page:web /albums/[albumId=id]/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server DELETE /api/admin/users/:id",
+        "route:immich-server DELETE /api/albums/:id",
+        "route:immich-server DELETE /api/albums/:id/assets",
+        "route:immich-server GET /api/albums",
+        "route:immich-server GET /api/albums/:id",
+        "route:immich-server GET /api/albums/statistics",
+        "route:immich-server GET /api/map/markers",
+        "route:immich-server PATCH /api/albums/:id",
+        "route:immich-server POST /api/admin/users/:id/restore",
+        "route:immich-server PUT /api/albums/:id/assets",
+        "route:immich-server PUT /api/albums/assets",
+        "route:immich-server POST /api/activities",
+        "route:immich-server DELETE /api/activities/:id",
+        "route:immich-server GET /api/activities",
+        "route:immich-server GET /api/activities/statistics",
+        "route:immich-server PUT /api/albums/:id/users",
+        "route:immich-server DELETE /api/albums/:id/user/:userId",
+        "route:immich-server PUT /api/albums/:id/user/:userId",
+        "route:immich-server GET /api/albums/:id/map-markers"
+      ],
+      "told": {
+        "overview": "People create albums in the web or mobile app, choosing the photos to put in them. The create call checks the user, writes the album with its owner and assets, then queues an invite notification for the invited people. The work crosses the album, user, notification and job parts of the server, and the album is kept in the album, album_user and album_asset tables.",
+        "steps": [
+          "The album controller hands the request to the album service, which first looks up the user who is creating the album and their metadata.",
+          "The service stores the new album along with its users and assets, and refuses the write if no user is marked as owner.",
+          "After the album is saved, the service reads back its users so the result reflects who is in it.",
+          "The service then tells the notification service about the invites, which queues an album invite job for the background."
+        ],
+        "fails": "The call fails with an invalid user error when the user does not exist, and with an error when the album has no owner among its users. Reads that find no record end with a not found error.",
+        "background": "The queued album invite job later queues a mail job, which sends the invitation to the people added to the album."
+      }
+    },
+    {
+      "name": "Sharing with links and partners",
+      "says": "People create public or private links to photos and albums, and share their library with partners.",
+      "starts": "A person chooses Share in the web or mobile app.",
+      "ends": "The link works for its audience, or the partner can see the shared library.",
+      "entries": [
+        "route:immich-server DELETE /api/shared-links/:id/assets",
+        "route:immich-server DELETE /api/shared-links/:id",
+        "route:immich-server GET /api/shared-links",
+        "route:immich-server GET /api/shared-links/:id",
+        "route:immich-server GET /api/shared-links/me",
+        "route:immich-server PATCH /api/shared-links/:id",
+        "route:immich-server POST /api/shared-links",
+        "route:immich-server POST /api/shared-links/login",
+        "route:immich-server PUT /api/shared-links/:id/assets",
+        "route:immich-server POST /api/partners",
+        "route:immich-server DELETE /api/partners/:id",
+        "route:immich-server GET /api/partners",
+        "route:immich-server POST /api/partners/:id",
+        "route:immich-server PUT /api/partners/:id",
+        "route:immich-server GET /api/users/:id",
+        "page:web /partners/[userId]/[[photos=photos]]/[[assetId=id]]",
+        "page:web /s/[slug]/[[photos=photos]]/[[assetId=id]]",
+        "page:web /share/[key]/[[photos=photos]]/[[assetId=id]]",
+        "page:web /shared-links",
+        "page:web /shared-links/[id]/edit",
+        "page:web /sharing"
+      ],
+      "told": {
+        "overview": "This process lets a person create public or private links to photos and albums and share their library with a partner. The main flow shown is the removal of assets from a shared link through the immich-server API, which checks that the link exists and is an individual share before deleting its asset entries. It is built from the immich-server service and its shared-link, partner, crypto and user parts, which read and write the shared link, shared link asset, partner and user tables, and it is reached from web pages such as the sharing and shared-links screens.",
+        "steps": [
+          "The controller hands the request to the shared link service, which first looks up the link by its id and stops with a not-found error if it is missing.",
+          "The repository reads the shared link and its assets from the database, so the service can check the link before changing anything.",
+          "The service refuses the request unless the link is an individual share, since only those hold a chosen set of assets that can be removed.",
+          "The service deletes the matching entries from the shared link asset table, leaving the link itself in place.",
+          "The service then updates the shared link record, and rewrites its asset entries only when new asset ids were given in the same request."
+        ],
+        "fails": "The request ends early with a bad request error when the link does not exist, and fails with a bad request error when the link is not an individual share."
+      }
+    },
+    {
+      "name": "Automating with workflows and plugins",
+      "says": "People build workflows that act on photos when a trigger fires, using plugins for their steps.",
+      "starts": "A person creates or opens a workflow, or a photo event triggers one.",
+      "ends": "The workflow runs its steps and records the result in its log.",
+      "entries": [
+        "route:immich-server PATCH /api/workflows/:id",
+        "page:web /workflows",
+        "page:web /workflows/[workflowId]",
+        "route:immich-server DELETE /api/workflows/:id",
+        "route:immich-server GET /api/workflows",
+        "route:immich-server POST /api/workflows",
+        "route:immich-server PUT /api/workflows/:id",
+        "route:immich-server GET /api/workflows/:id/logs",
+        "job:immich-server WorkflowAssetTrigger",
+        "route:immich-server GET /api/plugins",
+        "route:immich-server GET /api/plugins/:id",
+        "route:immich-server GET /api/plugins/methods",
+        "route:immich-server GET /api/plugins/templates",
+        "route:immich-server GET /api/workflows/:id",
+        "route:immich-server GET /api/workflows/:id/share",
+        "route:immich-server GET /api/workflows/triggers"
+      ],
+      "told": {
+        "overview": "Workflows let a person act on photos automatically: a workflow pairs a trigger with steps that run plugin methods. The process is built from the immich-server workflow and plugin components, with the web workflow pages on top, and it keeps the workflow, its steps, and a run log in the database.",
+        "steps": [
+          "When someone saves a change to a workflow, the controller hands the request to the workflow service, which first checks that the user is allowed to touch the workflows named in it.",
+          "The service loads the existing workflow through the repository, failing if it does not exist, and then resolves and validates each step against the plugin methods stored in the database.",
+          "Each step's method must exist as a plugin method and must fit the workflow's trigger, otherwise the save is rejected before anything is written.",
+          "Once validation passes, the repository updates the workflow in one replace-and-return operation, first clearing its old steps and then writing the new ones.",
+          "Logging is switched off by deleting the workflow's existing log entries, and the workflow row itself is only updated when some property was actually supplied.",
+          "The new steps are written only when the request carries steps, so an update that omits steps keeps the current ones."
+        ],
+        "fails": "The update is refused with a bad-request error when the user lacks access to the named workflows, when the workflow is not found, when a step names an unknown plugin method, or when a method does not suit the trigger.",
+        "background": "A photo event fires the workflow asset trigger job, which runs the workflow's steps and records the result in its log, the run that the logs endpoint later shows."
+      }
+    },
+    {
+      "name": "Uploading and processing photos and videos",
+      "says": "A person uploads photos and videos, and the server reads their details, makes previews and finds text and faces.",
+      "starts": "A person uploads from the web app, mobile app or CLI.",
+      "ends": "The photos show in the library with their details and previews, and the queued processing has finished.",
+      "entries": [
+        "route:immich-server POST /api/assets",
+        "route:immich-server DELETE /api/assets/:id/metadata/:key",
+        "route:immich-server DELETE /api/assets/metadata",
+        "route:immich-server GET /api/assets/:id/metadata",
+        "route:immich-server GET /api/assets/:id/metadata/:key",
+        "route:immich-server PUT /api/assets/:id/metadata",
+        "route:immich-server PUT /api/assets/metadata",
+        "command:packages/cli upload",
+        "job:immich-server AssetDetectDuplicates",
+        "job:immich-server AssetDetectDuplicatesQueueAll",
+        "job:immich-server AssetExtractMetadataQueueAll",
+        "job:immich-server OcrQueueAll",
+        "route:immich-server POST /api/assets/bulk-upload-check",
+        "route:immich-server POST /api/assets/jobs"
+      ],
+      "told": {
+        "overview": "A person uploads photos or videos from the web app, mobile app or CLI, and the server stores the asset and its metadata, EXIF and any live-photo files, then queues processing that makes previews and finds faces and text. The upload runs through the asset, storage, job, shared-link and album parts of immich-server, and writes to the asset tables and the album tables. The photos then show in the library once the queued processing has finished.",
+        "steps": [
+          "The upload request is checked first: the ids must be accessible to the user, the user's quota must not be exceeded, and any live-photo motion video must exist, be a video and belong to the same user.",
+          "The asset row is created, then its metadata, sidecar file and EXIF details are written, with audio, video and keyframe details stored when present.",
+          "Metadata extraction is queued, and if the upload came through a shared link the asset is added to that link or to its album.",
+          "When the link belongs to an album, the album is read and the asset is added to it, and album subscribers are notified through the websocket and a queued album-update job.",
+          "The owner's storage usage is updated, and the workflow service checks for matching workflows and queues asset-trigger jobs for them.",
+          "If saving fails, a file-delete job is queued, and a duplicate checksum is answered with the existing asset id instead of an error, while any other failure removes the new asset row.",
+          "In the background, metadata extraction leads to thumbnail generation, which then queues face detection, video encoding, OCR and smart search, and face detection leads on to facial recognition and person thumbnails.",
+          "Smart search in turn queues duplicate detection, and album updates queue an email job."
+        ],
+        "fails": "The request is rejected with a bad-request error when ids are not accessible, the quota is exceeded, or the live-photo video is missing, not a video or not owned by the user. A duplicate checksum ends early with the existing asset id, and other save failures leave an internal server error.",
+        "background": "Queued jobs run later to extract metadata, make thumbnails and videos, detect and recognise faces, run OCR, build smart-search data and detect duplicates, and album updates may send email."
+      }
+    },
+    {
+      "name": "Getting notified",
+      "says": "People get notifications in the app and emails about albums, sign-ups and tests.",
+      "starts": "A person does something others are notified about, or an admin sends a test email.",
+      "ends": "The notification shows in the app or the email is sent.",
+      "entries": [
+        "route:immich-server DELETE /api/notifications",
+        "job:immich-server NotificationsCleanup",
+        "job:immich-server NotifyAlbumInvite",
+        "job:immich-server NotifyAlbumUpdate",
+        "route:immich-server DELETE /api/notifications/:id",
+        "route:immich-server GET /api/notifications",
+        "route:immich-server GET /api/notifications/:id",
+        "route:immich-server POST /api/admin/notifications",
+        "route:immich-server PUT /api/notifications",
+        "route:immich-server PUT /api/notifications/:id",
+        "job:immich-server SendMail",
+        "route:immich-server POST /api/admin/notifications/templates/:name",
+        "route:immich-server POST /api/admin/notifications/test-email"
+      ],
+      "told": {
+        "overview": "This part of the getting-notified process handles a person asking to delete a batch of their notifications, ending with the rows updated in the notification table. The request enters at the bulk delete route, passes through the notification controller and service to the repository, and touches only the notification part of the wider process. The feature as a whole covers notifications in the app and emails about albums, sign-ups and tests.",
+        "steps": [
+          "The controller passes the delete request to the notification service, which first checks that the requested ids match the ids the requester is allowed to touch and rejects the request if they do not.",
+          "When the check passes, the service asks the repository to delete all of the matching notifications.",
+          "The repository then updates the notification table for those rows."
+        ],
+        "fails": "If the requested ids are not exactly the allowed ids for the requester's permission, the request fails with a bad request saying the notifications were not found or the user has no access."
+      }
+    },
+    {
+      "name": "Deleting and restoring photos",
+      "says": "People move photos to the trash, restore them, or empty the trash so their files are removed.",
+      "starts": "A person deletes photos, or a schedule empties the trash.",
+      "ends": "The photos leave the library or come back, and files are removed when the trash is emptied.",
+      "entries": [
+        "job:immich-server AssetDeleteCheck",
+        "job:immich-server AssetEmptyTrash",
+        "job:immich-server FileDelete",
+        "page:web /trash/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server DELETE /api/assets",
+        "route:immich-server POST /api/trash/empty",
+        "route:immich-server POST /api/trash/restore",
+        "route:immich-server POST /api/trash/restore/assets"
+      ],
+      "told": {
+        "overview": "Deleting and restoring photos lets people move photos to the trash, restore them, or empty the trash so their files are removed. It starts when a person deletes photos or a schedule empties the trash, and ends with the photos leaving the library or coming back, with files removed when the trash is emptied. The trash page tells users that trashed items are permanently deleted after a set number of days and that trashed photos and videos appear there. The feature spans the server's trash, job, asset, notification, websocket and storage parts and keeps the asset table in step.",
+        "steps": [
+          "A scheduled check finds the assets that have been deleted and reads them from the asset table through the asset job repository.",
+          "Those found assets are queued in bulk as delete jobs, and if none are found the check stops there without queuing anything.",
+          "Each queued asset delete job then queues a file delete job, which is what removes the files from storage in the background."
+        ],
+        "fails": "The check fails with an error that joins its messages when the result is unsuccessful and a config file is involved, and it ends early when there are no items to queue.",
+        "background": "Each asset delete job queues a file delete job, which removes the underlying files from storage once the photos are gone from the library."
+      }
+    },
+    {
+      "name": "Searching for photos and people",
+      "says": "People search by text, place, person or meaning, and get suggestions as they type.",
+      "starts": "A person types into search or opens the search page.",
+      "ends": "Matching photos, people or places are listed.",
+      "entries": [
+        "route:immich-server POST /api/search/smart",
+        "job:immich-server SmartSearch",
+        "page:web /search/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server GET /api/search/person",
+        "route:immich-server GET /api/search/places",
+        "route:immich-server GET /api/search/suggestions"
+      ],
+      "told": {
+        "overview": "A person types a text, place, person or meaning into search and gets back matching photos, people or places. The main flow is the smart search route, which checks the caller's elevated permission and that smart search is enabled, turns the query text into an embedding through machine learning, and then searches the stored embeddings and asset tables for matches. It is built from the search, machine-learning, asset and database parts of the server, and it reads the smart_search, asset, tag_asset, asset_file and album_asset tables.",
+        "steps": [
+          "The search controller hands the request to the search service, which refuses it unless the caller has elevated permission and smart search is turned on.",
+          "When the person typed a text query without a ready embedding, the search service asks the machine-learning repository to encode that text, which runs a predict call and fetches the model's answer.",
+          "The machine-learning call returns early when the server responds successfully, and otherwise fails with an error naming the request. The search service checks that the ids the model was given match the assets the caller may access, and refuses the request if they do not.",
+          "When there is no text but a reference asset is given, the search repository reads that asset's stored embedding from the smart_search table, and refuses if there is none or if neither a query nor an asset is given.",
+          "The search service validates the page size as an integer between 1 and 1000, then runs the smart search in the repository.",
+          "The repository builds the legacy asset search through the database layer, which reads the asset, tag_asset, asset_file and album_asset tables to assemble the matching results."
+        ],
+        "fails": "The request fails early when the caller lacks elevated permission, when smart search is disabled, when the machine-learning service fails, when requested ids are not accessible, when a reference asset has no embedding, or when the page size is out of range."
+      }
+    },
+    {
+      "name": "Watching videos",
+      "says": "People play videos, which the server streams in quality steps until the viewer stops.",
+      "starts": "A person presses play on a video in the web or mobile app.",
+      "ends": "The video plays, and the streaming session is closed when the viewer stops.",
+      "entries": [
+        "route:immich-server GET /api/assets/:id/video/stream/:sessionId/:variantIndex/:filename",
+        "job:immich-server HlsSessionCleanup",
+        "route:immich-server DELETE /api/assets/:id/video/stream/:sessionId",
+        "route:immich-server GET /api/assets/:id/video/stream/:sessionId/:variantIndex/playlist.m3u8",
+        "route:immich-server GET /api/assets/:id/video/stream/main.m3u8"
+      ],
+      "told": {
+        "overview": "People play a video in the web or mobile app, and the server streams it in quality steps until the viewer stops. The flow crosses the video-stream, HLS, websocket, and storage parts and uses the asset and video_stream_session tables.",
+        "steps": [
+          "A request for a video segment first reaches the video stream controller, which hands it to the HLS service and confirms that the asset ids in the request match what the caller is allowed to access.",
+          "The HLS service loads the streaming session from the repository, which reads it from the video_stream_session table, and stops with a not-found error if no session exists.",
+          "The service then sends a message to the client over the websocket and checks that the requested segment file exists in storage, returning it if so and reporting failure otherwise."
+        ],
+        "fails": "The request fails with a validation error if parsing throws, with a bad-request error when the asset ids do not match the caller's access, and with a not-found error when the session is missing. It also returns early with no file if the storage check throws or the file is not readable.",
+        "background": "A background job, HlsSessionCleanup, runs later to clean up streaming sessions."
+      }
+    }
+  ],
+  "supporting": [
+    {
+      "name": "command:immich-server version",
+      "says": "Prints the installed CLI version.. Anyone checking which CLI they have installed."
+    },
+    {
+      "name": "command:packages/cli server-info",
+      "says": "Shows details of the connected server.. Admins checking a server from the CLI."
+    },
+    {
+      "name": "route:immich-machine-learning GET /",
+      "says": "Root route that answers when the server is reached.. Browsers, proxies and monitors checking the server responds."
+    },
+    {
+      "name": "route:immich-machine-learning GET /ping",
+      "says": "Ping endpoint for the machine learning service.. Health checks and monitoring tools."
+    },
+    {
+      "name": "route:immich-machine-learning POST /predict",
+      "says": "Prediction endpoint of the machine learning service.. The immich-server calls it for smart search and faces; no user calls it directly."
+    },
+    {
+      "name": "route:immich-server GET /api/.well-known/immich",
+      "says": "Discovery endpoint that tells clients where and what the server is.. The mobile app and other clients when they connect."
+    },
+    {
+      "name": "route:immich-server GET /api/config",
+      "says": "Server configuration as visible to a signed-in user.. The web and mobile apps."
+    },
+    {
+      "name": "route:immich-server GET /api/config/defaults",
+      "says": "Defaults of the user-visible configuration.. The web and mobile apps."
+    },
+    {
+      "name": "route:immich-server GET /api/custom.css",
+      "says": "Serves the admin's custom CSS.. The web app."
+    },
+    {
+      "name": "route:immich-server GET /api/public/config",
+      "says": "Public configuration shown before sign-in.. The login page and clients before sign-in."
+    },
+    {
+      "name": "route:immich-server GET /api/public/config/defaults",
+      "says": "Defaults of the public configuration.. Clients before sign-in."
+    },
+    {
+      "name": "route:immich-server GET /api/server/apk-links",
+      "says": "Gives download links for the Android app.. The web app when it offers the mobile app."
+    },
+    {
+      "name": "route:immich-server GET /api/server/features",
+      "says": "Reports which server features are switched on.. Clients and admins checking features."
+    },
+    {
+      "name": "route:immich-server GET /api/server/media-types",
+      "says": "Lists the image and video formats the server supports.. Clients deciding what they can upload and show."
+    },
+    {
+      "name": "route:immich-server GET /api/server/ping",
+      "says": "Ping endpoint for the server.. Health checks and monitoring tools."
+    },
+    {
+      "name": "route:immich-server GET /api/server/ping MaintenanceWorkerController.pingServer",
+      "says": "Ping endpoint that answers during maintenance mode.. Health checks while the server is in maintenance."
+    },
+    {
+      "name": "route:immich-server GET /api/server/version MaintenanceWorkerController.getServerVersion",
+      "says": "Reports the server version.. Clients, monitors and admins."
+    },
+    {
+      "name": "route:immich-server GET /api/server/version-history",
+      "says": "Lists the release history of the server.. Admins reading what changed in each release."
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Maya restores her Immich library from a database backup.",
+      "moment": "On a quiet Sunday evening, from the admin area of her web browser.",
+      "feature": "Running maintenance and backups",
+      "flow": "route:immich-server POST /api/admin/database-backups/start-restore",
+      "steps": [
+        "Maya opens the Restore From Backup page and starts the restore from the admin area.",
+        "The server first switches itself into maintenance mode so no one can change data mid-restore.",
+        "That maintenance state is written to the system settings table in the database.",
+        "The server then schedules its own restart, which will bring the restored database up cleanly.",
+        "The running app process is asked to exit, so the restart takes effect.",
+        "Connected browsers are told that the server is restarting, and Maya's page reflects that."
+      ]
+    },
+    {
+      "title": "Tom syncs his photo library to his devices through the sync stream.",
+      "moment": "On a Sunday evening at home, after taking new photos on his phone.",
+      "feature": "Signing in and managing your account",
+      "flow": "route:immich-server POST /api/sync/stream",
+      "steps": [
+        "Tom's request reaches the sync controller, which refuses it outright if no valid session is attached.",
+        "If he asked for a reset, his saved sync progress for that session is cleared first.",
+        "The service checks whether a reset is still pending, and stops early if one is.",
+        "It loads the sync checkpoints stored for his session to see where each kind of data left off.",
+        "If his checkpoints are too old, the service stops and asks for a full sync instead.",
+        "It picks up the current sync position and works through his partner's assets in the newer format.",
+        "Any new checkpoint values are saved back so the next sync starts where this one ended."
+      ]
+    },
+    {
+      "title": "Priya tags her photos so she can find them later.",
+      "moment": "On a Sunday evening, at her kitchen table, sorting holiday shots on her laptop.",
+      "feature": "Organising photos: stacks, tags, edits and duplicates",
+      "flow": "route:immich-server PATCH /api/tags/:id",
+      "steps": [
+        "Priya selects a set of photos and picks a tag for them in the web app. The server checks that she has the permission she asked for on every one of those photos.",
+        "It confirms that the tag she chose still exists before changing anything.",
+        "The server loads the tag record from the database.",
+        "The tag is then saved with its new details.",
+        "Her photos now show the tag, ready to be found by name later."
+      ]
+    },
+    {
+      "title": "Lucas merges duplicate face groups into one named person in his photo library.",
+      "moment": "On a rainy Sunday evening, at his desk, while sorting family photos in the web people page.",
+      "feature": "Recognising people in photos",
+      "flow": "route:immich-server POST /api/people/:id/merge",
+      "steps": [
+        "Lucas picks two people that are really the same face and sends the merge request to the server. The server checks that he is not merging a person into themselves and that he has access to every face involved.",
+        "The service loads the person to keep and works out whether its owner matches the other person.",
+        "Any name, visibility or other change from the merged person is saved onto the surviving person.",
+        "All faces from the emptied person are moved over to the surviving person.",
+        "The old person groups are cleared out, and the now-empty person and groups are deleted from storage.",
+        "The people page refreshes, and Lucas sees one clean person where there were two."
+      ]
+    },
+    {
+      "title": "Amara checks her library's files and clears problem reports",
+      "moment": "Sunday evening, at her laptop, after a big photo import",
+      "feature": "Adding and checking libraries",
+      "flow": "route:immich-server DELETE /api/admin/integrity/report/:id",
+      "steps": [
+        "She opens the Integrity Report on the maintenance page and chooses to delete one problem entry.",
+        "The server looks up that report in the database.",
+        "Because the report is tied to a photo, the server updates that photo's record.",
+        "Her open browser is told about the change so the library view refreshes.",
+        "The integrity report entry is removed from the database."
+      ]
+    },
+    {
+      "title": "Kenji edits a user's account and storage settings as an admin.",
+      "moment": "Monday morning at his desk, after a new colleague's storage quota needs changing",
+      "feature": "Managing users as an administrator",
+      "flow": "route:immich-server PATCH /api/admin/users/:id/preferences",
+      "steps": [
+        "Kenji saves the edit form, and the request reaches the admin user controller, which hands it to the user service.",
+        "The service first checks that the user exists, and if the account is missing the request fails with a not-found message.",
+        "The repository loads that user's record from the database.",
+        "The service reads the preferences currently stored for the user.",
+        "The new preferences are written over the stored ones, so the change is saved."
+      ]
+    },
+    {
+      "title": "Sofia browses her photos and opens a memory to view it full size.",
+      "moment": "On her phone during a commute, scrolling through the Memories and timeline pages in the mobile app.",
+      "feature": "Browsing and viewing your photos",
+      "flow": "route:immich-server POST /api/memories",
+      "steps": [
+        "Sofia opens a page in the app and the timeline, memories, or folders load for her.",
+        "Behind the scenes, a memory she created earlier is stored with its chosen photos in the memory table.",
+        "Its linked photos are recorded in the memory_asset table only when the memory actually holds any photos.",
+        "The memory is then read back along with the photo details it refers to.",
+        "The photos are read from the asset records so their details are ready to show. Sofia taps the memory and the chosen photos appear as thumbnails, then at full size when she opens one."
+      ]
+    },
+    {
+      "title": "Omar creates a shared album and invites others to see it.",
+      "moment": "On a Sunday evening, at his desk after a weekend trip, using the web app.",
+      "feature": "Creating and sharing albums",
+      "flow": "route:immich-server POST /api/albums",
+      "steps": [
+        "Omar chooses Create album, and the request reaches the album service.",
+        "The service looks up his user record and his metadata before doing anything else.",
+        "The album repository writes the album, its owner and member links, and the chosen photos together.",
+        "The album is read back with its users so the response reflects who now has access.",
+        "The notification service queues an invite notice for each person the album is shared with.",
+        "In the background, the queued invite job queues an email to be sent to each invited person."
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Photos and videos",
+      "says": "Each photo or video in the library, with its files, camera details, audio and video facts, and processing status."
+    },
+    {
+      "name": "Edits and text in photos",
+      "says": "Non-destructive edits made to a photo and the text found in it by OCR."
+    },
+    {
+      "name": "Albums and activity",
+      "says": "Albums of photos, who they are shared with, and the comments and likes on them."
+    },
+    {
+      "name": "People and faces",
+      "says": "Faces found in photos, the people they are grouped into, and groups of people who share them."
+    },
+    {
+      "name": "Sharing links and partners",
+      "says": "Public or private links to photos and albums, and partners who can see a library."
+    },
+    {
+      "name": "Libraries",
+      "says": "Folders outside Immich that are imported as a library and kept in step with the server."
+    },
+    {
+      "name": "Memories",
+      "says": "Automatically made collections of photos from past dates, shown back to their owner."
+    },
+    {
+      "name": "Tags",
+      "says": "Labels, including nested ones, put on photos."
+    },
+    {
+      "name": "Accounts, sessions and keys",
+      "says": "Users, their settings, signed-in sessions, sync checkpoints and API keys."
+    },
+    {
+      "name": "Places and smart search",
+      "says": "Place names and countries used to name locations, and the vectors used to search photos by meaning."
+    },
+    {
+      "name": "Video streams",
+      "says": "Streaming sessions for a video, with its quality variants and their segments."
+    },
+    {
+      "name": "Workflows and plugins",
+      "says": "Automations that run steps on photos when a trigger fires, the plugins that supply those steps, and their logs."
+    },
+    {
+      "name": "Notifications",
+      "says": "Messages shown to a user inside the app about things that happened to them."
+    },
+    {
+      "name": "Stacks",
+      "says": "Groups of related photos, such as bursts, shown as one with a chosen primary photo."
+    },
+    {
+      "name": "Server upkeep",
+      "says": "Server-wide settings, release history and records of files that failed integrity checks."
+    }
+  ],
+  "review": [
+    "The platform core is imported heavily by other areas, for example the asset library imports it 237 times and administration 136 times, and it also imports back into the asset library 57 times and administration 49 times, so the core and those areas are tightly intertwined.",
+    "Several components are imported by very many others (utils, base, middleware, auth, schema, logging), so changes to these shared parts ripple widely; it is worth asking whether their boundaries are deliberate.",
+    "Background work runs in deep chains, and the same jobs are reached from many routes and other jobs, so a failure or retry in one stage can be hard to trace from a single request.",
+    "Failure handling is mostly by message: many flows end in a generic joined error message or an internal error. The maintenance restore path notes no early return or failure branch in its main steps, so a restore that goes wrong has no visible recovery path in the mapped flow.",
+    "The maintenance mode restore is followed by the app restarting itself, a deliberate but abrupt step; whether users and in-flight jobs are handled safely across that restart is not shown by the facts.",
+    "Machine learning runs as a separate Python service that downloads its models from Hugging Face. The server depends on it for smart search and face recognition, and its failure surfaces as a search error, so those features depend on an outside model source.",
+    "The mobile client has the largest component graph of the apps shown (54 boxes, 630 arrows), denser than the web client or the server's main view.",
+    "Many features share the asset, asset_file, asset_exif, user, person and album tables, so schema changes there need care. After editing the schema in server/src/schema, a database migration must be run to register the changes."
+  ],
+  "notes": [
+    "The server reaches out to several external services: an email (SMTP) server, an OpenID Connect identity provider, an OpenTelemetry telemetry collector, and tiles.immich.cloud for map tiles.",
+    "The machine learning service is a separate container that the server calls over HTTP, and the server alone reaches the PostgreSQL database and Redis, so these are the places to check when a deployment misbehaves.",
+    "This diagram shows the main components of the server, where most request paths begin and end.",
+    "The asset and asset_file tables are central to this data view; many features read or write them, so follow those first."
+  ],
+  "fixes": {
+    "areas: unknown id dropped": 1,
+    "check: rewritten": 27,
+    "features: a step out of order or beyond the flow dropped": 1,
+    "features: steps starting at the same flow step merged": 2,
+    "scenarios: steps starting at the same flow step merged": 3
+  },
+  "described": {
+    "@immich/cli": "Command line tool for scripting uploads and other tasks against the Immich server.",
+    "Email server (SMTP)": "External mail server that Immich uses to send notification and account emails.",
+    "Hugging Face Hub": "External model hub that hosts the machine learning models Immich downloads.",
+    "Identity provider (OpenID Connect)": "External OpenID Connect provider that authenticates users for single sign-on.",
+    "Telemetry collector (OpenTelemetry)": "External OpenTelemetry collector that receives exported metrics and traces.",
+    "User": "A person who backs up, browses and manages their own photos and videos.",
+    "database": "PostgreSQL database that stores users, assets and library metadata.",
+    "immich-machine-learning": "Python service that runs machine learning models for tasks such as recognition and search.",
+    "immich-server": "Core backend API that handles client requests, background jobs, and coordination of storage, database and machine learning.",
+    "immich-web": "Web interface for browsing, uploading and managing the photo library.",
+    "immich_mobile": "Mobile app that backs up photos and videos from the phone to the Immich server.",
+    "redis": "Valkey store used for caching and background job queues.",
+    "tiles.immich.cloud": "Immich-hosted service that serves map tiles for the photo map view.",
+    "version.dev.immich.cloud": "Immich-hosted service that publishes development version information for update checks.",
+    "version.immich.cloud": "Immich-hosted service that publishes release version information for update checks."
+  },
+  "parts": {
+    "activity": "The activity component in the immich-server container holds the server-side code for activities, with its controller and service under server/src. Its controller exposes routes under /api/activities to list, create, and delete activities and to retrieve activity statistics. It declares an activity table with columns for album, user, asset, comment and like state, and reads and writes it through its repository. It depends on the album, auth and user components and on top-level src code, and it is used by the base and schema components.",
+    "activity (cmp:mobile/activity)": "The activity component in the immich_mobile container holds the Flutter code for photo and asset activities, including an activity model, an activity API repository, and an activity service. It exposes activity providers and widgets, such as comment bubbles and dismissible activity items, for the presentation layer to display. It depends on the asset, timeline, user and providers components to resolve the assets, timelines and users that activities refer to. The presentation component uses this activity component, importing it five times.",
+    "admin": "The admin component is the web frontend's administration area, holding 73 files and 5860 lines under web/src.",
+    "album": "The album component in the immich-server container implements the album HTTP API under /api/albums, with AlbumController handling creating, listing, retrieving, updating, deleting albums, managing assets and users, and fetching album statistics and map markers. It declares the album, album_asset, and album_user tables along with audit tables for albums, album assets, and album users. It depends on the top-level src code, the asset, schema, utils, user, and email components, among others. The schema, activity, shared-link, workflow, and notification components use it in turn.",
+    "album (cmp:mobile/album)": "The album component under mobile/lib holds 9 files (about 1072 lines) covering album domain models, album search models, and the album provider used for infrastructure access. Its UI widgets include the album selector, action button and shared-user icons, and its providers handle album sort options and titles. It depends on the local-album, remote-album and drift-album components, along with asset, extensions and constants, and it is itself used heavily by presentation, remote-album and drift-album. The presentation, remote-album, drift-album and providers components import from album, making it a shared base for album features in the mobile app.",
+    "album (cmp:web/album)": "The album component in the immich-web container holds the Svelte pieces for album pages, including album cards, covers, the album viewer, and albums list and table views. It backs the album pages at /albums and /albums/[albumId] with optional photos and asset segments. It depends on the asset, auth, lib/stores, lib/utils and timeline components, and is used by the asset, lib/components, lib/utils, routes and shared-link components. Its AlbumMap file uses the map component.",
+    "api-key": "The api-key component in the immich-server container holds the API key feature across five files: a controller, DTOs, a repository, a table schema, and a service. Its controller exposes routes under /api/api-keys to list, retrieve, retrieve the current key, create, rotate, update, and delete API keys. It declares the api_key table with columns such as key, userId, and permissions, and depends on the auth component and on utils. It is used by the base and schema components and imports from the top-level src directory, which is its largest dependency.",
+    "api-key (cmp:web/api-key)": "The api-key component is a small part of the immich-web frontend, made of five files under web/src/lib, totalling 314 lines. It holds the API key UI: a permissions picker component, create, secret and update modals, and an api-key service in TypeScript. It draws on the lib, lib/managers, lib/utils and user components, importing from them. The lib/modals and user components in turn use this component.",
+    "app": "The app component in the immich-server container is a small two-file module at server/src, with a controller and a repository that together serve the app-level endpoints. Its controller handles GET /api/.well-known/immich via getImmichWellKnown and GET /api/custom.css via getCustomCss. It depends on the src top-level, config, event, middleware, and system-config components. It is used by the src top-level, base, maintenance, and workers components.",
+    "asset": "The asset component in the immich-server container, 31 files and about 4,841 lines under server/src, holds the controllers and DTOs that expose asset operations over HTTP, including the asset, asset-file and asset-media controllers. Its routes cover retrieving, updating, copying and uploading assets, downloading originals, viewing thumbnails, playing videos and fetching OCR data, and its main asset table declares the core asset columns such as owner, type, path, checksum, visibility and deletedAt. It also handles asset deletion, both as the AssetDelete and AssetDeleteCheck jobs and as the DELETE endpoints for assets and asset files, with asset-related metadata, edits and OCR data stored in their own tables. It depends on the auth, utils, dtos, schema and middleware components, and is itself used most by the schema, src top level and album components, so it sits at the centre of the server's asset handling.",
+    "asset (cmp:mobile/asset)": "The asset component in the immich_mobile Flutter app holds 30 files under mobile/lib, centred on asset domain models such as asset metadata, asset edits and asset faces, plus the asset service. Its infrastructure layer defines entities for asset edits, asset faces and asset OCR results, along with an asset mixin utility. It draws most heavily on the domain, presentation, cast and timeline components, and is itself used mainly by presentation with 49 imports and by services with 9. It also depends on the extensions, infrastructure and providers components, reflecting its role as shared asset logic across the mobile app.",
+    "asset (cmp:web/asset)": "The asset component under immich-web lives in web/src/lib and holds 61 files of Svelte UI for viewing and inspecting assets, including the asset viewer, its navigation bar, detail panel and activity views. It depends on many sibling components, most heavily lib/utils, lib, lib/components, lib/managers, lib/stores, timeline, auth and album, and on several others such as face, slideshow and shared-link. Other components use it as well, most notably timeline with 41 imports, routes with 20, and album, lib/components and map, showing it is a shared viewing layer for the app.",
+    "auth": "The auth component, within the immich-server container, holds the authentication controllers and services that sit under server/src, including the admin auth controller and service alongside the main auth ones. It exposes routes for login, logout, changing password, setting up, changing and resetting the pin code, locking and unlocking the auth session, validating access tokens, reading auth status, registering an admin, and unlinking all OAuth accounts for admins. It depends on src top level, base, middleware, oauth, user and utils components, and is used by many others, most notably asset and user.",
+    "auth (cmp:mobile/auth)": "The auth component in the immich_mobile container holds the mobile app's authentication code: 7 files and 650 lines under mobile/lib, including an auth provider and an auth service. It has a local auth repository and an API auth repository, an auth user entity, an auth state model, and an auth guard in routing. It depends on the domain, services, models, providers and constants components, among others. Widgets, presentation, routing and providers components use it, with widgets being the heaviest consumer.",
+    "auth (cmp:web/auth)": "The auth component in the immich-web container, 23 files under web/src, serves the authentication pages for change-password, login, logout, onboarding, pin-prompt and register under /auth. Its shared logic sits in an auth manager store and a utils/auth.ts module, which other parts of the web app rely on. Asset, routes and user components use it heavily, while it itself uses the lib, lib/managers, lib/utils and lib/components components. It draws most of its imports from the shared lib code, including about 14 direct lib imports, 11 from lib/managers and 10 from lib/utils.",
+    "backup": "The backup component in the Immich mobile app holds the backup repository, providers and album logic that manage backup state under mobile/lib. It also supplies the backup toggle button, backup info card and album info list tile widgets used to show backup status to the user. It relies heavily on the local-album component with five imports, while the drift-backup component uses it five times and the services component also depends on it. It uses the domain, drift-backup, infrastructure and providers components and is in turn used by the widgets component, among others.",
+    "bin": "The bin component in the immich-server container holds two standalone scripts, sync-open-api.ts and sync-sql.ts, totalling 242 lines.",
+    "cast": "The cast component in the Immich mobile app spans three files under mobile/lib: a cast manager state model, a cast action, and a cast provider. It depends on the asset, domain, presentation, and services components, which it imports from. Other components such as asset, presentation, services, utils, and widgets import from it, with asset using it most often.",
+    "cleanup": "The cleanup component is a small Flutter module in the mobile app, made of a preview page, a provider and a service for the cleanup feature. It draws on the asset, local-asset, timeline and user components, with the timeline component imported most often. It also depends on the constants, domain, extensions and setting components. The presentation, routing and setting components use it in turn.",
+    "cluster-group": "The cluster-group component in the immich-server container covers the cluster group feature, with a controller, a service, and a repository spread across its six files. Its controller exposes routes under /api/cluster-groups for creating, listing, accepting, and declining cluster group requests, listing a group's requests and users, and leaving a group. It declares the cluster_group table with id, name, and timestamps, and the cluster_group_request table linking a group and a user with a creation time. It depends on the user, auth, and activity components, and the schema component uses it while the person component uses it in return.",
+    "commands": "The commands component in the immich-server container holds the CLI subcommands that toggle server settings, handling enable and disable actions for maintenance mode, OAuth login, and password login. It also handles commands for granting and revoking admin privileges by email, listing users, resetting the admin password, and checking the database schema for migrations and drift. It uses the cli component heavily, uses the user component, and is used by the top-level src component.",
+    "commands (cmp:packages/cli/commands)": "The commands component sits in the CLI package's src/commands directory and comprises three files totalling 679 lines. It holds the command modules for assets, authentication, and server information, as shown by asset.ts, auth.ts, and server-info.ts. It imports from the top-level src code, and the top-level src code also imports from it, so the two components depend on each other.",
+    "config": "The config component in the immich-server container holds five files under server/src that expose the system configuration through admin, user and public controllers, with shared DTOs and a config repository. Its admin controller serves GET /api/admin/config, GET /api/admin/config/defaults and PUT /api/admin/config to read and update the system configuration. The user and public controllers serve GET /api/config, /api/config/defaults, /api/public/config and /api/public/config/defaults, exposing configuration with user or public visibility. It relies on the src top-level code, the system-config component and middleware, and is used by the notification, database, event and utils components among others.",
+    "constants": "The constants component in the immich_mobile container holds 7 Dart files under mobile/lib/constants, covering aspect ratios, colors, enums, errors, filters, and locales. It is imported most heavily by the domain and presentation components, with 12 and 24 imports respectively, and also by asset and setting. Infrastructure, utils, providers, and services also draw on these shared constants, so the component serves as a common dependency across the mobile app layers.",
+    "context-menu": "The context-menu component in the immich-web container is a small 156-line module under web/src/lib that holds a store for context-menu state in context-menu.store.ts. It also includes a navigation action in context-menu-navigation.ts and a utility in context-menu.ts. It depends on the lib/actions component and is used by the album component and the lib/components component, which import it in five and six places respectively.",
+    "database": "The database component in the immich-server container's server/src directory holds 5 files and manages database backups and the database itself, with a controller, DTOs, a repository, and two services. Its controller exposes admin routes under /api/admin/database-backups for listing, downloading, uploading, deleting backups, and starting a restore flow. A scheduled DatabaseBackup job is handled by DatabaseBackupService.handleBackupDatabase. It depends on the src top-level code, utils, logging, schema, config, and maintenance components, and is itself used mainly by maintenance and the top-level src code.",
+    "domain": "The domain component of the immich_mobile container holds 33 files of core models, including asset models and configuration classes such as album, app, and backup config under mobile/lib/domain/models. It depends on several sibling components, notably album, asset, constants, entities, infrastructure, and utils, which it imports in multiple places. Many other components rely on it in turn, with asset, presentation, widgets, and setting among the heaviest users of its models.",
+    "download": "The download component in immich-server holds the download service, controller, DTO and repository files under server/src, totalling about 260 lines. It exposes two POST routes, /api/download/archive for downloading an asset archive and /api/download/info for retrieving download information. It depends on the auth component, the utils component and the storage component to perform its work. The base component uses it, and it draws on the top-level src component for imports.",
+    "download (cmp:mobile/download)": "The download component in the immich_mobile Flutter app holds 7 files under mobile/lib, centred on a download repository and a download service that handle fetching assets. It also contains the download state model, the download provider for the asset viewer, the download action, a download info page, and a floating status button widget. The presentation component uses it four times, and the asset, partner, remote-album and timeline components also depend on it. It in turn draws on the constants, domain, extensions and models components, and on the services and repositories components.",
+    "drift-album": "The drift-album component in the immich_mobile Flutter app holds 626 lines across four files, including album pages, an album options page, a remote album option widget, and a drift album API repository. It draws most heavily on the album component, with imports from extensions, presentation, providers, user, and widgets. It also imports auth, remote-album, repositories, routing, and theme, and it is itself used by album, domain, presentation, remote-album, routing, and utils. Its dependents include the album, domain, presentation, remote-album, routing, and utils components, so it sits between album UI code and the wider app.",
+    "drift-backup": "The drift-backup component in the immich_mobile Flutter app holds 5 files, 1654 lines, covering the drift backup pages (main page, album selection, asset detail, options) and the drift backup provider. It depends on the providers, backup, local-album and setting components, along with domain, which it imports 6 times. Routing, pages and providers use it in turn, and the backup component also imports it.",
+    "dtos": "The dtos component in the immich-server container holds nine files of data transfer object definitions, covering areas such as bounding boxes, calendar heatmaps, editing, environment, EXIF, JSON schema, onboarding, streaming, and time buckets. It uses the top-level src component with ten imports and the utils component with one import, so it depends on both. Several components depend on it most heavily, notably asset and user with six imports each, followed by plugin, media, timeline and utils. Smaller consumers include the top-level src, config, person, services, sync and video-stream components, each with a single import.",
+    "duplicate": "The duplicate component lives in the immich-server container's server/src directory and its service and controller files hold the logic for finding and managing duplicate assets. It registers two background jobs, AssetDetectDuplicates handled by DuplicateService.handleSearchDuplicates and AssetDetectDuplicatesQueueAll handled by DuplicateService.handleQueueSearchDuplicates. Its controller exposes GET /api/duplicates to retrieve duplicates, DELETE /api/duplicates to delete them, DELETE /api/duplicates/:id to dismiss a group, and POST /api/duplicates/resolve to resolve groups. It depends mainly on the asset component, with smaller uses of auth and utils, and its repository file handles data access, while the base component uses it.",
+    "emails": "The emails component holds the React email templates under server/src/emails, including a welcome email and a test email, in 6 files totalling 310 lines. Shared pieces live in an components folder: a button, a footer template, and two layouts, one for futo and one for immich. It uses the email component (2 imports) and the utils component (1 import). The album, email and license components import from it, with album accounting for 4 imports.",
+    "extensions": "The extensions component is a small set of 13 Dart files holding helper extension methods for the Immich mobile app, located in mobile/lib/extensions.",
+    "face": "The face component is a single controller file of 71 lines in the immich-server container, located at server/src/controllers/face.controller.ts. It exposes the face API routes: GET and POST /api/faces, PUT and DELETE /api/faces/:id, handled by FaceController methods getFaces, createFace, reassignFacesById and deleteFace. It depends on the person component for reassigning faces to people, and uses the auth and middleware components for request handling. It also imports from the top-level src directory of the server.",
+    "face (cmp:web/face)": "The face component in the immich-web container holds 4 files in web/src/lib, mainly the faces-page side panels and people search components plus a face store. It is used by the asset component with 6 imports and by the people component with 3 imports, so it sits between asset views and people management. It depends on the people, person and search components, along with the lib and lib/utils modules.",
+    "feature-message": "The feature-message component in the immich_mobile app holds the model, service, provider, and widgets for showing feature messages to the user, spanning 5 files under mobile/lib. It depends on the domain, extensions, setting, theme, utils, and widgets components, with setting and extensions supplying the most imports. The presentation component uses it most heavily, while utils and widgets also import it, so it sits between the UI layer and the shared helpers.",
+    "folder": "The folder component in the immich_mobile app's mobile/lib code holds four files: a folder page, a folder provider, a folder API repository, and a folder service. It draws on the asset, domain, models and timeline components, with models imported most often at five imports. It also imports constants, extensions, pages, presentation, providers, repositories, routing, theme, utils and widgets, each with one or three imports. The routing component uses it in return, so folder screens are reached through routing.",
+    "folder (cmp:web/folder)": "The folder component is the web frontend's folders page, served at /folders, and is made up of a Svelte page and its load file under the user routes at web/src. It keeps its folder state in a store file, folders.svelte.ts, under web/src/lib/stores. It relies most heavily on the timeline component (13 imports) and the shared lib/components (9 imports), and also uses the asset and auth components. It further draws on the lib, lib/elements, lib/managers and lib/utils components.",
+    "infrastructure": "The infrastructure component of the Immich mobile app holds the data-access layer, with 22 files including a mapper, API repository and cached key-value repository. It declares the Exif, store and trashed local asset entities and provides image request loaders for local, remote and thumbhash images. It imports the domain, user, asset and remote-asset components, which supply the models it maps to and from. The asset, domain, user and providers components in turn depend on it, so it sits between the app's domain logic and its data sources.",
+    "integrity": "The integrity component in the immich-server container covers admin-facing integrity reporting, with an admin controller, DTOs, a repository, and a service spread across five files. Its admin controller exposes endpoints under /api/admin/integrity to fetch reports and summaries, download a flagged file, export a report as CSV, and delete a report item. It stores its findings in an integrity_report table whose columns record the report type, file path, creation time, and related asset IDs. The service handles background jobs for checksum, missing-file, and untracked-file checks and their refreshes and deletions, and it draws on the top-level src code and the asset component.",
+    "job": "The job component lives in server/src within the immich-server container and handles job queue administration through a controller and a service, spanning 629 lines across four files. Its controller exposes GET /api/jobs to retrieve queue counts and status, POST /api/jobs to create a manual job, and PUT /api/jobs/:name to run jobs. It depends mainly on the queue component and on event, and it has a repository file, job.repository.ts, among its sources. The base and database components both use this component.",
+    "lib": "The lib component at web/src/lib is a shared web-frontend library of six files (1310 lines) holding commands, constants, routing, types and utilities, with an index entry point. It depends on the asset, auth, lib/managers, lib/stores and lib/utils components, with auth and lib/utils imported most often. Many components use it, most notably admin, asset, lib/components, routes and lib/utils, which import from it heavily. Album, auth, people, user and workflow components also import from it, making it a widely shared dependency across the frontend.",
+    "lib (top level)": "The top-level lib directory of the immich_mobile app holds 2 files totaling 493 lines, including main.dart, which serves as the app's entry point. Its files draw most heavily on the providers, utils, theme, routing and constants components, with providers imported 5 times and utils 6 times. It also imports pages, services, network, the share-intent and view-intent components, and setting, connecting the app's UI and data layers. Within the same container, the domain and utils components import from this top-level code, so it is part of a two-way dependency with them.",
+    "lib/actions": "The lib/actions component in the immich-web container holds 11 files of reusable Svelte actions, including click-outside, focus-outside, focus-trap, focus, list-navigation, scroll-memory and shortcut handlers. It also provides an image-loader action and a use-actions helper, and a focus-trap test component under __test__. It depends on the asset, lib and lib/utils components for its imports. Many components consume it, most heavily asset (17 imports) and lib/components (16 imports), with album, people, timeline and routes also importing from it.",
+    "lib/components": "The lib/components directory in the immich-web container holds 85 Svelte files (about 7,359 lines) of reusable UI components, including ActionMenuItem, AdaptiveImage, Image and LoadingDots. It draws on many sibling modules, importing most heavily from lib/utils, lib, lib/actions, lib/stores, search, auth and asset. It is used widely across the app, most often by the admin, routes, user, timeline and asset components. Album, folder, people and tag components also depend on it for shared UI.",
+    "lib/elements": "The lib/elements component in the immich-web container is a set of 13 Svelte UI elements totalling 788 lines, including date and duration inputs, a dropdown, a portal, a skeleton loader and a skip link. It depends on the lib, lib/actions and lib/utils components for shared code. It is used by many parts of the web app, most heavily by the admin component with 11 imports, followed by asset, routes, timeline and lib/components. Smaller consumers include the album, auth, folder, lib/modals, maintenance, map, shared-link, slideshow, tag and user components.",
+    "lib/managers": "The lib/managers component in the immich-web container holds 18 Svelte-based state manager files, including virtual scrolling, accordion, activity, cast, download, edit, event, feature-flag and geolocation managers. It depends on the asset, auth, lib, lib/stores, lib/utils and timeline components. Many components use it, most notably admin, asset, auth, lib/components, routes, timeline and workflow. Album, user, lib/services and lib/utils also rely on it, so it is a widely shared layer of the web client.",
+    "lib/modals": "The lib/modals component in the immich-web container holds 23 Svelte files of modal dialogs, such as AppDownloadModal, AvatarEditModal, and JobCreateModal, under web/src/lib/modals. It depends on components including api-key, asset, lib, lib/components, lib/utils, search, timeline, and user, which it imports from. It is used mainly by the routes component, which imports it seven times, along with timeline, user, asset, admin, and auth.",
+    "lib/services": "The lib/services component under web/src/lib/services holds seven files of frontend service code, including app, job, queue, and system-config services, that the web client uses to coordinate application state. It depends on the lib, lib/managers, and lib/utils components, drawing on 6, 7, and 12 imports from them respectively. It is used mainly by the admin component with 9 imports, and also by maintenance with 3 and album with 2.",
+    "lib/stores": "The lib/stores component holds nine shared Svelte and TypeScript state modules in web/src/lib/stores, covering drag-and-drop files, keyboard handling, media queries, notifications, OCR, preferences, sidebar, uploads, and websocket. It is imported by many parts of the web app, most heavily by the asset, album, routes, timeline, and lib/components components. It depends on the asset, auth, lib, lib/managers, lib/utils, and maintenance components. Admin, people, place, and user components also consume it.",
+    "lib/utils": "The lib/utils component in the immich-web container is a shared collection of 33 TypeScript and Svelte files under web/src/lib/utils, including action helpers, an adaptive image loader, byte-unit and date-time formatting, and cancellable tasks. It also provides base event management and a Google Cast destination module under a cast subfolder, along with other shared helpers. It depends on several sibling components, including album, asset, auth, lib, lib/managers, and timeline, which it imports from. Many components use it heavily, most notably asset, lib/components, routes, timeline, admin, album, people, and user, making it a widely reused utility layer.",
+    "library": "The library component in the immich-server container manages external asset libraries, with a controller, DTOs, a repository, and a service spread across its five files in server/src. Its controller exposes the /api/libraries endpoints for creating, listing, retrieving, updating, deleting, scanning and validating a library, plus retrieving library statistics. The service handles background jobs for deleting libraries, syncing files and assets, and queueing scans, and the library table stores import paths, exclusion patterns and timestamps. It relies mainly on the top-level src modules and utils, and is used by the asset, schema and storage components.",
+    "library (cmp:web/library)": "The library component is the web front-end's support code for managing external libraries, with modal dialogs for adding and editing library folders and exclusion patterns. Its library.service.ts file holds the service logic that the modals and other code use to work with libraries. It depends on the lib root, lib/managers and lib/utils components for shared code. The admin component imports from it in five places, so it is mainly used by the admin pages.",
+    "license": "The license component in server/src is small, with two files: a DTO file for license data and an email template for license messages. It uses the emails component for its email template and the user component for its own imports. The server component and the user component both import from license, so it serves as a shared dependency between them.",
+    "local-album": "The local-album component in the immich_mobile container holds the mobile client's handling of albums stored on the device, with a domain model and a service at mobile/lib. It persists local albums through two entities and a repository in its infrastructure layer, covering the album and its asset membership. It depends on the album, infrastructure and presentation components, and on local-asset for device assets, and it is used by album, domain, infrastructure, presentation and backup components. Its UI pieces are a bottom sheet widget and a thumbnail widget for local albums.",
+    "local-asset": "The local-asset component, 3 files and 447 lines under mobile/lib, holds the domain model, the database entity, and the repository for assets stored on the device. It depends on the asset, constants, domain, and infrastructure components, and on local-album, which it imports twice. Many components rely on it, most notably domain and infrastructure, along with asset, backup, cleanup, local-album, services, timeline, and view-intent.",
+    "log": "The log component in the immich_mobile app's mobile/lib directory is a small four-file unit spanning a model, a service, an entity, and a repository for log data, following the app's domain and infrastructure layering. It depends on the constants, domain, infrastructure, setting, and utils components, with constants used most often at two imports. It is used by the domain, infrastructure, pages, providers, routing, services, setting, and utils components, with pages and utils importing it most often.",
+    "logging": "The logging component in the immich-server container holds two files: a logging interceptor under middleware and a logging repository. It depends on the top-level src module (2 imports) and on the config component (1 import). Many components use it, most notably database, maintenance, middleware and utils, which each import from it several times.",
+    "main": "The main component is a single 262-line file, machine-learning/immich_ml/main.py, inside the immich-machine-learning container. It exposes three HTTP endpoints: GET / (main.root), GET /ping (main.ping), and POST /predict (main.predict). It depends on the config, models, and schemas components, with models used most heavily at four imports.",
+    "maintenance": "The maintenance component in the immich-server container holds the maintenance-mode controller and service, which expose endpoints to read and set maintenance status and to log into maintenance mode. Its worker controller manages database backups, listing, downloading, uploading, and deleting them under /api/admin/database-backups. The worker controller and service also serve server config, ping, and version routes and a maintenance status route, which suggests a separate worker-mode server on the same paths. It relies on an auth guard, health and websocket repositories, and the database and middleware components, and it is used by the top-level src component and the database component.",
+    "maintenance (cmp:web/maintenance)": "The maintenance component in the immich-web container holds the web UI for the /maintenance page, whose route files live under web/src/routes/maintenance. It also provides components for backup entries and lists, an integrity report table item, and restore flow steps such as detecting an install. Supporting code includes a maintenance service, a store, and utility functions that the component builds on. It draws on shared lib components, services and utils, and is itself used by the admin and routes components.",
+    "map": "The map component in the immich-server container lives under server/src and is split into a controller, DTO, repository and service, with the service holding the map logic. It exposes two GET endpoints under /api/map: /api/map/markers, which retrieves map markers, and /api/map/reverse-geocode, which reverse geocodes coordinates. It relies on the auth, schema and top-level src components, with auth and schema used most heavily among its dependencies. The album and metadata components use it in turn, so it serves both album views and metadata handling.",
+    "map (cmp:mobile/map)": "The map component in the Immich mobile app lives in mobile/lib and holds 22 files, including map models, a map service and a map repository, which together make up its domain and infrastructure layers. It declares map event, marker and state models under models/map and a map provider in providers/infrastructure, which indicates it manages map state and marker data. Its presentation files include a map widget, a map location picker page and a map bottom sheet widget. It depends on the domain, presentation, providers, extensions and timeline components, and presentation and timeline in turn draw on it, so it sits between the UI and the data layers.",
+    "map (cmp:web/map)": "The map component in the immich-web container provides the photo map page at /map, with its route defined under web/src/routes/(user)/map. It holds a map modal and a map settings modal, along with the page itself and a MapTimelinePanel alongside it. It relies heavily on the timeline component, with 16 imports, and also draws on the asset and auth components and the lib root. The album component uses it, which indicates that album views link into the map.",
+    "media": "The media component in immich-server holds the media service, which handles the asset thumbnail, video encoding, file migration and person thumbnail jobs, including the queue-all variants that fan out that work. A media repository and a media-location command sit alongside it, the command handling the change-media-location operation that rewrites database file paths to match a new media location. The component draws on the top-level src module, asset, dtos and utils, and is itself used by the base and utils components. It also uses the cli, config, cores, logging and machine-learning components, though each of these is referenced only once.",
+    "memory": "The memory component in the immich-server container manages memories through MemoryService, which runs background jobs MemoryGenerate and MemoryCleanup to create and clean up memories. MemoryController exposes the /api/memories endpoints, covering creating, searching, retrieving, statistics, updating, deleting, and adding or removing assets from memories. Its schema declares the memory table with fields such as ownerId, type, memoryAt and showAt, and the memory_asset table linking memories to assets. It depends on the asset, schema, auth and top-level src components, and is itself used by the base and schema components.",
+    "memory (cmp:mobile/memory)": "The memory component in the Immich mobile app holds the memory feature's domain model, service, entity, and repository files under mobile/lib, totalling 11 files and 672 lines. It also includes the memory asset entity, the bottom info, card and lane widgets, and a memory provider, covering both data storage and presentation of memories. It depends on the domain, infrastructure, presentation, providers and remote-asset components, with the domain and presentation components having the most imports. Infrastructure, presentation and services components in turn use this component, with presentation accounting for the largest share of those imports.",
+    "memory (cmp:web/memory)": "The memory component, with 6 files and 980 lines under web/src, provides the memory page at /memory, which has optional photos and assetId segments. Its files cover a memory manager in lib/managers and the route's page, loader, and viewers for photos, videos, and the overall memory viewer. It relies heavily on the timeline component (16 imports), along with the asset, auth, and lib components. The photo component uses it, importing it once.",
+    "metadata": "The metadata component in the immich-server container is a two-file unit under server/src, centred on MetadataService in metadata.service.ts alongside its repository in metadata.repository.ts. It handles five background jobs: metadata extraction for a single asset and queueing extraction for all assets, sidecar checking, queueing sidecars for all assets, and writing sidecars. It depends most on the asset component and the utils component, and on the top-level src component, which it imports from most often. The base component uses it in turn, so it sits between the base layer and the asset and utility code it builds on.",
+    "middleware": "The middleware component in the immich-server container holds five files that cover auth guarding, error and file-upload interceptors, a global exception filter, and a websocket adapter. It draws on the top-level src module, the asset, auth, logging and utils components, and also uses config and storage, so it sits on top of those shared pieces. The top-level src module, asset, auth and user components all use it, with asset relying on it most heavily at six imports. Other components such as config, maintenance, notification and sync also depend on it, while many smaller components import it once each.",
+    "models": "The models component, with 13 files and about 1260 lines, lives inside the immich-machine-learning container and holds the machine learning model code, including CLIP, facial recognition and OCR modules. Its files cover CLIP textual and visual encoders, facial recognition detection, recognition and operations, and OCR detection, with base and cache modules alongside them. It depends on the config, schemas and sessions components, which it imports 7, 10 and 6 times respectively. The main component uses it 4 times and the sessions component uses it 2 times.",
+    "models (cmp:mobile/models)": "The models component at mobile/lib/models holds 11 Dart data model files, grouped under auth, download, folder and server_info, covering login responses, biometric status, folder structures, live photo metadata and server configuration. It depends on the utils component for one import. Many other components import it, most often server-info (12 imports), auth (5), folder (5) and setting (3), with download, providers, repositories, services and widgets each importing it twice or less.",
+    "move": "The move component in the immich-server container is a small two-file unit at server/src, holding a move repository and a move table definition. It declares the move_history table, with columns for id, entityId, pathType, oldPath, and newPath. It depends on the top-level src component through three imports and on the schema component through one import. The base, cores, and schema components each import from it, so it is used both by the application core and by the schema layer.",
+    "network": "The network component in the Immich mobile app holds five files under mobile/lib, including a network service and repositories, and it depends on the providers and repositories components. Components such as auth, services, setting and utils import it, so it acts as a shared network layer used across the app.",
+    "notification": "The notification component in the immich-server container lives under server/src and is split into a user-facing NotificationService and an admin NotificationAdminService, both of which handle the background jobs listed for it. Its controllers expose GET, PUT and DELETE routes under /api/notifications and /api/notifications/:id for reading and changing notifications, plus admin routes under /api/admin/notifications for creating notifications, rendering email templates and sending test emails. Its data lives in a notification table declared in schema/tables/notification.table.ts, with columns for user, level, type, data, title, description and readAt, accessed through NotificationRepository. It depends on the top-level src module, auth, email and utils, and is used by the websocket component, with its own cleanup and mail jobs running through the service.",
+    "oauth": "The oauth component in the immich-server container holds the OAuth controller and repository, spanning two files of about 383 lines under server/src. It exposes the OAuth endpoints under /api/oauth: starting and finishing the flow, mobile redirect, backchannel logout, and linking or unlinking an account. It depends on the auth, user, and top-level src components, and the auth component in turn uses it.",
+    "ocr": "The ocr component in immich-server holds OCR support across four files: DTOs, a repository, a service, and an ocr_search table definition. OcrService handles the Ocr and OcrQueueAll jobs, and the component declares the ocr_search table with assetId and text columns. It uses the asset component and the machine-learning component, and the asset component also uses it in return. It also imports from the top-level src, base, schema and utils components, and is used by base, schema and utils.",
+    "ocr (cmp:mobile/ocr)": "The ocr component in the immich_mobile Flutter app spans six files under mobile/lib, covering an OCR domain model, a domain service, and a repository in the infrastructure layer. Its presentation widgets provide an OCR overlay and a toggle button within the asset viewer. It depends on the asset, domain, extensions, infrastructure, providers and widgets components. The asset, infrastructure and presentation components use it in turn.",
+    "pages": "The pages component in the immich_mobile app holds 12 files of Flutter screens, including the app log views, the splash screen and the tab shell that hosts the main navigation. It also contains feature screens such as drift upload details, headers settings, PIN authentication for the locked library and change password. Routing, presentation and a few other components use these pages, and it in turn depends on shared components such as domain, providers, extensions, widgets and theme. The heaviest dependencies are on domain with 5 imports, providers with 8, extensions with 8, and widgets with 6, while theme is imported 4 times.",
+    "partner": "The partner component in the immich-server container handles sharing between users, with its controller and service spread across 6 files totalling 337 lines under server/src. It exposes routes under /api/partners to list, create, update and delete partners, including a deprecated POST /api/partners/:id creation route. It declares the partner table with sharedById and sharedWithId columns, plus a partner_audit table recording deletions, and reads these through its repository. It depends on the auth and user components and on the schema component, and is used by the base, schema and utils components.",
+    "partner (cmp:mobile/partner)": "The partner component in the Immich mobile app holds partner-sharing logic, with a domain service (partner.service.dart) and a repository (partner_api.repository.dart) that talks to the partner API. It stores partner data through a local entity (partner.entity.dart) and a repository (partner.repository.dart) in the infrastructure layer. Its user interface includes a partner page, a partner action, a partner detail bottom sheet, and a partner user avatar widget. It depends most on the user, infrastructure, and presentation components, and also uses album, among others, while being used by infrastructure, presentation, routing, and user.",
+    "partner (cmp:web/partner)": "The partner component is the web frontend's page for viewing a partner's photos at /partners/[userId], with optional photos and assetId segments, implemented by a Svelte page and its load file. It also provides a PartnerSelectionModal.svelte dialog in the shared lib modals folder for choosing a partner. It depends on the timeline, asset, and auth components to display and authorise the partner's assets. The user component in turn imports this partner component, so it is reached from the user area of the app.",
+    "people": "The people component in the immich_mobile Flutter app spans five files under mobile/lib, covering a domain service, an infrastructure repository, a providers file, and utilities. It depends mainly on the domain, person, and providers components, with about ten imports from person, and also uses infrastructure, extensions, routing, theme, user, and utils. Its asset viewer details widget is used by presentation, and the component is consumed by person, services, and infrastructure. It is also used by the asset, search, and widgets components.",
+    "people (cmp:web/people)": "The people component in the immich-web container is the web UI for people recognition, serving the /people list page, the /people/manage page, and the per-person detail page at /people/[personId] with optional photos and asset views. Its files include a people picker modal, the people list page with its card and infinite-scroll components, and on the person detail page an edit-name input and a face thumbnail component. It draws on the asset, face, person, and timeline components and on the shared lib code, and the asset and face components in turn import from it. It also depends on the auth component and the lib/utils helpers, with people-utils.ts among the shared utility files it contains.",
+    "person": "The person component in the immich-server container covers people recognition: its controller, service, repository and DTOs live under server/src, with the service and repository doing the actual work. It exposes the /api/people HTTP routes for listing, creating, updating, deleting and merging people, fetching statistics and thumbnails, and reassigning faces. Background jobs cover face detection, face recognition, person cleanup and file migration, and it declares the person and person_group tables with their audit counterparts. It depends on the top-level src module, the asset and schema components, and utils, and is used mainly by asset, face, search and schema.",
+    "person (cmp:mobile/person)": "The person component in the immich_mobile container, 6 files under mobile/lib, holds the Dart person domain model, its infrastructure entity, and a person API repository. It also provides presentation widgets for editing a person's birthday and name and an option sheet for people. It depends on the extensions, infrastructure, people, providers, repositories, user, utils and widgets components. The people component is used by the person component's own parts and by components such as asset, presentation and search.",
+    "person (cmp:web/person)": "The person component in the immich-web container holds four files under web/src/lib that cover person-related modals, a person service, and person utilities. It depends on the asset component, the lib root, lib/managers, and lib/utils for its imports. It is used by the face component and the people component, which import from it.",
+    "photo": "The photo component in the immich-web container is a small set of three SvelteKit files under web/src that provides the /photos page, which takes an optional asset ID route parameter. It consists of a route parameter matcher in params/photos.ts, a Svelte page component, and a page load module for that route. The component depends on the asset, auth, lib, lib/components, lib/utils, memory and timeline components, with timeline being the most heavily used.",
+    "place": "The place component is the web page at /places, built from the Svelte route in web/src/routes/(user)/places, and it is small at six files and 360 lines. Its page is assembled from a card group, a controls panel and a list component, with a +page.ts load file alongside them. It draws most heavily on shared stores and the utils library, including the places-utils.ts helper module. It also depends on the auth and search components and on the lib and lib/components modules.",
+    "plugin": "The plugin component in immich-server provides the plugin API, with PluginController handling GET /api/plugins for listing, GET /api/plugins/:id for retrieving one plugin, GET /api/plugins/methods for plugin methods, and GET /api/plugins/templates for workflow templates. It declares the plugin and plugin_method tables, with plugin storing fields such as name, version, wasmBytes and sha256hash, and plugin_method storing methods with their hostFunctions and schema, and its repository reads and writes these tables. PluginService carries the logic behind the controller, and the component uses the top-level src files, three dtos files and the schema component in its code. The workflow component uses plugin code three times, and the schema component and utils component also depend on it, while the plugin component itself uses base, logging, middleware and utils.",
+    "presentation": "The presentation component is the Flutter UI layer of the immich_mobile container, spanning 103 files and about 14,550 lines under mobile/lib/presentation. It holds user actions as separate files, such as archive, delete, favorite, and the base action and action widget definitions. It depends heavily on the album, asset, domain, providers, and timeline components, which it imports most often. The routing, utils, and asset components use presentation in turn, so it sits between the app's routing and domain logic.",
+    "providers": "The providers component in the Immich mobile app holds the Riverpod provider definitions under mobile/lib/providers, with files covering album uploads, the API client, app lifecycle, app settings, and background sync. These providers pull in code from the album, asset, auth, domain, infrastructure and services components, with the domain component being the largest dependency at twelve imports. The presentation, widgets, setting and pages components consume these providers most heavily, and the lib top level and activity components also depend on them.",
+    "queue": "The queue component in the immich-server container's server/src directory holds the queue controller and queue service, which together manage background job queues. Its controller exposes routes under /api/queues to list all queues, retrieve a queue or its jobs, update a queue, and empty a queue's jobs. Request and response shapes are defined in its queue and legacy queue DTO files. It depends on the top-level src module, auth, base, config, event, middleware and utils, and the job component relies on it.",
+    "remote-album": "The remote-album component in the immich_mobile container holds the mobile client's remote album handling, with a domain service, a repository, and a provider in its 7 files. It declares three entities for remote albums, remote album assets, and remote album users, which map the album data it manages. It uses the album, user, asset, and remote-asset components most heavily, and is itself used by the album, infrastructure, presentation, and local-album components. A bottom sheet widget for remote albums sits in presentation, and the presentation component uses this component 12 times.",
+    "remote-asset": "The remote-asset component in the immich_mobile container holds the Dart code for remote assets: a domain model, two entity classes including remote_asset_cloud_id, and a repository, spanning 4 files and 671 lines. It depends on the asset, domain, and infrastructure components, and also imports from stack, user, and utils. It is used by asset and infrastructure most heavily, and also by memory, remote-album, services, and timeline.",
+    "repositories": "The repositories component in the immich-server container is a small directory of 164 lines at server/src/repositories.",
+    "repositories (cmp:mobile/repositories)": "The repositories component holds eight Dart files under mobile/lib/repositories, covering API access, biometrics, file media, Google Cast, permissions, sessions, share handling and widgets. It draws on the constants, domain, extensions, models, providers and share-intent components to do its work. Many other components depend on it, most often domain and services, along with activity, asset, auth, download, network, providers and widgets.",
+    "routes": "The routes component in the immich-web container holds 49 files and 3390 lines of SvelteKit pages under web/src/routes, serving pages such as the home page at /, /archive, /sharing and /utilities. Routes under the (user) group share a layout with a drag-and-drop upload overlay, and the buy page includes a SupporterBadge component. The routes depend heavily on the timeline, lib/utils, lib/components, lib and auth components, which they import from to build their pages. They also draw on the asset, lib/stores, album, maintenance and user components.",
+    "routing": "The routing component in the immich_mobile Flutter app holds five files that set up app navigation, including the router, navigation observer, custom transition builders, and duplicate and locked guards. It depends heavily on the presentation and pages components, which it imports most, along with the asset and auth components. The presentation, pages, and widgets components in turn import routing, so it sits between the screens and the rest of the mobile app. It also uses providers, services, and the drift-album and drift-backup components, though the facts do not show how these are used.",
+    "schema": "The schema component in the immich-server container holds 102 files and 5347 lines under server/src/schema, including enums, shared functions, and an index module. It contains a series of database migrations, such as the initial migration, adding a notifications table, user avatar color, asset visibility, dropping extra indexes, user pincode, and locked visibility enum. It declares the face_search, smart_search, geodata_places and naturalearth_countries tables, which hold face and embedding data, search embeddings, and geographic place data. Many other components depend on it, and it uses the asset, album, user, person, memory and workflow components, with asset and album as its largest links.",
+    "search": "The search component in the immich-server container holds four files spanning controller, DTO, repository, and service layers for asset and people search. Its controller exposes ten routes under /api/search, including GET cities, explore, person, places and suggestions, and POST large-assets, metadata, random, smart and statistics for finding and summarising assets. It draws on the asset, person, album, auth and utils components to do its work. The duplicate component uses it, while the base and utils components use it in turn.",
+    "search (cmp:mobile/search)": "The search component in the immich_mobile Flutter app holds 23 files and 1234 lines under mobile/lib, covering search result models, a search service, and an API repository for search requests. It also defines curated content and filter models, infrastructure and state providers for filters, input focus and page state, and a separate services layer. It depends on the domain, extensions, utils, providers and infrastructure components, with the extensions and utils components imported most often. The presentation and pages components use it most, and the shared-link and utils components also import it.",
+    "search (cmp:web/search)": "The search component in the immich-web container provides the search page at /search, with optional photos and asset id segments, through its Svelte route page and load file. It also holds the search bar element, a search manager, and a search store that back the page's search behaviour. It draws on the timeline component most heavily, along with the asset and auth components. Other components such as admin, album, face, people and place, and the shared lib/components, use it, so it is a reusable search surface for the rest of the web app.",
+    "secure-storage": "The secure-storage component in the Immich mobile app is a small 55-line set of three files under mobile/lib, comprising a service, a repository, and a provider for secure storage. It is used by the auth component, the providers component, and the routing component, with routing making two imports of it.",
+    "server": "The server component exposes the /api/server routes through ServerController, covering ping, about, version, version history and version check, configuration, features, media types, storage, statistics, APK links, and reading, setting and deleting the server product key. Its 736 lines across four files split into a controller, a DTO file, a service that holds the logic, and a repository for server information. It depends on the top-level src module, license, system-metadata and utils most heavily, and also on base, config, cores, logging, middleware, user and version. Other components rely on it in turn: base and version use it, maintenance uses it four times, and websocket uses it once.",
+    "server-info": "The server-info component in the immich_mobile Flutter app holds three files: a server info model, a provider, and a service that together cover the mobile client's server information. It depends on the models, providers, services, user and utils components, with the models component accounting for the most imports. Many other components use it, most often widgets, presentation, providers, and shared-link, alongside backup, domain, map, pages and setting.",
+    "service-worker": "The service-worker component lives in the immich-web container at web/src/service-worker and spans three files totalling 141 lines.','",
+    "services": "The services component under immich-server lives in server/src/services and is small, with two files, and it sits between the top-level src code, the asset, dtos and utils components it imports from, and the user component that imports it. Its entry point is server/src/services/index.ts, and it also holds a shared user-methods.ts file.",
+    "services (cmp:mobile/services)": "The services component in the immich_mobile container holds 13 Dart files of about 1774 lines, including action, API, app settings, background and foreground upload, deep link, cast, logger, local auth and localization services. It depends on the asset, domain, providers, utils, repositories and constants components, which it imports most heavily. The auth, providers, routing, setting and domain components all import from it, so it is a shared layer used across the app. It also depends on the backup, upload and cast components, and other components use it for upload and cast-related behaviour.",
+    "session": "The session component in the immich-server container holds the server's session handling across five files: a controller, DTOs, a repository, a table schema, and a service. It exposes REST routes under /api/sessions to create, list, update, lock, and delete sessions, and runs a SessionCleanup job handled by the service. Its session table stores tokens, expiry and pin timestamps, user and parent references, device details, and OAuth identifiers. It depends on the top-level src module and the auth component, and the user and sync components rely on it.",
+    "sessions": "The sessions component in the immich-machine-learning container holds the inference session wrappers, spread across six files including an ONNX Runtime module (ort.py) and ANN and RKNN subpackages. It includes an ANN loader (ann/loader.py) and an RKNN pool (rknn/rknnpool.py), which are the specific session backends it provides. It draws on the config, models, and schemas components, with config being its largest dependency at five imports. The models component imports sessions six times, so sessions is used by models to run inference.",
+    "setting": "The setting component in the Immich mobile app holds 43 files and 4516 lines under mobile/lib, covering a domain model, a service, a settings entity, and a repository for settings. It also contains the settings page, provider files for settings, and advanced settings widgets, so it covers both the user-facing settings screens and their backing state. It depends on the extensions, providers, constants, and domain components, with providers and extensions as its heaviest imports. Presentation, widgets, and pages are the components that most often import it, so it acts as a shared settings layer for the UI.",
+    "share": "The share component in the immich-web container provides the public shared-link page served at /share/[key] with optional photos and asset segments, spanning 4 files and 163 lines. It contains the page and page loader for the shared view, a viewer component for individual shared assets, and an error page for the shared route. It draws on the timeline, asset, lib/components and shared-link components, and is itself used by lib/components. It also uses lib/stores, lib/utils, lib and auth components.",
+    "share-intent": "The share-intent component in the Immich mobile app handles content shared into the app from other applications, spanning a model for the attachment, a share-intent page, an upload provider, and a service. It is reached through routing, which both uses it and is used by it, and it calls into the services component while the top-level lib code imports it. It relies on the repositories, extensions, pages and utils components, and the repositories component in turn uses it.",
+    "shared-link": "The shared-link component in immich-server manages shared links, with a controller that exposes the HTTP endpoints and a service and repository that hold the logic and data access. Its controller handles creating, listing, retrieving, updating and deleting shared links under /api/shared-links, adding and removing assets on a link, fetching the current user's link, and logging in to a shared link. It declares the shared_link table with fields such as key, type, expiresAt, password and albumId, and the shared_link_asset table linking assets to links. It depends most heavily on the asset component and also uses album, auth, and the top-level src module.",
+    "shared-link (cmp:mobile/shared-link)": "The shared-link component is the mobile app's client side for shared links, with a model, a provider and a service in its 1006 lines of code under mobile/lib. It provides pages for viewing and editing shared links and a widget for rendering a shared link item. It depends on the extensions, providers, server-info, services, utils and widgets components, and is itself used by the routing component.",
+    "shared-link (cmp:web/shared-link)": "The shared-link component in the immich-web container holds 14 files and 840 lines of web UI code, serving the shared-links list page at /shared-links and the edit page at /shared-links/[id]/edit. It covers the shared-link service, utility helpers, a create modal, and expiration and form field components used to build and edit links. It depends on the auth component and the shared lib code, including lib/utils, and it imports the album component. Album, asset, and timeline components, along with the routes, use this component in turn.",
+    "slideshow": "The slideshow component in the immich-web container, located at web/src/lib, holds its state in a store file, slideshow.store.ts. It includes a settings modal, SlideshowSettingsModal.svelte, and a slideshow-history.ts utility for tracking slideshow history. It depends on the lib/components and lib/elements components. The album and asset components use it, with asset importing it seven times and album twice.",
+    "smart-info": "The smart-info component is a single 120-line service file, server/src/services/smart-info.service.ts, inside the immich-server container. It handles two background jobs: SmartSearch, processed by SmartInfoService.handleEncodeClip, and SmartSearchQueueAll, processed by SmartInfoService.handleQueueEncodeClip. It depends on the top-level src module, the base, config, event, and utils components, drawing on each through one or more imports.",
+    "src (top level)": "This is the top-level source directory of the immich-server container, holding nine files that include the application module, the entry point main.ts, shared constants, types, decorators, validation and database helpers. It draws on many sibling components, most heavily maintenance, asset, config, middleware, utils, auth and database, to wire up its modules and shared logic. Other components depend on it most often through user, utils, asset, activity, album, person and workflow, which makes it a widely shared base for the server. Its own top-level files are imported less often than its neighbours, with relations to access, base, cores, hls, integrity, library and maintenance also present.",
+    "src (top level) (cmp:packages/cli/.)": "The top-level src directory of the immich CLI package holds three files, index.ts, queue.ts and utils.ts, totalling about 496 lines. Its index.ts defines the command entry points for login, logout, server-info and upload, described in the code as signing in with an API key, removing stored credentials, displaying server information and uploading assets. It depends on the commands component, which it imports from, and the commands component in turn imports from it.",
+    "src (top level) (cmp:web/.)": "The top-level src directory of the immich-web container holds two files, hooks.client.ts and hooks.server.ts, which together span 49 lines of code. These files define the client-side and server-side hook modules that the web application uses to intercept and handle requests and browser-side behaviour.",
+    "stack": "The stack component in the immich-server container groups assets into stacks, with a controller in stack.controller.ts and a service in stack.service.ts holding its logic, spanning six files of about 479 lines. It exposes the /api/stacks endpoints for creating, searching, retrieving, updating, and deleting stacks, including removing a single asset from a stack via DELETE /api/stacks/:id/assets/:assetId. It declares the stack table with a primary asset and owner, and a stack_audit table recording the stack, user, and deletion time. It depends on the asset and auth components and on the schema, and the asset component uses it in turn.",
+    "stack (cmp:mobile/stack)": "The stack component in the immich_mobile app's mobile/lib directory groups four files covering a stack domain model, its database entity, a repository, and a presentation action. It depends on the asset, infrastructure, presentation, providers, user, constants and utils components, with infrastructure and user each imported twice. It is used by infrastructure, presentation, remote-album, remote-asset, asset and utils, with presentation importing it most often.",
+    "storage": "The storage component in immich-server, spanning 917 lines across three files, holds a repository and two services that manage storage operations and storage template handling. It handles the FileDelete job in StorageService.handleDeleteFiles and the StorageTemplateMigration and StorageTemplateMigrationSingle jobs in StorageTemplateService. It depends on the src top level, base, config, cores, event, library, logging and utils components, with utils contributing the most imports. Several components, including src top level, base, cores, database, download, maintenance, middleware, system-config and utils, depend on it in turn.",
+    "sync": "The sync component in the immich-server container covers 6 files and about 2,500 lines, with a controller and a service that coordinate synchronization of changes. Its controller exposes POST /api/sync/stream to stream sync changes, and GET, POST and DELETE /api/sync/ack to retrieve, acknowledge and delete acknowledgements. It stores per-session checkpoints in the session_sync_checkpoint table, which is declared with sessionId, type, ack and updateId columns and accessed through a checkpoint repository. It handles the AuditTableCleanup job in its service and depends on the top-level src module and the auth component.",
+    "system-config": "The system-config component in the immich-server container holds a controller and a service for system configuration, spanning 183 lines under server/src.','cites':[]}]}  Wait, I must correct format.{",
+    "system-metadata": "The system-metadata component in the immich-server container lives in server/src and provides the service and controller for storing and serving server-wide metadata state. Its controller exposes GET endpoints for admin onboarding, reverse geocoding state and version check state, plus a POST endpoint that updates admin onboarding. The data lives in a system_metadata table with key and value columns, accessed through a dedicated repository. It depends on the top-level src module, base, middleware and schema components, and is used by components including cores, database, maintenance and server.",
+    "tag": "The tag component in the immich-server container manages tags through a controller, a service, and a repository under server/src, and is the place where tag operations are implemented. Its controller exposes HTTP routes under /api/tags for listing, fetching, creating, updating, and deleting tags, and for tagging and untagging assets. It declares the tag, tag_asset, and tag_closure tables, which hold tag records, links between tags and assets, and the ancestor-descendant hierarchy of tags. It relies on the asset and utils components and is used by the schema and workflow components, and a TagCleanup job is handled in the service.",
+    "tag (cmp:mobile/tag)": "The tag component in the immich_mobile app's mobile/lib directory covers tag handling across five files: a tag model, a tag service, a tags API repository, a tag action, and a tag provider. It depends on the providers, constants, user, and utils components, with the providers component accounting for the most imports. The presentation and widgets components use it, while it draws on infrastructure, presentation, and widgets in return.",
+    "tag (cmp:web/tag)": "The tag component in the immich-web container, 344 lines across 5 files under web/src, provides tag creation and editing modals and a tag service. It also supplies the tags page at /tags/[[photos=photos]]/[[assetId=id]], built from a Svelte page and its load file. It depends most heavily on the timeline component (14 imports), along with the asset, auth, lib and lib/components components. It also draws on shared helpers in lib/utils, lib/elements and lib/managers.",
+    "telemetry": "The telemetry component in the immich-server container is a small unit of 247 lines across two files, a repository and a service, under server/src. It depends on the base, config, event and logging components, and on the top-level src component with four imports. It is used by the top-level src component, the base component and the workers component.",
+    "theme": "The theme component in the immich_mobile container's mobile/lib directory holds five files, covering theme extensions, a theme provider, color scheme, dynamic theme, and theme data. It depends on the constants, setting, and utils components. Many parts of the app import it, most heavily the presentation and setting components, along with pages, widgets, and the top-level lib.",
+    "timeline": "The timeline component in the immich-server container is small, with two files: a controller and a service under server/src. It exposes two GET routes under /api/timeline, /api/timeline/buckets (getTimeBuckets, \"Get time buckets\") and /api/timeline/bucket (getTimeBucket, \"Get time bucket\"). It depends on the top-level src module, auth, dtos and utils, and also uses the asset, base and middleware components.",
+    "timeline (cmp:mobile/timeline)": "The timeline component in the immich_mobile Flutter app spans five files under mobile/lib, covering a model, a domain service, a repository, a widget, and a provider. It depends most heavily on the domain component with eight imports, and also draws on infrastructure and providers. Presentation with 49 imports and widgets with 6 imports make the heaviest use of the timeline component. It also uses presentation, widgets and album components, which points to the timeline being shown in the UI.",
+    "timeline (cmp:web/timeline)": "The timeline component in the immich-web container, at web/src/lib, is a 37-file Svelte module whose main pieces include Timeline.svelte, Month.svelte, Scrubber.svelte and AssetLayout.svelte. It also includes a TimelineAssetViewer and a set of bulk actions for archiving and changing the date, description and location of assets. It depends mainly on the asset component (41 imports), with further use of lib/utils, lib/stores and lib/components. Routes (57 imports) and several feature components, including album, asset, map and memory, use the timeline.",
+    "transcoding": "The transcoding component is a single 399-line file, server/src/services/transcoding.service.ts, inside the immich-server container. It depends on the top-level src module, the base, cores, event and utils components, drawing on them through a combined total of nine imports. It handles the HlsSessionCleanup job through TranscodingService.onHlsSessionCleanup.",
+    "trash": "The trash component in the immich-server container holds the server code for trash handling: a controller, DTOs, a repository and a service across four files. Its controller exposes POST endpoints under /api/trash for emptying the trash, restoring trash, and restoring assets. A background job, AssetEmptyTrash, is handled by the service's handleEmptyTrash method. It depends on the top-level src module, the asset and auth components, and is itself used by the base component.",
+    "trash (cmp:web/trash)": "The trash component in the immich-web container provides the user-facing trash page at /trash, built from four files under web/src that span a Svelte page, a load function, and a restore action. Its trash.service.ts service backs the RestoreAction.svelte component, which handles restoring items from the trash. It depends on the asset and timeline components for displaying photos, and on shared lib utilities. It also draws on auth, lib, lib/components and lib/managers for authentication and shared UI and state logic.",
+    "upload": "The upload component in the immich_mobile container holds 4 files, 589 lines, under mobile/lib, covering the upload action, profile image upload provider, upload repository, and upload speed calculator. It depends on the asset, constants, domain, entities, network, presentation, providers, services, user, and utils components. It is used by the drift-backup, local-album, presentation, services, utils, and widgets components.",
+    "user": "The user component in the immich-server container manages user accounts, covering their admin and self-service HTTP endpoints, user preferences, profile images and the user, user_audit, user_metadata and user_metadata_audit tables. Its controllers expose routes such as searching users, retrieving the current user and updating it, and the admin variants for creating, updating, deleting and restoring users. It also handles background jobs that delete users, check for deletion and synchronise usage. It depends on the top-level src code, the asset, auth and dtos components and utils, and other components such as activity and album use it in turn.",
+    "user (cmp:mobile/user)": "The user component in the immich_mobile Flutter app holds the mobile user domain: user and user metadata models plus a user service, spanning 12 files and 650 lines under mobile/lib. Its infrastructure layer contains user and user metadata entities, repositories including a remote API repository, and providers that supply them. It depends on the domain, infrastructure, partner and providers components, and is used most heavily by presentation, partner, infrastructure and auth. Activity, domain and infrastructure also import it, and presentation accounts for the largest number of importing components.",
+    "user (cmp:web/user)": "The user component in the immich-web frontend, at web/src, holds the user-settings page served at /user-settings, along with its supporting Svelte components, modals, services and stores. Its services and store, user-admin.service.ts, user.service.ts and user.svelte.ts, carry the user data logic that the settings and admin screens rely on. It depends on the auth, lib/utils and lib/components modules, and the admin component uses it in turn, along with routes and api-key. Its UI covers device cards, PIN code creation, API key grids, and delete and restore confirmation modals.",
+    "utils": "The utils component in the immich-server container is a set of 30 files totalling about 4,568 lines at server/src/utils, holding shared helpers such as access, asset, bytes, config and date utilities. It depends on many sibling components, most heavily the top-level src module with 33 imports, and also on access, asset, config, auth and storage. It is used most by the asset component with 26 imports, and also by person, user, album and database, so changes to these helpers affect much of the server. Other components such as maintenance, media and metadata also import from it, and the top-level src module uses it in five places.",
+    "utils (cmp:mobile/utils)": "The utils component in the immich_mobile Flutter app is a set of 33 shared helper files, such as bootstrap, debounce, async mutex, byte-unit and datetime helpers, and an image cache. It relies on domain, presentation, entities, infrastructure, constants and log components, with domain and presentation as the heaviest dependencies. Presentation, widgets, domain and the lib top level are its heaviest consumers, using it across many imports.",
+    "version": "The version component in immich-server holds four files under server/src that print the Immich version from a command and run a version check service. It keeps a version_history table with id, createdAt and version columns, accessed through a dedicated repository. It handles the CMD version, which prints the Immich version, and the VersionCheck job processed by VersionService.handleVersionCheck. It imports from the src top level and is used by the base, maintenance, schema and server components.",
+    "video-stream": "The video-stream component in the immich-server container has three files: a controller, a repository, and a table schema for HLS streaming. Its controller exposes HLS endpoints under /api/assets/:id/video/stream, serving the main playlist, per-variant media playlists, segment and init files, and ending a session via DELETE. It declares the video_stream_session, video_stream_variant, and video_stream_segment tables, tracking sessions per asset, their variants by bitrate, codec and resolution, and segment durations. It uses the src top-level component, the hls component, and the schema component, and is itself used by the base component and the schema component.",
+    "view": "The view component in the immich-server container is a small two-file unit at server/src, with a controller and a service that together serve the folder view. It exposes GET /api/view/folder, which retrieves assets by original path, and GET /api/view/folder/unique-paths, which retrieves unique paths. It relies on the asset, auth, base and middleware components, using asset for its data and auth and middleware for request handling. It also imports from the top-level src module of the server.",
+    "view-intent": "The view-intent component in the Immich mobile app's lib directory handles incoming view intents, with a service (view_intent.service.dart) and an asset resolver service (view_intent_asset_resolver.service.dart) at its core. Providers in the view_intent folder hold the file path, handler, and pending state, with separate Android and stub handler implementations. It has a payload extension in models/view_intent and imports from the domain and timeline components. It depends on the asset, auth, local-asset, providers and routing components, and is used by lib, asset, pages and widgets.",
+    "widgets": "The widgets component holds 48 reusable Flutter UI files under mobile/lib/widgets, including common dialogs such as the app bar dialog, confirm dialog, date-time picker, dropdown search menu, and fade-in placeholder image. It is used heavily by the presentation component (40 imports), and also by pages and album components, so it serves as shared UI building blocks for the app's screens. It depends on the extensions, providers, auth, and domain components, with extensions (29 imports) and providers (18 imports) being the most frequently used. It also uses the server-info, utils, and routing components, linking its dialogs to server state and navigation.",
+    "workers": "The workers component is a small directory of three files, api.ts, maintenance.ts and microservices.ts, within the immich-server container at server/src/workers. It draws on the top-level src module, the api, app, config, logging, maintenance, middleware, telemetry and utils components, with the top-level src module as its heaviest dependency at six imports.",
+    "workflow": "The workflow component in the immich-server container lives under server/src and spans 8 files, with a controller, a workflow service, and a workflow execution service. Its controller exposes routes under /api/workflows to list, create, retrieve, update, and delete workflows, to read workflow logs, to fetch a workflow for sharing, and to list workflow triggers. It declares the workflow, workflow_log, and workflow_step tables, and the execution service handles the WorkflowAssetTrigger job for asset triggers. It depends on the album, asset, plugin, tag, and auth components, along with top-level src modules, and the schema component uses it in turn.",
+    "workflow (cmp:web/workflow)": "The workflow component in the immich-web container holds 16 files and about 1956 lines of Svelte and TypeScript under web/src, and it provides the user-facing pages at /workflows and /workflows/[workflowId]. It contains modals for adding, duplicating, editing, and viewing logs of workflow steps, a template picker, and a trigger picker, along with a workflow service and utility module. It depends on the auth, lib, managers, and utils components for authentication and shared application code."
+  }
+}

@@ -980,6 +980,28 @@ Where time buys quality:
   the flow's lines, which would put each on the wrong step — the instruction now says which numbers, and
   such steps are set aside.
 
+**Measured — Haiku only** (the user: each step on Haiku, the local model once at the end of the round).
+archdoc first, its answers read before the rest: titles were run-on sentences and four of seven people
+were Maya, so a title is now short and each request has its own first name. Then all three, on the
+engine with the other session's facts merged (development servers, proxies, Go libraries, Dockerfiles,
+ports), judged by Sonnet 5.5:
+
+| Haiku 5.5: archdoc · platform · Immich | Features found | Shaped by the code | Stories found | Scenarios (concrete / accurate) | Wrong claims |
+|---|---|---|---|---|---|
+| Processes (§16.4; Immich with the hubs' fix) | 60 · 71 · 63% | 17 · 11 · 20% | 10 · 10 · 10% | 2 · 3 · 1, 3.0/4.0 · 3.0/3.7 · 2.0/2.0 | 2 · 2 · 3 |
+| Depth | 47 · 75 · 73% | 20 · 0 · 27% | 30 · 20 · 20% | 7 · 6 · 8, 2.6/3.3 · 3.2/3.8 · 3.6/3.6 | 3 · 3 · 3 |
+
+- **Kept.** Features found level (65% on average both times; archdoc's fall within the judge's ten points),
+  the share shaped by the code level, stories found up (10% to 23% on average), three times the scenarios,
+  as concrete and accurate. Every feature told: 10, 11 and 15. The judge: "accurate step-by-step flows",
+  names from the code.
+- **What it still misses.** The scenarios walk each feature's main flow, its happy path: the key's stories
+  that turn on a fork — a duplicate upload, a fork's CI refused, the allowance running out — are not
+  chosen. Some accounts read as code walks ("opens the store, reads the latest version"). Features the
+  code has no single entry for (retention's sweep, the emails themselves) are still missed.
+- **Cost and time**: the three runs 13.7¢ against 9.1¢ (Immich 8.1¢), 97, 146 and 497 seconds online.
+  Spent on this step: the runs 16¢ with archdoc's first, three judgements about 15¢.
+
 ### 16.6 Later: a deep mode
 
 The model explores the code with tools — open a file, follow a call, read a test — before writing, as a
@@ -1096,7 +1118,7 @@ All three were resolved in the forks step, 25 Nov (§16.10, step 4).
    measured. **Built 25 Nov** (engine decisions, "Forks and failures read from the code") — see below.
 5. **Evidence** (§16.3), measured. **Built and measured 25 Nov: kept** — see §16.3. Open: Immich must finish on gpt-oss.
 6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design. **Built and measured 25 Nov** — see §16.4: level on the numbers, better in shape. gpt-oss's chains left out now join their nearest process (Immich 134 features to 67); its scenarios, dropped for naming flows it was not given, are chosen by rule from depth on.
-7. **Depth** (§16.5), measured.
+7. **Depth** (§16.5), measured. **Built and measured 26 Nov, kept** — see §16.5: stories up, three times the scenarios, features level. gpt-oss measured once at the end of the round.
 8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
 9. **The small levers** (§16.7), alongside, each measured.
 
