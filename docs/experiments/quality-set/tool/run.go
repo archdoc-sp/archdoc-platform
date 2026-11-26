@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -37,6 +38,9 @@ type Output struct {
 	Concepts   []Named    `json:"concepts"`
 	Review     []string   `json:"review"`
 	Notes      []string   `json:"notes"`
+	// Drafts are AI's drafts of the chapters the team owns, by chapter, as written beside them: the
+	// four the explanation can show, archdoc's stamp and note left out.
+	Drafts map[string]string `json:"drafts,omitempty"`
 	// Fixes counts what the engine corrected in the answers, by kind: what a model got wrong, kept.
 	Fixes     map[string]int    `json:"fixes,omitempty"`
 	Described map[string]string `json:"described"` // element → its description, those the AI wrote
@@ -88,6 +92,7 @@ func run(args []string) error {
 	url := fs.String("url", "http://localhost:11434/v1", "local: the server")
 	out := fs.String("out", "", "the run's folder")
 	dry := fs.Bool("dry", false, "say what would be sent and what it should cost; send nothing")
+	keep := fs.String("keep", "", "keep the documented copy at this folder, to read its documents or serve its app")
 	fs.Parse(args)
 	if *subject == "" || *repo == "" || *out == "" || (*where != "online" && *where != "local") {
 		usage()
@@ -102,7 +107,14 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	defer os.RemoveAll(work)
+	defer func() {
+		if *keep != "" {
+			if err := os.Rename(filepath.Join(work, "repo"), *keep); err != nil {
+				fmt.Fprintf(os.Stderr, "the copy was not kept at %s: %v\n", *keep, err)
+			}
+		}
+		os.RemoveAll(work)
+	}()
 	copyTo := filepath.Join(work, "repo")
 	if b, err := exec.Command("git", "clone", "-q", "--no-hardlinks", *repo, copyTo).CombinedOutput(); err != nil {
 		return fmt.Errorf("cloning %s: %v: %s", *repo, err, b)
@@ -274,6 +286,20 @@ func collect(root string, res *Output) error {
 			name += " (" + x.Element + ")" // a part of the same name in another container
 		}
 		res.Parts[name] = strings.Join(says, " ")
+	}
+
+	drafts, _ := filepath.Glob(filepath.Join(root, "docs", "architecture", "*.draft.generated.md"))
+	for _, f := range drafts {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			continue
+		}
+		text := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(string(b), "")
+		text = regexp.MustCompile(`(?m)^>.*\n`).ReplaceAllString(text, "")
+		if res.Drafts == nil {
+			res.Drafts = map[string]string{}
+		}
+		res.Drafts[strings.TrimSuffix(filepath.Base(f), ".draft.generated.md")] = strings.TrimSpace(text)
 	}
 
 	it, err := archdoc.ReadInterpretation(root)

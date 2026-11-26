@@ -26,7 +26,7 @@ ends with — its example stories, and what is not a feature. It is the truth.
 
 The OUTPUT is what the tool's AI wrote: a thesis, a list of features, the entry points it set apart as
 supporting (no process of the system's users), scenarios (walks through one flow), concepts, review
-points, and what each part of the code does (a sample).
+points, what each part of the code does (a sample), and drafts of chapters the team owns.
 
 Judge, item by item:
 
@@ -48,7 +48,10 @@ Judge, item by item:
    its own names and behaviour.
 6. wrong: claims in the output that the key contradicts, or that you can tell are false for this system.
    Quote each claim briefly and say what the key says. Do not list what is merely missing.
-7. summary: two or three sentences: what the output gets right, and what it most lacks.
+7. drafts: for EACH draft of a chapter the team owns, two scores from 1 to 5: useful (1 = generic or
+   empty, nothing a team member would keep; 5 = they could keep it with small edits) and accurate (1 =
+   mostly contradicts the key, 5 = nothing contradicts it). None when the output has no drafts.
+8. summary: two or three sentences: what the output gets right, and what it most lacks.
 
 Be strict and literal. Judge only from the key and the output; when the key does not say, do not count
 it against the output.`
@@ -86,6 +89,11 @@ type Verdict struct {
 		Claim string `json:"claim"`
 		Why   string `json:"why"`
 	} `json:"wrong"`
+	Drafts []struct {
+		Chapter  string `json:"chapter"`
+		Useful   int    `json:"useful"`
+		Accurate int    `json:"accurate"`
+	} `json:"drafts"`
 	Summary string `json:"summary"`
 }
 
@@ -114,6 +122,7 @@ var judgeSchema = obj(map[string]any{
 	"scenarios":   arr(obj(map[string]any{"output": str, "feature": str, "concrete": num, "accurate": num})),
 	"specificity": obj(map[string]any{"thesis": num, "features": num, "parts": num}),
 	"wrong":       arr(obj(map[string]any{"claim": str, "why": str})),
+	"drafts":      arr(obj(map[string]any{"chapter": str, "useful": num, "accurate": num})),
 	"summary":     str,
 })
 
@@ -187,6 +196,14 @@ func shown(o Output) string {
 	fmt.Fprintf(&b, "\nWHAT EACH PART DOES (a sample of %d of %d)\n", min(partsShown, len(names)), len(names))
 	for i := 0; i < len(names) && i/step < partsShown; i += step {
 		fmt.Fprintf(&b, "- %s: %s\n", names[i], o.Parts[names[i]])
+	}
+	drafts := make([]string, 0, len(o.Drafts))
+	for name := range o.Drafts {
+		drafts = append(drafts, name)
+	}
+	sort.Strings(drafts)
+	for _, name := range drafts {
+		fmt.Fprintf(&b, "\nDRAFT OF A CHAPTER THE TEAM OWNS: %s\n%s\n", name, o.Drafts[name])
 	}
 	return b.String()
 }
@@ -290,6 +307,9 @@ type Scores struct {
 	Wrong       int     `json:"wrong_claims"`
 	Output      int     `json:"output_features"`
 	Scenarios   int     `json:"output_scenarios"`
+	// The drafts of the team's chapters: mean, 1–5; zero when there were none.
+	DraftsUseful   float64 `json:"drafts_useful,omitempty"`
+	DraftsAccurate float64 `json:"drafts_accurate,omitempty"`
 }
 
 func half(found string) float64 {
@@ -336,6 +356,16 @@ func score(v Verdict, o Output) Scores {
 		s.Concrete /= float64(n)
 		s.Accurate /= float64(n)
 	}
+	if len(o.Drafts) > 0 {
+		for _, d := range v.Drafts {
+			s.DraftsUseful += float64(clamp(d.Useful))
+			s.DraftsAccurate += float64(clamp(d.Accurate))
+		}
+		if n := len(v.Drafts); n > 0 {
+			s.DraftsUseful /= float64(n)
+			s.DraftsAccurate /= float64(n)
+		}
+	}
 	return s
 }
 
@@ -348,8 +378,8 @@ func report(args []string) error {
 	}
 	files, _ := filepath.Glob(filepath.Join(*runDir, "*.judged.json"))
 	sort.Strings(files)
-	fmt.Println("| Subject | Features found | Shaped by the code | Stories found | Scenarios (concrete / accurate) | Specific: thesis · features · parts | Wrong claims | Output | Cost | Time |")
-	fmt.Println("|---|---|---|---|---|---|---|---|---|---|")
+	fmt.Println("| Subject | Features found | Shaped by the code | Stories found | Scenarios (concrete / accurate) | Specific: thesis · features · parts | Wrong claims | Drafts (useful / accurate) | Output | Cost | Time |")
+	fmt.Println("|---|---|---|---|---|---|---|---|---|---|---|")
 	for _, f := range files {
 		subject := strings.TrimSuffix(filepath.Base(f), ".judged.json")
 		var j struct {
@@ -363,9 +393,13 @@ func report(args []string) error {
 		ob, _ := os.ReadFile(filepath.Join(*runDir, subject+".json"))
 		json.Unmarshal(ob, &o)
 		s := j.Scores
-		fmt.Printf("| %s | %.0f%% | %.0f%% | %.0f%% | %.1f / %.1f | %d · %d · %d | %d | %d features, %d scenarios | $%.3f | %.0f s |\n",
+		drafts := "—"
+		if s.DraftsUseful > 0 {
+			drafts = fmt.Sprintf("%.1f / %.1f", s.DraftsUseful, s.DraftsAccurate)
+		}
+		fmt.Printf("| %s | %.0f%% | %.0f%% | %.0f%% | %.1f / %.1f | %d · %d · %d | %d | %s | %d features, %d scenarios | $%.3f | %.0f s |\n",
 			subject, 100*s.Found, 100*s.Layout, 100*s.Stories, s.Concrete, s.Accurate, s.Thesis, s.FeatureText, s.Parts,
-			s.Wrong, s.Output, s.Scenarios, o.Cost, o.Seconds)
+			s.Wrong, drafts, s.Output, s.Scenarios, o.Cost, o.Seconds)
 	}
 	return nil
 }
