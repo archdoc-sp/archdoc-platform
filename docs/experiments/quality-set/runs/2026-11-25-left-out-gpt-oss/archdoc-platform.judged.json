@@ -1,0 +1,217 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.4583333333333333,
+    "features_layout": 0.2,
+    "stories_found": 0,
+    "scenarios_concrete": 3,
+    "scenarios_accurate": 2,
+    "specificity_thesis": 3,
+    "specificity_features": 3,
+    "specificity_parts": 3,
+    "wrong_claims": 5,
+    "output_features": 10,
+    "output_scenarios": 1
+  },
+  "usage": {
+    "input": 9884,
+    "output": 2106
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Sign In and Sign Out"
+        ],
+        "why": "Email and OAuth sign-in is covered, but it is vague. No new personal space, no providers named, and no email-link account linking."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "yes",
+        "matched": [
+          "Account Management"
+        ],
+        "why": "Account settings and account deletion are covered. Email prefs are included, though removing ways in and signing out everywhere are not described."
+      },
+      {
+        "key": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "found": "yes",
+        "matched": [
+          "Organisation Management",
+          "Invite Users"
+        ],
+        "why": "Organisation creation, rename, delete, audit, and invites are covered across two features. Roles and handover show up in the entry points."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "partly",
+        "matched": [
+          "Project Management",
+          "Export Project"
+        ],
+        "why": "Create, rename, delete, branches, setup, and export are covered. The 30-day read-only period and the arrival from the local app are missing."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "partly",
+        "matched": [
+          "Publish and Build"
+        ],
+        "why": "CI push to build is mentioned in one line. No token, no tying of the project to a repository, no sealing, and no refusals."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "partly",
+        "matched": [
+          "Repository Browser",
+          "Publish and Build"
+        ],
+        "why": "Public repo head and diff exist, and a UI publish exists. The clone-and-build-from-a-link flow is not described."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "partly",
+        "matched": [
+          "View Run"
+        ],
+        "why": "Viewing a run's assets and AI explanation is covered. Org-key opening and access rules are missing."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "partly",
+        "matched": [
+          "Explain Run"
+        ],
+        "why": "The on-demand explain is covered. The allowance, sealing, and skipping and failing paths are not."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "no",
+        "matched": [],
+        "why": "The catch_up job is only listed as supporting and described wrongly as reconciling AI spend records."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "partly",
+        "matched": [
+          "Account Management"
+        ],
+        "why": "Only the email preferences and project muting are mentioned. The email types and who gets them are not covered as a feature."
+      },
+      {
+        "key": "Retention",
+        "found": "no",
+        "matched": [],
+        "why": "Not given as a feature. The retention job appears only as an entry point of Sign In, and the review mentions the 30-day grace."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "no",
+        "matched": [],
+        "why": "The recheck job is only listed as supporting, described as refreshing status for retention. The hide-then-delete flow is not given."
+      }
+    ],
+    "extra": [
+      {
+        "output": "View Run",
+        "kind": "layout",
+        "why": "Named after run routes (/runs/{id}/...) rather than what a person does; it overlaps the key's Reading the docs, and it also covers the AI and data file routes."
+      },
+      {
+        "output": "Repository Browser",
+        "kind": "real",
+        "why": "/repos/{owner}/{name} head and diff are part of the public repo flow; a real but thin process, close to the key's public repository documenting."
+      },
+      {
+        "output": "Explain Run",
+        "kind": "duplicate",
+        "why": "This is the Admin's Explain now, already part of Enhance with AI in the key."
+      },
+      {
+        "output": "Export Project",
+        "kind": "duplicate",
+        "why": "The key folds export into Projects. It is a real action, but covered there."
+      },
+      {
+        "output": "Invite Users",
+        "kind": "duplicate",
+        "why": "The key folds invites into Organisations and people. It is real but already covered."
+      },
+      {
+        "output": "Publish and Build",
+        "kind": "layout",
+        "why": "Mixes the UI publish, CI publish, worker jobs build/explain/generate, and the versions page. It is shaped by routes and jobs."
+      },
+      {
+        "output": "SUPPORTING: healthz, fakeci jwks/openid-configuration/mint",
+        "kind": "plumbing",
+        "why": "The key lists exactly these as not a feature. The output sets them aside as supporting, which is correct."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Emma hands over her organisation to Tom",
+        "feature": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "concrete": 3,
+        "accurate": 2
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 3,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "job:worker catch_up — Catch-up worker to reconcile AI spend records",
+        "why": "The key says catch-up explains versions the allowance stopped, each branch's newest first."
+      },
+      {
+        "claim": "job:worker recheck — refresh repository status for retention",
+        "why": "The key says recheck hides a repository that went private or was deleted, then deletes it a day later."
+      },
+      {
+        "claim": "The worker updates the membership record to promote Tom to owner and loads the target member's identity from the invites table",
+        "why": "The handover happens in the API, and the key does not say the target is read from invites. This is likely invented."
+      },
+      {
+        "claim": "The API enforces a 10 min runtime limit by killing the engine child process, but the timeout is hard-coded in the worker binary",
+        "why": "It contradicts itself: the worker is not the API, and the key does not support this claim."
+      },
+      {
+        "claim": "the per-organisation key is generated only when a run is first read",
+        "why": "The key says the record is sealed with the organisation's key at publish, not at first read."
+      }
+    ],
+    "summary": "The output covers the account, organisation, project, invite, and export areas at a basic level, and it rightly sets healthz and fakeci aside as supporting. It lacks the CI publish process with its token and refusals, public repository documenting, the AI allowance, and the scheduled jobs (catch-up, retention, recheck). Its only scenario is a handover, which is not one of the key's stories."
+  }
+}

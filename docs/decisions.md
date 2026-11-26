@@ -907,3 +907,12 @@ schema hangs from were left out of the chains (42% to 20%). The grouping request
 Immich thinking filled 16,000. gpt-oss leaves most of Immich's chains out, each then a feature by rule — the
 local version's open item. The pages are built as drawn; steps carry no sentence until depth.
 → `docs/local-version.md` §16.4; the engine's decisions, 25 Nov
+
+**2026-11-26 — gpt-oss's chains left out: joined, and its scenarios kept**
+gpt-oss left most of Immich's chains out of its processes, each then a feature by rule (134). A chain left
+out now joins the process it shares most with; rerun on this machine, Immich has 67 features, archdoc 17,
+the platform 10, features found about level. The same rerun wrote almost no scenarios: the model named each
+scenario's flow by its feature's ID, and every one was dropped. The feature's ID now stands for its flow;
+gpt-oss's stories wait for a rerun and its judgement (about 17¢). The tool now keeps what the engine fixed
+in each answer, so a run says what was corrected.
+→ `docs/local-version.md` §16.4; the engine's decisions, 25 and 26 Nov

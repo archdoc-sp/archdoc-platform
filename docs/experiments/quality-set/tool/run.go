@@ -32,13 +32,15 @@ type Output struct {
 	Thesis   string    `json:"thesis"`
 	Features []Feature `json:"features"`
 	// Supporting are the entry points it says are no process of the system's users, with what each is.
-	Supporting []Named           `json:"supporting,omitempty"`
-	Scenarios  []Scenario        `json:"scenarios"`
-	Concepts   []Named           `json:"concepts"`
-	Review     []string          `json:"review"`
-	Notes      []string          `json:"notes"`
-	Described  map[string]string `json:"described"` // element → its description, those the AI wrote
-	Parts      map[string]string `json:"parts"`     // element → what it does, as the AI wrote it
+	Supporting []Named    `json:"supporting,omitempty"`
+	Scenarios  []Scenario `json:"scenarios"`
+	Concepts   []Named    `json:"concepts"`
+	Review     []string   `json:"review"`
+	Notes      []string   `json:"notes"`
+	// Fixes counts what the engine corrected in the answers, by kind: what a model got wrong, kept.
+	Fixes     map[string]int    `json:"fixes,omitempty"`
+	Described map[string]string `json:"described"` // element → its description, those the AI wrote
+	Parts     map[string]string `json:"parts"`     // element → what it does, as the AI wrote it
 }
 
 type Feature struct {
@@ -269,6 +271,7 @@ func collect(root string, res *Output) error {
 		return nil // no whole-system explanation: judged as none
 	}
 	res.Thesis = it.Thesis.Text
+	res.Fixes = it.Fixes
 	for _, f := range it.Features {
 		res.Features = append(res.Features, Feature{Name: f.Name, Says: f.Says, Starts: f.Starts, Ends: f.Ends, Entries: f.Members})
 	}

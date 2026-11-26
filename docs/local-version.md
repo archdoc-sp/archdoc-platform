@@ -889,6 +889,7 @@ alone (§16.3).
 |---|---|---|---|---|
 | Evidence (§16.3) | 43 · 58 · — | 65 · 67 · — | 20 · 10 · — | 4 · 5 · — |
 | Processes (before the hubs' fix) | 47 · 50 · 57% | 13 · 45 · 4% | 20 · 20 · 0% | 4 · 5 · 5 |
+| Chains left out joined, the hubs left out | 43 · 46 · 60% | 29 · 20 · 9% | 10 · 0 · 0% | 4 · 5 · 3 |
 
 - **Haiku: about level on the numbers, better in shape.** Features found moved within the noise (62% to 65%
   on average). Each feature is now a process with what starts it and what it ends in, in its users' words —
@@ -908,11 +909,21 @@ alone (§16.3).
   on both. The same rerun's writing answer cited bare numbers, so nothing resolved: the instruction now
   shows what an ID looks like.
 - **gpt-oss leaves chains out.** On Immich it placed about 50 of 181 chains; the other 128 became features of
-  their own by the rule, 134 in all. On archdoc, 17 of its 30. **Open, for the local version:** a chain left
-  out should join the process it shares most with, by rule, rather than stand alone.
+  their own by the rule, 134 in all. On archdoc, 17 of its 30. **Built:** a chain left out joins the process
+  it shares most with — a job or a page's route both hold, a table few others touch — or, when that says
+  nothing, the process holding most of the part that handles it; otherwise it stays alone (the engine's
+  decisions). Rerun: Immich 134 features to 67, archdoc 30 to 17, the platform 11 to 10. Features found
+  about level (51% to 50% on average, within the noise); the share shaped by the code fell on the platform
+  (45% to 20%) and rose a little on the other two. Immich took 73 minutes.
+- **Its scenarios were dropped.** That rerun wrote 1, 1 and 0 scenarios, so stories fell to 10 · 0 · 0%. A
+  second archdoc run through the relay showed gpt-oss naming each scenario's flow by the feature it is an
+  example of ("feature:1"), the ID beside the flow's in its heading: all were dropped as flows not given.
+  The feature's ID now stands for its flow — one is given per feature. **Not yet measured**: stories and
+  scenarios on gpt-oss wait for a rerun (free, about 90 minutes) and its judgement (about 17¢).
 
 Spent: about 55¢ — Haiku's runs 21¢ (the cut-off one about 6¢), the Immich rerun 7¢, seven judgements 34¢,
-against the 32¢ asked; the rerun was asked for apart.
+against the 32¢ asked; the rerun was asked for apart. The left-out rerun's judgement: about 17¢, asked for
+apart.
 
 ### 16.5 Depth: the work split, then checked
 
@@ -1043,7 +1054,7 @@ All three were resolved in the forks step, 25 Nov (§16.10, step 4).
    found (§16.9): the forty-step cut, River's schedules, a page's own requests. Facts, so tested, not
    measured. **Built 25 Nov** (engine decisions, "Forks and failures read from the code") — see below.
 5. **Evidence** (§16.3), measured. **Built and measured 25 Nov: kept** — see §16.3. Open: Immich must finish on gpt-oss.
-6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design. **Built and measured 25 Nov** — see §16.4: level on the numbers, better in shape. Open: gpt-oss's chains left out.
+6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design. **Built and measured 25 Nov** — see §16.4: level on the numbers, better in shape. gpt-oss's chains left out now join their nearest process (Immich 134 features to 67); its scenarios, dropped for naming the feature as the flow, are fixed and wait for a rerun.
 7. **Depth** (§16.5), measured.
 8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
 9. **The small levers** (§16.7), alongside, each measured.
