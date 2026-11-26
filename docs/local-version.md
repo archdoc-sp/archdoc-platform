@@ -754,6 +754,36 @@ Each piece is bounded, so a large repository's request stays a size a run can af
   within its promise of "short excerpts it cites" (§8.5 of `platform-plan.md`), which the trust page then
   says plainly.
 
+**Built 25 Nov** (engine decisions, "The evidence an explanation reads"). Beside the facts, the
+explanation now reads:
+
+- the README's paragraphs, under their headings;
+- each document's title and opening, from the documentation folders — never `docs/architecture`, never
+  archdoc's own files;
+- tests' names: describe and it, a Go test's doc comment, a Python test in words — up to six from each
+  file, 400 in all;
+- the words each page shows: titles, headings, buttons and labels, with translation keys given their
+  English words from the locale file;
+- the doc comments of each flow's handler and of the method it calls first.
+
+It also reads how each flow forks: a system's line says how it fails, and a flow given step by step
+carries its conditions and early stops. Each excerpt is cited at its line and citable by its ID
+(`readme:N`, `test:N`, `ui:N`…), so a sentence resting on one shows where; the app's chips name them.
+
+**One departure from the plan above:** the handler's first lines are not sent. The forks now carry a
+process's conditions and failures as facts, and a handler's body is mostly a call to the next class.
+
+On Immich the two requests grew from about 43,000 to 81,000 tokens, under a cent with Haiku. On the
+platform they grew from about 12,000 to 38,000. What the explanation sends is a new egress mode, and
+Enhance with AI now says so before sending.
+
+**On the platform:** the evidence is in the model, so a record carries it (records are format 3), and a
+private project is explained from the same evidence with no platform code. The platform's engine pin
+moves before a CI run of the new engine publishes. The trust page has to say plainly that a private
+record carries these short excerpts — the promise in §8.5 of `platform-plan.md`.
+
+**Measured:** waiting for the paid run, asked first.
+
 ### 16.4 Features as processes, scenarios as examples
 
 Redefined with the user, 25 Nov: "features have to be exact … this should more like explain processes,
@@ -915,7 +945,7 @@ All three were resolved in the forks step, 25 Nov (§16.10, step 4).
    in the handler and the methods flows follow — TypeScript and Go first; with the gaps the documents step
    found (§16.9): the forty-step cut, River's schedules, a page's own requests. Facts, so tested, not
    measured. **Built 25 Nov** (engine decisions, "Forks and failures read from the code") — see below.
-5. **Evidence** (§16.3), measured.
+5. **Evidence** (§16.3), measured. **Built 25 Nov** — see §16.3; the measurement is the next paid run.
 6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design.
 7. **Depth** (§16.5), measured.
 8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.

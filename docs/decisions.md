@@ -882,3 +882,10 @@ somewhere, River's schedules, an app's own calls to routes. They travel in the r
 so a published record is format 2: the platform's engine pin moves before a CI run of the new engine
 publishes, or the record is refused as too new.
 → `docs/local-version.md` §16.10, step 4; the engine's decisions, 25 Nov
+
+**2026-11-25 — The explanation reads what the project's people wrote; records of format 3**
+The explanation reads, beside the facts, the README, documents' openings, tests' names, the words pages
+show and doc comments, each a short cited excerpt; the handler's first lines are left out, the forks
+carrying a process's conditions and failures instead. The evidence is in the model, so a private record
+carries it (format 3): the trust page must say so, and the engine pin moves before a CI publish.
+→ `docs/local-version.md` §16.3; the engine's decisions, 25 Nov
