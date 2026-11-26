@@ -1104,6 +1104,45 @@ across two runs:
 
 All three were resolved in the forks step, 25 Nov (§16.10, step 4).
 
+**Built 26 Nov — the documents carry the explanation** (the engine's decisions, 26 Nov), with the small
+levers (§16.7) in the same step, as the user asked:
+
+- **The generated sections**: the context opens with the thesis; the building blocks list the areas; the
+  runtime view puts each process told along a flow above that flow's diagram, its example after it, and
+  the processes it does not tell in full in a section of their own; the glossary opens with the concepts.
+  Each block marked *Written by AI*, each sentence with what it rests on — and only when the kept
+  explanation is of this architecture: a plain run writes the same bytes, a changed one shows none.
+- **Drafts beside the person's chapters**: introduction and goals, solution strategy (only where there are
+  areas: without them it repeated the introduction), cross-cutting concepts, risks — each
+  `NN-slug.draft.generated.md`, archdoc's file, never the person's; the index says where each is. The
+  Documentation page shows the chapter's card and its draft side by side, with *Copy the draft*; drafts
+  are no chapters of their own and stay out of the PDF.
+- **The levers**: a worked example in the feature's and the scenario's instructions, from a made-up
+  book-lending library, said to be the form only; a local model asked at temperature 0.3, a provider
+  never told one. Sonnet for the writing stays a setting, not measured.
+- **The judge reads the drafts**: usable and accurate, 1–5 each.
+
+**Measured — Haiku**, archdoc first and its documents, drafts and page read (two faults: the app did not
+list the drafts; the strategy draft repeated the thesis). Then all three, judged by Sonnet 5.5:
+
+| Haiku 5.5: archdoc · platform · Immich | Features found | Shaped by the code | Stories found | Scenarios (concrete / accurate) | Wrong claims | Drafts (usable / accurate) |
+|---|---|---|---|---|---|---|
+| Depth (§16.5) | 47 · 75 · 73% | 20 · 0 · 27% | 30 · 20 · 20% | 2.6/3.3 · 3.2/3.8 · 3.6/3.6 | 3 · 3 · 3 | — |
+| Documents and levers | 57 · 67 · 77% | 20 · 0 · 20% | 40 · 20 · 10% | 3.1/3.4 · 3.5/3.8 · 3.0/3.8 | 4 · 3 · 5 | 3.0/3.0 · 3.0/4.0 · 2.8/4.0 |
+
+- **The documents: kept.** The drafts score about 3 of 5 usable — a start a team member edits, not text to
+  keep — and 3 to 4 of 5 accurate. On archdoc the introduction lists the ten processes in their words and
+  the risks are real and cited (state-changing routes with no protection shown, one store under all of it).
+- **The worked examples: level.** Every difference is within the judge's noise; features found 65% to 67%
+  on average, stories 23% both times. Kept: they cost nothing, and the copying they guard against is the
+  local model's, measured at the end. The temperature shows only there.
+- **A slip on the way**: Haiku's grouping answer on archdoc once named its chains by IDs the engine did not
+  know — 52 dropped, 56 features by rule. Rerun with its answers kept, it did not recur; an entry point
+  named for its chain, or a chain's ID with its line after it, is now read as that chain.
+- **Spent**: runs about 21¢ (the trial, the slip and its rerun among them), five judgements about 23¢:
+  about 44¢ against the 41¢ agreed.
+
+
 ### 16.10 Order
 
 1. **The documents without a model** (§16.9): the runtime view, the glossary, the deployment view —
@@ -1119,8 +1158,8 @@ All three were resolved in the forks step, 25 Nov (§16.10, step 4).
 5. **Evidence** (§16.3), measured. **Built and measured 25 Nov: kept** — see §16.3. Open: Immich must finish on gpt-oss.
 6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design. **Built and measured 25 Nov** — see §16.4: level on the numbers, better in shape. gpt-oss's chains left out now join their nearest process (Immich 134 features to 67); its scenarios, dropped for naming flows it was not given, are chosen by rule from depth on.
 7. **Depth** (§16.5), measured. **Built and measured 26 Nov, kept** — see §16.5: stories up, three times the scenarios, features level. gpt-oss measured once at the end of the round.
-8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
-9. **The small levers** (§16.7), alongside, each measured.
+8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters. **Built and measured 26 Nov, kept** — see §16.9: drafts about 3 of 5 usable, 3–4 accurate.
+9. **The small levers** (§16.7), alongside, each measured. **Built 26 Nov with step 8**, measured together on Haiku: level; the local model's temperature waits for its measurement at the end of the round.
 
 **Built 25 Nov — forks and failures read from the code.** A flow now carries how it forks. Each step
 carries the conditions it is made under, as written. These come from the ifs, elses, switch cases, catches

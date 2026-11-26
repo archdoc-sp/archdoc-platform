@@ -1,0 +1,231 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.6666666666666666,
+    "features_layout": 0,
+    "stories_found": 0.2,
+    "scenarios_concrete": 3.5,
+    "scenarios_accurate": 3.8333333333333335,
+    "specificity_thesis": 4,
+    "specificity_features": 4,
+    "specificity_parts": 4,
+    "wrong_claims": 3,
+    "output_features": 9,
+    "output_scenarios": 6,
+    "drafts_useful": 3,
+    "drafts_accurate": 4
+  },
+  "usage": {
+    "input": 18315,
+    "output": 2342
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Sign in and out"
+        ],
+        "why": "Covers provider and email-link sign-in, with a new account and organisation made on first sign-in. It misses that the email link adds an address to an account, and it leaves out the expired/used-link failures. It also wrongly adds other routes (people role/remove) to this feature."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "partly",
+        "matched": [
+          "Manage my account and emails",
+          "Sign in and out"
+        ],
+        "why": "Account deletion and its only-Owner refusal are described well. Adding and removing ways in appears only as routes folded into Sign in, and the emailed change notices are missing."
+      },
+      {
+        "key": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "found": "partly",
+        "matched": [
+          "Create and run an organisation",
+          "Invite people to an organisation",
+          "Manage my account and emails"
+        ],
+        "why": "Split across three features: creation, invites with accept, resend and revoke, and leaving. Role changes and removal are only in entry-point lists. Guest invites and the audit log appear, but the no-Owner failure and the expired-invite link behaviour are thin."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "yes",
+        "matched": [
+          "Create and manage a project"
+        ],
+        "why": "Create, rename, branches, export and delete with read-only status are all covered. The 'Share with your team' arrival and the setup page contents are missing."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "yes",
+        "matched": [
+          "Publish a project from CI"
+        ],
+        "why": "Covers the token check, spending the token, sealing with the organisation key, binding the project on first publish, refusal reasons and refusals shown on the Versions page. Missing: the 'no new version if nothing changed' case and the refusal email."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "yes",
+        "matched": [
+          "Generate a site for a public repository"
+        ],
+        "why": "Covers pasting a link, the GitHub checks, recording the run and queueing the generate job. The 'branch moved on' re-run, commit reuse and the failure causes (too large, private) are only partly there."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "partly",
+        "matched": [
+          "Explain a private version with AI",
+          "Create and manage a project"
+        ],
+        "why": "Opening a project's versions and access checks appear in the project feature. Reading the docs is not treated as its own process, and the per-file opening with the organisation key appears only inside the AI feature."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "yes",
+        "matched": [
+          "Explain a private version with AI"
+        ],
+        "why": "Covers the allowance check against the day and month limits, Explain now, sealing, and spend recording. It restricts reading the explanation to Admins and Owners, which the key does not say."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "yes",
+        "matched": [
+          "Explain a private version with AI"
+        ],
+        "why": "The catch-up job and its picking up each line's newest stopped version are described in this feature, though not as a separate hourly-schedule feature."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "no",
+        "matched": [],
+        "why": "Only the email preference switches and muting appear under Manage my account. The emails themselves (what is sent, to whom, and when) are not a feature."
+      },
+      {
+        "key": "Retention",
+        "found": "partly",
+        "matched": [],
+        "why": "The retention job appears only as an entry point under Sign in and in review points. There is no feature, and no description of its expiry rules."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "partly",
+        "matched": [
+          "Keep public repositories current"
+        ],
+        "why": "The hide-then-delete-a-day-later behaviour, and the rate limit deciding nothing, are covered. It says 'daily' rather than hourly, which is a minor difference."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Explain a private version with AI (the catch-up side)",
+        "kind": "duplicate",
+        "why": "Its catch-up half duplicates the key's hourly catch-up, which is already folded into the AI feature. This is overlap and not a new process."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "no",
+        "matched": "No scenario walks through the CI publish."
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "partly",
+        "matched": "Kenji accepts an invite — same feature and a guest branch mentioned, but a different path (member accept, no Guest or GitLab sign-in)."
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "no",
+        "matched": "None."
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "partly",
+        "matched": "Omar's catch-up scenario covers the catch-up half but not the version publishing unexplained."
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": "No scenario for the recheck."
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Tom pastes a GitHub link",
+        "feature": "Documenting a public repository",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Priya creates a new organisation",
+        "feature": "Organisations and people",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Lucas deletes his account",
+        "feature": "Your account — ways in, signing out everywhere, deleting it",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Amara opens a project",
+        "feature": "Projects — create from a repository, choose branches, rename, delete, export",
+        "concrete": 2,
+        "accurate": 3
+      },
+      {
+        "output": "Kenji accepts an invite",
+        "feature": "Organisations and people",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Omar lets the explanation catch up",
+        "feature": "Catching up when the AI is back",
+        "concrete": 4,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 4,
+      "features": 4,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Explain a private version: 'An Admin or Owner reads a version's AI explanation'",
+        "why": "The key has members and Guests reading the docs; only the AI spend is Admin/Owner-only."
+      },
+      {
+        "claim": "Recheck: 'A daily check run by the worker'",
+        "why": "The key says the schedule is hourly, asking about each repository once a day."
+      },
+      {
+        "claim": "Sign in feature entry points include people role/remove and /me routes",
+        "why": "These are organisation and account management routes, not sign-in."
+      }
+    ],
+    "drafts": [
+      {
+        "chapter": "01-introduction-and-goals",
+        "useful": 3,
+        "accurate": 4
+      },
+      {
+        "chapter": "08-cross-cutting-concepts",
+        "useful": 3,
+        "accurate": 4
+      },
+      {
+        "chapter": "11-risks-and-technical-debt",
+        "useful": 3,
+        "accurate": 4
+      }
+    ],
+    "summary": "The output finds the main processes — public repo documenting, CI publish with refusals, projects, invites, account deletion, AI allowance and recheck — with concrete detail drawn from the code. It lacks any account of emails and retention as processes, and none of its scenarios cover the key's CI publish, fork refusal or recheck stories; it also mixes in route lists that bleed unrelated routes into Sign in."
+  }
+}

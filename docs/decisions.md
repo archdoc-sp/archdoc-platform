@@ -951,3 +951,13 @@ Haiku alone, and gpt-oss once, at the end of the quality round. Next: scenarios 
 only the happy path, belong to choosing them; first, the documents carry the explanation.
 → `docs/local-version.md` §16.5, §16.10; the engine's decisions, 26 Nov
 
+**2026-11-26 — The documents carry the explanation; the small levers with them**
+Built in one go, as the user asked, and measured once on Haiku. The generated sections carry the thesis,
+the areas, each process above its flow and the concepts; four of the person's chapters get a draft beside
+them, never in them, shown side by side with Copy. The drafts score about 3 of 5 usable and 3 to 4 accurate:
+kept, as a start to edit. The worked examples moved nothing beyond the judge's noise; kept, since the
+copying they guard against is the local model's. A Haiku grouping slip on archdoc (every chain unknown) did
+not recur when rerun; the engine now reads the two likeliest forms. Next in the round: the local model,
+measured once; scenarios that walk a fork remain the lever for stories.
+→ `docs/local-version.md` §16.9, §16.10; the engine's decisions, 26 Nov
+

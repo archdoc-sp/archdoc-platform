@@ -1,0 +1,289 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.5666666666666667,
+    "features_layout": 0.2,
+    "stories_found": 0.4,
+    "scenarios_concrete": 3.142857142857143,
+    "scenarios_accurate": 3.4285714285714284,
+    "specificity_thesis": 4,
+    "specificity_features": 4,
+    "specificity_parts": 4,
+    "wrong_claims": 4,
+    "output_features": 15,
+    "output_scenarios": 7,
+    "drafts_useful": 3,
+    "drafts_accurate": 3
+  },
+  "usage": {
+    "input": 20126,
+    "output": 2660
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "yes",
+        "matched": [
+          "Documenting a repository"
+        ],
+        "why": "Covers running archdoc, reading the code, and writing the docs into .archdoc, though it centres on `generate` and has an odd flow."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "no",
+        "matched": [
+          "Managing the list of projects"
+        ],
+        "why": "The output lists adding, forgetting, opening and revealing projects, but it leaves out the changed-since-opened and new-commits status. Its core matches the key, so it is found."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "yes",
+        "matched": [
+          "Reading the generated documentation"
+        ],
+        "why": "Reading the docs, the model and what breaks when a part is down matches the key."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "partly",
+        "matched": [
+          "Updating the documentation",
+          "Comparing the architecture between two versions"
+        ],
+        "why": "The update and the diff are both there, but they are split and there is no new-commits signal or Changes view."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "partly",
+        "matched": [
+          "Choosing where the AI runs",
+          "Updating the documentation"
+        ],
+        "why": "The AI choice and the consented, previewed update are present, but there is no description of the result marked ◇, no what-was-sent list and no reuse of earlier answers."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "yes",
+        "matched": [
+          "Asking the architecture a question"
+        ],
+        "why": "A question gives an answer with the facts it rests on, and follow-ups and remembered answers are covered."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "yes",
+        "matched": [
+          "Checking a plan against the architecture"
+        ],
+        "why": "Checks plan files against the code, with a remembered check and a preview of what would be sent."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "partly",
+        "matched": [
+          "Checking completeness and coverage"
+        ],
+        "why": "Only mentions that rules.yaml corrections are shown as applied; the process of writing rules is not described."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "yes",
+        "matched": [
+          "Arranging a view by hand",
+          "Exporting and sharing the documentation"
+        ],
+        "why": "Layout and saved views are covered, and the SVG and Mermaid download is covered in the export feature."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "no",
+        "matched": [],
+        "why": "The CI action, the PR comment and the pass/fail check are not covered; a `status` command is only named in an entry-point list."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "partly",
+        "matched": [
+          "Exporting and sharing the documentation"
+        ],
+        "why": "Export of a site is there, but folded into a broader export feature with no `--site` or GitHub Pages detail."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "Nothing about Share with your team, the platform or the CI workflows. The export --record in the output is only a record file."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "no",
+        "matched": [
+          "Opening the app for a repository or a folder of them"
+        ],
+        "why": "A folder of repositories is mentioned only for serving; there are no cross-repository links proved by manifests."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "partly",
+        "matched": [
+          "Writing your own architecture chapters"
+        ],
+        "why": "Only says the team chapters are included in the PDF; there is no PDF download process."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "yes",
+        "matched": [
+          "Asking a coding agent about the architecture"
+        ],
+        "why": "The MCP command with a registered agent asking the architecture questions is covered."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Opening the app for a repository or a folder of them",
+        "kind": "layout",
+        "why": "Based on `archdoc serve`, which the key lists as not a feature (dev only); shaped by a command rather than a user process."
+      },
+      {
+        "output": "Restarting or stopping archdoc on this machine",
+        "kind": "plumbing",
+        "why": "Key lists `archdoc restart` and /api/machine/stop and /busy as not a feature."
+      },
+      {
+        "output": "Checking completeness and coverage",
+        "kind": "real",
+        "why": "A real thing in the app (completeness/coverage/rules pages), though the key does not list it as a feature; partially touches Corrections."
+      },
+      {
+        "output": "Choosing where the AI runs",
+        "kind": "layout",
+        "why": "Only the choice step of Enhance with AI; split off from the real process, driven by the /api/ai/where route."
+      },
+      {
+        "output": "Writing your own architecture chapters",
+        "kind": "layout",
+        "why": "Built around the questions and yours routes; the key has team chapters only as part of the PDF download."
+      },
+      {
+        "output": "Updating the documentation",
+        "kind": "duplicate",
+        "why": "Partly the key's Keeping up with the code, and its AI half overlaps Enhance with AI."
+      },
+      {
+        "output": "Reading the generated documentation",
+        "kind": "duplicate",
+        "why": "Matches the key's Reading the documentation, so it is not extra; it lacks the full scope, but it is not a separate process."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "partly",
+        "matched": "Lucas compares two commits to see what changed in the architecture"
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "partly",
+        "matched": "Kenji picks whether the app's AI runs online or on his machine"
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "yes",
+        "matched": "Maya checks her plan file against the current architecture"
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Maya checks her plan file against the current architecture",
+        "feature": "Did it build what I asked?",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Tom moves boxes in a view and saves the arrangement",
+        "feature": "Arranging and downloading the diagrams",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Priya reads which parts break when a store goes down",
+        "feature": "Reading the documentation",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Lucas compares two commits to see what changed in the architecture",
+        "feature": "Keeping up with the code",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Amara exports her documentation as a shareable site",
+        "feature": "Publishing the docs as a website",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Kenji picks whether the app's AI runs online or on his machine",
+        "feature": "Enhance with AI",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Sofia opens her documented repository in the browser to review it",
+        "feature": "",
+        "concrete": 3,
+        "accurate": 2
+      }
+    ],
+    "specificity": {
+      "thesis": 4,
+      "features": 4,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "A person runs archdoc serve ... to open the app",
+        "why": "Key says `archdoc serve` is only for developing archdoc itself, not a user feature."
+      },
+      {
+        "claim": "Restarting or stopping archdoc is a feature with a person pressing stop in the web app",
+        "why": "Key lists restart and /api/machine/stop and /busy as plumbing, not a feature."
+      },
+      {
+        "claim": "Documenting a repository starts with command `generate` and leaves the person's sections untouched (only .archdoc files)",
+        "why": "Key says `archdoc .` is the main start and `generate` also writes docs/architecture; the output misses this."
+      },
+      {
+        "claim": "The Anthropic API is the only external system",
+        "why": "Key says AI can also run on a local model (Ollama, LM Studio), which the output itself later describes."
+      }
+    ],
+    "drafts": [
+      {
+        "chapter": "01-introduction-and-goals",
+        "useful": 3,
+        "accurate": 3
+      },
+      {
+        "chapter": "11-risks-and-technical-debt",
+        "useful": 3,
+        "accurate": 3
+      }
+    ],
+    "summary": "The output captures many of the key's user processes (documenting, reading, asking, plan check, diff, export, layout, MCP) with correct starts and ends. It lacks CI pull-request checks, team sharing, multi-repo systems, rules correction and a real PDF process, and it promotes plumbing (serve, restart) to features and scenarios."
+  }
+}
