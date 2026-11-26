@@ -64,6 +64,7 @@ func run(args []string) error {
 	fs := flag.NewFlagSet("run", flag.ExitOnError)
 	subject := fs.String("subject", "", "the answer key's name: archdoc, archdoc-platform, immich")
 	repo := fs.String("repo", "", "the repository; its committed state is cloned")
+	at := fs.String("commit", "", "the commit to read, so a run compares with one read at the same; default HEAD")
 	where := fs.String("where", "", "online or local")
 	model := fs.String("model", "", "online: the model for every request (default: archdoc's own); local: the model's name")
 	url := fs.String("url", "http://localhost:11434/v1", "local: the server")
@@ -87,6 +88,11 @@ func run(args []string) error {
 	copyTo := filepath.Join(work, "repo")
 	if b, err := exec.Command("git", "clone", "-q", "--no-hardlinks", *repo, copyTo).CombinedOutput(); err != nil {
 		return fmt.Errorf("cloning %s: %v: %s", *repo, err, b)
+	}
+	if *at != "" {
+		if b, err := exec.Command("git", "-C", copyTo, "checkout", "-q", *at).CombinedOutput(); err != nil {
+			return fmt.Errorf("checking out %s: %v: %s", *at, err, b)
+		}
 	}
 	commit, _ := exec.Command("git", "-C", copyTo, "rev-parse", "--short=12", "HEAD").Output()
 	if err := forget(copyTo); err != nil {

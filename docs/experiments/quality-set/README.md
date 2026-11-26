@@ -32,7 +32,7 @@ what happens, how it ends. Chosen because they are telling; they don't cover eve
 imports the engine from the folder beside this repository, and the Anthropic SDK for the judge.
 
     cd tool && GOWORK=off go build -o qualityset .
-    ./qualityset run    -subject immich -repo <path> -where online [-model claude-haiku-5-5] -out ../runs/<date>-<label> [-dry]
+    ./qualityset run    -subject immich -repo <path> [-commit <sha>] -where online [-model claude-haiku-5-5] -out ../runs/<date>-<label> [-dry]
     ./qualityset run    -subject immich -repo <path> -where local -model gpt-oss:20b -out ../runs/<date>-<label>
     ./qualityset judge  -subject immich -run ../runs/<date>-<label> -model <judge> [-dry]
     ./qualityset report -run ../runs/<date>-<label>
@@ -43,7 +43,8 @@ imports the engine from the folder beside this repository, and the Anthropic SDK
   AI wrote, the models, the cost, the time, the commit. **Where AI runs is said, never inherited**: online
   runs with an empty configuration folder, so the person's own choice of a local model can't answer in
   Claude's place; local names the model. A run answered by any other model is refused, not saved.
-  `-dry` says what would be sent and what it should cost, and sends nothing.
+  `-dry` says what would be sent and what it should cost, and sends nothing. `-commit` reads the
+  repository at a commit — the baseline's, so two runs compare the engine, not the code.
 - **judge** sends the answer key and the run's output to a model, which answers item by item against a
   fixed rubric, held to a schema: each key feature found, partly or not; each output feature that is a
   real process, shaped by the code, plumbing, a duplicate or wrong; each story matched; each scenario's
