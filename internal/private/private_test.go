@@ -327,6 +327,15 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 	if code, _ := w.get(w.member, base+"/runs/"+itoa(v)+"/data/../../etc/passwd"); code != 404 {
 		t.Errorf("a path out of the site: %d", code)
 	}
+	if code, _ := w.get(w.member, base+"/runs/"+itoa(v)+`/data/..\summary.json`); code != 404 {
+		t.Errorf("a backslash in a file's name: %d", code)
+	}
+	// A file named by its question, as the app asks for most of them (serve.StaticName): a team
+	// chapter's questions, a view's drawing. Refused by its name once, so every such screen said
+	// "There’s nothing here."
+	if code, q := w.get(w.member, base+"/runs/"+itoa(v)+"/data/questions@section=1.json"); code != 200 || !bytes.Contains(q, []byte(`"markdown"`)) {
+		t.Errorf("a file whose name holds @ and =: %d %.200s", code, q)
+	}
 	// Another project's run id, through this project: not found.
 	if code, _ := w.get(w.member, "/orgs/acme-labs/projects/other/runs/"+itoa(v)+"/data/summary.json"); code != 404 {
 		t.Errorf("a run read through another project: %d", code)

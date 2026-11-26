@@ -197,13 +197,26 @@ func (rd *Reader) version(w http.ResponseWriter, r *http.Request) (accounts.Acce
 	return a, pr, v, key, true
 }
 
-var safeFile = regexp.MustCompile(`^[A-Za-z0-9._/-]+$`)
+// safeFile is a file name the site may hold: anything the engine names an answer by
+// (serve.StaticName: "questions@section=1.json", "scene@level=component~app~cmd_api.json"), never a
+// way out of the version's own folder — no "..", no leading slash, no backslash, no control character.
+func safeFile(file string) bool {
+	if file == "" || strings.HasPrefix(file, "/") || strings.Contains(file, "..") || strings.ContainsRune(file, '\\') {
+		return false
+	}
+	for _, r := range file {
+		if r < 0x20 || r == 0x7f {
+			return false
+		}
+	}
+	return true
+}
 
 // GET …/runs/{id}/data/{file} → one file of the version's site, opened: what the shared app reads,
 // as it reads a public version's. Sandboxed, as those are: opened on its own, it runs nothing.
 func (rd *Reader) data(w http.ResponseWriter, r *http.Request) {
 	file := r.PathValue("file")
-	if file == "" || strings.Contains(file, "..") || strings.HasPrefix(file, "/") || !safeFile.MatchString(file) {
+	if !safeFile(file) {
 		notFound(w)
 		return
 	}
