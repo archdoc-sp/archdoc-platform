@@ -917,6 +917,15 @@ gpt-oss's stories wait for a rerun and its judgement (about 17¢). The tool now 
 in each answer, so a run says what was corrected.
 → `docs/local-version.md` §16.4; the engine's decisions, 25 and 26 Nov
 
+**2026-11-26 — A scenario's flow is chosen by rule, not named by the model**
+The rerun with the fix for "feature:1" still lost gpt-oss's scenarios: it named real routes it was not
+given, or a feature given no flow. Each answer was kept, so the cause is known without another run.
+Asking a model to name the flow it means is the weak point; depth chooses each scenario's flow by rule —
+its feature's own — and asks the model only to tell it. Kept from the rerun: gpt-oss varies widely from
+run to run (Immich 67 to 81 features, 60% to 77% found), so one local run says little alone.
+→ `docs/local-version.md` §16.4, §16.5; the engine's decisions, 26 Nov
+
+
 **2026-11-26 — Vendor logos on diagrams: allowed**
 A box showed only its kind's icon — "the icon says what a thing is, not who made it" (the engine's
 `web/app/src/ui/kinds.ts`, never logged here). Reversed: a box may carry its technology's logo — Go,

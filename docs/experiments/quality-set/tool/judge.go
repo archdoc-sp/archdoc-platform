@@ -135,6 +135,20 @@ func shown(o Output) string {
 			ends = fmt.Sprintf(" Starts: %s. Ends: %s.", strings.TrimSuffix(f.Starts, "."), strings.TrimSuffix(f.Ends, "."))
 		}
 		fmt.Fprintf(&b, "- %s — %s%s [entry points: %s]\n", f.Name, f.Says, ends, strings.Join(entries, "; "))
+		if t := f.Told; t != nil {
+			if t.Overview != "" {
+				fmt.Fprintf(&b, "  told: %s\n", t.Overview)
+			}
+			for i, st := range t.Steps {
+				fmt.Fprintf(&b, "    %d. %s\n", i+1, st)
+			}
+			if t.Fails != "" {
+				fmt.Fprintf(&b, "  how it fails: %s\n", t.Fails)
+			}
+			if t.Background != "" {
+				fmt.Fprintf(&b, "  later: %s\n", t.Background)
+			}
+		}
 	}
 	if len(o.Supporting) > 0 {
 		fmt.Fprintf(&b, "\nSUPPORTING (%d)\n", len(o.Supporting))

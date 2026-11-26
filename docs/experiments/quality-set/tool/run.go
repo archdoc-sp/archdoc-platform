@@ -49,6 +49,16 @@ type Feature struct {
 	Starts  string   `json:"starts,omitempty"`
 	Ends    string   `json:"ends,omitempty"`
 	Entries []string `json:"entries"`
+	// Told is the process as its own request told it: what it does, its steps, how it fails, what it
+	// sets off. Empty where none was.
+	Told *Told `json:"told,omitempty"`
+}
+
+type Told struct {
+	Overview   string   `json:"overview,omitempty"`
+	Steps      []string `json:"steps,omitempty"`
+	Fails      string   `json:"fails,omitempty"`
+	Background string   `json:"background,omitempty"`
 }
 
 type Scenario struct {
@@ -273,7 +283,21 @@ func collect(root string, res *Output) error {
 	res.Thesis = it.Thesis.Text
 	res.Fixes = it.Fixes
 	for _, f := range it.Features {
-		res.Features = append(res.Features, Feature{Name: f.Name, Says: f.Says, Starts: f.Starts, Ends: f.Ends, Entries: f.Members})
+		feat := Feature{Name: f.Name, Says: f.Says, Starts: f.Starts, Ends: f.Ends, Entries: f.Members}
+		if p := f.Process; p != nil {
+			t := &Told{Overview: p.Overview.Text}
+			for _, st := range p.Steps {
+				t.Steps = append(t.Steps, st.Text)
+			}
+			if p.Fails != nil {
+				t.Fails = p.Fails.Text
+			}
+			if p.Background != nil {
+				t.Background = p.Background.Text
+			}
+			feat.Told = t
+		}
+		res.Features = append(res.Features, feat)
 	}
 	for _, x := range it.Supporting {
 		res.Supporting = append(res.Supporting, Named{Name: strings.Join(x.Members, "; "), Says: strings.TrimSpace(x.What + ". " + x.Who)})

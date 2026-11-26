@@ -1,0 +1,274 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.43333333333333335,
+    "features_layout": 0.631578947368421,
+    "stories_found": 0.1,
+    "scenarios_concrete": 2,
+    "scenarios_accurate": 2.5,
+    "specificity_thesis": 3,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 4,
+    "output_features": 19,
+    "output_scenarios": 2
+  },
+  "usage": {
+    "input": 10177,
+    "output": 2279
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "yes",
+        "matched": [
+          "Generate architecture documentation"
+        ],
+        "why": "The generate command writes docs into .archdoc/, though the offline run and the first-run `archdoc .` flow are thin."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "partly",
+        "matched": [
+          "Manage workspace repositories",
+          "GET /api/home"
+        ],
+        "why": "Add, list, open, forget and reveal are covered, but not the changed-since and new-commits indicators."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "partly",
+        "matched": [
+          "View documentation"
+        ],
+        "why": "Covers viewing docs, views and versions, but not the facts linked to files or lines, or what stops if a part is down."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "yes",
+        "matched": [
+          "Update documentation",
+          "Compare architecture between commits"
+        ],
+        "why": "Update and diff are both present, though the AI option is wrongly attached to update."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "partly",
+        "matched": [
+          "AI interactions"
+        ],
+        "why": "Vague AI explanation routes, with no choice of where AI runs, cost preview or ◇ marking."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "partly",
+        "matched": [
+          "AI interactions",
+          "Run operations"
+        ],
+        "why": "The ask routes are folded into other groups with no cited-answer flow."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "partly",
+        "matched": [
+          "Run operations",
+          "Select plan files"
+        ],
+        "why": "The plan check exists, but it is described as an added/removed-facts comparison, not requirements built or missing."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "no",
+        "matched": [],
+        "why": "Only a stray GET /api/rules route, with no rules.yaml process."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "partly",
+        "matched": [
+          "Arrange layout",
+          "ANY /api/views/save"
+        ],
+        "why": "Layout save and reset are covered, but downloading in SVG, Mermaid or other formats is not."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "no",
+        "matched": [],
+        "why": "No GitHub Action or PR comment feature."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "yes",
+        "matched": [
+          "Export documentation"
+        ],
+        "why": "The export command writes site files to the output directory."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "Not present."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "no",
+        "matched": [],
+        "why": "Not present."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "no",
+        "matched": [],
+        "why": "Not present."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "partly",
+        "matched": [],
+        "why": "The mcp command appears only under supporting as 'responds to coding agent queries', not as a feature."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Run operations",
+        "kind": "layout",
+        "why": "Bundles unrelated routes (plan check, ask send, runs, summary, status) by URL prefix; partly overlaps plan check but mixes in other things."
+      },
+      {
+        "output": "View documentation",
+        "kind": "layout",
+        "why": "Groups GET routes for docs, scene, svg, versions, views; a UI reading surface rather than a distinct process, though it overlaps Reading the documentation."
+      },
+      {
+        "output": "AI interactions",
+        "kind": "layout",
+        "why": "Grouped by /api/ai routes; vague, only loosely covers Enhance with AI and asking."
+      },
+      {
+        "output": "System status",
+        "kind": "layout",
+        "why": "A grab bag of GET endpoints (breaks, completeness, coverage, diff) shaped by routes."
+      },
+      {
+        "output": "Select plan files",
+        "kind": "layout",
+        "why": "A single route that is a step of the plan check, not a standalone process."
+      },
+      {
+        "output": "ANY /api/machine/busy",
+        "kind": "layout",
+        "why": "Plumbing the key lists as not a feature; unwrapped route group."
+      },
+      {
+        "output": "ANY /api/machine/stop",
+        "kind": "plumbing",
+        "why": "The key lists it as app plumbing."
+      },
+      {
+        "output": "ANY /api/views/save",
+        "kind": "layout",
+        "why": "A leftover route; it is part of saving named views in the diagram feature."
+      },
+      {
+        "output": "ANY /repos/{name}/api/",
+        "kind": "layout",
+        "why": "URL prefix leftover, not something a person does."
+      },
+      {
+        "output": "GET /api/export",
+        "kind": "layout",
+        "why": "Leftover route, covers part of export or download."
+      },
+      {
+        "output": "GET /api/home",
+        "kind": "layout",
+        "why": "Leftover route; part of the projects list."
+      },
+      {
+        "output": "GET /api/model",
+        "kind": "layout",
+        "why": "Leftover route with no process."
+      },
+      {
+        "output": "GET /api/rules",
+        "kind": "layout",
+        "why": "Leftover route; part of Corrections."
+      },
+      {
+        "output": "Update documentation",
+        "kind": "duplicate",
+        "why": "Matches Keeping up with the code, so it is not extra; no further issue."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "partly",
+        "matched": "Maya runs a plan check from the web UI: same plan-check feature, but described as a facts diff, with no requirements built or missing."
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Maya runs a plan check from the web UI",
+        "feature": "Did it build what I asked?",
+        "concrete": 2,
+        "accurate": 2
+      },
+      {
+        "output": "Nina adds a new repository to her workspace",
+        "feature": "The projects on this machine",
+        "concrete": 2,
+        "accurate": 3
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Update documentation — \"optionally using AI assistance\"",
+        "why": "The key says update is a free, offline re-read; AI is a separate Enhance step."
+      },
+      {
+        "claim": "Plan check \"compares the plan against the extracted code model and returns a list of added or removed facts\"",
+        "why": "The key says the check reports requirements as built, missing or couldn't check, plus what was built unasked."
+      },
+      {
+        "claim": "Nina taps a repository name ... \"adds a new repository\"",
+        "why": "The scenario describes opening an existing repository, not adding one; the key's add flow runs the documentation."
+      },
+      {
+        "claim": "command:cmd/archdoc mcp listed only as supporting; serve/restart/version/help as supporting",
+        "why": "The key makes mcp a real feature; the others are rightly non-features."
+      }
+    ],
+    "summary": "The output finds the core generate, update, diff, export and layout commands and part of the projects list. Many features are grouped by URL prefix, and several stray route groups are left as features. It misses CI pull-request checks, sharing, multi-repo systems, PDF, corrections and the agent feature, and its two scenarios cover only thin paths."
+  }
+}

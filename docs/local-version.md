@@ -6,7 +6,7 @@
 > Step 5 stays parked. The user's fixes come after, in one round; the first, decided 24 Nov, is
 > **Enhance with AI** — one button for everything AI does (§14, step 6), built 24 Nov; then **one
 > behaviour in both places** (§15, step 7), built 24 Nov; the next is **the quality of what AI writes**
-> (§16, step 8). Asked between them and built 24 Nov: **the documentation as a PDF** (§17, step 9). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
+> (§16, step 8). Asked between them and built 24 Nov: **the documentation as a PDF** (§17, step 9). Asked 26 Nov, written up and not built: **OpenAI and Gemini online beside Claude** (§18, step 12). It replaces part of the engine's decision of 18 Nov ("The local version is one command") — see §11.
 > The demo only mentions the local version; it is not shown live.
 
 ## 1. What the local version is for
@@ -291,6 +291,9 @@ platform's setup screen run them; they do not change.
     25 Nov (engine decisions, 25 Nov): on the Documentation page each diagram's Mermaid is folded under
     it and the notes of where a value was found are set small, as on paper, instead of showing as
     text. Any other HTML in a document is still shown as text.
+12. **OpenAI and Gemini online beside Claude** (§18) — asked 26 Nov, written up: the card, the engine
+    against fake servers, the real check (a few cents, asked first), the app and the texts, then the
+    measurement (paid, asked first).
 
 ## 14. Enhance with AI — one button for everything AI does
 
@@ -890,6 +893,7 @@ alone (§16.3).
 | Evidence (§16.3) | 43 · 58 · — | 65 · 67 · — | 20 · 10 · — | 4 · 5 · — |
 | Processes (before the hubs' fix) | 47 · 50 · 57% | 13 · 45 · 4% | 20 · 20 · 0% | 4 · 5 · 5 |
 | Chains left out joined, the hubs left out | 43 · 46 · 60% | 29 · 20 · 9% | 10 · 0 · 0% | 4 · 5 · 3 |
+| The same, rerun with the scenarios' fix | 43 · 50 · 77% | 63 · 42 · 7% | 10 · 20 · 0% | 4 · 4 · 6 |
 
 - **Haiku: about level on the numbers, better in shape.** Features found moved within the noise (62% to 65%
   on average). Each feature is now a process with what starts it and what it ends in, in its users' words —
@@ -918,12 +922,17 @@ alone (§16.3).
 - **Its scenarios were dropped.** That rerun wrote 1, 1 and 0 scenarios, so stories fell to 10 · 0 · 0%. A
   second archdoc run through the relay showed gpt-oss naming each scenario's flow by the feature it is an
   example of ("feature:1"), the ID beside the flow's in its heading: all were dropped as flows not given.
-  The feature's ID now stands for its flow — one is given per feature. **Not yet measured**: stories and
-  scenarios on gpt-oss wait for a rerun (free, about 90 minutes) and its judgement (about 17¢).
+  The feature's ID now stands for its flow — one is given per feature.
+- **Rerun with that fix, every answer kept** (relay): still 2, 1 and 0 scenarios. gpt-oss named flows in
+  other ways too: the platform's five scenarios named real routes, four of them not among the flows given;
+  Immich's one named feature:12, no feature given a flow. Asking a model to name the flow it means is the
+  weak point, so depth (§16.5) chooses each scenario's flow by rule and never asks. The same rerun shows
+  how much gpt-oss varies from run to run: Immich 81 features and 77% found, archdoc's share shaped by the
+  code 29% to 63%, on the same engine but for the scenario fix.
 
 Spent: about 55¢ — Haiku's runs 21¢ (the cut-off one about 6¢), the Immich rerun 7¢, seven judgements 34¢,
-against the 32¢ asked; the rerun was asked for apart. The left-out rerun's judgement: about 17¢, asked for
-apart.
+against the 32¢ asked; the rerun was asked for apart. The left-out rerun's judgement and the one after it:
+about 17¢ each, each asked for apart.
 
 ### 16.5 Depth: the work split, then checked
 
@@ -938,6 +947,38 @@ Where time buys quality:
   vague or unsupported, or drops it.
 - A first read of a large repository: a few minutes and a few cents online, longer locally. A later version
   asks only about what changed, as the memories already do.
+
+**Built** (the engine's decisions, "Depth") — not yet measured:
+
+- **Order of the requests**: the grouping; one per feature; the writing (thesis, review, notes), given each
+  feature's account; one per scenario; the check.
+- **A feature's request**: for each feature whose main flow — its largest chain's, the one its rail draws
+  — has three steps or sets something off. It is given the process, its entry points and what they reach,
+  that flow step by step with its forks and exits, and the doc comments, page words and tests' names of
+  its entry points. It answers what the process does, the flow in runs of steps numbered as the flow's,
+  how it fails and what it sets off. The rail shows each sentence on the step its run starts at; the
+  overview sits under the feature's line, how it fails beside the failures read from the code.
+- **Scenarios chosen by rule**: one for each of the eight largest features told, walked along that
+  feature's flow in its own request. The model never names the flow, so the "feature:1" slip cannot
+  happen. *Departures*: one each, not one or two; not ranked by the tests that cover a flow; the
+  feature's own flow, so every example lights on its rail.
+- **The check**: every sentence that cites — the thesis, each feature's overview, the review, the notes —
+  beside the facts it cites, forty to a request: keep, rewrite or drop; the thesis is rewritten at most.
+  What is told from the flow — a process's steps, how it fails, what it sets off, a scenario's walk — is
+  not checked: the check is not shown the flow, and in the trial it cut true sentences about failures.
+- **Cost and time**: online, four requests of a kind at once; locally one at a time. Estimated online with
+  Haiku, before judging: archdoc 2.3¢, the platform 2.4¢, Immich 3.6¢ for the explanation (27 requests
+  each, sized by the fifteen largest chains). Locally, a request per feature: gpt-oss's 67 features on
+  Immich would add about an hour.
+- When the platform's pin moves to this engine, the allowance's figures (§8.6b) are measured again
+  (§16.8).
+- **A trial first** (archdoc, gpt-oss, free, every answer kept): 32 of 44 features told, 7 scenarios where
+  the reruns had 0 to 2, 35 minutes against 10; the feature page checked with its answers. It found five
+  faults, fixed before any measurement: scenarios copying the instruction's example ("Maya backs up a
+  photo", for archdoc); "Step 1:" labels; "None" written for an empty sentence; component IDs invented
+  because none were shown — now listed; and 11 of 32 accounts numbering their sentences 1, 2, 3 instead of
+  the flow's lines, which would put each on the wrong step — the instruction now says which numbers, and
+  such steps are set aside.
 
 ### 16.6 Later: a deep mode
 
@@ -1054,7 +1095,7 @@ All three were resolved in the forks step, 25 Nov (§16.10, step 4).
    found (§16.9): the forty-step cut, River's schedules, a page's own requests. Facts, so tested, not
    measured. **Built 25 Nov** (engine decisions, "Forks and failures read from the code") — see below.
 5. **Evidence** (§16.3), measured. **Built and measured 25 Nov: kept** — see §16.3. Open: Immich must finish on gpt-oss.
-6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design. **Built and measured 25 Nov** — see §16.4: level on the numbers, better in shape. gpt-oss's chains left out now join their nearest process (Immich 134 features to 67); its scenarios, dropped for naming the feature as the flow, are fixed and wait for a rerun.
+6. **Features as processes, scenarios as examples** (§16.4), measured; built to the design. **Built and measured 25 Nov** — see §16.4: level on the numbers, better in shape. gpt-oss's chains left out now join their nearest process (Immich 134 features to 67); its scenarios, dropped for naming flows it was not given, are chosen by rule from depth on.
 7. **Depth** (§16.5), measured.
 8. **The documents carry the explanation** (§16.9), and the drafts beside the person's chapters.
 9. **The small levers** (§16.7), alongside, each measured.
@@ -1232,3 +1273,157 @@ stay sharp, and the same page works on this machine, on a published site and on 
 too long refused; no published site carries a team chapter); the app's tests (`pdf.test.ts`); the platform's
 web type check; and in Chrome on a copy of Immich's documentation — light, dark, a phone's width, and a
 published site: 50 pages, every diagram drawn.
+
+## 18. More providers online — OpenAI and Gemini beside Claude
+
+> Asked by the user, 26 Nov 2026: support other providers' keys beside Anthropic's — OpenAI, Gemini,
+> DeepSeek, xAI — narrowed the same day to **Anthropic, OpenAI and Gemini**. Written up; not built.
+
+**Why.** Online today means Claude, on `ANTHROPIC_API_KEY`. Someone with an OpenAI or a Gemini key and no
+Anthropic one can only run a local model, which is slower and rougher (§14.4).
+
+**How the key is found today, and stays found.** archdoc reads the key from the environment of the
+terminal it was started from — the variable, as the Anthropic SDK reads it — and never from a file. It
+reads no `.env` of its own. It reads the documented repository's `.env` only to fill Compose's variables,
+and never uses a key it finds there: that is the project's own secret, often for the project's own AI. A
+key set after archdoc started needs `archdoc restart` in that terminal. The new providers follow the same
+rule.
+
+**What is already there.** The local model's adapter (engine decisions, 24 Nov) already speaks OpenAI's
+chat-completions API. It sends the answer's schema as `response_format` `json_schema`, a key as a bearer
+token (`ARCHDOC_MODEL_KEY`), and every byte through the Recorder. OpenAI's API and Gemini's
+OpenAI-compatible endpoint take the same format. archdoc's answer schemas already meet OpenAI's strict
+mode: every field required, `additionalProperties: false`, enums for the fixed words. Everything above the
+`Completer` — prompts, retries, citation checks, the validator — stays as it is. Setting `ARCHDOC_MODEL_URL`
+to OpenAI's address would mostly work today, but the app would then say what isn't true: "on this
+machine", "Free", "the local model … at api.openai.com". Most of this section is about making it say the
+truth.
+
+### 18.1 Three providers, one adapter for the two new ones
+
+| | Key | Asked through | The schema | Effort |
+|---|---|---|---|---|
+| **Anthropic** | `ANTHROPIC_API_KEY` | the SDK, as today | structured outputs | `effort`; fallbacks on refusal |
+| **OpenAI** | `OPENAI_API_KEY` | `https://api.openai.com/v1`, chat completions | `json_schema`, `strict` | `reasoning_effort` |
+| **Gemini** | `GEMINI_API_KEY` | `https://generativelanguage.googleapis.com/v1beta/openai`, its OpenAI-compatible chat completions | `json_schema` | `reasoning_effort`, which it maps to its thinking level |
+
+- **One adapter, not their SDKs and not a gateway**: the 24 Nov decision (an adapter, not LiteLLM)
+  holds. The chat-completions client gets a second kind of address — a provider — beside a local server.
+- **Not `GOOGLE_API_KEY`**: it often holds a key for other Google services, and sending it to Gemini
+  would spend a key the person never meant for AI.
+- **DeepSeek and xAI are left for later** (§18.8). The same adapter would carry them, but DeepSeek's
+  support for a strict schema isn't confirmed.
+
+### 18.2 What the adapter does differently for a provider
+
+- **No look at the server.** A local server is asked once whether it is Ollama (`/api/version`); a
+  provider is not, since that would send a request outside any run's log.
+- **The key from the provider's own variable**, as a bearer token. It is never stored, logged or shown.
+  A run's log keeps each request's address and body, never its headers, so a key in a header never
+  reaches it. Gemini's own API takes the key in the address; its OpenAI-compatible one takes a bearer
+  token, which is one more reason to ask through it.
+- **The answer's cap in the field each takes**: `max_completion_tokens` for OpenAI, whose newer models
+  refuse `max_tokens`, and Gemini's as its compatibility page says, checked in step 3.
+- **Effort sent, as archdoc states it to Claude**: low, medium, high. Gemini is reported to refuse some
+  values on some models; step 3 checks each default model with each value archdoc sends.
+- **Refusals**: OpenAI's `refusal` is read already. A `content_filter` stop counts as one. There is no
+  server-side fallback outside Anthropic, so a refusal is reported, as a local model's is.
+- **The schema in the instructions**: written there today because a local server constrains the answer
+  without showing the model the schema. For a provider that shows the model the schema itself, it isn't
+  repeated. Step 3 checks which do.
+- **Errors in the provider's name**: "OpenAI refused the key — check `OPENAI_API_KEY`, then run archdoc
+  restart where it is set. This try cost nothing"; rate limits and outages likewise.
+- **The cut-prompt check stays**: harmless where windows are large.
+
+### 18.3 Where AI runs, and what the app shows it found
+
+The choice gains a provider: online with Claude, OpenAI or Gemini, or on this machine.
+
+```
+Where AI runs
+ ● Online — Claude       ✓ ANTHROPIC_API_KEY found                 recommended
+ ○ Online — OpenAI       ✓ OPENAI_API_KEY found · <model> · not yet measured
+ ○ Online — Gemini       ✗ no key → export GEMINI_API_KEY=…, then archdoc restart
+ ○ On this machine       ✓ Ollama running · gpt-oss:20b ✓ recommended
+```
+
+- **What was found is shown, never a key**: for each provider, whether its variable is set where archdoc
+  started, or the line to set it (no Copy, as today); the local servers and their models as today; *Look
+  again*.
+- **The terminal says it too**: the panel's line becomes "AI: keys for Claude and OpenAI in this
+  terminal". The running archdoc records which keys it started with, not one yes or no, so a terminal
+  holding a key the running one lacks says which: "This terminal has `OPENAI_API_KEY` and the running
+  archdoc doesn't. To use it: archdoc restart".
+- **Nothing chosen yet**: online, with the first provider whose key is found, in the order Claude, OpenAI,
+  Gemini. Nothing is sent until *Enhance* is pressed, and the box names the provider before then, so a
+  key that turns out to be someone else's — a work project's, exported by a shell tool — is seen first.
+- **Remembered** in `settings.json` as today: where, and for online the provider and model. Never a key.
+- **For CI and scripts**: `ARCHDOC_PROVIDER` (`anthropic`, `openai`, `gemini`) decides, as
+  `ARCHDOC_MODEL_URL` decides a local model, and the app says so: "Set in the terminal by
+  ARCHDOC_PROVIDER". `ARCHDOC_MODEL_URL` still wins over both.
+- **A model for each**: one default and one setting, as Haiku and Sonnet are. They come from each
+  provider's smaller models, never its largest, as with Claude. The names are taken from each
+  provider's model list when built, since names move, and chosen by step 5's measurement.
+- **Prices**: each listed model's published price, read from the provider's page when built, with the date
+  read. A model not listed shows its tokens and "cost unknown", as today: a wrong figure is worse than
+  none (NFR-6).
+
+### 18.4 Said, not assumed
+
+- **The provider is recorded**, not guessed from the model's name. Each enhancement's entry
+  (`.archdoc/enhanced.json`) and each run in the log gains `provider`. The app's two guesses from a
+  `claude-` prefix go: where a model ran, and whether enhancing again replaces another's answers. An
+  older entry, online with no provider, is Anthropic.
+- **Every sentence that says Anthropic says the provider instead**: the consent line, "Sends … to OpenAI,
+  on your key (`OPENAI_API_KEY`)" (`semantic.Destination`); the ◇ hint, "Written by AI · <model>, online
+  with OpenAI"; *What was sent to AI*, "Online, that is what went to OpenAI"; Ask's and the plan check's
+  key errors; the box's line under each choice.
+- **What each provider does with what it is sent**, one line under its choice. It is checked against
+  each provider's API terms when built, as the trust page's line about Anthropic waits to be (decisions,
+  18 Nov). Gemini's free tier, for one, has terms that differ from its paid tier on using what is sent.
+- **Enhancing again with another provider** says whose answers it replaces, by provider and model, and the
+  earlier ones stay in the run log (§14.5).
+
+### 18.5 Measured before it is recommended
+
+As the local models were (§14.4): each provider's default model writes the whole system on the quality
+test set (§16.2) — the three repositories Haiku is measured on — and is judged the same way. That is paid,
+on the user's OpenAI and Gemini keys, and asked first with its estimate. Until then the box says "not
+yet measured" beside it, and Claude stays recommended unless the measurement says otherwise.
+
+### 18.6 On the platform
+
+Unchanged: archdoc pays, and Claude answers. The shared app takes the provider from what the place says.
+On the platform that is always Anthropic, so its texts read as today.
+
+### 18.7 What changes
+
+- **The engine** (`internal/semantic`, still the only package that reaches out): the providers' table;
+  the adapter's provider mode (§18.2); `Current`, `Choose` and `Look` with a provider and
+  `ARCHDOC_PROVIDER`; `Ready` true when the chosen provider's key is set; `New`, `Answering`,
+  `Destination` and `Cost` by provider; the provider in `enhanced.json` and the run log; the running
+  archdoc's record of its keys; the no-key message in `serve/update.go`; the CLI's panel, restart hint and
+  help.
+- **The app**: the *Where AI runs* card (§18.3); the consent line, the marks' hints and *What was sent to
+  AI* by provider; the `claude-` guesses removed (`whereOf`, *replacing*); Ask's key error.
+- **The texts**: the README's keys, `how-it-works.md`, the skill, the CHANGELOG, `docs/how-to-use.md` here.
+- **Tests**: against fake servers — each provider's request (its address, the key as a bearer token, the
+  cap's field, effort, the schema, no look), its errors in its name, a refusal; the choice, its default and
+  `ARCHDOC_PROVIDER`; the provider recorded and read back, an older entry as Anthropic. The app's tests for
+  the card. The egress test still holds: only `internal/semantic` reaches out.
+
+### 18.8 Order
+
+1. **The card**, to the sketch in §18.3 — a design round only if the user asks for one.
+2. **The engine**: the providers, the adapter's provider mode, the choice, the records; tested against
+   fake servers.
+3. **The real check**: each of archdoc's schemas sent once to OpenAI and to Gemini — labels, an
+   explanation, the interpretation's requests, Ask, the plan check — with each effort sent. A few cents,
+   asked first. Whatever they refuse is fixed here.
+4. **The app and the texts.**
+5. **The measurement** (§18.5) — paid, asked first; the defaults and their notes chosen from it.
+
+**Left for later**: DeepSeek and xAI, once DeepSeek's support for a strict schema is confirmed; Azure
+OpenAI, Bedrock and Vertex, a provider's cloud with its own sign-in; a model list fetched from each
+provider; OpenAI's Responses API, if chat completions is retired. Never: a key read from a file, or typed
+into the app.
