@@ -115,7 +115,7 @@
     <div style="flex:1 1 auto; min-height:0; display:flex">
       <!-- Side menu -->
       <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
-      <div style="flex:0 0 196px; background:var(--pn); border-right:1px solid var(--ln); display:flex; flex-direction:column; padding:10px 0; box-sizing:border-box; overflow:hidden auto">
+      <div style="flex:0 0 176px; background:var(--pn); border-right:1px solid var(--ln); display:flex; flex-direction:column; padding:10px 0; box-sizing:border-box; overflow:hidden auto">
         <sc-for list="{{ menu }}" as="it" hint-placeholder-count="12">
           <sc-if value="{{ it.head }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px 5px; font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu); white-space:nowrap">{{ it.l }}</div></sc-if>
           <sc-if value="{{ it.item }}" hint-placeholder-val="{{ true }}"><button onClick="{{ it.pick }}" style="display:flex; align-items:center; gap:11px; width:100%; box-sizing:border-box; height:34px; padding:0 16px; background:{{ it.bg }}; color:{{ it.fg }}; border-left:2px solid {{ it.bar }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:0 0 auto"><path d="{{ it.icon }}"></path></svg><span style="font-size:13.5px; font-weight:{{ it.w }}; white-space:nowrap">{{ it.l }}</span></button></sc-if>
@@ -126,7 +126,7 @@
       <!-- HOME -->
       <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
       <div style="flex:1 1 auto; min-width:0; overflow:auto">
-        <div style="max-width:900px; padding:{{ pagePad }}; display:grid; gap:34px">
+        <div style="max-width:1080px; margin:0 auto; padding:{{ pagePad }}; display:grid; gap:34px">
 
           <sc-if value="{{ firstNote }}" hint-placeholder-val="{{ true }}">
             <div role="note" style="display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 12px; padding:14px 16px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); max-width:720px">
@@ -176,7 +176,7 @@
       <!-- A PART -->
       <sc-if value="{{ isPart }}" hint-placeholder-val="{{ false }}">
       <div style="flex:1 1 auto; min-width:0; overflow:auto">
-        <div style="max-width:760px; padding:{{ pagePad }}; display:grid; gap:18px">
+        <div style="max-width:1080px; margin:0 auto; padding:{{ pagePad }}; display:grid; gap:18px">
           <div style="display:grid; gap:6px">
             <div style="font-size:12px; color:var(--mu)">Architecture › Apps and services</div>
             <div style="font-family:'JetBrains Mono',monospace; font-size:22px">immich-web</div>

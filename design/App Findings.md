@@ -1048,3 +1048,19 @@ branding and decks. It opens on Nav F.
 | `Projects on this machine.dc.html` | new |
 | `UI consistency.dc.html` | new |
 | `App Findings.md` | this section |
+
+### 7. Where a page starts — checked, and made one (28 Nov, second pass)
+
+The user saw that Coverage and Overview sat at different distances from the top and the right. Each screen was
+measured at 1440 wide: where its first line starts, and where its content ends, from the side menu's edge.
+The design had six left edges, and the built app had six too. Now there are three layouts, one measure each,
+on every page of the canvas (UI consistency, 10):
+
+| Layout | Pages | Measure |
+|---|---|---|
+| Reading page | Home, Features, Scenarios, Usage, Changes, Reference, Coverage; Features as processes' lists; Enhance with AI's pages | One centred column of 1080 with 36 inside; the question 30 below the bar. Home, Changes and Reference were 820 or left-aligned; the tour strip lines up with the column |
+| Diagram view | Overview, Architecture, Data, a feature, a scenario, a change, a part | The whole width; toolbar and canvas both with a 16 gutter (were 14 and 12). Overview's tools moved to the toolbar's right, as on Architecture |
+| No side menu | The account pages, Projects on this machine | One centred column of 880, the question 30 below the bar. The account pages lost their side menu: as built, the organisation's pages are underlined tabs in the bar (a row of their own on a phone). The hosted card's title is serif, as built |
+
+The side menu is 176 wide everywhere, as built; Features as processes, Enhance with AI and Accounts had 196.
+Coverage and Overview still differ, on purpose: one is a reading page, the other a diagram view.
