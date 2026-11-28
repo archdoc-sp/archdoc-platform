@@ -33,6 +33,7 @@ import (
 	"github.com/cruzambrociogl/archdoc-platform/internal/accounts"
 	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
+	"github.com/cruzambrociogl/archdoc-platform/internal/explained"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
 	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
 	"github.com/cruzambrociogl/archdoc-platform/internal/limit"
@@ -405,7 +406,7 @@ func run(log *slog.Logger) error {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "public, no-cache")
-		w.Write(it.Interpretation)
+		w.Write(explained.Readable(it.Interpretation))
 	})
 
 	// GET /runs/{id}/ai → what the AI did with a public run's version, for Enhance with AI's button

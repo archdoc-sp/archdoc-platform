@@ -20,6 +20,7 @@ import (
 
 	"github.com/cruzambrociogl/archdoc-platform/internal/accounts"
 	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
+	"github.com/cruzambrociogl/archdoc-platform/internal/explained"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 	"github.com/cruzambrociogl/archdoc-platform/internal/seal"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
@@ -275,7 +276,7 @@ func (rd *Reader) interpretation(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "private, no-cache")
-	w.Write(b)
+	w.Write(explained.Readable(b))
 }
 
 // GET …/setup → for Admins and Owners: the workflow files, the project id, and whether it is bound.
