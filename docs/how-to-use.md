@@ -107,7 +107,15 @@ link at the top of every project's page. From there:
 - **+ Add a project** opens archdoc's own folder picker, starting at your home folder: choose a
   repository, or a folder holding several, and archdoc reads it and opens it. No terminal needed.
 - On each card: **Open**, **Update**, **Show in folder** (opens Finder), **Share with your team**
-  (section 5) and **Remove from the list** (the list only — the folder's `.archdoc/` stays).
+  (section 5), **Remove archdoc's files…** and **Remove from the list** (the list only — the folder's
+  `.archdoc/` stays).
+- **Remove archdoc's files…** starts a project over from nothing. It says what archdoc wrote there —
+  `.archdoc/` with its history and AI explanations, the generated documents and diagrams, the chapters
+  nobody has written in — and moves it to the Trash, in one folder named after the project, which you
+  can put back. Nothing is deleted. What you wrote (chapters written in, corrections in `rules.yaml`, a
+  saved layout) stays unless you tick it, and your own files are never touched. The project leaves the
+  list, so `archdoc .` there starts from the beginning. No need to stop archdoc first; it waits only
+  while an update is running.
 
 **One archdoc per machine.** Running `archdoc .` in a second terminal opens that project in the
 archdoc already running and gives you your prompt back — no second server, no port error.

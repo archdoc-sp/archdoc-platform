@@ -118,8 +118,9 @@ off.
 
 - **The projects list** (today the library) is redrawn after the platform's Projects screen, without
   the organisation and people. Each card has: Open, Update, Show in folder, **Remove from the list**
-  (new — it takes the project off the list only; its `.archdoc/` stays), and **Share with your team**
-  (§6.1).
+  (new — it takes the project off the list only; its `.archdoc/` stays), **Remove archdoc's files…**
+  (archdoc's own files to the Trash — a person's only when ticked — and the project off the list;
+  engine decisions, 27 Nov), and **Share with your team** (§6.1).
 - **"Add a project"** opens archdoc's own folder picker. A web page cannot learn a folder's path — the
   browser's own picker hands over files, never where they are — so the local archdoc lists folders and
   the app shows them, from the home folder down, marking git repositories, folders holding several
