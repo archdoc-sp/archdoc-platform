@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"regexp"
@@ -48,7 +49,8 @@ type Reader struct {
 	Now       func() time.Time
 	// Explain queues Explain now for a version (the worker's build.ExplainWorker); nil where there is no
 	// worker to do it, and then no one is offered it.
-	Explain func(ctx context.Context, run int64) error
+	// Afresh is Enhance again, on a version explained already.
+	Explain func(ctx context.Context, run int64, afresh bool) error
 }
 
 // Routes adds the endpoints, under an organisation's project.
@@ -406,16 +408,16 @@ func (rd *Reader) ai(w http.ResponseWriter, r *http.Request) {
 	}
 	state := "failed"
 	switch {
+	case v.AiQueuedAt != nil: // asked for — or, explained already, asked for again
+		state = "running"
 	case v.SealedInterpretation != nil:
 		state = "enhanced"
-	case v.AiQueuedAt != nil:
-		state = "running"
 	case v.AiSkipped != nil:
 		state = *v.AiSkipped // "month" or "paused"
 	case v.InterpretationError == nil:
 		state = "running" // published, its explanation not recorded yet
 	}
-	out := map[string]any{"state": state, "models": v.AiModels, "at": v.FinishedAt, "why": v.InterpretationError}
+	out := map[string]any{"state": state, "models": v.AiModels, "at": v.FinishedAt, "why": v.InterpretationError, "cost": explained.Dollars(v.AiCost)}
 	if a.Manages() && rd.Allowance != nil {
 		month, err := rd.Allowance.Month(r.Context(), pr.OrganisationID)
 		if err != nil {
@@ -430,6 +432,7 @@ func (rd *Reader) ai(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		out["can_explain"] = rd.Explain != nil && ans.OK() && (state == "not_asked" || state == "failed" || state == "month" || state == "paused")
+		out["can_again"] = rd.Explain != nil && ans.OK() && state == "enhanced"
 		if !ans.OK() {
 			out["back"] = ans.Back
 		}
@@ -439,11 +442,21 @@ func (rd *Reader) ai(w http.ResponseWriter, r *http.Request) {
 
 // POST …/runs/{id}/explain → Explain now: for Admins and Owners, on a version no one has asked for yet, or the AI skipped or failed on,
 // as the month allows; the worker writes its descriptions, parts and the whole system. 202, then the
-// version reads as being written until it is done.
+// version reads as being written until it is done. {"again": true} is Enhance again, on a version
+// explained already: everything asked anew, what it writes replacing what is there.
 func (rd *Reader) explainNow(w http.ResponseWriter, r *http.Request) {
 	a, pr, v, _, ok := rd.version(w, r)
 	if !ok {
 		return
+	}
+	var ask struct {
+		Again bool `json:"again"`
+	}
+	if r.ContentLength != 0 {
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<10)).Decode(&ask); err != nil && !errors.Is(err, io.EOF) {
+			reply(w, http.StatusBadRequest, map[string]string{"error": "the request could not be read"})
+			return
+		}
 	}
 	if !a.Manages() {
 		reply(w, http.StatusForbidden, map[string]string{"error": "An Admin or Owner can explain it now."})
@@ -453,9 +466,15 @@ func (rd *Reader) explainNow(w http.ResponseWriter, r *http.Request) {
 		reply(w, http.StatusConflict, map[string]string{"error": "explaining isn’t possible here"})
 		return
 	}
-	if v.SealedInterpretation != nil || v.AiQueuedAt != nil {
-		reply(w, http.StatusConflict, map[string]string{"error": "this version is explained, or being explained, already"})
+	switch {
+	case v.AiQueuedAt != nil:
+		reply(w, http.StatusConflict, map[string]string{"error": "this version is being explained already"})
 		return
+	case v.SealedInterpretation != nil && !ask.Again:
+		reply(w, http.StatusConflict, map[string]string{"error": "this version is explained already — Enhance again asks anew"})
+		return
+	case v.SealedInterpretation == nil && ask.Again:
+		ask.Again = false // nothing to ask again: explained as it is
 	}
 	if rd.Allowance != nil {
 		ans, err := rd.Allowance.Explanation(r.Context(), pr.OrganisationID)
@@ -472,7 +491,7 @@ func (rd *Reader) explainNow(w http.ResponseWriter, r *http.Request) {
 		rd.fail(w, "queue", err)
 		return
 	}
-	if err := rd.Explain(r.Context(), v.ID); err != nil {
+	if err := rd.Explain(r.Context(), v.ID, ask.Again); err != nil {
 		rd.fail(w, "queue", err)
 		return
 	}

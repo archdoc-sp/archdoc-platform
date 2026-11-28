@@ -443,7 +443,7 @@ func (q *Queries) PrivateRepository(ctx context.Context, projectID *int64) (Repo
 
 const privateVersion = `-- name: PrivateVersion :one
 SELECT v.id, v.ref, v.commit_sha, v.site_key, v.sealed_interpretation, v.interpretation_error, v.ai_skipped, v.finished_at,
-    v.ai_models, v.ai_queued_at
+    v.ai_models, v.ai_queued_at, v.ai_cost
 FROM runs r JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
 WHERE r.id = $1 AND r.repository_id = $2
 `
@@ -464,6 +464,7 @@ type PrivateVersionRow struct {
 	FinishedAt           *time.Time
 	AiModels             *string
 	AiQueuedAt           *time.Time
+	AiCost               pgtype.Numeric
 }
 
 // One version of a project, as its documentation is read: a run that is one, or that found one unchanged.
@@ -481,6 +482,7 @@ func (q *Queries) PrivateVersion(ctx context.Context, arg PrivateVersionParams) 
 		&i.FinishedAt,
 		&i.AiModels,
 		&i.AiQueuedAt,
+		&i.AiCost,
 	)
 	return i, err
 }

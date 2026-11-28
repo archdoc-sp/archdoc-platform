@@ -976,3 +976,14 @@ while it waits and builds. Tried on dockersamples/example-voting-app: read in 1.
 sent.
 → `internal/generate/explainrun.go`, `internal/build/build.go` (Target.Paid), tests `TestAReaderAsksForTheAI`, `TestTheAllowance`
 
+
+**2026-11-28 — The platform's Enhance box as the local one; Enhance again for managers only**
+The user asked for parity with the local box, and for Enhance again "not for the guests". The version's
+AI endpoints now say what it cost (runs.ai_cost); the box counts what it wrote from the model, and lists
+what was sent from the explanation's calls. Enhance again: POST …/runs/{id}/explain with {"again":
+true}, Admins and Owners of a private project only, within the month — the job (jobs.Explain.Afresh)
+applies no memory and reuses no explanation of the same architecture, so everything is asked anew.
+Public visitors and Members are never offered it. A version being written reads *running* even when
+explained before, and a job that stops clears that (ExplainStopped) so it never reads running forever.
+Show the AI's work, the view beside it, is the engine's (its decisions, 28 Nov).
+→ `internal/private/private.go`, `internal/build/build.go` (Target.Afresh), test `TestExplainNow`

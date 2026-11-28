@@ -119,7 +119,7 @@ ORDER BY r.finished_at DESC, r.id DESC;
 -- name: PrivateVersion :one
 -- One version of a project, as its documentation is read: a run that is one, or that found one unchanged.
 SELECT v.id, v.ref, v.commit_sha, v.site_key, v.sealed_interpretation, v.interpretation_error, v.ai_skipped, v.finished_at,
-    v.ai_models, v.ai_queued_at
+    v.ai_models, v.ai_queued_at, v.ai_cost
 FROM runs r JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
 WHERE r.id = @id AND r.repository_id = @repository_id;
 

@@ -460,6 +460,22 @@ link and its trust sentence as one. Since (28 Nov): the diagram is shown on aski
 lists its words part by part, the tabs align with the page, and the ⋯ menu dropped the version and
 What archdoc knows; the check's rewrites no longer keep a fact's label, "(code:19)", in their words.
 
+**6. Show the AI's work, and the platform's Enhance box as the local one** (engine, 28 Nov;
+`web/app/src/shell/Enhance.tsx`, `aiview.tsx`, `aiwork.ts`). In the *Enhanced* popover, under What it
+wrote, a bordered row with a switch: **Show the AI's work**, and one line — on, "Off, these docs read as
+from the code alone. What AI wrote is kept, and back at once — nothing is asked again."; off, "Hidden:
+…; on shows it again, free." Off, the top bar's button reads *AI hidden*, and the pages read as from the
+code alone (where an explanation stood, one notice: "The AI's work is hidden: … Enhance with AI, at the
+top, shows it again."). Kept per project in the browser; every model, local and hosted. On the
+platform the box now matches the local one: "Enhanced with AI by Haiku, online · Nov 27 · $0.012";
+What it wrote counted (descriptions, parts, the whole system); the switch; *What was sent to AI →*, a
+second view listing each stage — grouping, what it is for, the features, the key scenarios, the check
+— with its model, tokens and cost; *Close*; and, for Admins and Owners of a private project only,
+*Enhance again…*, which confirms first ("Ask AI anew for this version?") with what it sends and what
+it costs. A public visitor or a Member sees no Enhance again. *To improve:* the switch is drawn here,
+not from the design system; *AI hidden* uses the enhanced face, so hidden and shown look alike but for
+the words; What was sent to AI on the platform is a view in the popover, not the local page.
+
 ---
 
 ## 9. Sample content invented for the drawing

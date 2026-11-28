@@ -149,6 +149,12 @@ Then, in the app:
   **Explain now** a version the AI skipped or failed on. While the first publish is built, its Setup page
   shows a moving bar. A project whose CI's
   last publish was refused says so on its page — the cause, with *Check its setup*, for Admins and Owners.
+- **Show the AI's work**, a switch in Enhance with AI once a project is enhanced: off, every page reads
+  as from the code alone and the button says *AI hidden*; on, the AI's work is back at once. Nothing is
+  removed or asked again, so it is free; kept per project in this browser; locally and on the platform.
+- **On the platform**, an enhanced version's box says, as locally, the model, when and what it cost,
+  what it wrote, and **What was sent to AI**, stage by stage. Admins and Owners of a private project
+  can **Enhance again**: everything asked anew, counted against the month. Not for public visitors.
 - **Remove the AI's work…**, in Enhance with AI once a project is enhanced: back to the facts alone.
   What the AI wrote — descriptions, what each part does, the whole system, the answers Ask remembers —
   goes, and archdoc reads the project again without it. The facts and every version stay; the next

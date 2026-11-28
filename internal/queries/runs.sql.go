@@ -543,7 +543,8 @@ SELECT COALESCE(v.interpretation, r.interpretation)::jsonb AS interpretation,
     COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error,
     COALESCE(v.ai_models, r.ai_models) AS ai_models,
     COALESCE(v.ai_skipped, r.ai_skipped) AS ai_skipped,
-    COALESCE(v.ai_queued_at, r.ai_queued_at) AS ai_queued_at
+    COALESCE(v.ai_queued_at, r.ai_queued_at) AS ai_queued_at,
+    COALESCE(v.ai_cost, r.ai_cost) AS ai_cost
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = r.same_as
@@ -556,6 +557,7 @@ type RunInterpretationRow struct {
 	AiModels            *string
 	AiSkipped           *string
 	AiQueuedAt          *time.Time
+	AiCost              pgtype.Numeric
 }
 
 // A run's explanation as the API serves it: its version's, or its own while it has no version; and
@@ -569,6 +571,7 @@ func (q *Queries) RunInterpretation(ctx context.Context, id int64) (RunInterpret
 		&i.AiModels,
 		&i.AiSkipped,
 		&i.AiQueuedAt,
+		&i.AiCost,
 	)
 	return i, err
 }

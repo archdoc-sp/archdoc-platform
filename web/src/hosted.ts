@@ -284,11 +284,17 @@ export function projectSource(org: string, project: string, provider: string, ve
       return read(at(p))
     },
     url: (path) => (path.startsWith('/api/') ? at(path) : path),
-    // The one change a reader of a private project may make here: Explain now, for Admins and Owners.
+    // The one change a reader of a private project may make here: Explain now, and Enhance again, for
+    // Admins and Owners.
     async act<T>(path: string, body?: unknown): Promise<T> {
       if (path !== '/api/ai/explain') throw new Error('the website shows documentation; it changes nothing')
-      const v = Number((body as { version?: number } | undefined)?.version) || latest
-      const res = await fetch(`${base}/runs/${v}/explain`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      const ask = (body ?? {}) as { version?: number; again?: boolean }
+      const v = Number(ask.version) || latest
+      const res = await fetch(`${base}/runs/${v}/explain`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ask.again ? { again: true } : {}),
+      })
       const out = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(out.error ?? res.statusText)
       return out as T

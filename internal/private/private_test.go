@@ -176,7 +176,7 @@ func newWorld(t *testing.T) *world {
 	w.builder = &build.Builder{DB: w.db, Q: w.q, Vault: v, Bucket: w.bucket, Allowance: al, Explain: &build.Explainer{Cap: 1}, Log: log, Now: clock,
 		ContentType: sites.ContentType}
 	// Explain now, done at once here: the worker's job, without the queue.
-	rd.Explain = func(ctx context.Context, run int64) error { return w.builder.Again(ctx, run, log) }
+	rd.Explain = func(ctx context.Context, run int64, afresh bool) error { return w.builder.Again(ctx, run, afresh, log) }
 	mux := http.NewServeMux()
 	acc.Routes(mux)
 	pub.Routes(mux)
@@ -623,7 +623,12 @@ func TestExportAndHeaders(t *testing.T) {
 // post sends a change as the website does: JSON, from the app's own origin, with the session.
 func (w *world) post(session, path string) (int, []byte) {
 	w.t.Helper()
-	req, _ := http.NewRequest(http.MethodPost, w.api.URL+path, strings.NewReader("{}"))
+	return w.postBody(session, path, "{}")
+}
+
+func (w *world) postBody(session, path, body string) (int, []byte) {
+	w.t.Helper()
+	req, _ := http.NewRequest(http.MethodPost, w.api.URL+path, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Origin", app)
 	req.AddCookie(&http.Cookie{Name: accounts.SessionCookie, Value: session})
@@ -638,7 +643,8 @@ func (w *world) post(session, path string) (int, []byte) {
 
 // Enhance with AI on the platform (docs/local-version.md §15.5, §15.8): a version the month stopped says
 // so to everyone; to Admins and Owners the month too, and — once the AI is back — Explain now, which
-// writes all three, its site built again. A Member may not; a version explained already isn't again.
+// writes all three, its site built again. A Member may not; a version explained already isn't again —
+// but for Enhance again, which an Admin or Owner asks for: everything anew, nothing remembered reused.
 func TestExplainNow(t *testing.T) {
 	sent := fakeClaude(t)
 	w := newWorld(t)
@@ -659,6 +665,8 @@ func TestExplainNow(t *testing.T) {
 		State      string          `json:"state"`
 		Month      json.RawMessage `json:"month"`
 		CanExplain *bool           `json:"can_explain"`
+		CanAgain   *bool           `json:"can_again"`
+		Cost       *float64        `json:"cost"`
 	}
 	read := func(session string) state {
 		t.Helper()
@@ -691,6 +699,23 @@ func TestExplainNow(t *testing.T) {
 	}
 	if code, _ := w.post(w.owner, base+"/explain"); code != http.StatusConflict {
 		t.Errorf("explained twice: %d", code)
+	}
+
+	// Enhance again: offered to the owner alone, with what it cost; asked anew, every request sent again.
+	if s := read(w.owner); s.CanAgain == nil || !*s.CanAgain || s.CanExplain == nil || *s.CanExplain || s.Cost == nil || *s.Cost <= 0 {
+		t.Errorf("the owner, explained: %+v", s)
+	}
+	if s := read(w.member); s.CanAgain != nil || s.Cost == nil {
+		t.Errorf("a member reads what it cost, and no Enhance again: %+v", s)
+	}
+	if code, _ := w.postBody(w.member, base+"/explain", `{"again":true}`); code != http.StatusForbidden {
+		t.Errorf("a member enhanced it again: %d", code)
+	}
+	if code, b := w.postBody(w.owner, base+"/explain", `{"again":true}`); code != http.StatusAccepted || *sent != 8 {
+		t.Fatalf("enhance again: %d %s, %d requests — nothing remembered may be reused", code, b, *sent)
+	}
+	if s := read(w.member); s.State != "enhanced" {
+		t.Errorf("after enhance again: %+v", s)
 	}
 }
 

@@ -442,7 +442,7 @@ func run(log *slog.Logger) error {
 		case it.InterpretationError != nil:
 			state = "failed"
 		}
-		out := map[string]any{"state": state, "models": it.AiModels, "why": it.InterpretationError}
+		out := map[string]any{"state": state, "models": it.AiModels, "why": it.InterpretationError, "cost": explained.Dollars(it.AiCost)}
 		if state == "not_asked" || state == "failed" {
 			ans, err := rd.Allowance.Public(r.Context())
 			out["can_explain"] = err == nil && ans.OK()

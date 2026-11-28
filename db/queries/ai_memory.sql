@@ -11,3 +11,7 @@ SET memory = EXCLUDED.memory, sealed_memory = EXCLUDED.sealed_memory, updated_at
 -- name: QueueExplain :exec
 -- Explain now: the version is being written until the worker records it (PrivateExplained clears it).
 UPDATE runs SET ai_queued_at = now() WHERE id = @id;
+
+-- name: ExplainStopped :exec
+-- Explain now stopped before it recorded anything: the version reads as it was.
+UPDATE runs SET ai_queued_at = NULL WHERE id = @id;

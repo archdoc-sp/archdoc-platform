@@ -35,9 +35,11 @@ type Build struct {
 func (Build) Kind() string { return "build" }
 
 // Explain writes one private version's AI again — descriptions, parts and the whole system — when an
-// Admin or Owner asks (Explain now, docs/local-version.md §15.5).
+// Admin or Owner asks (Explain now, docs/local-version.md §15.5). Afresh is Enhance again: on a version
+// explained already, every part and the whole system asked anew, nothing remembered reused.
 type Explain struct {
-	RunID int64 `json:"run_id"`
+	RunID  int64 `json:"run_id"`
+	Afresh bool  `json:"afresh,omitempty"`
 }
 
 func (Explain) Kind() string { return "explain" }
