@@ -123,7 +123,7 @@ the group labels become separators.
 | Group | Entry | Its question | Holds |
 |---|---|---|---|
 | — | **Home** | What is this, and what is new? | The story on a first visit; what changed on a return visit |
-| How it's built | **Overview** | Where does it run, and what talks to what? | Since 26 Nov: the whole system in one picture — zones by where each part runs, outside services by provider at the edge, logos, host and port on each box, protocol and port on each arrow; a box selected or found. Not C4, so apart from Architecture. Not drawn in the Claude Design copy; its look is the slides' drawing (`docs/academic/diagrams/general-architecture.*`). On a system, on the System map below the links |
+| How it's built | **Overview** | Where does it run, and what talks to what? | Since 26 Nov: the whole system in one picture — zones by where each part runs, outside services by provider at the edge, logos, host and port on each box, protocol and port on each arrow; a box selected or found. Not C4, so apart from Architecture. Drawn in Nav F on 28 Nov, from the built one; its look is the slides' drawing (`docs/academic/diagrams/general-architecture.*`). On a system, on the System map below the links |
 | | **Architecture** | How is it put together? | The C4 diagrams, and nothing else (§4) |
 | | **Data** | What does it store, and how does data move? | What it stores; how data moves. Not C4, so kept apart |
 | What it does | **Features** | What is it for? | All the features — since 25 Nov each a process, end to end, its page the process standing still (`design/Features as processes.dc.html`, `docs/local-version.md` §16.11) |
@@ -392,6 +392,10 @@ states, Where AI runs, the state without AI's notes and the status pill's popove
 
 Built from a conversation, not drawn on the canvas. Each works and is tested; each is first-draft UI,
 listed so the next design round can take it up. The user liked the card's icons on sight.
+
+**Drawn 28 Nov**, from the code at engine `f711f3c`: 1–2 in `Projects on this machine`, 3 and 6 in
+`Enhance with AI`, 4 in `Accounts`, 5 and the Overview in `Nav F`; each *To improve* answered in the
+drawing, and the code's consistency pass on `UI consistency` (`design/App Findings.md`, *From the code*).
 
 **1. The Projects card's actions, as icons** (engine, `web/app/src/screens/Projects.tsx`). *Open →*
 and *Update* stay as words, the two things done most. *Show in folder*, *Share with your team*,

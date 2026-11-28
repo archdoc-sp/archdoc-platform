@@ -969,3 +969,82 @@ Round 7 found a scenario's page telling the same story as its feature's. Here th
 | `App Findings.md` | this file |
 
 `nav-data.js` is loaded but not changed. `Nav F - Sections.dc.html` and `Enhance with AI.dc.html` are unchanged. Every file is under 256 KB.
+
+## From the code (28 Nov)
+
+The code moved on without a design round (`docs/app-design.md` §8.1). The design caught up from the code
+itself: engine `f711f3c`, platform `8963691`, the app run on Immich with no AI, then each change drawn on
+the page it belongs to. The code's own consistency pass (28 Nov) came with it. Its six fixes are drawn in.
+Its nine open questions are drawn on a page of their own, each as built and as one rule.
+
+### 1. What changed, page by page
+
+| Page | What changed |
+|---|---|
+| `Nav F - Sections` | **The menu as built:** Overview first under *How it's built*, Coverage under *In detail*, Plan gone, and its card gone from Home's return visit. **Overview** is drawn: the whole system by where each part runs, protocol and port on each arrow, outside services by provider, a part selected or found, Fit / 100%. **Coverage** replaces the honesty map. It has three tabs, the diagram on asking, the "15 things" card, what was read by folder, what the AI wrote part by part, and the report with its jumps. **The one page header** is on Features, Scenarios, Usage, Changes, Reference and Coverage: the question, the page's name at 26px, the sentence at 17px, in the centred column. **Reference** is as built, five doors. **The Features list** is the processes, read from `process-data.js`, each row opening Features as processes |
+| `Enhance with AI` | **Show the AI's work**, a switch in the *Enhanced* box, with its **AI hidden** face and Home's notice. **Remove the AI's work** opens its confirmation. **Where AI runs** offers Claude, OpenAI and Gemini, then this machine. **The platform's box** gives the cost and *What was sent to AI*. The menu is as built |
+| `Accounts` | **Setup before the first version** has five states. *No publish has arrived yet* has no bar. *Arrived* and *Building* have a moving bar and a four-step strip. *Its build failed* and *Refused* are notices. *The first publish arrived* now says version 1 is from the code alone. The question is now "How does web-dashboard publish?" **The theme button** is on the account bar |
+| `Projects on this machine` (new) | The local Projects page: the card's icons, Start over, Share with your team, Remove from the list. It uses the hosted card's look |
+| `UI consistency` (new) | The six fixes, and the nine questions, each as built and as one rule |
+
+### 2. Where the drawing departs from the code, on purpose
+
+Each departure answers a *To improve* of §8.1 or the consistency report. None is built.
+
+- **AI hidden looks hidden.** The code reuses the enhanced face with other words. The drawing gives it a
+  dashed ◇. Home says so in a notice, with *Show it*.
+- **The switch is square**, like every other control. The app has no rounded control but the pills, and
+  those go (UI consistency, 1).
+- **Remove the AI's work is plain about the risk.** It is an ink link on its own row. Its confirmation
+  says three things: it is free, what stays, and that there is no undo. It also points to the switch, which
+  is the reversible choice.
+- **Setup's wait shows where it is.** The code shows only words. The drawing adds a four-step strip under
+  the moving bar: arrived, picked up, building, opens here.
+- **Projects keeps its rows lined up.** A card's panel opens under its row, at the row's width, with a
+  notch at the icon. On a touch screen the icons show their names.
+- **Start over says where things go.** What goes to the Trash is listed as rows. While it runs there is a
+  line with a bar. Afterwards the card says where the files went.
+- **Coverage follows the proposals.** It uses underlined tabs and the common header, and its jumps are
+  links, not boxes.
+
+### 3. Guessed for the drawing
+
+- **Overview.** The ports, the five outside services, their hosts and the citations.
+- **Coverage.** The counts follow the sentence in §8.1, made to agree with Nav F: 1,761 files, 33 in part,
+  11 not followed, 15 folders not read, 751 left out. So does the check's rewritten sentence.
+- **Setup.** The failed build's and the refused publish's reasons.
+- **Projects.** The four projects (box-office, immich, ledger, old-notes) and Start over's 26 files.
+
+### 4. For you to decide
+
+- The nine questions in `UI consistency`.
+- Whether Coverage's third tab should carry its count, 15, as the code does.
+- Whether a part selected in Overview should open its Architecture page, as drawn.
+
+### 5. Taken off the canvas
+
+The pages below were explorations or checkpoints that the built app has passed. They were taken off the
+canvas, not deleted: each is in the repository's `design/retired/`, and in the canvas's version history
+before this round.
+
+| Page | Why |
+|---|---|
+| `Nav A – E` | The navigation explorations Nav F was chosen from (`docs/app-design-history.md`), marked *Not to build* |
+| `Platform Repository`, `Platform Components`, `Platform Flows`, `Platform Notifications`, `Platform Findings.md` | The platform round of 19 Oct. App (rounds 3–7), Nav F and Accounts redrew it. App Notifications took its notifications |
+| `Surface Screens` | The screens of 19 Oct, before round 3. App redrew them |
+| `Surface Screens (checkpoint oct 19)` | A copy of Surface Screens, byte for byte |
+
+The design system (Surface Foundations, Themes, Controls and Topbar), the branding pages and the decks stay.
+They are not screens of the app. The page list is now ordered: the app, then the design system, then
+branding and decks. It opens on Nav F.
+
+### 6. Files
+
+| File | |
+|---|---|
+| `Nav F - Sections.dc.html` | changed: menu, Overview, Coverage, headers, Reference, Features; now loads `process-data.js` |
+| `Enhance with AI.dc.html` | changed |
+| `Accounts.dc.html`, `accounts-data.js` | changed: Setup, the theme button |
+| `Projects on this machine.dc.html` | new |
+| `UI consistency.dc.html` | new |
+| `App Findings.md` | this section |

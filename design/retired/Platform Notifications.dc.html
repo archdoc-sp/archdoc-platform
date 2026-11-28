@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>archdoc · notifications · 6.21</title>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  body { margin: 0; background: #DADFDD; -webkit-font-smoothing: antialiased; }
+  a { color: #A31F62; text-decoration: none; border-bottom: 1px solid rgba(163,31,98,.35); }
+  a:hover { color: #15201E; border-bottom-color: #15201E; }
+</style>
+</helmet>
+
+<div style="padding:48px 48px 120px; width:2240px; box-sizing:border-box; font-family:'Public Sans',Helvetica,sans-serif; font-size:13px; color:#15201E">
+  <div style="font-weight:600; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:#46514F; margin-bottom:12px">Platform · notifications · 6.21 · Flow 3</div>
+  <div style="display:flex; justify-content:space-between; gap:48px; align-items:flex-end; margin-bottom:28px">
+    <div style="font-family:'Spectral',Georgia,serif; font-size:40px; line-height:1.15">One push, three messages, the same words</div>
+    <div style="font-size:13px; line-height:1.6; color:#46514F; max-width:640px; text-wrap:pretty">Each message is the change story of 6.20, in its host's own form. What may differ is listed below; the facts, their order and their citations may not. All three open What changed on 9c3e7d1 in <a href="Platform Repository.dc.html">Platform Repository</a>.</div>
+  </div>
+
+  <div style="background:#FBFCFC; border:1px solid #C8CFCD; padding:22px 26px; margin-bottom:44px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:40px">
+    <div>
+      <div style="font-weight:600; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#46514F">The story · from the engine</div>
+      <div style="font-family:'Spectral',serif; font-size:19px; line-height:1.5; margin-top:8px; text-wrap:pretty">This push added comments on albums — a new route POST /albums/:id/comments, an album_comment table, a job that notifies album members, and a call to Firebase Cloud Messaging.</div>
+    </div>
+    <div style="display:grid; grid-template-columns:150px repeat(3,minmax(0,1fr)); font-size:12px; line-height:1.45">
+      <sc-for list="{{ matrix }}" as="r" hint-placeholder-count="6">
+        <div style="padding:6px 8px 6px 0; border-bottom:1px solid #E3E6E5; font-weight:{{ r.w }}; color:{{ r.kc }}">{{ r.k }}</div>
+        <div style="padding:6px 8px; border-bottom:1px solid #E3E6E5; font-weight:{{ r.w }}">{{ r.a }}</div>
+        <div style="padding:6px 8px; border-bottom:1px solid #E3E6E5; font-weight:{{ r.w }}">{{ r.b }}</div>
+        <div style="padding:6px 8px; border-bottom:1px solid #E3E6E5; font-weight:{{ r.w }}">{{ r.c }}</div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:48px; align-items:flex-start">
+
+    <!-- EMAIL -->
+    <div>
+      <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; background:#15201E; color:#FBFCFC; padding:2px 7px">A</div><div style="font-size:12.5px; color:#46514F">Email · a few minutes after the push</div></div>
+      <div data-screen-label="Email" style="width:660px; background:#FFFFFF; border:1px solid #C8CFCD">
+        <div style="padding:14px 22px; border-bottom:1px solid #E3E6E5; background:#F5F7F6; display:grid; grid-template-columns:64px minmax(0,1fr); gap:4px 10px; font-size:12.5px">
+          <span style="color:#46514F">From</span><span>archdoc &lt;changes@archdoc.dev&gt;</span>
+          <span style="color:#46514F">To</span><span>cruz@…</span>
+          <span style="color:#46514F">Subject</span><span style="font-weight:600">immich: this push added comments on albums</span>
+        </div>
+        <div style="padding:30px 40px 36px; max-width:580px">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:500">archdoc</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#46514F; margin-top:18px">immich-app/immich · 9c3e7d1 on main · 18 Oct, 14:22</div>
+          <div style="font-family:Georgia,'Spectral',serif; font-size:21px; line-height:1.45; margin-top:10px; text-wrap:pretty">This push added comments on albums — a new route <span style="font-family:'JetBrains Mono',monospace; font-size:16px">POST /albums/:id/comments</span>, an <span style="font-family:'JetBrains Mono',monospace; font-size:16px">album_comment</span> table, a job that notifies album members, and a call to Firebase Cloud Messaging.</div>
+          <div style="margin-top:22px">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+              <div style="padding:10px 0; border-top:1px {{ g.bs }} #C8CFCD">
+                <div style="font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#46514F">{{ g.tag }} {{ g.k }}</div>
+                <sc-for list="{{ g.items }}" as="i" hint-placeholder-count="2">
+                  <div style="font-size:14px; line-height:1.5; margin-top:5px">{{ i.s }} <a href="#" style="font-family:'JetBrains Mono',monospace; font-size:11.5px">{{ i.ref }}</a></div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top:14px; padding:12px 14px; background:#F5F7F6; font-size:13.5px; line-height:1.5">Your plan “Comments on albums”: 4 of 6 found, 2 missing — deleting a comment, and comments on the web album page.</div>
+          <div style="margin-top:22px; display:inline-block; padding:12px 22px; background:#15201E; color:#FBFCFC; font-size:14px; font-weight:600">See what changed</div>
+          <div style="font-size:12px; line-height:1.6; color:#46514F; margin-top:28px; padding-top:14px; border-top:1px solid #E3E6E5">Every line above links to the code at 9c3e7d1. You get this because email is on for immich; only pushes that change the architecture send one. <span style="color:#A31F62">Change notifications</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PR COMMENT -->
+    <div>
+      <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; background:#15201E; color:#FBFCFC; padding:2px 7px">B</div><div style="font-size:12.5px; color:#46514F">Pull-request comment · before the merge</div></div>
+      <div data-screen-label="Pull-request comment" style="width:740px; background:#FFFFFF; border:1px solid #C8CFCD">
+        <div style="padding:16px 22px; border-bottom:1px solid #E3E6E5">
+          <div style="font-size:19px"><span style="font-weight:600">Add comments on albums</span> <span style="color:#46514F">#4127</span></div>
+          <div style="font-size:12.5px; color:#46514F; margin-top:4px">cruzambrociogl wants to merge 1 commit into <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; background:#EDF2F6; padding:1px 5px">main</span> from <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; background:#EDF2F6; padding:1px 5px">claude/album-comments</span></div>
+        </div>
+        <div style="padding:20px 22px 26px; background:#F5F7F6">
+          <div style="border:1px solid #C8CFCD; background:#FFFFFF">
+            <div style="padding:9px 14px; border-bottom:1px solid #C8CFCD; background:#F5F7F6; font-size:12.5px; display:flex; gap:8px; align-items:center"><div style="width:20px; height:20px; border-radius:10px; background:#15201E; color:#FBFCFC; font-family:'JetBrains Mono',monospace; font-size:9px; display:flex; align-items:center; justify-content:center">ad</div><span style="font-weight:600">archdoc</span><span style="font-size:11px; border:1px solid #C8CFCD; padding:0 5px; border-radius:8px; color:#46514F">bot</span><span style="color:#46514F">commented 2 minutes ago</span></div>
+            <div style="padding:16px 18px 18px; font-size:14px; line-height:1.55">
+              <div style="font-size:16px; font-weight:600">This pull request changes the architecture</div>
+              <div style="margin-top:8px; text-wrap:pretty">It adds comments on albums — a new route <code style="font-family:'JetBrains Mono',monospace; font-size:12.5px; background:#F5F7F6; padding:1px 4px">POST /albums/:id/comments</code>, an <code style="font-family:'JetBrains Mono',monospace; font-size:12.5px; background:#F5F7F6; padding:1px 4px">album_comment</code> table, a job that notifies album members, and a call to Firebase Cloud Messaging.</div>
+              <div style="margin-top:12px; border:1px solid #E3E6E5">
+                <sc-for list="{{ prRows }}" as="r" hint-placeholder-count="6">
+                  <div style="display:grid; grid-template-columns:150px minmax(0,1fr) 230px; gap:10px; padding:7px 10px; border-bottom:1px solid #E3E6E5; font-size:13px; align-items:baseline; background:{{ r.bg }}">
+                    <span style="color:#46514F">{{ r.k }}</span><span style="font-family:{{ r.ff }}; font-size:{{ r.fs }}px">{{ r.v }}</span><a href="#" style="font-family:'JetBrains Mono',monospace; font-size:11.5px; justify-self:end">{{ r.ref }}</a>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top:12px; font-size:13.5px"><strong>Plan check</strong> — “Comments on albums”: 4 of 6 found. Missing: deleting your own comment; comments on the web album page. Built without being asked: Firebase Cloud Messaging.</div>
+              <div style="margin-top:12px; font-size:13px; color:#46514F">▸ The diagram, before and after</div>
+              <div style="margin-top:12px; font-size:13px"><a href="#">Open in archdoc</a> · every link above points at the line in this pull request's head commit, 9c3e7d1.</div>
+            </div>
+          </div>
+          <div style="font-size:12px; color:#46514F; margin-top:10px; line-height:1.55">One comment per pull request, edited in place on each new commit, so the thread never fills up. If a later commit removes the architectural change, the comment says so instead of disappearing.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGENT -->
+    <div>
+      <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; background:#15201E; color:#FBFCFC; padding:2px 7px">C</div><div style="font-size:12.5px; color:#46514F">Inside the coding agent · at the end of the session</div></div>
+      <div data-screen-label="Agent message" style="width:660px; background:#15201E; border:1px solid #2A3533; color:#E3E6E5; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.65">
+        <div style="padding:9px 16px; border-bottom:1px solid #2A3533; color:#98A2A0; font-size:11.5px; display:flex; justify-content:space-between"><span>~/code/immich · claude</span><span>MCP: archdoc ✓</span></div>
+        <div style="padding:18px 20px 22px">
+          <div style="color:#98A2A0">&gt; add comments to albums so members get notified when someone comments</div>
+          <div style="margin-top:12px">⏺ Done. I added an album-comment controller, service and table, and a job that notifies the other members. Committed and pushed as 9c3e7d1.</div>
+          <div style="margin-top:14px; color:#98A2A0">⏺ archdoc · get_session_changes()</div>
+          <div style="margin-top:6px; border-left:2px solid #3A4643; padding-left:14px">
+            <div>Architecture changed in this session.</div>
+            <div style="margin-top:6px">This push added comments on albums — a new route POST /albums/:id/comments, an album_comment table, a job that notifies album members, and a call to Firebase Cloud Messaging.</div>
+            <div style="margin-top:8px">
+              <sc-for list="{{ agentLines }}" as="l" hint-placeholder-count="5"><div style="display:grid; grid-template-columns:18px minmax(0,1fr); color:{{ l.c }}"><span>{{ l.t }}</span><span>{{ l.s }} <span style="color:#C4739B">{{ l.ref }}</span></span></div></sc-for>
+            </div>
+            <div style="margin-top:8px; color:#D9B45A">Plan “Comments on albums”: 4 of 6 found. Missing: delete own comment (album-comments.md:9); comments on the web album page (album-comments.md:10).</div>
+            <div style="margin-top:8px; color:#98A2A0">Not asked for: Firebase Cloud Messaging (fcm.repository.ts:19).</div>
+          </div>
+          <div style="margin-top:14px">⏺ archdoc says two requirements of the plan aren't built yet: deleting your own comment, and showing comments on the album page in the web app. I also added Firebase Cloud Messaging for push notifications, which the plan didn't ask for. Should I add the two missing pieces, or keep notifications in the app instead of using Firebase?</div>
+          <div style="margin-top:16px; display:flex; gap:10px; align-items:center"><span style="color:#98A2A0">&gt;</span><span style="display:inline-block; width:8px; height:15px; background:#E3E6E5"></span></div>
+        </div>
+      </div>
+      <div style="width:660px; font-size:12px; color:#46514F; margin-top:10px; line-height:1.55; text-wrap:pretty">The agent receives the same story as plain text, with paths it can open. The plan check is the part it acts on, so the plan result appears here first among the three channels. The agent's reply is its own words, not archdoc's.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      matrix: [
+        ['', 'Email', 'Pull request', 'Agent', 600, '#46514F'],
+        ['Subject', 'the story\u2019s first clause', '“changes the architecture”', 'the tool\u2019s result line', 400, '#46514F'],
+        ['The sentence', '“This push added…”', '“It adds…” — not merged yet', '“This push added…”', 400, '#46514F'],
+        ['Groups', 'as short lists', 'as a table', 'as + lines', 400, '#46514F'],
+        ['Citations', 'links at the commit', 'links at the head commit', 'paths it can open', 400, '#46514F'],
+        ['Plan check', 'after the groups', 'after the groups', 'after the groups, then acted on', 400, '#46514F'],
+      ].map(([k, a, b, c, w, kc]) => ({ k, a, b, c, w, kc })),
+      groups: [
+        { tag: '+', k: 'New capability', bs: 'solid', items: [{ s: 'Members can post a comment on an album.', ref: 'album-comment.controller.ts:28' }, { s: 'A job tells the other members about each comment.', ref: 'album-comment.service.ts:64' }] },
+        { tag: '+', k: 'New outside service', bs: 'solid', items: [{ s: 'Firebase Cloud Messaging, for push notifications to phones.', ref: 'fcm.repository.ts:19' }] },
+        { tag: '+', k: 'Data changes', bs: 'solid', items: [{ s: 'A new table, album_comment, linked to albums and users.', ref: 'album-comment.table.ts:12' }] },
+        { tag: '±', k: 'Wording only', bs: 'dashed', items: [{ s: 'The AI rewrote the albums description.', ref: 'v14' }] },
+      ],
+      prRows: [
+        ['+ capability', 'POST /albums/:id/comments', 'album-comment.controller.ts:28', 1],
+        ['+ capability', 'job album-comment.notify', 'album-comment.service.ts:64', 1],
+        ['+ outside service', 'Firebase Cloud Messaging', 'fcm.repository.ts:19', 0],
+        ['+ data', 'table album_comment, 2 foreign keys', 'album-comment.table.ts:12', 1],
+        ['− removed', 'nothing', '', 0],
+        ['± wording only', 'albums description rewritten by the AI', 'v14', 0],
+      ].map(([k, v, ref, m]) => ({ k, v, ref, ff: m ? "'JetBrains Mono',monospace" : "'Public Sans',sans-serif", fs: m ? 12.5 : 13, bg: k.startsWith('±') ? '#F5F7F6' : '#FFFFFF' })),
+      agentLines: [
+        ['+', 'route POST /albums/:id/comments', 'album-comment.controller.ts:28', '#E3E6E5'],
+        ['+', 'job album-comment.notify', 'album-comment.service.ts:64', '#E3E6E5'],
+        ['+', 'outside service Firebase Cloud Messaging', 'fcm.repository.ts:19', '#E3E6E5'],
+        ['+', 'table album_comment → albums, users', 'album-comment.table.ts:12', '#E3E6E5'],
+        ['±', 'wording only: albums description', 'v14', '#9FBAD3'],
+      ].map(([t, s, ref, c]) => ({ t, s, ref, c })),
+    };
+  }
+}
+</script>
+</body>
+</html>

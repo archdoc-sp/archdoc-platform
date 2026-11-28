@@ -60,6 +60,7 @@
           <sc-if value="{{ btn.spk }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{ btn.sc }}" stroke-width="1.3" stroke-linejoin="round" style="flex:0 0 auto"><path d="M7 1.8c.4 3.3 1.5 4.4 4.8 4.8-3.3.4-4.4 1.5-4.8 4.8-.4-3.3-1.5-4.4-4.8-4.8 3.3-.4 4.4-1.5 4.8-4.8z"></path><path d="M12.8 10.6v3.6M11 12.4h3.6"></path></svg></sc-if>
           <sc-if value="{{ btn.warn }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:0 0 auto"><path d="M7 1.5l6 11H1z"></path><path d="M7 5.6v3.2M7 10.4v.6"></path></svg></sc-if>
           <sc-if value="{{ btn.sq }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:8px; height:8px; border:1.3px solid var(--mu); flex:0 0 auto"></span></sc-if>
+          <sc-if value="{{ btn.hid }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px dashed var(--mu); transform:rotate(45deg); flex:0 0 auto"></span></sc-if>
           <span>{{ btn.l }}<sc-if value="{{ btn.hasM }}" hint-placeholder-val="{{ true }}"><span style="font-family:{{ btn.mf }}; font-size:{{ btn.ms }}">{{ btn.m }}</span></sc-if></span>
           <sc-if value="{{ btn.hasN }}" hint-placeholder-val="{{ false }}"><span style="padding:0 6px; border:1px solid var(--ln); border-radius:8px; font-size:10.5px; color:var(--mu); font-weight:400">{{ btn.n }}</span></sc-if>
           <sc-if value="{{ btn.bar }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ln2)"><span style="display:block; height:2px; width:{{ btn.pct }}; background:var(--ipl)"></span></span></sc-if>
@@ -146,8 +147,17 @@
                 </sc-if>
               </div>
             </sc-if>
-            <sc-if value="{{ noAi }}" hint-placeholder-val="{{ false }}"><div style="display:flex"><div style="padding:2px 9px; border:1px solid var(--ln); font-size:11.5px; line-height:1.5">Written from templates · nothing on this page is written by AI</div></div></sc-if>
+            <sc-if value="{{ noAi }}" hint-placeholder-val="{{ false }}"><div style="display:flex"><div style="padding:2px 9px; border:1px solid var(--ln); font-size:11.5px; line-height:1.5">{{ noAiL }}</div></div></sc-if>
           </div>
+
+          <sc-if value="{{ hidden }}" hint-placeholder-val="{{ false }}">
+            <div role="note" style="display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 12px; align-items:start; padding:14px 16px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); max-width:720px">
+              <span aria-hidden="true" style="grid-row:span 2; width:7px; height:7px; margin:6px 2px 0; border:1.3px dashed var(--mu); transform:rotate(45deg)"></span>
+              <div style="font-size:14px; font-weight:600; line-height:1.5">The AI’s work is hidden.</div>
+              <button onClick="{{ showAgain }}" style="grid-row:span 2; align-self:center; padding:5px 12px; border:1px solid var(--ink); font-size:12.5px; font-weight:600; white-space:nowrap">Show it</button>
+              <div style="font-size:13.5px; line-height:1.55; color:var(--mu)">What the system is for, its features and key scenarios are kept, and back at once, free. This page reads as from the code alone. <span style="color:var(--ink); font-weight:600; white-space:nowrap">Enhance with AI</span>, {{ notePlace }}</div>
+            </div>
+          </sc-if>
 
           <sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}">
             <div style="display:grid; gap:12px">
@@ -181,7 +191,7 @@
           <sc-if value="{{ partNote }}" hint-placeholder-val="{{ false }}">
             <div role="note" style="display:flex; align-items:flex-start; gap:10px; padding:12px 16px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); font-size:13px; line-height:1.5">
               <span aria-hidden="true" style="flex:0 0 auto; width:9px; height:9px; margin-top:4px; border:1.3px solid var(--mu)"></span>
-              <span><span style="font-weight:600">No description:</span> <span style="color:var(--mu)">nothing in the code states one. Enhance with AI, {{ where2L }} writes it.</span></span>
+              <span><span style="font-weight:600">{{ partNoteT }}</span> <span style="color:var(--mu)">{{ partNoteS }}</span></span>
             </div>
           </sc-if>
           <div style="display:grid; border-top:1px solid var(--ln2)">
@@ -203,6 +213,7 @@
               <sc-if value="{{ btn.spk }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{ btn.sc }}" stroke-width="1.3" stroke-linejoin="round"><path d="M7 1.8c.4 3.3 1.5 4.4 4.8 4.8-3.3.4-4.4 1.5-4.8 4.8-.4-3.3-1.5-4.4-4.8-4.8 3.3-.4 4.4-1.5 4.8-4.8z"></path><path d="M12.8 10.6v3.6M11 12.4h3.6"></path></svg></sc-if>
               <sc-if value="{{ btn.warn }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1.5l6 11H1z"></path><path d="M7 5.6v3.2M7 10.4v.6"></path></svg></sc-if>
               <sc-if value="{{ btn.sq }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:8px; height:8px; border:1.3px solid var(--mu)"></span></sc-if>
+              <sc-if value="{{ btn.hid }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px dashed var(--mu); transform:rotate(45deg)"></span></sc-if>
               <span>{{ btn.l }}<sc-if value="{{ btn.hasM }}" hint-placeholder-val="{{ true }}"><span style="font-family:{{ btn.mf }}">{{ btn.m }}</span></sc-if></span>
               <sc-if value="{{ btn.hasN }}" hint-placeholder-val="{{ false }}"><span style="padding:0 6px; border:1px solid var(--ln); border-radius:8px; font-size:10.5px; color:var(--mu); font-weight:400">{{ btn.n }}</span></sc-if>
               <sc-if value="{{ btn.bar }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ln2)"><span style="display:block; height:2px; width:{{ btn.pct }}; background:var(--ipl)"></span></span></sc-if>
@@ -298,6 +309,23 @@
             </div>
             <sc-if value="{{ dn.hasSince }}" hint-placeholder-val="{{ false }}"><div style="display:grid; grid-template-columns:14px minmax(0,1fr); gap:8px; padding:9px 10px; background:var(--pn); border:1px solid var(--ln2)"><span aria-hidden="true" style="font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.4; color:var(--mu)">+</span><span><span style="font-weight:600">Since then:</span> 4 parts added since aren’t written about yet. <span style="color:var(--mu)">immich-web’s new page /admin/queues, and three jobs in immich-server.</span></span></div></sc-if>
             <sc-if value="{{ dn.hasPlat }}" hint-placeholder-val="{{ false }}"><div style="color:var(--mu)">{{ dn.plat }}</div></sc-if>
+            <div style="display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 12px; align-items:start; padding:11px 12px; border:1px solid var(--ln)">
+              <button role="switch" aria-checked="{{ sw.on }}" aria-label="Show the AI’s work" onClick="{{ sw.flip }}" style="position:relative; width:32px; height:18px; box-sizing:border-box; margin-top:1px; border:1.3px solid {{ sw.bd }}; background:{{ sw.bg }}"><span aria-hidden="true" style="position:absolute; top:2px; left:{{ sw.x }}; width:11px; height:11px; background:{{ sw.k }}; transition:left .15s"></span></button>
+              <span style="font-weight:600">Show the AI’s work <span style="font-weight:400; color:var(--mu)">· {{ sw.w }}</span></span>
+              <span></span><span style="color:var(--mu); font-size:12.5px">{{ sw.s }}</span>
+            </div>
+          </sc-if>
+
+          <!-- Remove the AI's work: what it removes, what stays, and that it is free -->
+          <sc-if value="{{ pv.forget }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 10px; padding:11px 12px; border:1px solid var(--ln); background:var(--pn)">
+              <span aria-hidden="true" style="width:7px; height:7px; margin-top:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span>
+              <div style="font-weight:600">Removes what AI wrote here</div>
+              <span></span><div>the descriptions of 40 parts, what 38 parts do and the whole system, and the answers Ask and <span style="white-space:nowrap">Did it build what I asked?</span> remember.</div>
+            </div>
+            <div style="display:grid">
+              <sc-for list="{{ fgStay }}" as="x" hint-placeholder-count="3"><div style="display:grid; grid-template-columns:16px minmax(0,1fr); gap:8px; padding:6px 0; border-top:1px solid var(--ln2)"><span aria-hidden="true" style="font-size:12px; color:{{ x.c }}; font-weight:700">{{ x.m }}</span><span style="color:{{ x.fg }}">{{ x.t }}</span></div></sc-for>
+            </div>
           </sc-if>
 
           <!-- 3.1 Ready, and Enhance again -->
@@ -336,6 +364,13 @@
             </div>
           </sc-if>
 
+          <sc-if value="{{ pv.forgetL }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; padding-top:10px; border-top:1px solid var(--ln2)">
+              <button onClick="{{ openForget }}" style="font-size:12.5px; color:var(--ink); text-decoration:underline; text-underline-offset:3px">Remove the AI’s work…</button>
+              <span style="font-size:12.5px; color:var(--mu)">Back to the facts alone, free; Enhance asks anew.</span>
+            </div>
+          </sc-if>
+
           <!-- 4 Where AI runs, open -->
           <sc-if value="{{ pv.whereOpen }}" hint-placeholder-val="{{ false }}">
             <fieldset style="margin:0; padding:0; border:0; display:grid; gap:8px">
@@ -349,16 +384,17 @@
                     <sc-if value="{{ o.needL }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px">{{ o.need }}</div></sc-if>
                     <sc-for list="{{ o.cmds }}" as="k" hint-placeholder-count="1"><div style="display:flex; align-items:center; gap:8px; padding:5px 9px; background:var(--pn); border:1px solid var(--ln2)"><code style="flex:1 1 auto; min-width:0; font-family:'JetBrains Mono',monospace; font-size:11.5px; overflow-wrap:anywhere">{{ k.c }}</code><sc-if value="{{ k.can }}" hint-placeholder-val="{{ true }}"><button onClick="{{ k.copy }}" style="flex:0 0 auto; font-size:11.5px; color:var(--ac)">Copy</button></sc-if></div></sc-for>
                     <div style="font-size:12px; color:var(--mu)">{{ o.trade }}</div>
+                    <sc-if value="{{ o.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px; color:var(--mu)">{{ o.note }}</div></sc-if>
                   </div>
                 </div>
               </sc-for>
-              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:12px; color:var(--mu)"><span>Ollama and LM Studio are found the same way. Your choice is remembered for this machine.</span><button onClick="{{ lookAgain }}" style="margin-left:auto; color:var(--ac); font-size:12.5px">Look again</button></div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:12px; color:var(--mu)"><span>A key is looked for in the order shown. Ollama and LM Studio are found the same way. Your choice is remembered for this machine.</span><button onClick="{{ lookAgain }}" style="margin-left:auto; color:var(--ac); font-size:12.5px">Look again</button></div>
             </fieldset>
           </sc-if>
 
           <!-- Actions -->
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:4px">
-            <sc-if value="{{ pv.hasLog }}" hint-placeholder-val="{{ false }}"><button style="font-size:12.5px; color:var(--ac)">What left this machine →</button></sc-if>
+            <sc-if value="{{ pv.hasLog }}" hint-placeholder-val="{{ false }}"><button style="font-size:12.5px; color:var(--ac)">What was sent to AI →</button></sc-if>
             <span style="flex:1 1 auto"></span>
             <sc-for list="{{ acts }}" as="a" hint-placeholder-count="2"><button onClick="{{ a.go }}" style="display:flex; align-items:center; gap:7px; padding:7px 14px; border:1px solid {{ a.bd }}; background:{{ a.bg }}; color:{{ a.fg }}; font-size:12.5px; font-weight:{{ a.w }}"><sc-if value="{{ a.spk }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M7 1.8c.4 3.3 1.5 4.4 4.8 4.8-3.3.4-4.4 1.5-4.8 4.8-.4-3.3-1.5-4.4-4.8-4.8 3.3-.4 4.4-1.5 4.8-4.8z"></path><path d="M12.8 10.6v3.6M11 12.4h3.6"></path></svg></sc-if>{{ a.l }}</button></sc-for>
           </div>
@@ -373,7 +409,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { place: 'local', face: 'new', pai: 'done', who: 'owner', behind: 'none', lbehind: false, found: 'key', where: 'online', model: 'gpt-oss:20b', fail: 'key', theme: 'light', width: 'desktop', open: '', where2: false, again: false, checks: { desc: true, parts: true, whole: true }, screen: 'home', hint: false, hover: false, drawer: false, toast: '' };
+  state = { place: 'local', face: 'new', pai: 'done', who: 'owner', behind: 'none', lbehind: false, found: 'key', where: 'online', model: 'gpt-oss:20b', fail: 'key', theme: 'light', width: 'desktop', open: '', where2: false, again: false, checks: { desc: true, parts: true, whole: true }, screen: 'home', hint: false, hover: false, drawer: false, toast: '', shown: true, forget: false };
   componentDidUpdate() {
     if (this.state.toast && this.state.toast !== this._t0) { clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2400); }
     this._t0 = this.state.toast;
@@ -390,9 +426,10 @@ class Component extends DCLogic {
     const key = s.found === 'key' || s.found === 'both';
     const server = s.found === 'ollama' || s.found === 'both' || s.found === 'nomodel';
     const models = (s.found === 'ollama' || s.found === 'both') ? ['gpt-oss:20b', 'qwen3:14b'] : [];
-    const online = s.where === 'online';
-    const ready = online ? key : models.length > 0;
-    const mdl = online ? 'Haiku' : s.model;
+    const online = s.where !== 'local', claude = s.where === 'online';
+    const PROV = { online: ['Claude', 'Anthropic', 'Haiku'], openai: ['OpenAI', 'OpenAI', 'gpt-5.4-mini'], gemini: ['Gemini', 'Google', 'gemini-3.5-flash-lite'] };
+    const ready = claude ? key : online ? false : models.length > 0;
+    const mdl = online ? PROV[s.where][2] : s.model;
     const whereName = online ? 'online' : 'on this machine';
 
     // ---- the faces ----
@@ -400,7 +437,9 @@ class Component extends DCLogic {
     const face = plat ? ({ done: 'pdone', run: 'prun', used: 'pused', paused: 'ppaused', fail: 'pfail' })[s.pai] : s.face;
     const by = face === 'doneLocal' ? { m: 'gpt-oss:20b', w: 'on this machine', local: true } : { m: 'Haiku', w: 'online', local: false };
     const enhanced = ['done', 'doneLocal', 'added', 'pdone'].includes(face);
-    const ai = enhanced;
+    // Show the AI's work (28 Nov): off, the pages read as from the code alone; what AI wrote is kept, and back at once, free.
+    const hidden = enhanced && s.shown === false;
+    const ai = enhanced && !hidden;
     const quiet = { bd: 'var(--ln)', bg: 'transparent', fg: 'var(--ink)', w: 400, sc: 'var(--ipl)' };
     let btn;
     if (face === 'new') btn = { l: 'Enhance with AI', bd: 'var(--inv)', bg: 'var(--inv)', fg: 'var(--invf)', w: 600, sc: 'var(--invf)', aria: 'Enhance with AI' };
@@ -409,12 +448,13 @@ class Component extends DCLogic {
     else if (face === 'pfail' && boss) btn = { ...quiet, bd: 'var(--ink)', l: 'Enhancing failed', aria: 'Enhancing this version with AI failed. Details', warn: true };
     else if (face === 'pused' || face === 'ppaused' || face === 'pfail') btn = { ...quiet, l: 'Not enhanced', aria: 'This version is not enhanced with AI. Why', sq: true };
     else if (face === 'prun') btn = { ...quiet, l: 'Enhancing…', aria: 'This version is being enhanced with AI. Details', ind: true };
+    else if (hidden) btn = { ...quiet, l: 'AI hidden', aria: 'The AI’s work is hidden. Details', hid: true };
     else { const m = face === 'doneLocal' ? 'gpt-oss:20b' : 'Haiku'; btn = { ...quiet, l: 'Enhanced · ', m, aria: 'Enhanced with AI by ' + m + '. Details', hasN: face === 'added', n: '4 left' }; }
-    btn = { m: '', hasN: false, n: '', bar: false, ind: false, pct: '0', warn: false, sq: false, ...btn };
+    btn = { m: '', hasN: false, n: '', bar: false, ind: false, pct: '0', warn: false, sq: false, hid: false, ...btn };
     btn.hasM = !!btn.m;
     const mono = /[:\d]/.test(btn.m); btn.mf = mono ? "'JetBrains Mono',monospace" : 'inherit'; btn.ms = mono ? '11.5px' : '12.5px';
     // §14.9: ✦ only where the button acts; ◇ on what AI wrote.
-    btn.spk = face === 'new'; btn.dia = !btn.warn && !btn.sq && !btn.spk;
+    btn.spk = face === 'new'; btn.dia = !btn.warn && !btn.sq && !btn.spk && !btn.hid;
 
     // ---- the review bar ----
     const ch = (on, label, pick) => ({ on, label, pick, bd: on ? '#15201E' : '#C8CFCD', bg: on ? '#15201E' : '#FBFCFC', fg: on ? '#FBFCFC' : '#15201E' });
@@ -430,18 +470,20 @@ class Component extends DCLogic {
       plat
         ? { l: 'Behind', c: [ch(s.behind === 'none', 'None', () => set({ behind: 'none' })), ch(s.behind === 'pubfail', 'A failed publish', () => set({ behind: 'pubfail', ...(pub ? { who: 'owner' } : {}) })), ch(s.behind === 'moved', 'A public branch moved on', () => set({ behind: 'moved', who: 'public', pai: pubOk(s.pai), again: false }))] }
         : { l: 'Behind', c: [ch(!s.lbehind, 'None', () => set({ lbehind: false })), ch(s.lbehind, 'The code moved on', () => set({ lbehind: true, upd: false, open: '', face: ['done', 'doneLocal'].includes(s.face) ? s.face : 'done' }))] },
+      enhanced ? { l: 'The AI’s work', c: [ch(!hidden, 'Shown', () => set({ shown: true })), ch(hidden, 'Hidden', () => set({ shown: false, open: '' }))] } : null,
       !plat && s.face === 'fail' ? { l: 'Failed', c: [ch(s.fail === 'key', 'Key refused', () => set({ fail: 'key', found: 'key', where: 'online' })), ch(s.fail === 'down', 'Nothing at 11434', () => set({ fail: 'down', found: 'ollama', where: 'local' })), ch(s.fail === 'ctx', 'Context window', () => set({ fail: 'ctx', found: 'ollama', where: 'local' }))] } : null,
       !plat ? { l: 'Found', c: [['key', 'A key'], ['ollama', 'Ollama'], ['both', 'Both'], ['nomodel', 'Ollama, no model'], ['nothing', 'Nothing']].map(([f, l]) => ch(s.found === f, l, () => set(seek(f)))) } : null,
-      !plat ? { l: 'Runs', c: [ch(online, 'Online', () => set({ where: 'online' })), ch(!online, 'This machine', () => set({ where: 'local' }))] } : null,
-      { l: 'Open', c: [ch(!s.open, 'Nothing', () => set({ open: '', drawer: false })), ch(s.open === 'enh' && !s.where2 && !s.again, 'Enhance with AI', () => set({ open: 'enh', where2: false, again: false, drawer: false })), !plat ? ch(s.open === 'enh' && s.where2, 'Where AI runs', () => set({ open: 'enh', where2: true, again: false, drawer: false })) : null, !plat ? ch(s.open === 'enh' && s.again, 'Enhance again', () => set({ open: 'enh', again: true, where2: false, drawer: false, face: ['done', 'doneLocal', 'added'].includes(s.face) ? s.face : 'done' })) : null, boss ? ch(s.open === 'enh' && s.again, 'Enhance again', () => set({ open: 'enh', again: true, drawer: false, pai: 'done' })) : null, ch(s.open === 'pill', 'Status pill', () => set({ open: 'pill', drawer: false })), ch(s.hint, 'The mark’s hint', () => set({ hint: !s.hint, open: '', screen: 'home', ...(plat ? { pai: 'done' } : s.hint ? {} : { face: 'doneLocal' }) }))].filter(Boolean) },
+      !plat ? { l: 'Runs', c: [ch(claude, 'Online · Claude', () => set({ where: 'online' })), ch(s.where === 'openai', 'Online · OpenAI', () => set({ where: 'openai' })), ch(s.where === 'gemini', 'Online · Gemini', () => set({ where: 'gemini' })), ch(!online, 'This machine', () => set({ where: 'local' }))] } : null,
+      { l: 'Open', c: [ch(!s.open, 'Nothing', () => set({ open: '', drawer: false })), ch(s.open === 'enh' && !s.where2 && !s.again, 'Enhance with AI', () => set({ open: 'enh', where2: false, again: false, drawer: false })), !plat ? ch(s.open === 'enh' && s.where2, 'Where AI runs', () => set({ open: 'enh', where2: true, again: false, drawer: false })) : null, !plat ? ch(s.open === 'enh' && s.again, 'Enhance again', () => set({ open: 'enh', again: true, where2: false, drawer: false, face: ['done', 'doneLocal', 'added'].includes(s.face) ? s.face : 'done' })) : null, boss ? ch(s.open === 'enh' && s.again, 'Enhance again', () => set({ open: 'enh', again: true, drawer: false, pai: 'done' })) : null, !plat ? ch(s.open === 'enh' && s.forget, 'Remove the AI’s work', () => set({ open: 'enh', forget: true, again: false, where2: false, drawer: false, shown: true, face: ['done', 'doneLocal', 'added'].includes(s.face) ? s.face : 'done' })) : null, ch(s.open === 'pill', 'Status pill', () => set({ open: 'pill', drawer: false })), ch(s.hint, 'The mark’s hint', () => set({ hint: !s.hint, open: '', screen: 'home', ...(plat ? { pai: 'done' } : s.hint ? {} : { face: 'doneLocal' }) }))].filter(Boolean) },
       { l: 'Page', c: [ch(s.screen === 'home', 'Home', () => set({ screen: 'home' })), ch(s.screen === 'part', 'A part', () => set({ screen: 'part' }))] },
       { l: 'Theme', c: [ch(!dark, 'Light', () => set({ theme: 'light' })), ch(dark, 'Dark', () => set({ theme: 'dark' }))] },
       { l: 'Width', c: [ch(!phone, 'Desktop', () => set({ width: 'desktop', drawer: false })), ch(phone, 'Phone', () => set({ width: 'phone', drawer: true, open: '' }))] }
     ].filter(Boolean);
 
     // ---- the page ----
-    const IC = { home: 'M2.5 7.5L8 2.5l5.5 5v6H10v-4H6v4H2.5z', architecture: 'M1.5 2.5h5v4h-5zM9.5 9.5h5v4h-5zM4 6.5v5h5.5', data: 'M3 4.2c0-1 2.2-1.7 5-1.7s5 .7 5 1.7v7.6c0 1-2.2 1.7-5 1.7s-5-.7-5-1.7zM3 4.2c0 1 2.2 1.7 5 1.7s5-.7 5-1.7M3 8c0 1 2.2 1.7 5 1.7s5-.7 5-1.7', features: 'M2.5 2.5H7V7H2.5zM9 2.5h4.5V7H9zM2.5 9H7v4.5H2.5zM9 9h4.5v4.5H9z', scenarios: 'M4 2.5l8.5 5.5L4 13.5z', usage: 'M2 3h12v8H2zM6 13.5h4M8 11v2.5', changes: 'M8 2v4M8 10v4M5 8a3 3 0 106 0 3 3 0 00-6 0', plan: 'M2.5 8.5l3.5 3.5 7.5-8', reference: 'M3 2.5h8.5v11H3zM5.5 5.5h4M5.5 8h4M5.5 10.5h2.5' };
-    const M = [['home', 'Home'], ['h', 'How it’s built'], ['architecture', 'Architecture'], ['data', 'Data'], ['h', 'What it does'], ['features', 'Features'], ['scenarios', 'Scenarios'], ['usage', 'Usage'], ['h', 'Keeping up'], ['changes', 'Changes'], ['plan', 'Plan'], ['h', 'In detail'], ['reference', 'Reference']];
+    const IC = { home: 'M2.5 7.5L8 2.5l5.5 5v6H10v-4H6v4H2.5z', architecture: 'M1.5 2.5h5v4h-5zM9.5 9.5h5v4h-5zM4 6.5v5h5.5', data: 'M3 4.2c0-1 2.2-1.7 5-1.7s5 .7 5 1.7v7.6c0 1-2.2 1.7-5 1.7s-5-.7-5-1.7zM3 4.2c0 1 2.2 1.7 5 1.7s5-.7 5-1.7M3 8c0 1 2.2 1.7 5 1.7s5-.7 5-1.7', features: 'M2.5 2.5H7V7H2.5zM9 2.5h4.5V7H9zM2.5 9H7v4.5H2.5zM9 9h4.5v4.5H9z', scenarios: 'M4 2.5l8.5 5.5L4 13.5z', usage: 'M2 3h12v8H2zM6 13.5h4M8 11v2.5', changes: 'M8 2v4M8 10v4M5 8a3 3 0 106 0 3 3 0 00-6 0', reference: 'M3 2.5h8.5v11H3zM5.5 5.5h4M5.5 8h4M5.5 10.5h2.5', overview: 'M1.5 2.5h13v11h-13zM1.5 6h13M5.5 6v7.5', coverage: 'M8 2a6 6 0 1 0 6 6H8zM10 1.9A6 6 0 0 1 14.1 6H10z' };
+    // The menu as built (28 Nov): Overview first under How it's built, Coverage under In detail, Plan hidden.
+    const M = [['home', 'Home'], ['h', 'How it’s built'], ['overview', 'Overview'], ['architecture', 'Architecture'], ['data', 'Data'], ['h', 'What it does'], ['features', 'Features'], ['scenarios', 'Scenarios'], ['usage', 'Usage'], ['h', 'Keeping up'], ['changes', 'Changes'], ['h', 'In detail'], ['reference', 'Reference'], ['coverage', 'Coverage']];
     const cur = s.screen === 'part' ? 'architecture' : 'home';
     const menu = M.map(m => m[0] === 'h' ? { item: false, head: true, l: m[1] } : (() => { const on = cur === m[0]; return { item: true, head: false, l: m[1], icon: IC[m[0]], bg: on ? 'var(--sf)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--mu)', bar: on ? 'var(--ac)' : 'transparent', w: on ? 600 : 400, pick: () => set({ screen: m[0] === 'architecture' ? 'part' : 'home', drawer: false }) }; })());
     const thesis = ai ? D.thesis : '“Self-hosted photo and video management solution.” immich is made of seven parts. Three clients, immich-web, immich-mobile and immich-cli, call immich-server, which stores data in database, queues work in redis and calls machine-learning.';
@@ -449,6 +491,7 @@ class Component extends DCLogic {
     const wroteBy = plat ? 'Haiku' : by.m, wroteWhere = plat ? 'on the platform' : by.w;
     const hintText = 'Written by AI · ' + wroteBy + ', ' + wroteWhere + ' · 24 Nov';
     const firstNote = !plat && (face === 'new' || face === 'run' || face === 'fail') && s.screen === 'home';
+    const noAiL = hidden ? 'Read from the code alone · the AI’s work is hidden' : 'Written from templates · nothing on this page is written by AI';
     const where2L = phone ? 'in the menu,' : 'at the top,';
     const openEnh = () => set({ open: 'enh', where2: false, again: false, drawer: false });
 
@@ -462,14 +505,16 @@ class Component extends DCLogic {
     }
     if (plat && s.behind === 'moved') strips.push(strip({ mv: true, t: 'main has moved on: these docs are from 9c3e7d1, and main is at e4f5a6b now.', hasS: false, hasAct: true, act: 'Document the latest', actS: 'free · about a minute', go: () => set({ behind: 'none', toast: 'Documenting main at e4f5a6b. This page shows it when it’s ready.' }) }));
     if (!plat && s.lbehind) strips.push(strip({ mv: true, t: 'The code moved on: you’re on a1b2c3d; these docs are from 9c3e7d1.', hasS: false, hasAct: true, act: 'Update', actS: 'free · a few seconds', go: () => set({ lbehind: false, upd: true, face: 'added', toast: 'Updated to a1b2c3d. 4 parts added since aren’t written about yet.' }) }));
-    const vnOn = plat ? (!ai && face !== 'prun') : (s.screen === 'part' && !ai && face !== 'run');
+    const vnOn = plat ? (!enhanced && face !== 'prun') : (s.screen === 'part' && !enhanced && face !== 'run');
     const VN = {
       pused: { t: 'Not enhanced: Acme Labs’ AI for November is used up.', s: 'This version is explained when it starts again, on 1 December. Everything proven is here.' },
       ppaused: { t: 'Not enhanced yet: archdoc’s AI is paused for the rest of the day, across everyone.', s: 'This version is explained when it comes back, at 18:00. Everything proven is here.' },
       pfail: { t: 'Not enhanced: explaining this version failed.', s: boss ? 'Everything proven is here. You can explain it now.' : 'Everything proven is here. An Admin or Owner can explain it now.' }
     };
     if (vnOn) strips.push(strip(plat ? { sq: true, ...VN[face], hasLink: true, ll: 'Details', link: openEnh } : { sq: true, t: 'This version isn’t enhanced.', s: 'Everything here is proven from the code; what AI writes is absent. Enhance with AI, ' + where2L + ' writes it.' }));
-    const partNote = !ai && !vnOn && !plat;
+    const partNote = hidden ? s.screen === 'part' : (!ai && !vnOn && !plat);
+    const partNoteT = hidden ? 'The AI’s work is hidden:' : 'No description:';
+    const partNoteS = hidden ? 'its description of this part is kept. Enhance with AI, ' + where2L + ' shows it again.' : 'nothing in the code states one. Enhance with AI, ' + where2L + ' writes it.';
 
     // ---- the band ----
     let band = { on: false, t: '', s: '', hasOpen: true, ind: false, det: false, pct: '0' };
@@ -495,27 +540,31 @@ class Component extends DCLogic {
       { k: 'whole', l: 'The whole system', s: 'What it’s for, its features, key scenarios, a review' }
     ].map(x => ({ ...x, on: !!C[x.k], flip: flip(x.k) }));
     let est = online
-      ? { sends: 'Sends names, paths and the code’s own summaries — no code — to Anthropic, on your key.', cost: (C.whole ? 'About 1¢' : 'Under 1¢') + ' · under a minute' }
+      ? { sends: 'Sends names, paths and the code’s own summaries — no code — to ' + PROV[s.where][1] + ', on your key.', cost: claude ? (C.whole ? 'About 1¢' : 'Under 1¢') + ' · under a minute' : 'Priced before anything is sent · under a minute' }
       : { sends: 'Nothing leaves this machine.', cost: 'Free · ' + (C.whole ? (s.model === 'qwen3:14b' ? 'about 7 minutes with qwen3:14b' : 'about 5 minutes with gpt-oss:20b') : 'a few minutes with ' + s.model) };
 
     const wl = online
-      ? { l: 'Online — Claude', s: key ? '✓ Key found' : 'No key', fg: key ? 'var(--ok)' : 'var(--mu)', canChange: true }
+      ? { l: 'Online — ' + PROV[s.where][0], s: claude && key ? '✓ Key found' : 'No key', fg: claude && key ? 'var(--ok)' : 'var(--mu)', canChange: true }
       : { l: 'On this machine', s: models.length ? '✓ Ollama · ' + s.model : (server ? 'Ollama running, no model' : 'Nothing found'), fg: models.length ? 'var(--ok)' : 'var(--mu)', canChange: true };
     if (face === 'fail' && s.fail === 'ctx') wl.s = '✓ LM Studio · qwen3:14b';
     if (face === 'fail' && s.fail === 'key') { wl.s = 'The key was refused'; wl.fg = 'var(--mu)'; }
     if (face === 'fail' && s.fail === 'down') { wl.s = 'Ollama isn’t answering'; wl.fg = 'var(--mu)'; }
 
     const opts = [
-      { id: 'online', l: 'Online — Claude', rec: true, okL: key, ok: '✓ Key found', models: [], needL: !key, need: 'No key. Set ANTHROPIC_API_KEY in a terminal, then run archdoc restart there.', cmds: key ? [] : [cmd('export ANTHROPIC_API_KEY=…', false), cmd('archdoc restart')], trade: 'About 1¢ · names and paths go to Anthropic · the best quality · seconds' },
+      { id: 'online', l: 'Online — Claude', rec: true, okL: key, ok: '✓ ANTHROPIC_API_KEY found', models: [], needL: !key, need: 'No key. Set ANTHROPIC_API_KEY in a terminal, then run archdoc restart there.', cmds: key ? [] : [cmd('export ANTHROPIC_API_KEY=…', false), cmd('archdoc restart')], trade: 'About 1¢ · names and paths go to Anthropic · the best quality · seconds' },
+      ...[['openai', 'OpenAI', 'OPENAI_API_KEY', ['gpt-5.4-mini', 'gpt-6.1-terra'], ''], ['gemini', 'Gemini', 'GEMINI_API_KEY', ['gemini-3.5-flash-lite', 'gemini-3.8-flash'], 'On Gemini’s free tier Google may use what it’s sent to improve its products; with billing on, it doesn’t.']].map(([id, nm, kv, ms, note]) => {
+        const sel = s.where === id;
+        return { id, l: 'Online — ' + nm, rec: false, okL: false, ok: '', models: sel ? ms.map((m, i) => ({ n: m, s: (i ? 'stronger' : 'default') + ' · not yet measured', on: i === 0, pick: () => {} })) : [], needL: true, need: sel ? 'No key. Set ' + kv + ' in a terminal, then run archdoc restart there.' : 'No key — set ' + kv + ' in a terminal, then archdoc restart.', cmds: sel ? [cmd('export ' + kv + '=…', false), cmd('archdoc restart')] : [], trade: 'Priced before anything is sent · names and paths go to ' + PROV[id][1] + ' · not yet measured against Claude · seconds', hasNote: sel && !!note, note };
+      }),
       { id: 'local', l: 'On this machine', rec: false, okL: server, ok: models.length ? '✓ Ollama running' : '✓ Ollama running, with no model', models: models.map(m => ({ n: m, s: m === 'gpt-oss:20b' ? 'recommended · 13 GB' : '9 GB · for less memory', on: s.model === m, pick: () => set({ model: m, where: 'local' }) })), needL: !models.length, need: server ? 'In a terminal:' : 'Install Ollama (ollama.com), then:', cmds: models.length ? [] : [cmd('ollama pull gpt-oss:20b')], trade: 'Free · nothing leaves · rougher: plainer writing, more claims the facts don’t support, weak on a large project · 1–7 minutes' }
-    ].map(o => { const on = s.where === o.id; return { ...o, on, bd: on ? 'var(--ink)' : 'var(--ln)', bg: on ? 'var(--cv)' : 'transparent', pick: () => set({ where: o.id }) }; });
+    ].map(o => { const on = s.where === o.id; return { hasNote: false, note: '', ...o, on, bd: on ? 'var(--ink)' : 'var(--ln)', bg: on ? 'var(--cv)' : 'transparent', pick: () => set({ where: o.id }) }; });
 
-    const close = () => set({ open: '', where2: false, again: false });
+    const close = () => set({ open: '', where2: false, again: false, forget: false });
     const startRun = () => set({ face: 'run', open: '', where2: false, again: false, toast: online ? 'Enhancing with AI, online' : 'Enhancing with AI, on this machine' });
     const P = (l, go) => ({ l, go, bd: 'var(--inv)', bg: 'var(--inv)', fg: 'var(--invf)', w: 600 });
     const Q = (l, go) => ({ l, go, bd: 'var(--ln)', bg: 'transparent', fg: 'var(--ink)', w: 400 });
 
-    let pv = { title: 'Enhance with AI', off: false, estOn: false, month: false, hasLead: false, lead: '', failed: false, running: false, done: false, form: false, hasAgain: false, noneChecked: false, whereLine: false, whereOpen: false, hasLog: false };
+    let pv = { forget: false, forgetL: false, title: 'Enhance with AI', off: false, estOn: false, month: false, hasLead: false, lead: '', failed: false, running: false, done: false, form: false, hasAgain: false, noneChecked: false, whereLine: false, whereOpen: false, hasLog: false };
     let off = { t: '', s: '' }, mo = { v: '', s: '' }, acts = [], dn = { head: '', wrote: [], hasSince: false, hasPlat: false }, again = '', fl = { t: '', s: '', hasCmd: false, cmdL: '', cmds: [] }, run = { now: '', pct: '0', time: '', left: '', steps: [], where: '' };
     const wrote = (local) => [
       { l: 'Descriptions of 40 parts' },
@@ -534,8 +583,8 @@ class Component extends DCLogic {
         est = { sends: sendsP, cost: 'About 5¢ · under a minute · counted against Acme Labs’ month' };
         acts = [Q('Cancel', () => set({ again: false })), { ...P('Enhance again', () => set({ pai: 'run', again: false, open: '', toast: 'Enhancing this version again, with Haiku' })), spk: true }];
       } else if (face === 'pdone') {
-        pv = { ...base, title: 'Enhanced with AI', done: true };
-        dn = { head: 'Enhanced with AI by Haiku · 24 Nov, when this version was ' + CI + '.', wrote: wrote(false), hasSince: false, hasPlat: true, plat: pub ? 'archdoc explains every version it documents. There is nothing to set up, choose or pay.' : 'archdoc explains every version CI publishes, and pays for it within Acme Labs’ AI for the month. There is nothing to set up or choose.' };
+        pv = { ...base, title: 'Enhanced with AI', done: true, hasLog: true };
+        dn = { head: 'Enhanced with AI by Haiku, online · 24 Nov · $0.012, when this version was ' + CI + '.', wrote: wrote(false), hasSince: false, hasPlat: true, plat: pub ? 'archdoc explains every version it documents. There is nothing to set up, choose or pay.' : 'archdoc explains every version CI publishes, and pays for it within Acme Labs’ AI for the month. There is nothing to set up or choose.' };
         acts = boss ? [Q('Close', close), Q('Enhance again…', () => set({ again: true }))] : [Q('Close', close)];
       } else if (face === 'prun') {
         pv = { ...base, title: 'Being enhanced', hasLead: true, lead: 'Version 15 was ' + CI + ' 1 minute ago. AI is writing what the code can’t say — descriptions, what each part does and the whole system. It appears here when it’s done, usually within a minute. Everything proven is here already.' };
@@ -574,8 +623,11 @@ class Component extends DCLogic {
       else fl = { t: 'The local model’s context window cut the request. Give it a larger one, then try again.', s: 'Descriptions and what each part does were written. The whole system needs about 25,000 tokens; LM Studio’s window for qwen3:14b is 8,192. Nothing left this machine.', hasCmd: false, cmdL: '', cmds: [] };
       acts = [Q('Close', close), P('Try again', startRun)];
       if (s.where2) acts = [Q('Done', () => set({ where2: false })), P('Try again', startRun)];
+    } else if (enhanced && s.forget) {
+      pv = { ...pv, title: 'Remove the AI’s work', forget: true };
+      acts = [Q('Cancel', () => set({ forget: false })), P('Remove the AI’s work', () => set({ face: 'new', shown: true, forget: false, open: '', toast: 'Removed. These docs are from the code alone; Enhance asks anew.' }))];
     } else if (enhanced && !s.again) {
-      pv = { ...pv, title: 'Enhanced with AI', done: !s.where2, whereLine: !s.where2, whereOpen: s.where2, hasLog: true };
+      pv = { ...pv, title: 'Enhanced with AI', done: !s.where2, whereLine: !s.where2, whereOpen: s.where2, hasLog: true, forgetL: !s.where2 };
       dn = { head: by.local ? 'Enhanced with AI by gpt-oss:20b, on this machine · 24 Nov · free.' : 'Enhanced with AI by Haiku, online · 24 Nov · $0.011.', wrote: wrote(by.local), hasSince: face === 'added', hasPlat: false };
       const lead2 = face === 'added' || mdl !== by.m;
       acts = s.where2 ? [Q('Done', () => set({ where2: false }))] : (ready ? [Q('Close', close), (lead2 ? P : Q)('Enhance again…', () => set({ again: true }))] : [Q('Close', close)]);
@@ -594,7 +646,16 @@ class Component extends DCLogic {
     }
 
     pv.sgSpk = ['Enhance with AI', 'Enhance again'].includes(pv.title);
-    pv.sgDia = ['Enhanced with AI', 'Being enhanced', 'Enhancing with AI'].includes(pv.title);
+    pv.sgDia = ['Enhanced with AI', 'Being enhanced', 'Enhancing with AI', 'Remove the AI’s work'].includes(pv.title);
+    const sw = hidden
+      ? { on: false, w: 'off', s: 'Hidden: these docs read as from the code alone. What AI wrote is kept; on shows it again, free.', bd: 'var(--mu)', bg: 'transparent', k: 'var(--mu)', x: '2px' }
+      : { on: true, w: 'on', s: 'Off, these docs read as from the code alone. What AI wrote is kept, and back at once — nothing is asked again.', bd: 'var(--ink)', bg: 'var(--inv)', k: 'var(--invf)', x: '16px' };
+    sw.flip = () => set({ shown: hidden, toast: hidden ? 'The AI’s work is shown again' : 'The AI’s work is hidden. It is kept, and back at once' });
+    const fgStay = [
+      { m: '✓', c: 'var(--ok)', fg: 'var(--ink)', t: 'Free: nothing is sent. archdoc reads the project again; its next version has no AI in it.' },
+      { m: '✓', c: 'var(--ok)', fg: 'var(--ink)', t: 'The facts and every version stay. What was sent to AI keeps its record of what was sent and what it cost.' },
+      { m: '!', c: 'var(--och)', fg: 'var(--ink)', t: 'There is no undo: enhancing again asks anew, and is paid again. To only set it aside, turn off Show the AI’s work.' }
+    ];
 
     const ep = phone
       ? { l: '0', r: '0', t: 'auto', b: '0', w: 'auto', mh: '88%' }
@@ -621,7 +682,9 @@ class Component extends DCLogic {
       thesis, thesisSize: phone ? '17px' : '21px', ai, noAi: !ai, feats, featsAll: 'All ' + (by.local && !plat ? 51 : 15) + ' features →',
       hintShown: s.hint || s.hover, hintText, hintOn: () => set({ hover: true }), hintOff: () => set({ hover: false }),
       facts: [{ k: 'Kind', v: 'Container · web app' }, { k: 'Language', v: 'TypeScript · Svelte' }, { k: 'Calls', v: 'immich-server, over HTTP' }, { k: 'Pages', v: '55' }, { k: 'Read from', v: 'web/' }],
-      pv, acts, dn, again, fl, off, mo, run, checks, est, wl, opts, toast: s.toast
+      pv, acts, dn, again, fl, off, mo, run, checks, est, wl, opts, toast: s.toast,
+      hidden: hidden && s.screen === 'home', showAgain: () => set({ shown: true, toast: 'The AI’s work is shown again' }), noAiL, partNoteT, partNoteS, sw, fgStay,
+      openForget: () => set({ forget: true })
     };
   }
 }

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>archdoc · platform components 6.15–6.21</title>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  body { margin: 0; background: #E3E6E5; -webkit-font-smoothing: antialiased; }
+  a { color: #A31F62; text-decoration: none; border-bottom: 1px solid rgba(163,31,98,.35); }
+  a:hover { color: #15201E; border-bottom-color: #15201E; }
+</style>
+</helmet>
+
+<div style="padding:40px 32px 96px; font-family:'Public Sans',Helvetica,sans-serif; font-size:13px; color:#15201E; width:1320px; box-sizing:border-box">
+  <div style="display:flex; justify-content:space-between; gap:32px; align-items:flex-end; margin-bottom:36px">
+    <div>
+      <div style="font-weight:600; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:#46514F; margin-bottom:12px">Platform · components · surface-spec §6 continued</div>
+      <div style="font-family:'Spectral',Georgia,serif; font-size:34px; line-height:1.15">6.15 – 6.21, light and dark</div>
+    </div>
+    <div style="font-size:12.5px; line-height:1.6; color:#46514F; max-width:560px; text-wrap:pretty">One rule drives all seven: a plain sentence first, one picture, the evidence one step behind. Truth-state forms (6.1), citation chips (6.2) and delta marks (6.7) are reused unchanged. Diagrams keep their paper ground in dark, as in Surface Themes.</div>
+  </div>
+
+  <div style="display:grid; gap:56px">
+
+    <!-- 6.15 -->
+    <div>
+      <div style="display:grid; grid-template-columns:300px minmax(0,1fr); gap:32px; align-items:start">
+        <div>
+          <div style="font-weight:600; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:#A31F62; margin-bottom:10px">6.15 — Three-layer block</div>
+          <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.35; margin-bottom:12px; text-wrap:pretty">Sentence, picture, evidence. The opening of every screen.</div>
+          <div style="font-size:13px; line-height:1.65; color:#46514F; text-wrap:pretty; display:grid; gap:10px">
+            <div><strong style="color:#15201E; font-weight:600">Question line.</strong> Small caps, muted. States what the block answers (rule 9). Never a count.</div>
+            <div><strong style="color:#15201E; font-weight:600">Sentence.</strong> Spectral, one to three sentences, each clause carrying its marker. Interpreted clauses keep the dotted slate underline.</div>
+            <div><strong style="color:#15201E; font-weight:600">Picture.</strong> One diagram or a list of at most five lines. Clicking it is the way into Explore.</div>
+            <div><strong style="color:#15201E; font-weight:600">Evidence.</strong> Closed by default, one click. Lists every source the sentence and picture use, with truth state. Never removed; a marker in the sentence opens it at that row.</div>
+          </div>
+          <div style="display:flex; gap:0; border:1px solid #C8CFCD; background:#FBFCFC; margin-top:18px; width:max-content">
+            <div style="padding:6px 12px; font-weight:600; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; background:{{ evClosedBg }}; color:{{ evClosedFg }}" onClick="{{ evClose }}">Evidence closed</div>
+            <div style="padding:6px 12px; font-weight:600; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; background:{{ evOpenBg }}; color:{{ evOpenFg }}" onClick="{{ evOpen }}">Evidence open</div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start">
+          <sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+            <div style="{{ t.vars }}">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#46514F; margin-bottom:6px">{{ t.name }}</div>
+              <div style="background:var(--sf); border:1px solid var(--ln); color:var(--ink); padding:26px 28px 22px">
+                <div style="font-weight:600; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--mu)">What is this system?</div>
+                <div style="font-family:'Spectral',serif; font-size:19px; line-height:1.55; margin-top:10px; text-wrap:pretty"><span style="text-decoration:underline dotted var(--ipl); text-underline-offset:4px; text-decoration-thickness:1px">A photo app.</span><sup style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--ac)">1</sup> A web front end<sup style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--ac)">2</sup> and a mobile app<sup style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--ac)">3</sup> talk to one server<sup style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--ac)">4</sup>, which keeps its data in Postgres<sup style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--ac)">5</sup> and hands heavy work to a machine-learning service<sup style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--ac)">6</sup>.</div>
+                <div style="margin-top:18px; border:1px solid var(--ln2); background:#FFFFFF; height:150px; position:relative; overflow:hidden; background-image:radial-gradient(#E3E6E5 1px, transparent 1px); background-size:14px 14px">
+                  <div style="position:absolute; left:8px; top:-6px; width:540px; height:200px; transform:scale(.76); transform-origin:0 0">
+                    <svg width="540" height="200" style="position:absolute; left:0; top:0"><sc-for list="{{ dgEdges }}" as="e" hint-placeholder-count="7"><path d="{{ e }}" fill="none" stroke="#46514F" stroke-width="1.25"></path></sc-for></svg>
+                    <sc-for list="{{ dgNodes }}" as="n" hint-placeholder-count="7">
+                      <div style="position:absolute; left:{{ n.x }}px; top:{{ n.y }}px; width:{{ n.w }}px; height:{{ n.h }}px; box-sizing:border-box; border:1.5px {{ n.dash }} {{ n.s }}; background:{{ n.f }}; border-radius:3px; padding:5px 8px; overflow:hidden"><div style="font-size:11.5px; font-weight:600; color:#15201E; white-space:nowrap">{{ n.n }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:{{ n.ink }}; white-space:nowrap">{{ n.t }}</div></div>
+                    </sc-for>
+                  </div>
+                  <div style="position:absolute; right:8px; bottom:6px; font-size:11px; color:#A31F62; background:#FFFFFF; padding:1px 4px">Open in Explore →</div>
+                </div>
+                <div style="margin-top:14px; border-top:1px solid var(--ln2); padding-top:10px">
+                  <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer" onClick="{{ evToggle }}">
+                    <div style="display:flex; gap:8px; align-items:center; font-size:12px; color:var(--ink)"><span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--mu)">{{ evCaret }}</span><span style="font-weight:600">Evidence</span><span style="color:var(--mu)">6 sources · 1 clause written by AI</span></div>
+                    <div style="font-size:11.5px; color:var(--ac)">{{ evAction }}</div>
+                  </div>
+                  <sc-if value="{{ evIsOpen }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-top:10px; display:grid; gap:0">
+                      <sc-for list="{{ evRows }}" as="r" hint-placeholder-count="6">
+                        <div style="display:grid; grid-template-columns:16px 14px minmax(0,1fr) auto; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid var(--ln2); font-size:12px">
+                          <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--ac); font-weight:700">{{ r.i }}</div>
+                          <sc-if value="{{ r.model }}" hint-placeholder-val="{{ false }}"><div style="width:6px; height:6px; border:1.2px solid var(--ipl); transform:rotate(45deg)"></div></sc-if>
+                          <sc-if value="{{ r.proven }}" hint-placeholder-val="{{ true }}"><div style="width:7px; height:7px; background:var(--ink)"></div></sc-if>
+                          <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-style:{{ r.fs }}; color:{{ r.c }}">{{ r.what }}</div>
+                          <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ac); white-space:nowrap">{{ r.ref }}</div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.16 -->
+    <div style="display:grid; grid-template-columns:300px minmax(0,1fr); gap:32px; align-items:start">
+      <div>
+        <div style="font-weight:600; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:#A31F62; margin-bottom:10px">6.16 — Status line</div>
+        <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.35; margin-bottom:12px; text-wrap:pretty">One sentence of a repository's state.</div>
+        <div style="font-size:13px; line-height:1.65; color:#46514F; text-wrap:pretty">A glyph plus a sentence, so the state never rests on colour. The glyph borrows its form from the system it belongs to: Δ from delta marks, the dotted ? from unresolved. The sentence is the same everywhere it appears: card, Start, the shell, the notification subject. When two apply, failed beats generating beats changed. Unresolved shows only when the count rose since you last looked; a standing count belongs in the trust sentence, or it would hide every change.</div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px">
+        <sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+          <div style="{{ t.vars }}">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#46514F; margin-bottom:6px">{{ t.name }}</div>
+            <div style="background:var(--sf); border:1px solid var(--ln); color:var(--ink); padding:8px 22px">
+              <sc-for list="{{ statuses }}" as="s" hint-placeholder-count="5">
+                <div style="display:grid; grid-template-columns:22px minmax(0,1fr); gap:10px; padding:12px 0; border-bottom:1px solid var(--ln2); align-items:start">
+                  <div style="width:18px; height:18px; box-sizing:border-box; border:1.5px {{ s.gb }} {{ s.gc }}; background:{{ s.gf }}; border-radius:{{ s.gr }}; color:{{ s.gt }}; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px">{{ s.g }}</div>
+                  <div>
+                    <div style="font-size:13.5px; line-height:1.4"><span style="font-weight:600">{{ s.head }}</span><span style="color:var(--mu)">{{ s.rest }}</span></div>
+                    <div style="font-size:11.5px; color:var(--ac); margin-top:3px">{{ s.link }}</div>
+                  </div>
+                </div>
+              </sc-for>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:14px 0 10px">
+                <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--mu); text-transform:uppercase; letter-spacing:.08em">Shell</div>
+                <div style="display:flex; align-items:center; gap:7px; padding:4px 10px; border:1px solid var(--ln); border-radius:12px; font-size:11.5px"><div style="width:13px; height:13px; box-sizing:border-box; border:1.2px solid var(--ink); border-radius:2px; font-family:'JetBrains Mono',monospace; font-size:8.5px; font-weight:700; display:flex; align-items:center; justify-content:center">Δ</div>3 changes since you last looked</div>
+                <div style="display:flex; align-items:center; gap:7px; padding:4px 10px; border:1px solid var(--ln); border-radius:12px; font-size:11.5px"><div style="width:7px; height:7px; border-radius:50%; background:var(--ok)"></div>Current</div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- 6.17 -->
+    <div style="display:grid; grid-template-columns:300px minmax(0,1fr); gap:32px; align-items:start">
+      <div>
+        <div style="font-weight:600; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:#A31F62; margin-bottom:10px">6.17 — Progress narrative</div>
+        <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.35; margin-bottom:12px; text-wrap:pretty">What the engine is finding, as it finds it.</div>
+        <div style="font-size:13px; line-height:1.65; color:#46514F; text-wrap:pretty; display:grid; gap:10px">
+          <div>Lines arrive from the engine's progress callback and are never invented by the page. Each is a finding, not a task: "304 routes so far" says something about the repository, where "Parsing…" says nothing.</div>
+          <div>Six stages give a rough sense of how far along it is, with no percentage. The current stage shows the file being read now, in mono. No spinner; the newest line fades in once (reduced motion: no fade).</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px">
+        <sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+          <div style="{{ t.vars }}">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#46514F; margin-bottom:6px">{{ t.name }}</div>
+            <div style="background:var(--sf); border:1px solid var(--ln); color:var(--ink); padding:22px 24px">
+              <div style="font-size:13.5px; line-height:1.45"><span style="font-weight:600">Reading immich-app/immich</span><span style="color:var(--mu)"> at </span><span style="font-family:'JetBrains Mono',monospace; font-size:12px">9c3e7d1</span></div>
+              <div style="display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; margin:16px 0 6px">
+                <sc-for list="{{ stages }}" as="g" hint-placeholder-count="6"><div style="height:4px; background:{{ g.bar }}; border:1px solid var(--ink); box-sizing:border-box; opacity:{{ g.op }}"></div></sc-for>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; margin-bottom:16px">
+                <sc-for list="{{ stages }}" as="g" hint-placeholder-count="6"><div style="font-size:10.5px; color:{{ g.fg }}; font-weight:{{ g.w }}">{{ g.n }}</div></sc-for>
+              </div>
+              <div style="display:grid; gap:0; font-size:13px">
+                <sc-for list="{{ narrative }}" as="l" hint-placeholder-count="6">
+                  <div style="display:grid; grid-template-columns:38px minmax(0,1fr); gap:10px; padding:5px 0; color:{{ l.c }}"><div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--fa); padding-top:2px">{{ l.t }}</div><div>{{ l.s }}</div></div>
+                </sc-for>
+              </div>
+              <div style="margin-top:12px; padding:9px 12px; border:1px solid var(--ln); background:var(--pn); display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; align-items:baseline">
+                <div style="font-weight:600; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--mu)">Now</div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">following calls in server/src/services/album.service.ts</div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- 6.18 -->
+    <div style="display:grid; grid-template-columns:300px minmax(0,1fr); gap:32px; align-items:start">
+      <div>
+        <div style="font-weight:600; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:#A31F62; margin-bottom:10px">6.18 — Partial-result state</div>
+        <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.35; margin-bottom:12px; text-wrap:pretty">What was read, what was not, what is still shown.</div>
+        <div style="font-size:13px; line-height:1.65; color:#46514F; text-wrap:pretty">Extends 6.8. The sentence says plainly that the result is partial. The picture is the repository as a bar of files, read and not read, the unread part hatched like anything unresolved. Below it, the views it earned and the views it could not. Mastodon is the case: its front end and compose file are read, its Ruby server is not.</div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px">
+        <sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+          <div style="{{ t.vars }}">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#46514F; margin-bottom:6px">{{ t.name }}</div>
+            <div style="background:var(--sf); border:1px solid var(--ln); color:var(--ink); padding:22px 24px">
+              <div style="font-weight:600; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--mu)">How much of mastodon could be read?</div>
+              <div style="font-family:'Spectral',serif; font-size:18px; line-height:1.5; margin-top:8px; text-wrap:pretty">archdoc read the front end and how the system is deployed, but not the server, which is written in Ruby. What's shown is proven; it isn't the whole system.</div>
+              <div style="display:flex; height:22px; margin:16px 0 6px; border:1px solid var(--ln)">
+                <div style="flex:0 0 38%; background:var(--ink)"></div>
+                <div style="flex:1; background:repeating-linear-gradient(135deg,var(--hat) 0 4px,var(--sf) 4px 8px); border-left:1.5px dotted var(--och)"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu)"><span>read · 1,412 files</span><span style="color:var(--oc)">not read · 2,301 files</span></div>
+              <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:18px">
+                <div>
+                  <div style="font-weight:600; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--mu); margin-bottom:6px">Read</div>
+                  <div style="font-size:12.5px; line-height:1.6">Front end · React, TypeScript<br><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ac)">app/javascript/</span></div>
+                  <div style="font-size:12.5px; line-height:1.6; margin-top:6px">Deployment<br><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ac)">docker-compose.yml</span></div>
+                </div>
+                <div>
+                  <div style="font-weight:600; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--oc); margin-bottom:6px">Not read</div>
+                  <div style="font-size:12.5px; line-height:1.6">Server · Ruby on Rails<br><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu)">app/ · lib/ · db/</span></div>
+                  <div style="font-size:12px; line-height:1.55; color:var(--mu); margin-top:6px">archdoc doesn't read Ruby yet. Nothing was guessed in its place.</div>
+                </div>
+              </div>
+              <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--ln2); display:grid; gap:6px; font-size:12.5px">
+                <div style="display:grid; grid-template-columns:90px minmax(0,1fr); gap:10px"><span style="color:var(--mu)">Still shown</span><span>Diagram · Deployment · Dependencies · 41 pages</span></div>
+                <div style="display:grid; grid-template-columns:90px minmax(0,1fr); gap:10px"><span style="color:var(--mu)">Not shown</span><span style="color:var(--oc)">Routes, tables, jobs and flows. They live in the Ruby code.</span></div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- 6.19 -->
+    <div style="display:grid; grid-template-columns:300px minmax(0,1fr); gap:32px; align-items:start">
+      <div>
+        <div style="font-weight:600; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:#A31F62; margin-bottom:10px">6.19 — Repository card</div>
+        <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.35; margin-bottom:12px; text-wrap:pretty">Name, status line, last change, thumbnail.</div>
+        <div style="font-size:13px; line-height:1.65; color:#46514F; text-wrap:pretty">The thumbnail is the Overview's diagram, scaled and stripped to boxes. While generating, the thumbnail fills with what has been found so far, and the last-change line becomes the latest narrative line. Used on Home, Start and the Landing gallery; the gallery drops the status line for a one-line summary.</div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px">
+        <sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+          <div style="{{ t.vars }}">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#46514F; margin-bottom:6px">{{ t.name }}</div>
+            <div style="background:var(--pn); border:1px solid var(--ln); padding:16px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px">
+              <sc-for list="{{ cards }}" as="c" hint-placeholder-count="2">
+                <div style="background:var(--sf); border:1px solid var(--ln); color:var(--ink); display:flex; flex-direction:column">
+                  <div style="height:96px; background:#FFFFFF; border-bottom:1px solid var(--ln2); position:relative; overflow:hidden; background-image:radial-gradient(#E3E6E5 1px, transparent 1px); background-size:10px 10px">
+                    <div style="position:absolute; left:10px; top:6px; width:540px; height:200px; transform:scale(.44); transform-origin:0 0; opacity:{{ c.thumbOp }}">
+                      <svg width="540" height="200" style="position:absolute; left:0; top:0"><sc-for list="{{ c.edges }}" as="e" hint-placeholder-count="7"><path d="{{ e }}" fill="none" stroke="#46514F" stroke-width="2"></path></sc-for></svg>
+                      <sc-for list="{{ c.nodes }}" as="n" hint-placeholder-count="7"><div style="position:absolute; left:{{ n.x }}px; top:{{ n.y }}px; width:{{ n.w }}px; height:{{ n.h }}px; box-sizing:border-box; border:2.5px {{ n.dash }} {{ n.s }}; background:{{ n.f }}; border-radius:4px"></div></sc-for>
+                    </div>
+                  </div>
+                  <div style="padding:12px 14px 14px; display:grid; gap:8px">
+                    <div style="display:flex; align-items:baseline; gap:6px; min-width:0"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu)">{{ c.owner }}/</span><span style="font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:500">{{ c.name }}</span></div>
+                    <div style="display:flex; gap:8px; align-items:flex-start; font-size:12.5px; line-height:1.4">
+                      <div style="flex:0 0 15px; width:15px; height:15px; box-sizing:border-box; border:1.3px {{ c.gb }} {{ c.gc }}; border-radius:{{ c.gr }}; font-family:'JetBrains Mono',monospace; font-size:8.5px; font-weight:700; color:{{ c.gt }}; background:{{ c.gf }}; display:flex; align-items:center; justify-content:center; margin-top:1px">{{ c.g }}</div>
+                      <div style="font-weight:600">{{ c.status }}</div>
+                    </div>
+                    <div style="font-size:12px; line-height:1.45; color:var(--mu); text-wrap:pretty">{{ c.last }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- 6.20 -->
+    <div style="display:grid; grid-template-columns:300px minmax(0,1fr); gap:32px; align-items:start">
+      <div>
+        <div style="font-weight:600; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:#A31F62; margin-bottom:10px">6.20 — Change story</div>
+        <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.35; margin-bottom:12px; text-wrap:pretty">A push as one sentence, its changes grouped by what they mean.</div>
+        <div style="font-size:13px; line-height:1.65; color:#46514F; text-wrap:pretty; display:grid; gap:10px">
+          <div>Five groups, always in this order, empty ones left out: new capability, new outside service, data changes, removed, wording only. Wording only sits under a rule of its own, with the hollow tag, so a relabel never reads as a rewiring.</div>
+          <div>The compact form below is what Home's feed and the notifications use. What changed uses the full form, with the delta diagram.</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px">
+        <sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+          <div style="{{ t.vars }}">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#46514F; margin-bottom:6px">{{ t.name }}</div>
+            <div style="background:var(--sf); border:1px solid var(--ln); color:var(--ink); padding:20px 24px">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu)">push 9c3e7d1 · Claude Code session · 18 Oct, 14:22</div>
+              <div style="font-family:'Spectral',serif; font-size:17.5px; line-height:1.5; margin-top:8px; text-wrap:pretty">This push added comments on albums: a new route <span style="font-family:'JetBrains Mono',monospace; font-size:13.5px">POST /albums/:id/comments</span>, an <span style="font-family:'JetBrains Mono',monospace; font-size:13.5px">album_comment</span> table, a job that notifies album members, and a call to Firebase Cloud Messaging.</div>
+              <div style="margin-top:14px; display:grid; gap:0">
+                <sc-for list="{{ storyGroups }}" as="g" hint-placeholder-count="4">
+                  <div style="display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:10px; align-items:center; padding:7px 0; border-top:1px solid var(--ln2); border-top-style:{{ g.rule }}">
+                    <div style="min-width:18px; height:18px; box-sizing:border-box; padding:0 4px; border-radius:9px; background:{{ g.tb }}; color:{{ g.tf }}; border:1px solid var(--ink); font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center">{{ g.tag }}</div>
+                    <div style="font-size:12.5px; line-height:1.4; min-width:0"><span style="font-weight:600">{{ g.k }}</span><span style="color:var(--mu)"> · {{ g.v }}</span></div>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ac); white-space:nowrap">{{ g.ref }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top:12px; font-size:12px; color:var(--ac)">Open in What changed →</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- 6.21 -->
+    <div style="display:grid; grid-template-columns:300px minmax(0,1fr); gap:32px; align-items:start">
+      <div>
+        <div style="font-weight:600; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:#A31F62; margin-bottom:10px">6.21 — Notifications</div>
+        <div style="font-family:'Spectral',serif; font-size:21px; line-height:1.35; margin-bottom:12px; text-wrap:pretty">One change story, three places, the same words.</div>
+        <div style="font-size:13px; line-height:1.65; color:#46514F; text-wrap:pretty">Every channel is a projection of 6.20: the story's first clause becomes the subject, the story sentence comes first, the groups follow, and the link opens What changed on that push. Each channel renders in its host's theme, not ours. Full designs in <a href="Platform Notifications.dc.html">Platform Notifications</a>.</div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px">
+        <sc-for list="{{ channels }}" as="c" hint-placeholder-count="3">
+          <div style="background:#FBFCFC; border:1px solid #C8CFCD">
+            <div style="padding:9px 14px; border-bottom:1px solid #E3E6E5; display:flex; justify-content:space-between; font-weight:600; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#46514F"><span>{{ c.n }}</span><span style="font-family:'JetBrains Mono',monospace; font-weight:400; letter-spacing:0; text-transform:none">{{ c.via }}</span></div>
+            <div style="padding:14px; display:grid; gap:8px">
+              <div style="font-size:12.5px; font-weight:600; line-height:1.4">{{ c.head }}</div>
+              <div style="font-size:12px; line-height:1.5; color:#46514F">This push added comments on albums: a new route, a table, a job that notifies album members, and a call to Firebase Cloud Messaging.</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#46514F; line-height:1.6">{{ c.form }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { ev: true };
+  renderVals() {
+    const L = { '--sf': '#FBFCFC', '--pn': '#F5F7F6', '--ln': '#C8CFCD', '--ln2': '#E3E6E5', '--ink': '#15201E', '--mu': '#46514F', '--fa': '#98A2A0', '--ac': '#A31F62', '--ip': '#2C4658', '--ipl': '#3F5B72', '--oc': '#6E500C', '--och': '#8A6512', '--hat': '#FBF4E2', '--ok': '#4A6B3F', '--inv': '#15201E', '--invf': '#FBFCFC' };
+    const D = { '--sf': '#15201E', '--pn': '#1E2927', '--ln': '#3A4643', '--ln2': '#2A3533', '--ink': '#E3E6E5', '--mu': '#98A2A0', '--fa': '#6D7A77', '--ac': '#C4739B', '--ip': '#9FBAD3', '--ipl': '#7FA6C9', '--oc': '#D9B45A', '--och': '#D9B45A', '--hat': '#2B2A1C', '--ok': '#8FA96F', '--inv': '#E3E6E5', '--invf': '#15201E' };
+    const B = ['#3F5B72', '#EDF2F6', '#2C4658'], T = ['#1E6B66', '#D7ECE8', '#0E4643'], G = ['#4A6B3F', '#F1F4EE', '#33502A'];
+    const N = (n, x, y, w, h, t, c, dash = 'solid') => ({ n, x, y, w, h, t, s: c[0], f: c[1], ink: c[2], dash });
+    const nodes = [N('user', 10, 80, 70, 40, 'person', G), N('immich-web', 110, 30, 116, 44, 'SvelteKit', B), N('immich-mobile', 110, 126, 116, 44, 'Flutter', B), N('immich-server', 260, 76, 124, 50, 'NestJS', B), N('database', 420, 10, 116, 42, 'PostgreSQL', T), N('redis', 420, 80, 116, 42, 'job queue', T), N('machine-learning', 420, 150, 116, 42, 'FastAPI', B)];
+    const edges = ['M80 100 H95 V52 H110', 'M80 100 H95 V148 H110', 'M226 52 H243 V96 H260', 'M226 148 H243 V108 H260', 'M384 96 H402 V31 H420', 'M384 101 H420', 'M384 108 H402 V171 H420'];
+    const ev = this.state.ev;
+    const glyph = {
+      current: { g: '', gb: 'solid', gc: 'var(--ok)', gf: 'var(--ok)', gr: '50%', gt: 'var(--sf)' },
+      changed: { g: 'Δ', gb: 'solid', gc: 'var(--ink)', gf: 'transparent', gr: '3px', gt: 'var(--ink)' },
+      unres: { g: '?', gb: 'dotted', gc: 'var(--och)', gf: 'transparent', gr: '50%', gt: 'var(--oc)' },
+      gen: { g: '…', gb: 'dashed', gc: 'var(--mu)', gf: 'transparent', gr: '50%', gt: 'var(--mu)' },
+      fail: { g: '✕', gb: 'solid', gc: 'var(--ink)', gf: 'var(--ink)', gr: '3px', gt: 'var(--sf)' },
+    };
+    return {
+      themes: [{ name: 'Light', vars: L }, { name: 'Dark', vars: D }],
+      dgNodes: nodes, dgEdges: edges,
+      evIsOpen: ev, evCaret: ev ? '▾' : '▸', evAction: ev ? 'Hide' : 'Show',
+      evToggle: () => this.setState({ ev: !ev }), evOpen: () => this.setState({ ev: true }), evClose: () => this.setState({ ev: false }),
+      evOpenBg: ev ? '#15201E' : 'transparent', evOpenFg: ev ? '#FBFCFC' : '#46514F', evClosedBg: ev ? 'transparent' : '#15201E', evClosedFg: ev ? '#46514F' : '#FBFCFC',
+      evRows: [
+        ['1', 'A photo app', 'mobile/pubspec.yaml:3', true], ['2', 'immich-web · SvelteKit', 'web/svelte.config.js:1'], ['3', 'immich-mobile · Flutter', 'mobile/pubspec.yaml:1'],
+        ['4', 'immich-server · NestJS', 'docker/docker-compose.yml:12'], ['5', 'database · PostgreSQL', 'docker/docker-compose.yml:57'], ['6', 'server → machine-learning', 'server/src/dtos/config.dto.ts:624'],
+      ].map(([i, what, ref, m]) => ({ i, what, ref, model: !!m, proven: !m, fs: m ? 'italic' : 'normal', c: m ? 'var(--ip)' : 'var(--ink)' })),
+      statuses: [
+        { k: 'current', head: 'Current', rest: ' — documents 9c3e7d1, pushed 2 hours ago.', link: '' },
+        { k: 'changed', head: '3 changes since you last looked', rest: ' — the latest added comments on albums.', link: 'See what changed →' },
+        { k: 'unres', head: '2 things couldn\u2019t be resolved', rest: ' — both are addresses built at run time.', link: 'See what couldn\u2019t be read →' },
+        { k: 'gen', head: 'Generating…', rest: ' reading TypeScript, 38 routes so far.', link: '' },
+        { k: 'fail', head: 'Failed', rest: ' — the repository couldn\u2019t be cloned. It may have been made private.', link: 'Try again →' },
+      ].map(s => ({ ...s, ...glyph[s.k] })),
+      stages: ['Clone', 'Find apps', 'Read code', 'Connect', 'Lay out', 'Write'].map((n, i) => ({ n, bar: i < 3 ? 'var(--ink)' : 'transparent', op: i < 4 ? 1 : .35, fg: i === 3 ? 'var(--ink)' : 'var(--mu)', w: i === 3 ? 600 : 400 })),
+      narrative: [
+        ['0:02', 'Cloned · 4,812 files'], ['0:05', 'Found 6 applications'], ['0:09', 'Reading TypeScript in server/ — a NestJS app'],
+        ['0:21', '304 routes and 55 pages'], ['0:24', '68 tables, joined by 65 foreign keys'], ['0:31', 'Connecting them: server → machine-learning found'],
+      ].map(([t, s], i, a) => ({ t, s, c: i === a.length - 1 ? 'var(--ink)' : 'var(--mu)' })),
+      cards: [
+        { owner: 'immich-app', name: 'immich', ...glyph.changed, status: '3 changes since you last looked', last: 'Latest: comments on albums — a new route, a table, a job and a call to Firebase. 18 Oct.', nodes, edges, thumbOp: 1 },
+        { owner: 'supabase', name: 'supabase', ...glyph.gen, status: 'Generating…', last: 'Reading TypeScript in apps/studio — 212 pages so far.', nodes: nodes.slice(0, 4), edges: edges.slice(0, 4), thumbOp: .55 },
+      ],
+      storyGroups: [
+        { tag: '+', k: 'New capability', v: 'POST /albums/:id/comments · job album-comment.notify', ref: 'album-comment.controller.ts:28', tb: 'var(--ink)', tf: 'var(--sf)', rule: 'solid' },
+        { tag: '+', k: 'New outside service', v: 'Firebase Cloud Messaging', ref: 'fcm.repository.ts:19', tb: 'var(--ink)', tf: 'var(--sf)', rule: 'solid' },
+        { tag: '+', k: 'Data', v: 'table album_comment, 2 foreign keys', ref: 'album-comment.table.ts:12', tb: 'var(--ink)', tf: 'var(--sf)', rule: 'solid' },
+        { tag: '±', k: 'Wording only', v: 'the AI updated the albums description', ref: 'claude · v14', tb: 'transparent', tf: 'var(--ink)', rule: 'dashed' },
+      ],
+      channels: [
+        { n: 'Email', via: 'to you', head: 'immich: this push added comments on albums', form: 'subject = first clause · body = story + groups · button = What changed' },
+        { n: 'Pull request', via: 'comment on #4127', head: 'archdoc · this pull request changes the architecture', form: 'header = verdict · body = story + groups as a list · link per item' },
+        { n: 'Agent', via: 'MCP · after the session', head: 'Architecture changed in this session', form: 'plain text, cited · groups as lines · "ask archdoc" follow-ups' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

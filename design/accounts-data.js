@@ -213,12 +213,20 @@
     ].filter(Boolean) };
   };
   S.setup = c => {
-    const np = A.newProject, pv = c.s.setupProv || 'GitHub', wf = A.workflow(pv, np.pid, 'main'), arrived = c.s.live === 'done';
+    const np = A.newProject, pv = c.s.setupProv || 'GitHub', wf = A.workflow(pv, np.pid, 'main'), L = c.s.live || 'wait', arrived = L === 'done';
+    // Before the first version, what became of the last publish (built 27–28 Nov, platform project.tsx): archdoc sees a publish
+    // arrive, never CI start — so nothing moves until one has arrived; then a moving bar while it is waited on and built.
+    const from = 'From main at 4f1e2a9, ';
+    const state = arrived ? { t: 'arrived', title: 'The first publish arrived', lines: ['Version 1, from main at 4f1e2a9, 12 seconds ago. Read from the code alone; Enhance with AI, in its documentation, writes the rest when an Admin or Owner asks.', 'web-dashboard is now bound to ' + np.repo[pv] + '. Renaming or moving it keeps the binding.'], go: c.docs('web'), l: 'Read the documentation' }
+      : L === 'queued' ? { t: 'live', s: 'The first publish arrived · building it', sub: from + 'just now. It waits for the worker to start building it.', bar: true, steps: [['done', 'Arrived'], ['now', 'Waiting for the worker'], ['next', 'Building'], ['next', 'Opens here']] }
+      : L === 'build' ? { t: 'live', s: 'The first publish arrived · building it', sub: from + '20 seconds ago. Building the documentation from it — usually well under a minute; it opens here when it’s done.', bar: true, steps: [['done', 'Arrived'], ['done', 'Picked up'], ['now', 'Building'], ['next', 'Opens here']] }
+      : L === 'failed' ? notice('The first publish arrived, but its build failed', [from + '4 minutes ago. Its record says schema version 4, which this platform doesn’t read yet. The next publish builds it again.'], [], { warn: true })
+      : L === 'refused' ? notice('The last publish was refused', [from + '2 minutes ago. Another project, web-dashboard-old, already has acme-labs/web-dashboard. Remove it there, or publish from a different repository.'], [], { warn: true })
+      : { t: 'live', s: 'No publish has arrived yet.', sub: 'Commit the workflow below, or run it again from your CI. Its publish shows here as soon as it arrives, and is built at once.', still: true };
     return { kind: 'app', nav: 'projects', crumb: [{ l: 'Projects', go: c.go('projects') }, { l: np.name }, { l: 'Setup' }], blocks: [
-      q('How does web-dashboard get documented?'), h('Add this file to ' + np.repo[pv] + ', and push it to main.'),
+      q('How does web-dashboard publish?'), h('Add this file to ' + np.repo[pv] + ', and push it to main.'),
       p('Its first run publishes the documentation. This page shows it arriving.'),
-      arrived ? { t: 'arrived', title: 'The first publish arrived', lines: ['main · 4f1e2a9 · from ' + np.repo[pv] + ' · 12 seconds ago', 'web-dashboard is now bound to this repository. Renaming or moving it keeps the binding.'], go: c.docs('web'), l: 'Open the documentation' }
-        : { t: 'live', s: 'Waiting for the first publish…', sub: 'Since 12:14. Nothing to do here: this page changes when it arrives.' },
+      state,
       { t: 'tabs', items: PROV.map(x => ({ l: x, mono: A.mono(x), on: x === pv, go: () => c.set({ setupProv: x }) })) },
       { t: 'code', file: wf.file, lines: wf.lines, copy: c.toastFn('Copied ' + wf.file) },
       { t: 'two', head: 'What its two jobs do', items: A.jobs(pv) },
@@ -564,7 +572,7 @@
     ['2 · The bar', [['bar-avatar', 'Avatar menu'], ['bar-orgs', 'Organisations']]],
     ['3 · Account', [['account', 'Account settings'], ['acct-refused', 'Delete refused']]],
     ['4 · Projects', [['projects', 'Projects'], ['empty', 'No projects yet']]],
-    ['5 · Create', [['create', 'Create a project'], ['setup', 'Setup, waiting'], ['setup-done', 'First publish']]],
+    ['5 · Create', [['create', 'Create a project'], ['setup', 'Setup, nothing yet'], ['setup-queued', 'Arrived, waiting'], ['setup-build', 'Building'], ['setup-failed', 'Build failed'], ['setup-refused', 'Refused'], ['setup-done', 'First publish']]],
     ['6 · Failed', [['fail', 'A refused publish'], ['fail-mail', 'Its email']]],
     ['7 · People', [['people', 'People'], ['invite', 'Invite'], ['role', 'Change a role'], ['remove', 'Remove'], ['handover', 'Hand over']]],
     ['8 · Invites', [['inv-mail', 'The email'], ['accept', 'Accept'], ['joined', 'Landing'], ['gone', 'Expired or revoked']]],

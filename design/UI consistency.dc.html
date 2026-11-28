@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>archdoc · UI consistency</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  html, body { margin: 0; background: #E3E6E5; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #A31F62; outline-offset: 2px; }
+</style>
+</helmet>
+<div style="--sf:{{ T.sf }}; --pn:{{ T.pn }}; --st:{{ T.st }}; --ln:{{ T.ln }}; --ln2:{{ T.ln2 }}; --ink:{{ T.ink }}; --mu:{{ T.mu }}; --ac:{{ T.ac }}; --inv:{{ T.inv }}; --invf:{{ T.invf }}; --cv:{{ T.cv }}; --ok:{{ T.ok }}; --och:{{ T.och }}; --hat:{{ T.hat }}; --ip:{{ T.ip }}; --ipl:{{ T.ipl }}; font-family:'Public Sans',sans-serif; color:var(--ink); background:var(--pn); min-height:100vh">
+
+  <!-- Review bar: for looking at the design, not part of it -->
+  <div style="position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:7px 14px; background:#E3E6E5; border-bottom:1px solid #C8CFCD; font-size:12px; color:#15201E">
+    <span style="font-weight:600; letter-spacing:.12em; font-size:10.5px; margin-right:8px">REVIEW · UI CONSISTENCY</span>
+    <span style="color:#46514F">Show</span>
+    <sc-for list="{{ rvShow }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.pick }}" style="padding:3px 9px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}">{{ c.label }}</button></sc-for>
+    <span style="color:#46514F; margin-left:12px">Theme</span>
+    <sc-for list="{{ rvTheme }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.pick }}" style="padding:3px 9px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}">{{ c.label }}</button></sc-for>
+  </div>
+
+  <div style="max-width:1120px; margin:0 auto; padding:40px 36px 96px; display:grid; gap:34px">
+    <header style="display:grid; gap:10px; max-width:820px">
+      <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">From the code, 28 Nov</div>
+      <h1 style="margin:0; font-family:'Spectral',serif; font-weight:400; font-size:34px; line-height:1.2">One look for each thing the app does twice</h1>
+      <p style="margin:0; font-family:'Spectral',serif; font-size:17px; line-height:1.6; color:var(--ink); text-wrap:pretty">The local app and the hosted one already look the same wherever they share a screen: both run the same app code. The drift is between screens inside the app, and in the platform’s account pages, which have their own stylesheet. Six clear-cut ones are fixed in the code. Nine need a decision: each is drawn below as it is built today, then as one rule.</p>
+      <p style="margin:0; font-size:13px; line-height:1.6; color:var(--mu)">Nothing here is applied to the other pages yet, but for the screens drawn since — Overview, Coverage and Projects on this machine — which follow the proposals so they can be judged in place.</p>
+    </header>
+
+    <sc-if value="{{ showFixed }}" hint-placeholder-val="{{ true }}">
+      <section style="display:grid; gap:12px">
+        <h2 style="margin:0; display:flex; align-items:baseline; gap:10px; font-family:'Spectral',serif; font-weight:400; font-size:22px">Fixed in the code<span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu)">6 · drawn into the pages</span></h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:10px">
+          <sc-for list="{{ fixed }}" as="f" hint-placeholder-count="6"><div style="display:grid; align-content:start; grid-template-columns:22px minmax(0,1fr); gap:4px 8px; padding:12px 14px; border:1px solid var(--ln); background:var(--cv)"><span aria-hidden="true" style="width:18px; height:18px; border-radius:9px; background:var(--inv); color:var(--invf); font-size:10px; display:flex; align-items:center; justify-content:center">✓</span><span style="font-size:13.5px; font-weight:600">{{ f.t }}</span><span></span><span style="font-size:12.5px; line-height:1.5; color:var(--mu)">{{ f.s }} <span style="font-family:'JetBrains Mono',monospace; font-size:11px">{{ f.f }}</span></span></div></sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ showOpen }}" hint-placeholder-val="{{ true }}">
+      <h2 style="margin:6px 0 -14px; display:flex; align-items:baseline; gap:10px; font-family:'Spectral',serif; font-weight:400; font-size:22px">For you to decide<span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu)">9 · as built, then one rule</span></h2>
+
+      <!-- 1 · Tabs -->
+      <section style="display:grid; gap:14px; padding:22px 24px; border:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac)">1</span><h3 style="margin:0; font-size:16px; font-weight:600">Tabs come in five styles</h3><span style="font-size:12.5px; color:var(--mu)">and a sixth, the date chips, which are a picker</span></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px">
+          <div style="display:grid; gap:12px; align-content:start">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">As built</div>
+            <div style="display:grid; gap:4px"><span style="font-size:11.5px; color:var(--mu)">Underlined · Home’s tour, a project’s tabs</span><div style="display:flex; gap:18px; border-bottom:1px solid var(--ln)"><span style="padding:6px 0; border-bottom:2px solid var(--ac); margin-bottom:-1px; font-size:13px; font-weight:600">Versions</span><span style="padding:6px 0; font-size:13px; color:var(--mu)">Setup</span><span style="padding:6px 0; font-size:13px; color:var(--mu)">Settings</span></div></div>
+            <div style="display:grid; gap:4px"><span style="font-size:11.5px; color:var(--mu)">Rounded pills · Coverage, Data — the app’s only rounded controls</span><div style="display:flex; gap:6px"><span style="padding:4px 12px; border-radius:14px; background:var(--inv); color:var(--invf); font-size:12.5px">What was read</span><span style="padding:4px 12px; border-radius:14px; border:1px solid var(--ln); font-size:12.5px">What the AI wrote</span></div></div>
+            <div style="display:grid; gap:4px"><span style="font-size:11.5px; color:var(--mu)">Filled boxes · Architecture’s levels, Usage</span><div style="display:flex; gap:6px"><span style="display:grid; padding:4px 11px; background:var(--inv); color:var(--invf); font-size:12.5px">Apps and services<span style="font-family:'JetBrains Mono',monospace; font-size:9.5px; opacity:.85">containers</span></span><span style="display:grid; padding:4px 11px; border:1px solid var(--ln); font-size:12.5px">Inside immich-server<span style="font-family:'JetBrains Mono',monospace; font-size:9.5px; opacity:.85">components</span></span></div></div>
+            <div style="display:grid; gap:4px"><span style="font-size:11.5px; color:var(--mu)">Small-caps toggle · Fit / 100%</span><div style="display:flex"><span style="display:flex; border:1px solid var(--ln)"><span style="padding:4px 10px; background:var(--inv); color:var(--invf); font-weight:600; font-size:10px; letter-spacing:.1em">FIT</span><span style="padding:4px 10px; font-weight:600; font-size:10px; letter-spacing:.1em">100%</span></span></div></div>
+            <div style="display:grid; gap:4px"><span style="font-size:11.5px; color:var(--mu)">Date chips · Changes</span><div style="display:flex; gap:6px"><span style="padding:3px 9px; border:1px solid var(--ink); font-size:12px">18 Nov</span><span style="padding:3px 9px; border:1px solid var(--ln); font-size:12px">14 Nov</span><span style="padding:3px 9px; border:1px solid var(--ln); font-size:12px">9 Nov</span></div></div>
+          </div>
+          <div style="display:grid; gap:12px; align-content:start; padding-left:22px; border-left:1px solid var(--ln2)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">Proposed · two kinds</div>
+            <div style="display:grid; gap:4px"><span style="font-size:12.5px"><span style="font-weight:600">Switching what the page shows</span> — underlined tabs. Coverage, Data, Architecture’s levels, Usage’s faces, a scenario’s three ways, a project’s pages.</span><div style="display:flex; gap:22px; border-bottom:1px solid var(--ln)"><span style="display:grid; padding:6px 0; border-bottom:2px solid var(--ac); margin-bottom:-1px; font-size:13px; font-weight:600">Apps and services<span style="font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:400; color:var(--mu)">containers</span></span><span style="display:grid; padding:6px 0; font-size:13px; color:var(--mu)">Inside immich-server<span style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--mu)">components</span></span><span style="display:grid; padding:6px 0; font-size:13px; color:var(--mu)">Where it runs<span style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--mu)">deployment</span></span></div></div>
+            <div style="display:grid; gap:4px"><span style="font-size:12.5px"><span style="font-weight:600">An option on what is shown</span> — the small toggle. Fit / 100%, Classic C4, a scenario on the dynamic diagram, a date in Changes.</span><div style="display:flex; flex-wrap:wrap; gap:8px"><span style="display:flex; border:1px solid var(--ln)"><span style="padding:4px 10px; background:var(--inv); color:var(--invf); font-weight:600; font-size:10px; letter-spacing:.1em">FIT</span><span style="padding:4px 10px; font-weight:600; font-size:10px; letter-spacing:.1em">100%</span></span><span style="display:flex; border:1px solid var(--ln)"><span style="padding:4px 10px; background:var(--inv); color:var(--invf); font-weight:600; font-size:10px; letter-spacing:.1em">ARCHDOC</span><span style="padding:4px 10px; font-weight:600; font-size:10px; letter-spacing:.1em">CLASSIC C4</span></span><span style="display:flex; border:1px solid var(--ln)"><span style="padding:4px 10px; background:var(--inv); color:var(--invf); font-weight:600; font-size:10px; letter-spacing:.1em">18 NOV</span><span style="padding:4px 10px; font-weight:600; font-size:10px; letter-spacing:.1em">14 NOV</span><span style="padding:4px 10px; font-weight:600; font-size:10px; letter-spacing:.1em">9 NOV</span></span></div></div>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">No rounded control is left: the pills go. Coverage is drawn this way in Nav F.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · Coverage's header -->
+      <section style="display:grid; gap:14px; padding:22px 24px; border:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac)">2</span><h3 style="margin:0; font-size:16px; font-weight:600">Coverage has a header of its own</h3></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px">
+          <div style="display:grid; gap:10px; align-content:start">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">As built · a bordered box, 21px, the full width</div>
+            <div style="display:grid; gap:4px; padding:12px 14px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--cv)"><span style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Coverage · an archdoc view</span><span style="font-family:'Spectral',serif; font-size:21px">How much of this picture can you trust?</span><span style="font-size:12.5px; line-height:1.5">archdoc read the code of all 5 applications: 1,761 files…</span></div>
+          </div>
+          <div style="display:grid; gap:10px; align-content:start; padding-left:22px; border-left:1px solid var(--ln2)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">Proposed · the common header, in the centred column</div>
+            <div style="display:grid; gap:6px"><span style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">How much of this picture can you trust?</span><span style="font-family:'Spectral',serif; font-size:26px; line-height:1.25">Coverage</span><span style="font-family:'Spectral',serif; font-size:17px; line-height:1.6">archdoc read the code of all 5 applications: 1,761 files…</span></div>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">The band’s question becomes the page’s question; the page’s name, its title. As drawn in Nav F, Coverage.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · Section headings -->
+      <section style="display:grid; gap:14px; padding:22px 24px; border:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac)">3</span><h3 style="margin:0; font-size:16px; font-weight:600">Section headings come in five styles</h3></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px">
+          <div style="display:grid; gap:10px; align-content:start">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">As built</div>
+            <span style="font-size:15px; font-weight:600">Sans 15 · What its two jobs do</span>
+            <span style="font-size:19.5px; font-weight:700">Sans 19.5 bold · Every component</span>
+            <span style="font-family:'Spectral',serif; font-size:20px">Serif 20 · What archdoc read</span>
+            <span style="font-family:'Spectral',serif; font-size:22px">Serif 22 · Not read at all</span>
+            <span style="padding-bottom:6px; border-bottom:1px solid var(--ln); font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Small caps with a rule · Danger zone</span>
+          </div>
+          <div style="display:grid; gap:10px; align-content:start; padding-left:22px; border-left:1px solid var(--ln2)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">Proposed · one heading, one label</div>
+            <span style="display:flex; align-items:baseline; gap:10px; font-family:'Spectral',serif; font-size:22px">Not read at all<span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu)">15</span></span>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">A section of a page: serif 22, its count in mono beside it. In the app and on the account pages alike.</div>
+            <span style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Talks to</span>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">A group inside a panel or a card is not a section: it takes the small-caps label (4), never a heading.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · Small-caps labels -->
+      <section style="display:grid; gap:14px; padding:22px 24px; border:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac)">4</span><h3 style="margin:0; font-size:16px; font-weight:600">Small-caps labels use about six sizes and spacings, and two ways of speaking</h3></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px">
+          <div style="display:grid; gap:8px; align-content:start">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">As built</div>
+            <sc-for list="{{ caps }}" as="c" hint-placeholder-count="6"><span style="font-weight:600; font-size:{{ c.fs }}; letter-spacing:{{ c.ls }}; text-transform:uppercase; color:var(--mu)">{{ c.t }}</span></sc-for>
+          </div>
+          <div style="display:grid; gap:10px; align-content:start; padding-left:22px; border-left:1px solid var(--ln2)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">Proposed · the token, 10.5px at .12em</div>
+            <span style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">What is it for?</span>
+            <span style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">How much of this picture can you trust?</span>
+            <span style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Where is the complete detail?</span>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">Above a page’s title it is always the page’s question, as the design does: “Reference · every entry point” and “Coverage · an archdoc view” become questions. Inside a panel it stays a plain label (Talks to, What it wrote), at the same size.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · Links -->
+      <section style="display:grid; gap:14px; padding:22px 24px; border:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac)">5</span><h3 style="margin:0; font-size:16px; font-weight:600">Some links are underlined and some aren’t</h3></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px">
+          <div style="display:grid; gap:10px; align-content:start">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">As built</div>
+            <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:13px"><span style="color:var(--ac)">See the architecture →</span><span style="color:var(--ac)">Every version →</span></div>
+            <div style="font-size:13px; line-height:1.55">Uploads go through <span style="color:var(--ac); text-decoration:underline; text-underline-offset:3px">the assets controller</span>. <span style="color:var(--ac); text-decoration:underline">Account settings</span> · <span style="color:var(--ac); text-decoration:underline">Projects</span> › immich</div>
+          </div>
+          <div style="display:grid; gap:10px; align-content:start; padding-left:22px; border-left:1px solid var(--ln2)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">Proposed · one rule by where the link is</div>
+            <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:13px"><span style="color:var(--ac)">See the architecture →</span><span style="color:var(--ac)">Account settings</span><span style="color:var(--ac)">Projects</span></div>
+            <div style="font-size:13px; line-height:1.55">Uploads go through <span style="color:var(--ac); text-decoration:underline; text-decoration-color:rgba(163,31,98,.35); text-underline-offset:3px">the assets controller</span>, which…</div>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">On its own — an action, a breadcrumb, a menu: magenta, no underline. Inside a sentence: magenta with a faint underline, so it reads as a link among words. In the app and on the account pages alike.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · Projects -->
+      <section style="display:grid; gap:14px; padding:22px 24px; border:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac)">6</span><h3 style="margin:0; font-size:16px; font-weight:600">Projects on this machine and your space’s Projects differ</h3></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px">
+          <div style="display:grid; gap:10px; align-content:start">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">As built</div>
+            <div style="display:grid; grid-template-columns:110px minmax(0,1fr) minmax(0,1fr); gap:6px 12px; font-size:12.5px"><span></span><span style="font-weight:600">Local</span><span style="font-weight:600">Hosted</span><span style="color:var(--mu)">Column</span><span>1080px</span><span>848px</span><span style="color:var(--mu)">Card title</span><span style="font-family:'JetBrains Mono',monospace">box-office</span><span style="font-family:'Spectral',serif; font-size:15px">immich</span><span style="color:var(--mu)">Details</span><span style="font-family:'JetBrains Mono',monospace; font-size:11.5px">~/code/box-office</span><span style="font-family:'JetBrains Mono',monospace; font-size:11.5px">GitHub · acme-labs/immich</span></div>
+          </div>
+          <div style="display:grid; gap:10px; align-content:start; padding-left:22px; border-left:1px solid var(--ln2)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">Proposed · the hosted card, in both</div>
+            <div style="display:grid; gap:6px; padding:12px 14px; border:1px solid var(--ln); background:var(--cv)"><span style="font-family:'Spectral',serif; font-size:20px">box-office</span><span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--mu)">~/code/box-office</span><span style="display:flex; gap:12px; padding-top:8px; border-top:1px solid var(--ln2); font-size:13px; color:var(--ac)">Open → <span>Update</span></span></div>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">The local page was drawn after the hosted one, so it takes the hosted card: serif title, details in mono, actions as links over a rule. The details stay what each place has. Drawn whole, with the icons and Start over, in <a href="Projects on this machine.dc.html" style="color:var(--ac); text-decoration:none">Projects on this machine</a>.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · Text boxes -->
+      <section style="display:grid; gap:14px; padding:22px 24px; border:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac)">7</span><h3 style="margin:0; font-size:16px; font-weight:600">Text boxes have four looks</h3></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px">
+          <div style="display:grid; gap:10px; align-content:start">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">As built</div>
+            <div style="display:grid; gap:4px"><span style="font-size:11.5px; color:var(--mu)">The app’s search</span><span style="display:flex; align-items:center; gap:8px; height:32px; padding:0 12px; border:1px solid var(--ln); background:var(--cv); font-size:13px; color:var(--mu)">⌕ Search, or ask a question…</span></div>
+            <div style="display:grid; gap:4px"><span style="font-size:11.5px; color:var(--mu)">Start’s link box</span><span style="display:flex; align-items:center; height:44px; padding:0 14px; border:1.5px solid var(--ink); background:var(--cv); font-size:15px; color:var(--mu)">github.com/owner/repository</span></div>
+            <div style="display:grid; gap:4px"><span style="font-size:11.5px; color:var(--mu)">An account form field</span><span style="display:flex; align-items:center; height:38px; padding:0 10px; border:1px solid var(--ln); border-radius:2px; background:var(--sf); font-size:14px">web-dashboard</span></div>
+            <div style="display:grid; gap:4px"><span style="font-size:11.5px; color:var(--mu)">A filter box</span><span style="display:flex; align-items:center; height:28px; padding:0 8px; border:1px solid var(--ln2); background:var(--ln2); font-size:12.5px; color:var(--mu)">Filter by name, address or handler</span></div>
+          </div>
+          <div style="display:grid; gap:10px; align-content:start; padding-left:22px; border-left:1px solid var(--ln2)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">Proposed · one box, two heights</div>
+            <span style="display:flex; align-items:center; gap:8px; height:34px; padding:0 12px; border:1px solid var(--ln); background:var(--cv); font-size:13px; color:var(--mu)">⌕ Filter by name, address or handler</span>
+            <span style="display:flex; align-items:center; height:34px; padding:0 12px; border:1px solid var(--ink); outline:2px solid var(--ac); outline-offset:1px; background:var(--cv); font-size:13px">web-dashboard</span>
+            <span style="display:flex; align-items:center; height:44px; padding:0 14px; border:1px solid var(--ln); background:var(--cv); font-size:15px; color:var(--mu)">github.com/owner/repository</span>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">White, a 1px rule, square corners, the magenta focus ring. 34px for search, filters and forms; 44px only where the box is the page’s one task (Start). A search or filter has the lens; a field has its label above.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 · Breadcrumbs -->
+      <section style="display:grid; gap:14px; padding:22px 24px; border:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac)">8</span><h3 style="margin:0; font-size:16px; font-weight:600">Breadcrumbs: › in the app, / in the account bar</h3></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px">
+          <div style="display:grid; gap:10px; align-content:start">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">As built</div>
+            <span style="font-size:13px"><span style="color:var(--ac)">Features</span> <span style="color:var(--mu)">›</span> Uploading and processing a photo</span>
+            <span style="font-size:13px"><span style="color:var(--mu)">Acme Labs</span> <span style="color:var(--mu)">/</span> <span style="font-family:'JetBrains Mono',monospace; font-size:12px">immich</span> <span style="color:var(--mu)">/</span> Setup</span>
+          </div>
+          <div style="display:grid; gap:10px; align-content:start; padding-left:22px; border-left:1px solid var(--ln2)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">Proposed · › to go back, / inside a name</div>
+            <span style="font-size:13px"><span style="color:var(--ac)">Acme Labs</span> <span style="color:var(--mu)">›</span> <span style="color:var(--ac)">Projects</span> <span style="color:var(--mu)">›</span> <span style="font-family:'JetBrains Mono',monospace; font-size:12px">immich</span> <span style="color:var(--mu)">›</span> Setup</span>
+            <span style="font-size:13px">Bound to <span style="font-family:'JetBrains Mono',monospace; font-size:12px">acme-labs/immich</span></span>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">› between places you can go back to, everywhere. / only where it is part of a name: a repository, a path.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 · Two dismissals -->
+      <section style="display:grid; gap:14px; padding:22px 24px; border:1px solid var(--ln); background:var(--sf)">
+        <div style="display:flex; align-items:baseline; gap:12px"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac)">9</span><h3 style="margin:0; font-size:16px; font-weight:600">Two “Got it”s, one above the other</h3><span style="font-size:12.5px; color:var(--mu)">on hosted pages</span></div>
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px">
+          <div style="display:grid; gap:8px; align-content:start">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">As built</div>
+            <div style="display:flex; align-items:center; gap:10px; padding:8px 12px; border:1px solid var(--ln); background:var(--cv); font-size:12.5px"><span style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span><span style="flex:1 1 auto">◇ marks what AI wrote. Hover one to see which model.</span><span style="padding:3px 10px; border:1px solid var(--ink); font-size:12px">Got it</span></div>
+            <div style="display:grid; gap:3px; padding:10px 12px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); font-size:12.5px"><span style="font-weight:600">This hasn’t changed since 18 Nov.</span><span style="color:var(--ac)">Got it</span></div>
+          </div>
+          <div style="display:grid; gap:8px; align-content:start; padding-left:22px; border-left:1px solid var(--ln2)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ac)">Proposed · one at a time, one button</div>
+            <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); font-size:12.5px"><span style="flex:1 1 auto"><span style="font-weight:600">This hasn’t changed since 18 Nov.</span> <span style="color:var(--mu)">It is immich’s main as of then.</span></span><span style="padding:3px 10px; border:1px solid var(--ink); font-size:12px">Got it</span></div>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--mu)">Every dismiss is the bordered “Got it” at the notice’s right, as Banners settled for the notice. Two notices never stack: the second waits until the first is gone, and the marks’ hint goes first.</div>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+// What the code's consistency pass (28 Nov) fixed, and what it left for a decision, each as built and as one rule.
+class Component extends DCLogic {
+  state = { theme: 'light', show: 'all' };
+  renderVals() {
+    const s = this.state, set = o => this.setState(o), dark = s.theme === 'dark';
+    const T = dark
+      ? { sf: '#15201E', pn: '#1E2927', st: '#26312F', ln: '#3A4643', ln2: '#2A3533', ink: '#E3E6E5', mu: '#98A2A0', ac: '#C4739B', inv: '#E3E6E5', invf: '#15201E', cv: '#111A18', ok: '#93B585', och: '#D9A441', hat: '#29261A', ip: '#9FBAD3', ipl: '#7FA6C9' }
+      : { sf: '#FBFCFC', pn: '#F5F7F6', st: '#ECEFEE', ln: '#C8CFCD', ln2: '#E3E6E5', ink: '#15201E', mu: '#46514F', ac: '#A31F62', inv: '#15201E', invf: '#FBFCFC', cv: '#FFFFFF', ok: '#4A6B3F', och: '#8A6512', hat: '#FBF4E2', ip: '#2C4658', ipl: '#3F5B72' };
+    const ch = (on, label, pick) => ({ label, pick, bd: on ? '#15201E' : '#C8CFCD', bg: on ? '#15201E' : '#FBFCFC', fg: on ? '#FBFCFC' : '#15201E' });
+    return {
+      T,
+      rvShow: [['all', 'Everything'], ['open', 'For you to decide'], ['fixed', 'Fixed in the code']].map(([k, l]) => ch(s.show === k, l, () => set({ show: k }))),
+      rvTheme: [ch(!dark, 'Light', () => set({ theme: 'light' })), ch(dark, 'Dark', () => set({ theme: 'dark' }))],
+      showFixed: s.show !== 'open', showOpen: s.show !== 'fixed',
+      fixed: [
+        ['One page title', '26px for a page’s name, 22px for a title that is a sentence (“Nothing has been corrected”), the size the account pages use. The smaller class had been the bigger one.', 'page.css'],
+        ['Reference in the centred column', 'It sat against the left edge while its sibling pages are centred.', 'Reference.tsx'],
+        ['Settings with no rules, aligned', 'A narrower column made its title jump sideways from the other pages’.', 'Corrections.tsx'],
+        ['Account pages white in light mode', 'They had a grey background where the app is white.', 'accounts.css'],
+        ['The selected option’s magenta edge', 'Lost on account pages to the order of two style rules; back.', 'accounts.css'],
+        ['A theme button on every account page', 'Start and the app had one; now one shared component on every account page. Their small-caps question is the app’s size, 10.5px.', 'ThemeButton.tsx, ui.tsx']
+      ].map(([t, s2, f]) => ({ t, s: s2, f })),
+      caps: [['10px', '.12em', 'What it wrote'], ['10.5px', '.12em', 'What is it for?'], ['9.5px', '.12em', 'How it’s built'], ['11px', '.13em', 'Reference · every entry point'], ['10px', '.1em', 'Coverage · an archdoc view'], ['10.5px', '.1em', 'Ana · Owner']].map(([fs, ls, t]) => ({ fs, ls, t }))
+    };
+  }
+}
+</script>
+</body>
+</html>
