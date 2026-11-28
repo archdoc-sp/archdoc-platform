@@ -107,15 +107,14 @@ link at the top of every project's page. From there:
 - **+ Add a project** opens archdoc's own folder picker, starting at your home folder: choose a
   repository, or a folder holding several, and archdoc reads it and opens it. No terminal needed.
 - On each card: **Open**, **Update**, **Show in folder** (opens Finder), **Share with your team**
-  (section 5), **Remove archdoc's files…** and **Remove from the list** (the list only — the folder's
-  `.archdoc/` stays).
-- **Remove archdoc's files…** starts a project over from nothing. It says what archdoc wrote there —
-  `.archdoc/` with its history and AI explanations, the generated documents and diagrams, the chapters
-  nobody has written in — and moves it to the Trash, in one folder named after the project, which you
-  can put back. Nothing is deleted. What you wrote (chapters written in, corrections in `rules.yaml`, a
-  saved layout) stays unless you tick it, and your own files are never touched. The project leaves the
-  list, so `archdoc .` there starts from the beginning. No need to stop archdoc first; it waits only
-  while an update is running.
+  (section 5), **Start over…** and **Remove from the list** (the list only — the folder's `.archdoc/`
+  stays).
+- **Start over…** shows a project as on its first day. It says what archdoc wrote there — `.archdoc/`
+  with its history and AI explanations, the generated documents and diagrams, the chapters nobody has
+  written in — moves it to the Trash, in one folder named after the project, which you can put back,
+  then reads the project again and opens it: version 1, no AI. Nothing is deleted. What you wrote
+  (chapters written in, corrections in `rules.yaml`, a saved layout) stays unless you tick it, and your
+  own files are never touched. No need to stop archdoc first; it waits only while an update is running.
 
 **One archdoc per machine.** Running `archdoc .` in a second terminal opens that project in the
 archdoc already running and gives you your prompt back — no second server, no port error.
@@ -142,6 +141,11 @@ Then, in the app:
   or not enhanced and why — the month's AI used up, or paused for the day. Admins and Owners also see
   the month's spending and can **Explain now** a version the AI skipped or failed on. A project whose CI's
   last publish was refused says so on its page — the cause, with *Check its setup*, for Admins and Owners.
+- **Remove the AI's work…**, in Enhance with AI once a project is enhanced: back to the facts alone.
+  What the AI wrote — descriptions, what each part does, the whole system, the answers Ask remembers —
+  goes, and archdoc reads the project again without it. The facts and every version stay; the next
+  version has no AI in it. Free, nothing is sent, and it works without a key. What was sent to AI keeps
+  its record of every request and its cost. Enhancing again asks, and pays, anew.
 - **Ask:** the search box answers a question in plain words, each sentence cited.
 - **Did it build what I asked?:** checks a plan or spec against the code.
 
