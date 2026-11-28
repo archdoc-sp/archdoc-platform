@@ -84,6 +84,10 @@ The pages, in the menu on the left:
 - **Usage:** how it is used — screens, API, command line.
 - **Changes:** every version, and what changed in each.
 - **Reference:** every list — entry points, components, dependencies.
+- **Coverage:** what archdoc knows, in three tabs on the same diagram — what was read, what the AI
+  wrote, and what wasn't: code in a language archdoc doesn't read or outside the applications it
+  reads, files read only in part, calls it couldn't follow, what the AI didn't write or wrote and was
+  taken out, and what was left out on purpose, like tests.
 - **Documentation:** the Markdown documents. **Write the documents** puts them in
   `docs/architecture/`; from then on, every update keeps them current.
 
@@ -107,30 +111,56 @@ link at the top of every project's page. From there:
 - **+ Add a project** opens archdoc's own folder picker, starting at your home folder: choose a
   repository, or a folder holding several, and archdoc reads it and opens it. No terminal needed.
 - On each card: **Open**, **Update**, **Show in folder** (opens Finder), **Share with your team**
-  (section 5) and **Remove from the list** (the list only — the folder's `.archdoc/` stays).
+  (section 5), **Start over…** and **Remove from the list** (the list only — the folder's `.archdoc/`
+  stays).
+- **Start over…** shows a project as on its first day. It says what archdoc wrote there — `.archdoc/`
+  with its history and AI explanations, the generated documents and diagrams, the chapters nobody has
+  written in — moves it to the Trash, in one folder named after the project, which you can put back,
+  then reads the project again and opens it: version 1, no AI. Nothing is deleted. What you wrote
+  (chapters written in, corrections in `rules.yaml`, a saved layout) stays unless you tick it, and your
+  own files are never touched. No need to stop archdoc first; it waits only while an update is running.
 
 **One archdoc per machine.** Running `archdoc .` in a second terminal opens that project in the
 archdoc already running and gives you your prompt back — no second server, no port error.
 
 ### Optional: AI (costs money, your own key)
 
-AI is never automatic. It needs an Anthropic API key in the terminal archdoc runs in:
+AI is never automatic. It needs an API key — Anthropic's, OpenAI's or Gemini's — in the terminal archdoc
+runs in, or a model on this machine. archdoc reads the key from the terminal, never from a file:
 
-1. `export ANTHROPIC_API_KEY=...`
+1. `export ANTHROPIC_API_KEY=...` (or `OPENAI_API_KEY`, or `GEMINI_API_KEY`)
 2. `archdoc restart`, in that same terminal. It moves archdoc there, so it can use the key. (If you run
-   `archdoc .` in a terminal with a key while archdoc runs without one, it tells you to do this.)
+   `archdoc .` in a terminal with a key while archdoc runs without one, it names the key and tells you to
+   do this.)
 
 Then, in the app:
 - **Enhance with AI**, the one button for AI, last in the top bar: descriptions for the parts, what
   each part does, and the whole system — what it is, its features, a few key scenarios and a review,
   about a cent for a large repository online. It shows what each would send, where, and what it would
-  cost and take, and sends nothing until you press Enhance. **Where AI runs** chooses online (Claude,
-  on your key) or a model on this machine (Ollama or LM Studio, free, rougher). Afterwards it says
+  cost and take, and sends nothing until you press Enhance. **Where AI runs** chooses online — Claude,
+  recommended, or OpenAI or Gemini, not yet measured against it, each on your key — or a model on this
+  machine (Ollama or LM Studio, free, rougher). It shows which keys it found, never a key itself. Afterwards it says
   which model wrote what, and offers to write about parts added since, or to enhance again.
-- **On the platform** the same button says what the AI did with each version: enhanced, being written,
-  or not enhanced and why — the month's AI used up, or paused for the day. Admins and Owners also see
-  the month's spending and can **Explain now** a version the AI skipped or failed on. A project whose CI's
+- **On the platform** a version is read free, and its AI waits for the same button: **Enhance with AI**.
+  On a public repository anyone can press it, and archdoc pays, within its day of AI; on a private
+  project an Admin or Owner presses it, and it counts against the organisation's month. Afterwards the
+  button says what the AI did with each version: enhanced, being written, or not enhanced and why — the
+  month's AI used up, or paused for the day. Admins and Owners also see the month's spending, and can
+  **Explain now** a version the AI skipped or failed on. While the first publish is built, its Setup page
+  shows a moving bar; before one has arrived, it says so and what to do — no bar, since nothing is
+  happening that archdoc can see. A project whose CI's
   last publish was refused says so on its page — the cause, with *Check its setup*, for Admins and Owners.
+- **Show the AI's work**, a switch in Enhance with AI once a project is enhanced: off, every page reads
+  as from the code alone and the button says *AI hidden*; on, the AI's work is back at once. Nothing is
+  removed or asked again, so it is free; kept per project in this browser; locally and on the platform.
+- **On the platform**, an enhanced version's box says, as locally, the model, when and what it cost,
+  what it wrote, and **What was sent to AI**, stage by stage. Admins and Owners of a private project
+  can **Enhance again**: everything asked anew, counted against the month. Not for public visitors.
+- **Remove the AI's work…**, in Enhance with AI once a project is enhanced: back to the facts alone.
+  What the AI wrote — descriptions, what each part does, the whole system, the answers Ask remembers —
+  goes, and archdoc reads the project again without it. The facts and every version stay; the next
+  version has no AI in it. Free, nothing is sent, and it works without a key. What was sent to AI keeps
+  its record of every request and its cost. Enhancing again asks, and pays, anew.
 - **Ask:** the search box answers a question in plain words, each sentence cited.
 - **Did it build what I asked?:** checks a plan or spec against the code.
 
@@ -354,7 +384,7 @@ Every publish is a new version, with Changes between them as on your machine. An
 | See everything I have documented | `archdoc` |
 | Update after changing the code | `archdoc .` again, or **Update** in the app |
 | Keep the docs as Markdown in the repository | Documentation › **Write the documents** |
-| Use AI | `export ANTHROPIC_API_KEY=…`, `archdoc restart` — or a model on this machine — then **Enhance with AI** in the app |
+| Use AI | `export ANTHROPIC_API_KEY=…` (or `OPENAI_API_KEY`, `GEMINI_API_KEY`), `archdoc restart` — or a model on this machine — then **Enhance with AI** in the app |
 | Correct something | `.archdoc/rules.yaml` |
 | Give my AI agent access | `claude mcp add --scope user archdoc -- archdoc mcp`, once |
 | Know if the docs are current (CI) | `archdoc status .` |

@@ -135,9 +135,10 @@ CI: run `go run ./cmd/fakeci` (a fake token issuer on :9900), start the API with
 (`archdoc generate . && archdoc export . --record`), mint a token
 (`curl 'localhost:9900/mint?provider=github&repo=owner/name&id=1&branch=main&sha=<commit>&aud=http://localhost:5173'`)
 and send it with the engine's `ci/publish.sh`. `web/test/private.browser.mjs` does all of it in
-Chrome. **The worker explains each new version, and pays**, when it has `ANTHROPIC_API_KEY`: for a
-check, start it with the key blanked (`-e ANTHROPIC_API_KEY=`). The AI allowance is set by `AI_*` in
-`.env.example`.
+Chrome. **A version is read free; the worker asks a model only when someone presses Enhance with AI**
+— anyone, on a public repository, within archdoc's day; an Admin or Owner, on a private one, within the
+month — and only when it has `ANTHROPIC_API_KEY`. What was answered before, and an explanation of the
+same architecture, are applied free on every read. The AI allowance is set by `AI_*` in `.env.example`.
 
 **A publish from a real CI** — not tried yet; the user's call (decisions, 19 Nov: "we are not
 publishing yet"). The setup page's workflow is right for the project it was written for, and four

@@ -1,0 +1,239 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.5833333333333334,
+    "features_layout": 0.6666666666666666,
+    "stories_found": 0.1,
+    "scenarios_concrete": 2,
+    "scenarios_accurate": 3,
+    "specificity_thesis": 2,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 5,
+    "output_features": 12,
+    "output_scenarios": 1
+  },
+  "usage": {
+    "input": 8923,
+    "output": 2035
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "yes",
+        "matched": [
+          "Authentication System"
+        ],
+        "why": "Sign-in, email link confirmation and sessions are covered, though only at the route level."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "yes",
+        "matched": [
+          "Account Management System",
+          "Authentication System"
+        ],
+        "why": "Account routes cover deleting, removing ways, and email settings; signout-everywhere is under authentication."
+      },
+      {
+        "key": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "found": "partly",
+        "matched": [
+          "Organisation Management System",
+          "Invite Management System"
+        ],
+        "why": "Covered in a broad bucket and in invites, with no process described."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "partly",
+        "matched": [
+          "Organisation Management System",
+          "Repository Branches System"
+        ],
+        "why": "Project and export routes are listed inside the bucket; no creation or setup process is described."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "partly",
+        "matched": [
+          "Publish System"
+        ],
+        "why": "POST /publish is named, but there is no token check, sealing, or refusals; the thesis mentions OIDC."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "partly",
+        "matched": [
+          "Run Management System",
+          "Repository Details System"
+        ],
+        "why": "POST /runs and the repo endpoints are listed, but not framed as pasting a link and documenting it."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "partly",
+        "matched": [
+          "Organisation Management System",
+          "Run Management System"
+        ],
+        "why": "Data file routes are listed in the buckets, with no mention of opening a version or decrypting it."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "partly",
+        "matched": [
+          "Background Jobs System",
+          "Organisation Management System"
+        ],
+        "why": "The explain job and the AI routes exist, but the allowance behaviour is not described."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "partly",
+        "matched": [
+          "Background Jobs System"
+        ],
+        "why": "The catch_up job is listed with no schedule or behaviour."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "no",
+        "matched": [],
+        "why": "Email settings are mentioned in the account routes, but there is no emails feature."
+      },
+      {
+        "key": "Retention",
+        "found": "yes",
+        "matched": [
+          "Retention System"
+        ],
+        "why": "A retention job that cleans up expired sessions and old data, with less detail than the key."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "partly",
+        "matched": [
+          "Background Jobs System"
+        ],
+        "why": "The recheck job is listed with no behaviour."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Organisation Management System",
+        "kind": "layout",
+        "why": "Broad bucket of 27 routes spanning orgs, projects, runs, AI, audit; shaped by the API route prefix, not one process."
+      },
+      {
+        "output": "Authentication System",
+        "kind": "layout",
+        "why": "Matches sign-in in the key, but is named as a system and lists routes."
+      },
+      {
+        "output": "Run Management System",
+        "kind": "layout",
+        "why": "Shaped by the /runs routes; partly the public-repository flow but framed around endpoints."
+      },
+      {
+        "output": "Background Jobs System",
+        "kind": "layout",
+        "why": "Lists the worker job types rather than a person-facing process; spans several key features."
+      },
+      {
+        "output": "Repository Details System",
+        "kind": "layout",
+        "why": "Endpoint-shaped (metadata, diff, head); supports the public repo flow but is not itself a process."
+      },
+      {
+        "output": "Fake CI System",
+        "kind": "plumbing",
+        "why": "The key lists fakeci as not a feature."
+      },
+      {
+        "output": "Invite Management System",
+        "kind": "layout",
+        "why": "Covers part of the invite process in the key's organisations feature; framed as endpoints."
+      },
+      {
+        "output": "Repository Branches System",
+        "kind": "layout",
+        "why": "One endpoint, GET /branches; only a helper for choosing branches."
+      },
+      {
+        "output": "Health Check System",
+        "kind": "plumbing",
+        "why": "The key lists /healthz as not a feature."
+      },
+      {
+        "output": "Publish System",
+        "kind": "layout",
+        "why": "The POST /publish endpoint; it covers the CI publish feature, but the description is thin."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "partly",
+        "matched": "The handover scenario is in the same organisations feature, but it is a different walk."
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Transferring ownership of an organisation",
+        "feature": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "concrete": 2,
+        "accurate": 3
+      }
+    ],
+    "specificity": {
+      "thesis": 2,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Fake CI System and Health Check System are listed as features",
+        "why": "The key says these are not features."
+      },
+      {
+        "claim": "Retention job sweeps \"expired sessions and old runs\"",
+        "why": "The key says retention removes sessions, links, audit entries, and deleted projects; it does not name old runs."
+      },
+      {
+        "claim": "\"does not enforce a time-to-live on the token\" for email links",
+        "why": "The key says email links expire and fail when expired."
+      },
+      {
+        "claim": "\"hard-coded secret for the seal key\"",
+        "why": "The key says the record is sealed with the organisation's key."
+      },
+      {
+        "claim": "Mailpit captures all outgoing e-mail; platform is a \"microservice platform\"",
+        "why": "Mailpit is a dev mail catcher, so presenting it as part of the architecture is misleading; the key describes real emails."
+      }
+    ],
+    "summary": "The output lists real routes and job names and ties a few to key features, such as sign-in, account, retention and publish. But it is organised by endpoints and services, so most processes are only partly covered, with no stories or failure cases. It includes plumbing such as fakeci and healthz as features, and its single scenario is a handover walk not in the key."
+  }
+}

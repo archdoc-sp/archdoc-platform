@@ -1,0 +1,215 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.6333333333333333,
+    "features_layout": 0.1111111111111111,
+    "stories_found": 0,
+    "scenarios_concrete": 3.5,
+    "scenarios_accurate": 3.5,
+    "specificity_thesis": 4,
+    "specificity_features": 3,
+    "specificity_parts": 3,
+    "wrong_claims": 2,
+    "output_features": 9,
+    "output_scenarios": 2
+  },
+  "usage": {
+    "input": 9391,
+    "output": 1686
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "partly",
+        "matched": [
+          "Keeping the documentation current"
+        ],
+        "why": "Generate is covered as regenerating docs, but the first run, `archdoc .`, offline reading, rules.yaml creation and the failure case are missing."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "yes",
+        "matched": [
+          "Choosing the projects to document"
+        ],
+        "why": "A list of projects to return to, with add, forget, open and reveal routes."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "yes",
+        "matched": [
+          "Browsing the architecture"
+        ],
+        "why": "Open diagrams and the model with the files behind each view."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "partly",
+        "matched": [
+          "Keeping the documentation current",
+          "Reviewing what a change did to the architecture"
+        ],
+        "why": "Regenerating, status and diff are present, but the new-commits signal and the Update button are not."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "partly",
+        "matched": [
+          "Asking questions about the architecture"
+        ],
+        "why": "AI explanations are mentioned in passing, with no BYO key or local model, cost preview or ◇ marking."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "yes",
+        "matched": [
+          "Asking questions about the architecture"
+        ],
+        "why": "Plain-language questions answered from facts."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "yes",
+        "matched": [
+          "Checking a plan against the code"
+        ],
+        "why": "Reads a plan and checks each requirement against the code."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "partly",
+        "matched": [
+          "Writing and sharing the documentation"
+        ],
+        "why": "Correcting generated facts is mentioned, with no rules.yaml process or Corrections view."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "yes",
+        "matched": [
+          "Arranging the diagrams"
+        ],
+        "why": "Layout, named views and export of the drawn picture."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "partly",
+        "matched": [
+          "Reviewing what a change did to the architecture"
+        ],
+        "why": "Only the compare-two-commits idea; no GitHub Action, PR comment or pass/fail."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "partly",
+        "matched": [
+          "Keeping the documentation current"
+        ],
+        "why": "The export command is listed in entry points only; there is no site feature."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "Nothing about the platform handoff."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "no",
+        "matched": [],
+        "why": "Not covered."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "partly",
+        "matched": [
+          "Writing and sharing the documentation"
+        ],
+        "why": "PDF export is mentioned within a broader feature."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "yes",
+        "matched": [
+          "Letting a coding agent ask about the architecture"
+        ],
+        "why": "The mcp command for a coding agent."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Reviewing what a change did to the architecture",
+        "kind": "real",
+        "why": "Matches the diff part of Keeping up with the code and the CI PR check, but the output lists no CI comment; it is a real process, mostly a duplicate of diff."
+      },
+      {
+        "output": "Browsing the architecture",
+        "kind": "layout",
+        "why": "Matches Reading the documentation; shaped by route listing (/api/model, /at/{id}/), but it is a real person-facing process."
+      },
+      {
+        "output": "Letting a coding agent ask about the architecture",
+        "kind": "duplicate",
+        "why": "Matches the key's agent feature, so not extra; the entry-point list is identical plumbing, a minor duplicate."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Browsing the summary page",
+        "feature": "Reading the documentation",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Asking a question from the browser",
+        "feature": "Asking about the code",
+        "concrete": 4,
+        "accurate": 3
+      }
+    ],
+    "specificity": {
+      "thesis": 4,
+      "features": 3,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Asking a question ... saves the run to the store so it appears in history",
+        "why": "The key says a question is answered from memory or for nothing, with no history write; this is likely an internal detail but not confirmed."
+      },
+      {
+        "claim": "Keeping the documentation current lists entry points like help, serve, restart",
+        "why": "The key says help, serve and restart are not features."
+      }
+    ],
+    "summary": "The output covers many user-facing features: projects, browsing, asking, plan check, arranging diagrams and the agent interface. But it misses multi-repo systems and team sharing, and it covers only thinly the CI check, site publishing, AI enhancement and rules. Its scenarios are internal route walks that match none of the key's stories, and the parts section describes package imports more than behaviour."
+  }
+}

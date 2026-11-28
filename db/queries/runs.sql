@@ -130,10 +130,33 @@ SELECT model FROM runs WHERE id = @id AND repository_id = @repository_id AND sta
 SELECT count(*) FROM runs WHERE status = 'queued';
 
 -- name: Explained :exec
--- A running run's explanation, or why it has none, and what it cost.
+-- A running run's explanation, or why it has none — not asked for, when no one has yet — and what it
+-- cost.
 UPDATE runs SET interpretation = sqlc.narg(interpretation), interpretation_error = sqlc.narg(interpretation_error),
-    ai_cost = @ai_cost, ai_tokens_in = @ai_tokens_in, ai_tokens_out = @ai_tokens_out, ai_models = sqlc.narg(ai_models)
+    ai_cost = @ai_cost, ai_tokens_in = @ai_tokens_in, ai_tokens_out = @ai_tokens_out, ai_models = sqlc.narg(ai_models),
+    ai_skipped = sqlc.narg(ai_skipped)
 WHERE id = @id AND status = 'running';
+
+-- name: ExplainedLater :exec
+-- A public version's explanation, asked for after it was read (Enhance with AI): written on the version
+-- whatever its status, and no longer queued or not asked.
+UPDATE runs SET interpretation = sqlc.narg(interpretation), interpretation_error = sqlc.narg(interpretation_error),
+    ai_cost = @ai_cost, ai_tokens_in = @ai_tokens_in, ai_tokens_out = @ai_tokens_out, ai_models = sqlc.narg(ai_models),
+    ai_skipped = NULL, ai_queued_at = NULL
+WHERE id = @id;
+
+-- name: SetRunModel :exec
+-- A version's model, its descriptions and what each part does written by Enhance with AI.
+UPDATE runs SET model = @model WHERE id = @id;
+
+-- name: ExplainTarget :one
+-- The version a public run is — itself, or the one it found the same architecture as — as Enhance with AI
+-- explains it: its repository, its model and site, whether it is explained or being explained.
+SELECT v.id, v.repository_id, v.status, v.model, v.coverage, v.site_key, (v.interpretation IS NOT NULL)::boolean AS explained, v.ai_queued_at
+FROM runs r
+JOIN repositories repo ON repo.id = r.repository_id
+JOIN runs v ON v.id = COALESCE(r.same_as, r.id)
+WHERE r.id = @id AND repo.unseen_since IS NULL AND repo.visibility = 'public';
 
 -- name: ExplainedAt :one
 -- The latest explanation of this architecture in the repository: what a run reuses, unpaid.
@@ -153,7 +176,10 @@ WHERE runs.id = @version AND runs.interpretation IS NULL
 -- why there is none. A public repository's only, as ViewRun.
 SELECT COALESCE(v.interpretation, r.interpretation)::jsonb AS interpretation,
     COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error,
-    COALESCE(v.ai_models, r.ai_models) AS ai_models
+    COALESCE(v.ai_models, r.ai_models) AS ai_models,
+    COALESCE(v.ai_skipped, r.ai_skipped) AS ai_skipped,
+    COALESCE(v.ai_queued_at, r.ai_queued_at) AS ai_queued_at,
+    COALESCE(v.ai_cost, r.ai_cost) AS ai_cost
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = r.same_as

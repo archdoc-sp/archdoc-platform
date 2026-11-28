@@ -252,7 +252,7 @@ export function ProjectVersions({ org, project }: { org: string; project: string
               av={String(x.number)}
               label={`Version ${x.number}${i === 0 ? ' · current' : ''}`}
               sub={`${x.branch} · ${x.commit.slice(0, 7)} · ${ago(x.created_at)}${x.started_at ? ` · built in ${Math.max(1, Math.round((new Date(x.created_at).getTime() - new Date(x.started_at).getTime()) / 1000))} s` : ''}`}
-              meta={x.explained ? 'explained' : x.not_explained ? 'not explained' : undefined}
+              meta={x.explained ? 'explained' : x.ai_skipped === 'not_asked' ? 'not enhanced yet' : x.not_explained ? 'not explained' : undefined}
             />
           ))}
         </Rows>
@@ -275,6 +275,56 @@ export function ProjectVersions({ org, project }: { org: string; project: string
 const promise =
   'Your code never leaves your CI. We receive one file that describes your architecture, with short excerpts it cites. Download it from any run and read exactly what we got.'
 
+/**
+ * Before the first version: what became of the last publish. Arrived and being built — waiting for the
+ * worker, building, then explaining with AI, which takes the longest — failed, refused, or none yet.
+ */
+function Arriving({ latest }: { latest?: Publish }) {
+  // Nothing arrived: archdoc can't see CI start, only a publish arrive — so no moving bar, which would
+  // say something is happening; what to do instead. The page shows the publish as soon as it comes.
+  if (!latest)
+    return (
+      <>
+        <H>No publish has arrived yet.</H>
+        <P small>Commit the workflow below, or run it again from your CI. Its publish shows here as soon as it arrives, and is built at once.</P>
+      </>
+    )
+  const from = `From ${latest.branch} at ${latest.commit.slice(0, 7)}, ${ago(latest.at)}.`
+  if (latest.outcome === 'refused') {
+    return (
+      <Notice title="The last publish was refused">
+        {from} {latest.message}
+      </Notice>
+    )
+  }
+  if (latest.run_status === 'failed') {
+    return (
+      <Notice title="The first publish arrived, but its build failed">
+        {from} {latest.run_error} The next publish builds it again.
+      </Notice>
+    )
+  }
+  const step =
+    latest.run_status === 'queued' || !latest.run_status
+      ? 'It waits for the worker to start building it.'
+      : 'Building the documentation from it — usually well under a minute; it opens here when it’s done.'
+  return (
+    <Notice quiet title="The first publish arrived · building it">
+      {from} {step}
+      <Progress label="Building the documentation" />
+    </Notice>
+  )
+}
+
+/** A bar that moves while archdoc works on something whose length it can't tell: waiting, building. */
+function Progress({ label }: { label: string }) {
+  return (
+    <div className="acc-progress" role="progressbar" aria-label={label} aria-busy="true">
+      <span className="acc-progress-run" />
+    </div>
+  )
+}
+
 /** Setup: the workflow that publishes, for the project's provider; waiting, live, for the first publish. */
 export function ProjectSetup({ org, project }: { org: string; project: string }) {
   useSignedIn()
@@ -295,10 +345,11 @@ export function ProjectSetup({ org, project }: { org: string; project: string })
       <Q>How does {v.project.name} publish?</Q>
       {first ? (
         <Notice quiet title="The first publish arrived" actions={<Btn href={`/o/${org}/${project}`}>Read the documentation →</Btn>}>
-          Version 1, from {first.branch} at {first.commit.slice(0, 7)}, {ago(first.created_at)}.
+          Version 1, from {first.branch} at {first.commit.slice(0, 7)}, {ago(first.created_at)}. Read from the code alone; Enhance with AI, in its
+          documentation, writes the rest when an Admin or Owner asks.
         </Notice>
       ) : (
-        <H>Waiting for the first publish…</H>
+        <Arriving latest={v.publishes?.[0]} />
       )}
       {s.bound && (
         <Row

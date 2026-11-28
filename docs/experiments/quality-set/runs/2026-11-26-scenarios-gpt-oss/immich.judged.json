@@ -1,0 +1,290 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.7666666666666667,
+    "features_layout": 0.07407407407407407,
+    "stories_found": 0,
+    "scenarios_concrete": 0,
+    "scenarios_accurate": 0,
+    "specificity_thesis": 3,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 6,
+    "output_features": 81,
+    "output_scenarios": 0
+  },
+  "usage": {
+    "input": 15497,
+    "output": 3040
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "yes",
+        "matched": [
+          "Upload Assets"
+        ],
+        "why": "Upload from web or mobile creating assets with metadata extraction is covered. The CLI upload, checksum duplicates, quota and later steps are missing or misdescribed."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "partly",
+        "matched": [
+          "Synchronize Devices"
+        ],
+        "why": "POST /api/sync/stream and a client receiving pending updates match, but the entry points are mixed with auth items."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "partly",
+        "matched": [
+          "Search Assets",
+          "View Asset Details"
+        ],
+        "why": "Search by keyword, place and smart embeddings is present, and viewing and downloading assets is split into another feature. The timeline and map appear only as route fragments."
+      },
+      {
+        "key": "Recognising people",
+        "found": "yes",
+        "matched": [
+          "Manage Persons"
+        ],
+        "why": "Create, merge and rename persons from detected faces are covered, though face detection and nightly grouping are thin."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "yes",
+        "matched": [
+          "Create \u0026 Share Albums",
+          "Send Notifications",
+          "POST /api/activities, and 3 routes"
+        ],
+        "why": "Albums, sharing with users, notifications and activities (likes and comments) are covered, spread over several features."
+      },
+      {
+        "key": "Shared links",
+        "found": "yes",
+        "matched": [
+          "Create Shared Links"
+        ],
+        "why": "Creating a link for an asset or album with edit and login routes matches."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "yes",
+        "matched": [
+          "POST /api/partners, and 4 routes"
+        ],
+        "why": "The partner CRUD routes match, though the output has no description of the process."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "yes",
+        "matched": [
+          "Tag Assets",
+          "Create Stacks"
+        ],
+        "why": "Tags and stacks are covered. Duplicates, favourites, archive, edits and the locked folder are only route or page fragments."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "partly",
+        "matched": [
+          "Delete Assets",
+          "/trash/[[photos=photos]]/[[assetId=id]]"
+        ],
+        "why": "Deleting is covered thinly; trash restore, nightly purge and the 30-day delay are missing."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "partly",
+        "matched": [
+          "/admin/library-management",
+          "POST /api/libraries/:id/validate"
+        ],
+        "why": "Only page and route fragments for library management, with no process of scanning, offline files or watching."
+      },
+      {
+        "key": "Memories",
+        "found": "yes",
+        "matched": [
+          "Create Memories"
+        ],
+        "why": "Memories and the MemoryGenerate job are included, though the output frames them as user-created rather than the nightly 'On this day'."
+      },
+      {
+        "key": "Workflows",
+        "found": "yes",
+        "matched": [
+          "PATCH /api/workflows/:id, and 4 routes and 2 pages",
+          "GET /api/workflows/triggers"
+        ],
+        "why": "Workflow CRUD, triggers and plugins are present only as route groups with no description."
+      },
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Synchronize Devices",
+          "/auth/logout",
+          "/auth/onboarding"
+        ],
+        "why": "Login, sessions, PIN and logout appear only as stray entry points inside other features; there is no sign-in feature."
+      },
+      {
+        "key": "Managing users",
+        "found": "partly",
+        "matched": [
+          "/admin/users",
+          "/admin/users/new",
+          "Update User Settings"
+        ],
+        "why": "Admin user pages exist only as page fragments, with no description of quota, welcome email or deleted-user restore."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "partly",
+        "matched": [
+          "Admin Configure System",
+          "PUT /api/system-config",
+          "PUT /api/queues/:name",
+          "/admin/queues/[name]"
+        ],
+        "why": "Settings, maintenance, backups and queues are covered by a broad catch-all and fragments, without detail."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Tag Assets",
+        "kind": "real",
+        "why": "Tagging is part of the key's Organising feature, which also covers favourites, archive, stacks and edits; the output splits it out."
+      },
+      {
+        "output": "Create Stacks",
+        "kind": "real",
+        "why": "Stacks are one piece of the key's Organising feature, not a feature of their own."
+      },
+      {
+        "output": "Admin Configure System",
+        "kind": "layout",
+        "why": "A catch-all of admin routes, commands and jobs, shaped by the admin panel; it only partly matches the key's server-running feature."
+      },
+      {
+        "output": "Manage Persons",
+        "kind": "layout",
+        "why": "Matches the people feature, but its entry points include unrelated migration and thumbnail jobs."
+      },
+      {
+        "output": "Synchronize Devices",
+        "kind": "layout",
+        "why": "The name fits the key's phone sync, but its entry points are auth, sessions, PIN and reset-admin-password commands, so it is mixed with sign-in."
+      },
+      {
+        "output": "View Asset Details",
+        "kind": "real",
+        "why": "Opening, downloading and streaming an asset is a real process, but it is part of the key's finding feature."
+      },
+      {
+        "output": "Update User Settings",
+        "kind": "layout",
+        "why": "Preferences, license and onboarding are real but minor; the key does not list them as a feature."
+      },
+      {
+        "output": "Send Notifications",
+        "kind": "real",
+        "why": "Notifications are real but are part of the key's Albums feature (emails and in-app) and user management."
+      },
+      {
+        "output": "GET /ping, GET /, POST /predict, GET /api/config, /api/custom.css, /api/.well-known/immich, /api/system-config/defaults",
+        "kind": "plumbing",
+        "why": "The key lists these as not a feature: server ping and config, custom CSS, well-known, and the ML /predict."
+      },
+      {
+        "output": "login, logout, server-info (CLI)",
+        "kind": "plumbing",
+        "why": "The key lists these as the CLI's setup for upload, not features."
+      },
+      {
+        "output": "Many one-route or one-page groups such as /admin/users/[id]/edit, /archive/..., /buy, /utilities, /trash/...",
+        "kind": "layout",
+        "why": "Named after URL paths or pages rather than a task; several map onto key features, but as fragments."
+      },
+      {
+        "output": "GET /api/plugins, /api/jobs, /api/queues/:name, PUT /api/system-config and similar route groups",
+        "kind": "layout",
+        "why": "Route-shaped fragments of the key's server-running and workflows features."
+      },
+      {
+        "output": "Delete Assets",
+        "kind": "duplicate",
+        "why": "Only a single DELETE route; it duplicates part of the key's Deleting and trash feature, which it covers thinly."
+      },
+      {
+        "output": "SUPPORTING: command:packages/cli upload described as 'Prints the current Immich version'",
+        "kind": "wrong",
+        "why": "The CLI upload is a core feature in the key (uploading files), not a version printer."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "no",
+        "matched": "The output has no scenarios."
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": "The output has no scenarios."
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "no",
+        "matched": "The output has no scenarios."
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": "The output has no scenarios."
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": "The output has no scenarios."
+      }
+    ],
+    "scenarios": [],
+    "specificity": {
+      "thesis": 3,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "command:packages/cli upload — Prints the current Immich version from the CLI.",
+        "why": "The key says `immich upload` uploads files, hashing them first and skipping those already there."
+      },
+      {
+        "claim": "Partner — Connections between different Immich instances for shared libraries.",
+        "why": "The key says a partner is another person on the same server who sees all of someone's photos except archived and deleted ones."
+      },
+      {
+        "claim": "Delete Assets — Permanently remove assets ... after confirming",
+        "why": "The key says deleted photos go to the trash first and are removed permanently only after restore or 30 days (or at once if the trash is off)."
+      },
+      {
+        "claim": "Create Memories — A user creates a memory or adds assets to it.",
+        "why": "The key says memories are generated nightly as 'On this day' sets for each person."
+      },
+      {
+        "claim": "AssetEmptyTrash — Marks all assets in trash for deletion; AssetDeleteCheck — Reports on asset deletion status to monitoring systems.",
+        "why": "These are jobs that empty the trash and delete files, not monitoring or reporting."
+      },
+      {
+        "claim": "clients authenticate via an external OpenID Connect provider",
+        "why": "The key says sign-in is by password, OAuth or API key, so OAuth is only one option, not the only one."
+      }
+    ],
+    "summary": "The output touches most real areas (upload, search, people, albums, shared links, memories, tags, stacks, partners, workflows), but many are only bare route lists with no description, and it does not cover external libraries, sign-in or user management as processes. It has no scenarios, mixes unrelated entry points into features, and leaves dozens of page and route fragments as separate features. It also mislabels the CLI upload as a version printer and gives the partner concept as links between Immich instances."
+  }
+}

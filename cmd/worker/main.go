@@ -146,7 +146,10 @@ func run(ctx context.Context, log *slog.Logger) error {
 	}
 
 	workers := river.NewWorkers()
-	river.AddWorker(workers, &generate.Worker{Store: st, Sites: bucket, Clones: clones, Limits: limits, Log: log, Explain: explain, Allowance: allow})
+	reader := &generate.Worker{Store: st, Sites: bucket, Clones: clones, Limits: limits, Log: log, Explain: explain, Allowance: allow}
+	river.AddWorker(workers, reader)
+	// Enhance with AI on a public version, when a reader presses it: the same reader, asking the model.
+	river.AddWorker(workers, &generate.ExplainRunWorker{Worker: reader})
 	river.AddWorker(workers, &build.Worker{Builder: builder})
 	river.AddWorker(workers, &build.CatchUpWorker{Builder: builder})
 	river.AddWorker(workers, &build.ExplainWorker{Builder: builder})

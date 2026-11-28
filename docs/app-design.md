@@ -3,6 +3,7 @@
 > **What this is:** the app's design as it stands on 16 Nov 2026, written down so that a session
 > without the canvas knows every UI and UX decision in it. **Updated 18 Nov:** the branch switcher
 > (§3.2) and the places a project's documentation is read in (§6.6), from the accounts design.
+> **27 Nov:** §8.1, what was built since without a design round, for the next one.
 >
 > **A design, not code.** Nothing here is built. It is one page of the design canvas,
 > `Nav F - Sections`, at https://claude.ai/artifact/NegMAjEcWMkh7N7X6oRZJQ (the Claude Design project of
@@ -23,7 +24,7 @@
 |---|---|
 | §1 | What the product is, as this design reads it |
 | §2 | The principles the design follows |
-| §3 | The navigation: nine entries, and the views that have none |
+| §3 | The navigation: ten entries, and the views that have none |
 | §4 | The two kinds of diagram: C4, kept pure, and archdoc's own views |
 | §5 | The two mechanisms everything reuses: the playhead and the highlight |
 | §6 | What is the same on every screen: search, the link, finding a part, the keys; each place (§6.6) |
@@ -114,7 +115,7 @@ What is new is that it is generated, provable, and holds from a script to severa
 
 ## 3. Navigation
 
-### 3.1 The side menu: nine entries in four groups
+### 3.1 The side menu: ten entries in four groups
 
 Single words, an icon each. Hovering an entry gives its question. The menu narrows to its icons, and
 the group labels become separators.
@@ -122,10 +123,11 @@ the group labels become separators.
 | Group | Entry | Its question | Holds |
 |---|---|---|---|
 | — | **Home** | What is this, and what is new? | The story on a first visit; what changed on a return visit |
-| How it's built | **Architecture** | How is it put together? | The C4 diagrams, and nothing else (§4) |
+| How it's built | **Overview** | Where does it run, and what talks to what? | Since 26 Nov: the whole system in one picture — zones by where each part runs, outside services by provider at the edge, logos, host and port on each box, protocol and port on each arrow; a box selected or found. Not C4, so apart from Architecture. Not drawn in the Claude Design copy; its look is the slides' drawing (`docs/academic/diagrams/general-architecture.*`). On a system, on the System map below the links |
+| | **Architecture** | How is it put together? | The C4 diagrams, and nothing else (§4) |
 | | **Data** | What does it store, and how does data move? | What it stores; how data moves. Not C4, so kept apart |
-| What it does | **Features** | What is it for? | All the features; each opens its own view |
-| | **Scenarios** | What happens when…? | The chosen stories; each read three ways |
+| What it does | **Features** | What is it for? | All the features — since 25 Nov each a process, end to end, its page the process standing still (`design/Features as processes.dc.html`, `docs/local-version.md` §16.11) |
+| | **Scenarios** | What happens when…? | The chosen stories — since 25 Nov examples of the features, each one path through its feature; each read three ways |
 | | **Usage** | How is it used? | Screens, API and the command lines, on one layout |
 | Keeping up | **Changes** | What changed since you last looked? | Each change, and where it landed. A count sits on the entry on a return visit |
 | | **Plan** | Did it build what you asked? | The plan check, as a checker — **hidden since 24 Nov** (decisions): archdoc can't tell a person works from plans |
@@ -385,6 +387,96 @@ states, Where AI runs, the state without AI's notes and the status pill's popove
 `Enhance with AI` page since 24 Nov (`local-version.md` §14).
 
 **Discussed and held or parked:** `app-design-history.md` §4 and §5.
+
+### 8.1 Built without a design round — for the next one (27 Nov)
+
+Built from a conversation, not drawn on the canvas. Each works and is tested; each is first-draft UI,
+listed so the next design round can take it up. The user liked the card's icons on sight.
+
+**1. The Projects card's actions, as icons** (engine, `web/app/src/screens/Projects.tsx`). *Open →*
+and *Update* stay as words, the two things done most. *Show in folder*, *Share with your team*,
+*Start over…* and *Remove from the list* became four small icons at the card's right, drawn as the
+top bar's are (a 16-unit grid, a 1.6 stroke): a folder, two people, a circular arrow, a cross. Muted
+until hovered; outlined while their panel is open; each named on hover (`title`) and to a screen
+reader. The actions sit at the card's foot, so the cards of a row line up. The alternative offered —
+a ⋯ menu like the top bar's, each item with a line saying what it does — was declined for the icons.
+*To improve:* the names show only on hover, so on a touch screen the icons are unexplained; a
+card with a panel open no longer lines up with its row; the four icons are archdoc's own drawing, not
+from a set; and whether *Remove from the list* and *Start over* belong beside the everyday two.
+
+**2. Start over** (engine; it replaced *Remove archdoc's files*, built and dropped the same day).
+The circular arrow opens a panel under the card: "Starts box-office over, as on its first day: archdoc
+reads it again, free and offline, and opens it — version 1, no AI." Then what goes to the Trash, in a
+folder named "box-office — archdoc files": `.archdoc/` (its version history, the model and any AI
+explanations) and how many files archdoc wrote in `docs/architecture/`. What the person wrote — a
+chapter written in, `rules.yaml`, a saved layout — is named one by one behind an unticked box. Then
+*Start over* and *Cancel*; the project opens on its first day. Where there is no Trash, it says so and
+offers no button. *To improve:* the panel is plain text and bullets in the share panel's box; the wait
+while the project is read again shows only "Starting over…" on the button; nothing says afterwards
+where the files went (the panel said so before); and the box for a person's files, unticked, may
+surprise someone who meant "everything".
+
+**3. Remove the AI's work** (engine, `web/app/src/shell/Enhance.tsx`). A link under *Where AI runs*
+in the *Enhanced* popover — "Remove the AI's work… Back to the facts alone, free; Enhance asks anew" —
+and on the popover shown when AI is not set up, since it asks no model. It opens a confirmation:
+"Removes what AI wrote here: the descriptions of 4 parts, what 16 parts do and the whole system…, and
+the answers Ask and Did it build what I asked? remember", then that it is free, that the facts and
+every version stay, that What was sent to AI keeps its record, and that enhancing again is paid again.
+*Cancel* · *Remove the AI's work*. The button then reads *Enhance with AI* again. Local only (the
+`update` capability). *To improve:* a destructive action as a link in small text; no undo (the Trash
+is Start over's, not this one's); and Changes shows the version it records as descriptions gone,
+with nothing saying why.
+
+**4. The Setup page while the first publish is built** (platform, `web/src/accounts/project.tsx`).
+Before the first version, Setup no longer reads "Waiting for the first publish…" once CI's publish has
+arrived. A quiet notice, *The first publish arrived · building it*, says "From main at b81f33f, just
+now" and the build's step: waiting for the worker; "Building the documentation from it…"; "Explaining
+it with AI: what each part does, then the features and scenarios. This takes a minute or two; the
+documentation opens here when it's done." A build that failed: *The first publish arrived, but its
+build failed*, with the reason. A refused publish: *The last publish was refused*, with the platform's
+message (another project has the repository, the branch doesn't publish…). Built because the first
+real run from GitHub showed "Waiting…" for 1 min 40 s after the publish had arrived. *To improve:* no
+progress bar or elapsed time; the steps are words, not the three-step strip a first run could show;
+and the refused notice is the same box as the others. Since (28 Nov): a moving bar while it is built;
+before anything has arrived, "No publish has arrived yet." and what to do, with no bar — the user saw
+the bar move with no CI running and took it for a fault (archdoc sees a publish arrive, not CI start).
+
+**5. Coverage — What archdoc knows in the menu, in three tabs** (engine, 28 Nov;
+`web/app/src/screens/trust/Trust.tsx`, `screens/Coverage.tsx`). The menu's *In detail* group gained
+*Coverage*, beside Reference, with a circle a share of it filled: What archdoc knows, renamed, and
+reached from the menu now as well as from Home — the user's call, against §3.1's ten entries. Three
+tabs, each the same Apps and services diagram marked its own way, with one sentence in the band:
+*What was read* (proven, hatched where read in part; below, every application's code and file), *What
+the AI wrote* (as before), and *What wasn't read* (each box tagged "2 folders not read · 7 in part · ?
+3", hatched; under the picture what has no box; then the report). The report: a row of jumps, then
+serif section headings with counts — not read at all (by folder: files, language, why, three names),
+read in part, couldn't follow, what the AI didn't write (whether it was asked or failed, parts not
+written about, an explanation of an earlier architecture, parts with no description, and the
+sentences its check took out or rewrote, quoted before and after), left out on purpose (closed),
+beyond what reading code can tell. On Immich the first sentence: "archdoc read 5 applications: 1,761
+files of code. It couldn't read the Kotlin, C and Java in mobile/android/app, the SQL in
+server/src/queries and the Swift in mobile/ios, and 9 more. 33 files were read only in part and 10
+calls go to an address known only at run time." *To improve:* the name; the tags on a crowded
+diagram; whether quoting a rewritten sentence's first words reassures a reader or alarms them; Home's
+link and its trust sentence as one. Since (28 Nov): the diagram is shown on asking, What the AI wrote
+lists its words part by part, the tabs align with the page, and the ⋯ menu dropped the version and
+What archdoc knows; the check's rewrites no longer keep a fact's label, "(code:19)", in their words.
+
+**6. Show the AI's work, and the platform's Enhance box as the local one** (engine, 28 Nov;
+`web/app/src/shell/Enhance.tsx`, `aiview.tsx`, `aiwork.ts`). In the *Enhanced* popover, under What it
+wrote, a bordered row with a switch: **Show the AI's work**, and one line — on, "Off, these docs read as
+from the code alone. What AI wrote is kept, and back at once — nothing is asked again."; off, "Hidden:
+…; on shows it again, free." Off, the top bar's button reads *AI hidden*, and the pages read as from the
+code alone (where an explanation stood, one notice: "The AI's work is hidden: … Enhance with AI, at the
+top, shows it again."). Kept per project in the browser; every model, local and hosted. On the
+platform the box now matches the local one: "Enhanced with AI by Haiku, online · Nov 27 · $0.012";
+What it wrote counted (descriptions, parts, the whole system); the switch; *What was sent to AI →*, a
+second view listing each stage — grouping, what it is for, the features, the key scenarios, the check
+— with its model, tokens and cost; *Close*; and, for Admins and Owners of a private project only,
+*Enhance again…*, which confirms first ("Ask AI anew for this version?") with what it sends and what
+it costs. A public visitor or a Member sees no Enhance again. *To improve:* the switch is drawn here,
+not from the design system; *AI hidden* uses the enhanced face, so hidden and shown look alike but for
+the words; What was sent to AI on the platform is a view in the popover, not the local page.
 
 ---
 

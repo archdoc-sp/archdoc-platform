@@ -1,0 +1,269 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.43333333333333335,
+    "features_layout": 0.6470588235294118,
+    "stories_found": 0.2,
+    "scenarios_concrete": 3,
+    "scenarios_accurate": 2.3333333333333335,
+    "specificity_thesis": 3,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 4,
+    "output_features": 17,
+    "output_scenarios": 3
+  },
+  "usage": {
+    "input": 9035,
+    "output": 2185
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "partly",
+        "matched": [
+          "Generate Architecture Documentation"
+        ],
+        "why": "The generate command is in a broad CLI lump; no end state such as .archdoc versions, rules.yaml or opening on Home."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "no",
+        "matched": [],
+        "why": "Only /api/home routes are mentioned in passing; no projects list feature."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "partly",
+        "matched": [
+          "Serve Documentation Web App",
+          "Summary Generation",
+          "Version History"
+        ],
+        "why": "Web UI serving is there but the explained docs (Home, C4, Reference, links to code) are not described."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "yes",
+        "matched": [
+          "Update Documentation",
+          "Version History"
+        ],
+        "why": "Starting, previewing, stopping and monitoring updates, plus a version list; diff is in the CLI lump."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "yes",
+        "matched": [
+          "AI Enhancement",
+          "Update Documentation"
+        ],
+        "why": "AI enhancement with where-to-run routes and a preview."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "yes",
+        "matched": [
+          "Ask AI"
+        ],
+        "why": "User queries answered by AI from the model."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "yes",
+        "matched": [
+          "Plan Management"
+        ],
+        "why": "Reads, previews and checks plans against the codebase."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "partly",
+        "matched": [
+          "Rules Management"
+        ],
+        "why": "Exposes rules and validation only; no rename, reclassify or exclude, or the correction showing."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "no",
+        "matched": [],
+        "why": "Layout is only mentioned in the web app and in a scenario, with no features for saving views or downloading."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "no",
+        "matched": [],
+        "why": "No GitHub Action or PR comment feature."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "partly",
+        "matched": [
+          "Generate Architecture Documentation"
+        ],
+        "why": "Export is a command in the lump, with no mention of the static site."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "Not covered."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "no",
+        "matched": [],
+        "why": "Not covered."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "no",
+        "matched": [],
+        "why": "Not covered."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "partly",
+        "matched": [
+          "Generate Architecture Documentation"
+        ],
+        "why": "The mcp command is merely listed in the lump."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Serve Documentation Web App",
+        "kind": "layout",
+        "why": "Shaped by the HTTP routes of the server, not a task a person does; it bundles home, layout, session and update routes."
+      },
+      {
+        "output": "Generate Architecture Documentation",
+        "kind": "layout",
+        "why": "Lumps most CLI commands together (diff, export, generate, help, mcp, restart, serve, status), including non-features like help, serve and restart."
+      },
+      {
+        "output": "Run Management",
+        "kind": "layout",
+        "why": "Named after the /api/runs routes; internal plumbing for the update history."
+      },
+      {
+        "output": "System Discovery",
+        "kind": "layout",
+        "why": "Named after /api/system; not a user process."
+      },
+      {
+        "output": "Summary Generation",
+        "kind": "layout",
+        "why": "Named after /api/summary; a view inside reading docs."
+      },
+      {
+        "output": "cmd/archdoc http at",
+        "kind": "layout",
+        "why": "Route-prefix group, with the output admitting it was left out by the model."
+      },
+      {
+        "output": "cmd/archdoc http breaks",
+        "kind": "layout",
+        "why": "Route-named group, not a task."
+      },
+      {
+        "output": "cmd/archdoc http completeness",
+        "kind": "layout",
+        "why": "Route-named group."
+      },
+      {
+        "output": "cmd/archdoc http questions",
+        "kind": "layout",
+        "why": "Route-named group."
+      },
+      {
+        "output": "cmd/archdoc http repos",
+        "kind": "layout",
+        "why": "Route-prefix group."
+      },
+      {
+        "output": "cmd/archdoc http yours",
+        "kind": "layout",
+        "why": "Route-named group."
+      },
+      {
+        "output": "Update Documentation",
+        "kind": "duplicate",
+        "why": "Overlaps with Keeping up with the code; it is matched to the key, so duplicated by the Generate feature as well."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "partly",
+        "matched": "Checking documentation freshness from the CLI"
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "partly",
+        "matched": "Validating a plan against the current code"
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Rendering a layout in the web UI",
+        "feature": "Reading the documentation",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Checking documentation freshness from the CLI",
+        "feature": "Keeping up with the code",
+        "concrete": 3,
+        "accurate": 2
+      },
+      {
+        "output": "Validating a plan against the current code",
+        "feature": "Did it build what I asked?",
+        "concrete": 3,
+        "accurate": 2
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "restart restarts the CLI process, providing a full dev workflow",
+        "why": "The key says restart moves the running app to this terminal; serve is the development command."
+      },
+      {
+        "claim": "Validating a plan: the candidate model derived from the plan is compared to the committed model, with a run record committed",
+        "why": "The key says the plan is checked requirement by requirement against the code, marked as AI's reading, not a model diff."
+      },
+      {
+        "claim": "Status command exits 0 if up-to-date, otherwise 1, with AI cost estimates",
+        "why": "The key says nothing like this; the freshness check is the CI check and the status is a diff."
+      },
+      {
+        "claim": "Layout stored when the layout is missing or stale, rendered diagrams adjusted on the server",
+        "why": "The key says arrangements are saved when the person drags boxes, kept in layout.yaml, not from stale-layout fallback."
+      }
+    ],
+    "summary": "The output finds the AI enhancement, ask, plan check and update features and mostly names real parts. But it is organised around HTTP routes and CLI commands: six features are route-prefix groups, and many key features (projects list, CI check, sharing, multi-repo, PDF, diagram arranging) are missing. The scenarios treat plan validation as a model diff, which is a poor match to the key."
+  }
+}

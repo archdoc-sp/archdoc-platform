@@ -1,0 +1,195 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.7083333333333334,
+    "features_layout": 0.1111111111111111,
+    "stories_found": 0.1,
+    "scenarios_concrete": 3,
+    "scenarios_accurate": 3.6666666666666665,
+    "specificity_thesis": 4,
+    "specificity_features": 4,
+    "specificity_parts": 4,
+    "wrong_claims": 2,
+    "output_features": 9,
+    "output_scenarios": 3
+  },
+  "usage": {
+    "input": 10156,
+    "output": 1821
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Sign in and out"
+        ],
+        "why": "Sign-in with GitHub, GitLab, Bitbucket and email link is covered, but the new personal space is only mentioned in passing, and email-link address proof and failure cases are missing."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "partly",
+        "matched": [
+          "Sign in and out"
+        ],
+        "why": "Adding and removing ways in and signing out are folded into sign-in. Deleting the account is not mentioned."
+      },
+      {
+        "key": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "found": "yes",
+        "matched": [
+          "Organisations and their people"
+        ],
+        "why": "Create, invite, roles, rename, hand over, audit log and delete are all covered."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "partly",
+        "matched": [
+          "Create and manage projects",
+          "Read a project's versions and explanations"
+        ],
+        "why": "Create, branches, rename, delete and setup are covered. Export is placed in the reading feature. Arriving from the local app is not mentioned."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "yes",
+        "matched": [
+          "Publish a version from CI"
+        ],
+        "why": "A CI run sends a token, a version is built or the publish is refused. The description is thin on sealing, the unchanged-architecture case and the failure emails."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "yes",
+        "matched": [
+          "Document a public repository"
+        ],
+        "why": "Pasting a link, choosing a branch and reading the docs match."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "yes",
+        "matched": [
+          "Read a project's versions and explanations"
+        ],
+        "why": "Browsing versions and opening the site and explanation match."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "partly",
+        "matched": [
+          "Read a project's versions and explanations",
+          "Explain versions the allowance held back"
+        ],
+        "why": "Explain now and the allowance are touched on, but there is no feature for the explanation being built, sealed, reused or counted."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "yes",
+        "matched": [
+          "Explain versions the allowance held back"
+        ],
+        "why": "Held-back versions are explained when the allowance allows."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "partly",
+        "matched": [
+          "Choose which emails to get"
+        ],
+        "why": "Only the preference choice is covered, not the emails themselves, who gets them, or the gone-quiet email."
+      },
+      {
+        "key": "Retention",
+        "found": "no",
+        "matched": [],
+        "why": "No feature covers the daily cleanup of sessions, links, audit entries and deleted projects. It appears only in review points and the 'internal/retention' part."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "yes",
+        "matched": [
+          "Stop showing a repository GitHub hides"
+        ],
+        "why": "Hide first, delete after a later check agrees, matching the key."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Choose which emails to get",
+        "kind": "real",
+        "why": "The key covers this as part of the Emails feature (preferences); matched there, not extra."
+      },
+      {
+        "output": "Read a project's versions and explanations",
+        "kind": "layout",
+        "why": "Maps to Reading the docs plus the export and Explain now parts; it is shaped partly by the private routes."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "partly",
+        "matched": "Priya accepts an invite; same feature, from the acceptance side with a Guest mention, but not the contractor's GitLab sign-in."
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Maya pastes a public GitHub link and reads its documentation",
+        "feature": "Documenting a public repository",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Priya accepts an invite to join a client's organisation",
+        "feature": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Tomas exports his project's versions and their explanations",
+        "feature": "Projects — create from a repository, choose branches, rename, delete, export",
+        "concrete": 3,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 4,
+      "features": 4,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Sign in and out ... lands in their personal space, or their session is over",
+        "why": "Not wrong as such, but the key's sign-in ends in a session with a new account on first sign-in, and the output omits account deletion. Treated as a gap, not a contradiction."
+      },
+      {
+        "claim": "Priya's invite scenario: 'refuses the invite if it has expired or was already used'",
+        "why": "The key says an invite also fails when revoked or sent again (the old link stops); the output's reasons are incomplete but not contradicted."
+      }
+    ],
+    "summary": "The output covers most core features: organisations, public repository documentation, CI publishing, reading, catch-up and the recheck. It uses specific names. It lacks a retention feature and a real emails feature, and folds account management and AI enhancement into other features. Its scenarios cover only the public-link, invite-accept and export flows, missing the CI publish, refusal, allowance and recheck stories."
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.7666666666666667,
+    "features_layout": 0.2,
+    "stories_found": 0.1,
+    "scenarios_concrete": 3,
+    "scenarios_accurate": 3.75,
+    "specificity_thesis": 3,
+    "specificity_features": 4,
+    "specificity_parts": 4,
+    "wrong_claims": 5,
+    "output_features": 15,
+    "output_scenarios": 8,
+    "drafts_useful": 2.75,
+    "drafts_accurate": 4
+  },
+  "usage": {
+    "input": 22879,
+    "output": 2514
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "yes",
+        "matched": [
+          "Upload photos and videos"
+        ],
+        "why": "Covers upload from app, web and CLI with quota, checksum duplicates and background jobs."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "partly",
+        "matched": [
+          "Sign in and manage your account"
+        ],
+        "why": "Sync stream is only an entry point within the sign-in feature, not its own feature."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "yes",
+        "matched": [
+          "Search and explore",
+          "Browse and relive your library"
+        ],
+        "why": "Search and browse/map/download are covered, though split in two."
+      },
+      {
+        "key": "Recognising people",
+        "found": "yes",
+        "matched": [
+          "Name and merge people"
+        ],
+        "why": "Naming, merging, hiding people are covered."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "partly",
+        "matched": [
+          "Share albums, links and partners"
+        ],
+        "why": "Albums and invites with email are covered but folded with links and partners; likes and comments not mentioned."
+      },
+      {
+        "key": "Shared links",
+        "found": "partly",
+        "matched": [
+          "Share albums, links and partners"
+        ],
+        "why": "Folded into a broad sharing feature; no expiry, password details."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "partly",
+        "matched": [
+          "Share albums, links and partners"
+        ],
+        "why": "Mentioned only as part of the broad sharing feature."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "yes",
+        "matched": [
+          "Organize photos",
+          "Review duplicates"
+        ],
+        "why": "Tags, stacks, edits, fixing details and duplicates covered; locked folder and archive thin."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "yes",
+        "matched": [
+          "Delete and restore photos"
+        ],
+        "why": "Trash, restore, scheduled emptying and file removal covered."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "partly",
+        "matched": [
+          "Connect and repair file storage"
+        ],
+        "why": "Libraries and scans appear but mixed with integrity and storage migration."
+      },
+      {
+        "key": "Memories",
+        "found": "partly",
+        "matched": [
+          "Browse and relive your library"
+        ],
+        "why": "Memory creation is shown, but not the nightly 'on this day' generation as feature; MemoryGenerate only in entry points."
+      },
+      {
+        "key": "Workflows",
+        "found": "yes",
+        "matched": [
+          "Automate assets with workflows"
+        ],
+        "why": "Trigger, steps from plugins, run log covered."
+      },
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Sign in and manage your account"
+        ],
+        "why": "Covered in description (password, PIN, API keys, devices) but no OAuth, first admin setup, or failures."
+      },
+      {
+        "key": "Managing users",
+        "found": "yes",
+        "matched": [
+          "Manage user accounts"
+        ],
+        "why": "Admin creates, changes, restores users and usage."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "yes",
+        "matched": [
+          "Run and configure the server",
+          "Back up and restore the database"
+        ],
+        "why": "Settings, queues, backups and maintenance restore covered, split in two."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Administer from the command line",
+        "kind": "layout",
+        "why": "Shaped by the CLI entry points; the key lists these recovery commands and CLI login as not a feature."
+      },
+      {
+        "output": "Review duplicates",
+        "kind": "duplicate",
+        "why": "Partly overlaps with Organising (duplicates); described via the asset copy route, which is not duplicate review."
+      },
+      {
+        "output": "Connect and repair file storage",
+        "kind": "layout",
+        "why": "Mixes external libraries with integrity checks and storage template migration; partly real (library import, integrity) but shaped by the code areas."
+      },
+      {
+        "output": "Back up and restore the database",
+        "kind": "layout",
+        "why": "Real admin process, but described through maintenance-mode plumbing and entry points like version check and server about; folded into the key's Running the server."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "partly",
+        "matched": "Maya shares a photo album with her partner — creation and invite email, but no comments or batched add email"
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Maya shares a photo album with her partner",
+        "feature": "Albums — create, share with people, like and comment",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Tom keeps his phone's photo library in sync with his account",
+        "feature": "Keeping the phone in step",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Priya deletes an integrity report item",
+        "feature": "Running the server — settings, job queues, maintenance",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Lucas merges two recognized faces into one person",
+        "feature": "Recognising people",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Amara tags a set of photos from her timeline",
+        "feature": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "concrete": 2,
+        "accurate": 4
+      },
+      {
+        "output": "Kenji restores his photo library from a database backup",
+        "feature": "Running the server — settings, job queues, maintenance",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Sofia creates a memory from her photos to relive a trip",
+        "feature": "Memories",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Omar updates an account's preferences from the admin user pages",
+        "feature": "Managing users",
+        "concrete": 2,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 4,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Search and explore walk: a bulk tag request as the flow",
+        "why": "That flow is tagging, not search; the key's search is by contents, text, place, date, camera or person."
+      },
+      {
+        "claim": "Review duplicates: a user copies one asset onto another",
+        "why": "The key's duplicates process is picking one to keep and trashing the rest, not copying asset data."
+      },
+      {
+        "claim": "Administer from the command line listed as a feature",
+        "why": "Key says the shell recovery commands and CLI login are not features."
+      },
+      {
+        "claim": "Machine-learning GET / 'serves the web app's start page' and 'Liveness ping for the web server'",
+        "why": "These are the machine-learning service's own root and ping routes, not the web app."
+      },
+      {
+        "claim": "Tom's sync scenario: 'sends his partner's shared photos' and under 'Sign in and manage your account'",
+        "why": "Key treats phone sync as its own feature, streaming all assets, albums, people, memories, not just sign-in."
+      }
+    ],
+    "drafts": [
+      {
+        "chapter": "01-introduction-and-goals",
+        "useful": 3,
+        "accurate": 4
+      },
+      {
+        "chapter": "04-solution-strategy",
+        "useful": 3,
+        "accurate": 4
+      },
+      {
+        "chapter": "08-cross-cutting-concepts",
+        "useful": 3,
+        "accurate": 4
+      },
+      {
+        "chapter": "11-risks-and-technical-debt",
+        "useful": 2,
+        "accurate": 4
+      }
+    ],
+    "summary": "The output finds most key features with accurate, name-rich descriptions (upload, people, trash, workflows, users, server admin), but folds albums, links and partners into one, and treats phone sync as part of sign-in. Its scenarios mostly walk single controller calls instead of the user stories (no phone backup, duplicate upload, shared link or NAS import), and it lists CLI admin commands as a feature that the key calls not a feature."
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.5833333333333334,
+    "features_layout": 0.125,
+    "stories_found": 0.2,
+    "scenarios_concrete": 3.75,
+    "scenarios_accurate": 3.75,
+    "specificity_thesis": 2,
+    "specificity_features": 3,
+    "specificity_parts": 4,
+    "wrong_claims": 3,
+    "output_features": 8,
+    "output_scenarios": 4
+  },
+  "usage": {
+    "input": 8471,
+    "output": 1954
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "yes",
+        "matched": [
+          "Sign-in and account"
+        ],
+        "why": "Covers provider and email sign-in, callbacks and session handling."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "partly",
+        "matched": [
+          "Sign-in and account"
+        ],
+        "why": "Covers sessions, email settings, deletion and sign-out-everywhere, but only inside a combined feature."
+      },
+      {
+        "key": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "found": "yes",
+        "matched": [
+          "Organisation administration"
+        ],
+        "why": "Covers people, invitations and the audit trail."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "partly",
+        "matched": [
+          "Organisation administration"
+        ],
+        "why": "Projects and export are mentioned in the entry points but not described as a process with setup and deletion."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "partly",
+        "matched": [
+          "Publishing"
+        ],
+        "why": "The publish endpoint exists, but it is described as publishing to a Git repository, with no CI token or sealing, and the build and explain steps sit elsewhere."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "partly",
+        "matched": [
+          "Generation runs"
+        ],
+        "why": "POST /runs and the build job are there, but they are not described as a public repository."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "no",
+        "matched": [],
+        "why": "No feature for opening a version and reading it with decryption."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "partly",
+        "matched": [
+          "Generation runs"
+        ],
+        "why": "Explain jobs and AI activity are present; the allowance appears only in the scenario."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "partly",
+        "matched": [
+          "Generation runs"
+        ],
+        "why": "The catch_up job appears only as an entry point."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "no",
+        "matched": [],
+        "why": "No email feature."
+      },
+      {
+        "key": "Retention",
+        "found": "yes",
+        "matched": [
+          "Data retention"
+        ],
+        "why": "Describes scheduled removal of sessions, invites, audit entries and tokens. It lacks deleted projects and the gone-quiet notice."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "yes",
+        "matched": [
+          "Repository rechecks"
+        ],
+        "why": "Describes checking that linked repositories still exist, which matches the process, though the hide-then-delete detail is missing."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Organisation administration",
+        "kind": "layout",
+        "why": "Broad bucket shaped by the /orgs routes; it folds together several key features and is not one process."
+      },
+      {
+        "output": "Generation runs",
+        "kind": "real",
+        "why": "A build, explain and catch-up job grouping with POST /runs; overlaps the AI and public-repo features rather than being its own listed process."
+      },
+      {
+        "output": "Publishing",
+        "kind": "wrong",
+        "why": "Described as publishing a version to the project's Git repository; the key has CI publishing the record to the platform, not to a Git repository."
+      },
+      {
+        "output": "Test identity provider",
+        "kind": "plumbing",
+        "why": "This is fakeci, which the key lists as not a feature."
+      },
+      {
+        "output": "Health monitoring",
+        "kind": "plumbing",
+        "why": "The /healthz check is listed in the key as not a feature."
+      },
+      {
+        "output": "Repository rechecks",
+        "kind": "duplicate",
+        "why": "Matches the key's rechecking feature; its listed GET /repos routes are probably the public documenting path, so the description is partly muddled."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "partly",
+        "matched": "Publishing a project version covers binding, token spending and sealing, but not project creation or the CI workflow."
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "partly",
+        "matched": "Accepting an invitation records the person as a guest, but the sending, the email and the GitLab sign-in are missing."
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Accepting an invitation",
+        "feature": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Confirming an email sign-in",
+        "feature": "Signing in",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Running a generation build",
+        "feature": "Enhance with AI, within the allowance",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Publishing a project version",
+        "feature": "Publishing a private project's docs from CI",
+        "concrete": 4,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 2,
+      "features": 3,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Publishing — Lets a person publish a project's version to its Git repository",
+        "why": "The key has CI sending the record to the platform, which seals it and builds the site; nothing is pushed to a Git repository."
+      },
+      {
+        "claim": "Test identity provider listed as a feature, 'so sign-in and CI flows can be tested'",
+        "why": "The key says fakeci is a development stand-in for CI and not a feature."
+      },
+      {
+        "claim": "Health monitoring listed as a feature",
+        "why": "The key lists the health check as not a feature."
+      }
+    ],
+    "summary": "The output captures sign-in, organisation and people administration, retention, rechecks and the publish endpoint's sealing and token spending, with concrete scenarios for invite acceptance, email sign-in and publish. It is organised around API routes, jobs and containers instead of what people do, and it lacks reading the docs, emails, the public-repo flow and the refusal and allowance-exhaustion stories. It also misdescribes publishing as going to a Git repository, and it lists fakeci and the health check as features."
+  }
+}

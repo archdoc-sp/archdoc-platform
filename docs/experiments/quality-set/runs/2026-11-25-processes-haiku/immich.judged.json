@@ -1,0 +1,241 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.7,
+    "features_layout": 0.4166666666666667,
+    "stories_found": 0.2,
+    "scenarios_concrete": 3.6666666666666665,
+    "scenarios_accurate": 3.3333333333333335,
+    "specificity_thesis": 3,
+    "specificity_features": 3,
+    "specificity_parts": 4,
+    "wrong_claims": 2,
+    "output_features": 12,
+    "output_scenarios": 3
+  },
+  "usage": {
+    "input": 12787,
+    "output": 2053
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "yes",
+        "matched": [
+          "Upload, view, edit and play your photos and videos"
+        ],
+        "why": "Upload from mobile, CLI and web is covered, but only as part of a broad feature; the background chain appears in the scenario."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "no",
+        "matched": [],
+        "why": "No sync feature."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "partly",
+        "matched": [
+          "Find photos by people, places, text and words",
+          "Upload, view, edit and play your photos and videos"
+        ],
+        "why": "Search, Explore, Places and the map are covered; the timeline is in the upload feature."
+      },
+      {
+        "key": "Recognising people",
+        "found": "yes",
+        "matched": [
+          "Name and merge people"
+        ],
+        "why": "Naming, merging and removing people after face recognition."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "partly",
+        "matched": [
+          "Organise photos into albums and tags",
+          "Get notified by email and in the app"
+        ],
+        "why": "Albums, comments and likes plus album-invite notifications, split across two features."
+      },
+      {
+        "key": "Shared links",
+        "found": "yes",
+        "matched": [
+          "Share albums, links and your library"
+        ],
+        "why": "Link sharing is covered, though without expiry or password detail."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "yes",
+        "matched": [
+          "Share albums, links and your library"
+        ],
+        "why": "Adding a partner to share the library."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "partly",
+        "matched": [
+          "Clean up duplicates, stacks and deleted photos",
+          "Organise photos into albums and tags",
+          "Upload, view, edit and play your photos and videos"
+        ],
+        "why": "Split across three features; archive and the locked folder are not mentioned."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "partly",
+        "matched": [
+          "Clean up duplicates, stacks and deleted photos"
+        ],
+        "why": "Emptying the trash and removing files from disk are mentioned; the 30-day schedule, restore and quota are missing."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "yes",
+        "matched": [
+          "Add and check a library of existing files"
+        ],
+        "why": "Library import by admin or schedule, plus integrity checks."
+      },
+      {
+        "key": "Memories",
+        "found": "yes",
+        "matched": [
+          "Keep memories"
+        ],
+        "why": "Scheduled generation of memories from past photos."
+      },
+      {
+        "key": "Workflows",
+        "found": "yes",
+        "matched": [
+          "Automate photos with workflows and plugins"
+        ],
+        "why": "Trigger, plugin steps and logs."
+      },
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Sign in and manage your account"
+        ],
+        "why": "Password, OAuth and API key covered; the first-admin setup, PIN and sessions are not mentioned."
+      },
+      {
+        "key": "Managing users",
+        "found": "partly",
+        "matched": [
+          "Administer the server"
+        ],
+        "why": "Users are folded into a broad admin feature."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "partly",
+        "matched": [
+          "Administer the server"
+        ],
+        "why": "Settings, backups, jobs and maintenance are named, without the schedules, retention or restore detail."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Get notified by email and in the app",
+        "kind": "real",
+        "why": "Notifications are a real process, but the key folds them into albums and users rather than listing them as a feature."
+      },
+      {
+        "output": "Organise photos into albums and tags",
+        "kind": "layout",
+        "why": "It merges albums with tags and omits sharing and email; the key puts tags under Organising and albums as a separate feature."
+      },
+      {
+        "output": "Clean up duplicates, stacks and deleted photos",
+        "kind": "layout",
+        "why": "It mixes organising and trash in one bucket; the key splits these differently."
+      },
+      {
+        "output": "Upload, view, edit and play your photos and videos",
+        "kind": "layout",
+        "why": "A broad grab-bag covering upload, timeline, edit and playback."
+      },
+      {
+        "output": "Sign in and manage your account",
+        "kind": "layout",
+        "why": "Its entry points are mixed with admin commands and unrelated jobs."
+      },
+      {
+        "output": "Administer the server",
+        "kind": "layout",
+        "why": "It merges users, settings, backups and jobs, which the key splits across Managing users and Running the server."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "yes",
+        "matched": "Maya uploads a holiday video from her phone"
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Maya uploads a holiday video from her phone",
+        "feature": "Backing up and uploading photos and videos",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Daniel signs in to the web app with his company login",
+        "feature": "Signing in",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Priya merges two entries for the same person",
+        "feature": "Recognising people",
+        "concrete": 3,
+        "accurate": 2
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 3,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Priya merges two entries for the same person — flow is cluster-groups/requests/:id/accept",
+        "why": "The key describes merging people on the People page; accepting a cluster-group request is a different process, so the title and flow are mismatched."
+      },
+      {
+        "claim": "Fails to treat server ping, config and version, custom CSS and ML root routes as non-features",
+        "why": "This is mostly consistent with the key; however, 'route:immich-machine-learning GET /' is described as 'Root route of the server', which is vague."
+      }
+    ],
+    "summary": "The output covers most of the key's features, at times broadly: uploads, people, shared links, partners, libraries, memories, workflows and sign-in. It folds many features together, such as admin, albums and tags, and organising and trash, and it misses phone sync entirely. Its scenarios cover only two key stories, the people-merge scenario describes a cluster-group request flow rather than merging people, and it has no duplicate-upload, album-share, NAS-scan or shared-link walk."
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.6333333333333333,
+    "features_layout": 0.2,
+    "stories_found": 0.1,
+    "scenarios_concrete": 2,
+    "scenarios_accurate": 2,
+    "specificity_thesis": 3,
+    "specificity_features": 3,
+    "specificity_parts": 4,
+    "wrong_claims": 3,
+    "output_features": 15,
+    "output_scenarios": 1
+  },
+  "usage": {
+    "input": 12941,
+    "output": 2193
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "partly",
+        "matched": [
+          "Upload photos and videos"
+        ],
+        "why": "Covers upload from phone, web and CLI. It stops at thumbnails queued. It misses the checksum duplicate check, quota, and the later metadata, search, faces and workflow steps."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "no",
+        "matched": [],
+        "why": "Only the sync stream route appears, folded into the sign-in feature. Nothing describes the phone syncing."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "yes",
+        "matched": [
+          "Search your photos",
+          "Browse your library"
+        ],
+        "why": "Search by people, places, text and content, plus browsing the map and downloading, are covered by two features."
+      },
+      {
+        "key": "Recognising people",
+        "found": "partly",
+        "matched": [
+          "Name people and face groups"
+        ],
+        "why": "Naming, merging, hiding and face groups are covered. Nightly grouping of new faces is not described."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "partly",
+        "matched": [
+          "Organise photos into albums",
+          "Get notified by email"
+        ],
+        "why": "Albums and their sharing are covered, and the emails sit in a separate feature. Likes and comments are not in the feature text and the five-minute batching is missing."
+      },
+      {
+        "key": "Shared links",
+        "found": "yes",
+        "matched": [
+          "Share photos and your library"
+        ],
+        "why": "Link sharing and viewing by the recipient are there, but expiry and password are not named and the feature is bundled with partner sharing."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "partly",
+        "matched": [
+          "Share photos and your library"
+        ],
+        "why": "Partner sees the library, but only as part of a combined feature, with no detail on archived or deleted photos."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "partly",
+        "matched": [
+          "Tidy, tag, edit and delete photos"
+        ],
+        "why": "Tags, stacks and edits are covered. Favourites, archive, duplicates and the locked folder are not named, and deletion is mixed in."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "partly",
+        "matched": [
+          "Tidy, tag, edit and delete photos"
+        ],
+        "why": "Delete, restore and scheduled trash emptying are mentioned in one line inside a broader feature."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "yes",
+        "matched": [
+          "Add and scan external libraries"
+        ],
+        "why": "Admin adds a folder, scans it, imports photos and drops removed files."
+      },
+      {
+        "key": "Memories",
+        "found": "partly",
+        "matched": [
+          "Browse your library"
+        ],
+        "why": "Memories and the MemoryGenerate job appear only as part of the browse feature."
+      },
+      {
+        "key": "Workflows",
+        "found": "yes",
+        "matched": [
+          "Automate with workflows and plugins"
+        ],
+        "why": "Trigger, plugin steps and a log of each run all match."
+      },
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Sign in and manage your devices"
+        ],
+        "why": "Sign-in, PIN, API keys and devices are covered. OAuth, first-admin setup and failure cases are not described, and the entry points are mixed with a sync route and the reset command."
+      },
+      {
+        "key": "Managing users",
+        "found": "yes",
+        "matched": [
+          "Manage user accounts"
+        ],
+        "why": "Create, change, remove and restore accounts with quotas."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "partly",
+        "matched": [
+          "Administer the server",
+          "Back up and restore the database"
+        ],
+        "why": "Settings, jobs, integrity checks, backups and restore with maintenance mode are covered across two features. Nightly schedules and retention are missing."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Get notified by email",
+        "kind": "real",
+        "why": "Notifications and email are a real process the key lists only inside the album feature, not on its own."
+      },
+      {
+        "output": "Watch a video",
+        "kind": "real",
+        "why": "Video streaming via HLS is real but the key does not list it as a feature."
+      },
+      {
+        "output": "Back up and restore the database",
+        "kind": "layout",
+        "why": "Partly matches the server-running feature, but its entry points are mixed up with version check, server config and about routes."
+      },
+      {
+        "output": "Administer the server",
+        "kind": "layout",
+        "why": "Matches the server-running feature, but its entry points are a mass of integrity routes and jobs, and it also takes in recovery commands that the key says are not a feature."
+      },
+      {
+        "output": "SUPPORTING list: ping, version, features, custom.css, well-known, predict, server-info",
+        "kind": "plumbing",
+        "why": "These match the key's not-a-feature list, so they are correctly kept out of the features."
+      },
+      {
+        "output": "Browse your library",
+        "kind": "layout",
+        "why": "Bundles memories with browsing and downloads; the key splits timeline, search and map from memories."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "partly",
+        "matched": "The Maya upload scenario covers a phone upload with metadata and video encoding, but it is labelled as admin and does not show the timeline, faces or search."
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Maya uploads a holiday video from her phone",
+        "feature": "Backing up and uploading photos and videos",
+        "concrete": 2,
+        "accurate": 2
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 3,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Maya uploads a holiday video ... (an example of Administer the server) (flow PUT /api/jobs/:name)",
+        "why": "A phone upload belongs to backing up and uploading, not server administration."
+      },
+      {
+        "claim": "Upload feature ends with each file an asset in the library, with thumbnails queued",
+        "why": "The key says an upload can end with nothing new kept if the checksum already exists, or if over quota; the output has no failure paths."
+      },
+      {
+        "claim": "Back up and restore the database entry points include VersionCheck, server config and about routes",
+        "why": "These are unrelated to database backup; the key lists server version and config as not a feature."
+      }
+    ],
+    "summary": "The output finds most key processes in some form: upload, search, people, albums, links, external libraries, workflows, users and server administration. They are often folded together, and sync, memories, partner sharing, trash and favourites/archive/locked folder are thin or buried. It has only one weak scenario, tied to the wrong feature, and none of the key's stories about duplicate uploads, album sharing, NAS scanning or shared links."
+  }
+}

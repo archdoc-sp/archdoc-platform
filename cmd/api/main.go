@@ -33,6 +33,7 @@ import (
 	"github.com/cruzambrociogl/archdoc-platform/internal/accounts"
 	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
+	"github.com/cruzambrociogl/archdoc-platform/internal/explained"
 	"github.com/cruzambrociogl/archdoc-platform/internal/github"
 	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
 	"github.com/cruzambrociogl/archdoc-platform/internal/limit"
@@ -405,12 +406,13 @@ func run(log *slog.Logger) error {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "public, no-cache")
-		w.Write(it.Interpretation)
+		w.Write(explained.Readable(it.Interpretation))
 	})
 
 	// GET /runs/{id}/ai → what the AI did with a public run's version, for Enhance with AI's button
-	// (docs/local-version.md §15.5): explained, not explained and why. State only: archdoc explains what
-	// it documents, and there is nothing for a reader to press.
+	// (docs/local-version.md §15.5): explained, being explained, not asked for yet, not explained and why —
+	// and whether a reader may ask for it now. archdoc reads a repository free; its AI is written when a
+	// reader presses Enhance with AI (decisions, 28 Nov).
 	mux.HandleFunc("GET /runs/{id}/ai", func(w http.ResponseWriter, r *http.Request) {
 		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 		if err != nil {
@@ -431,12 +433,73 @@ func run(log *slog.Logger) error {
 		switch {
 		case it.Interpretation != nil:
 			state = "enhanced"
+		case it.AiQueuedAt != nil:
+			state = "running"
+		case it.AiSkipped != nil && *it.AiSkipped == store.NotAsked:
+			state = "not_asked"
 		case it.InterpretationError != nil && strings.Contains(*it.InterpretationError, "paused"):
 			state = "paused"
 		case it.InterpretationError != nil:
 			state = "failed"
 		}
-		reply(w, http.StatusOK, map[string]any{"state": state, "models": it.AiModels, "why": it.InterpretationError})
+		out := map[string]any{"state": state, "models": it.AiModels, "why": it.InterpretationError, "cost": explained.Dollars(it.AiCost)}
+		if state == "not_asked" || state == "failed" {
+			ans, err := rd.Allowance.Public(r.Context())
+			out["can_explain"] = err == nil && ans.OK()
+			if err == nil && !ans.OK() {
+				out["back"] = ans.Back
+			}
+		}
+		reply(w, http.StatusOK, out)
+	})
+
+	// POST /runs/{id}/explain → Enhance with AI on a public version, asked for by a reader: its
+	// descriptions, what each part does and the whole system, written by the worker within archdoc's day
+	// of AI. 202, then the version reads as being enhanced until it is done. Anyone may ask — so a few
+	// times in ten minutes from one address, and never twice for one version.
+	perAddressAI := &limit.PerAddress{N: 3, Window: 10 * time.Minute}
+	mux.HandleFunc("POST /runs/{id}/explain", func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+		if err != nil {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such run"})
+			return
+		}
+		t, err := st.ExplainTarget(r.Context(), id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			reply(w, http.StatusNotFound, map[string]string{"error": "no such run"})
+			return
+		}
+		if err != nil {
+			log.Error("explain", "run", id, "error", err.Error())
+			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be read"})
+			return
+		}
+		switch {
+		case t.Explained:
+			reply(w, http.StatusConflict, map[string]string{"error": "this version is enhanced already"})
+			return
+		case t.AiQueuedAt != nil:
+			reply(w, http.StatusAccepted, map[string]any{"queued": true})
+			return
+		case t.Status != queries.RunStatusDone:
+			reply(w, http.StatusConflict, map[string]string{"error": "this version is still being read; ask once it is done"})
+			return
+		}
+		if !perAddressAI.Allow(r) {
+			w.Header().Set("Retry-After", "600")
+			reply(w, http.StatusTooManyRequests, map[string]string{"error": "Enhance with AI was asked for from here a few times already; try again in a few minutes"})
+			return
+		}
+		if ans, err := rd.Allowance.Public(r.Context()); err != nil || !ans.OK() {
+			reply(w, http.StatusConflict, map[string]string{"error": "archdoc’s AI is paused for the rest of the day; try again tomorrow"})
+			return
+		}
+		if err := st.QueueExplainRun(r.Context(), t.ID); err != nil {
+			log.Error("explain", "run", id, "error", err.Error())
+			reply(w, http.StatusInternalServerError, map[string]string{"error": "Enhance with AI could not be asked for just now"})
+			return
+		}
+		reply(w, http.StatusAccepted, map[string]any{"queued": true})
 	})
 
 	mux.HandleFunc("GET /runs/{id}/data/{file...}", func(w http.ResponseWriter, r *http.Request) {

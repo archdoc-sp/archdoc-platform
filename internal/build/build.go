@@ -63,6 +63,9 @@ func (b *Builder) now() time.Time {
 	return time.Now()
 }
 
+// notAsked marks a version whose AI no one has asked for yet: Explain now asks (store.NotAsked's value).
+const notAsked = "not_asked"
+
 // Prefix is where a run's sealed files are kept.
 func Prefix(project, run int64) string { return fmt.Sprintf("private/%d/runs/%d/", project, run) }
 
@@ -143,6 +146,8 @@ func (w *Worker) build(ctx context.Context, j queries.PrivateJobRow, log *slog.L
 	}
 	sum := sha256.Sum256(model)
 	now := w.now()
+	// What the setup page says while it waits: building, then explaining once the AI is asked.
+	w.step(ctx, j.ID, queries.RunPhaseGenerating, log)
 
 	// The line's latest architecture again: no new version, and nothing built.
 	latest, err := w.Q.LatestVersion(ctx, queries.LatestVersionParams{RepositoryID: j.RepositoryID, Ref: j.Ref})
@@ -190,6 +195,14 @@ func (w *Worker) build(ctx context.Context, j queries.PrivateJobRow, log *slog.L
 	return j.ID, true, nil
 }
 
+// step records what a running build is doing, for the setup page; a build already recorded is left
+// as it is (SetPhase touches only a running one), so explaining a version again changes nothing.
+func (b *Builder) step(ctx context.Context, run int64, phase queries.RunPhase, log *slog.Logger) {
+	if err := b.Q.SetPhase(context.WithoutCancel(ctx), queries.SetPhaseParams{ID: run, Phase: &phase}); err != nil {
+		log.Error("could not record the build's step", "error", err.Error())
+	}
+}
+
 // OpenRecord opens a run's sealed record, and reads it as strictly as the publish did.
 func OpenRecord(key seal.Key, project int64, sealed []byte) (*archdoc.Record, error) {
 	b, err := vault.OpenZipped(key, sealed, vault.RecordOf(project))
@@ -209,6 +222,13 @@ type Target struct {
 	// EnhanceCost is what its descriptions and parts cost (Enhance), charged with its explanation: one
 	// version's AI is one charge against the month.
 	EnhanceCost float64
+	// Paid asks a model. Unpaid — a version CI published — only what is free is applied: the descriptions
+	// answered before, an explanation of the same architecture; the AI waits for Explain now (decisions,
+	// 28 Nov).
+	Paid bool
+	// Afresh is Enhance again: nothing answered before is applied, and no explanation of the same
+	// architecture reused — every part and the whole system asked anew.
+	Afresh bool
 }
 
 // Explain1 explains one version as the allowance allows, and records what came of it: the explanation
@@ -236,10 +256,15 @@ func (b *Builder) Explain1(ctx context.Context, t Target, log *slog.Logger) {
 			}
 		}
 	}
-	if prev, err := b.Q.SealedExplainedAt(ctx, queries.SealedExplainedAtParams{RepositoryID: t.Repository, Fingerprint: &t.Fingerprint}); err == nil {
+	if prev, err := b.Q.SealedExplainedAt(ctx, queries.SealedExplainedAtParams{RepositoryID: t.Repository, Fingerprint: &t.Fingerprint}); err == nil && !t.Afresh {
 		charge(t.EnhanceCost)
 		record(prev, "", "", explained{cost: t.EnhanceCost})
 		log.Info("explanation reused: this architecture was explained before")
+		return
+	}
+	if !t.Paid {
+		record(nil, "", notAsked, explained{})
+		log.Info("not explained: no one has asked yet")
 		return
 	}
 	if b.Explain == nil {
@@ -260,6 +285,7 @@ func (b *Builder) Explain1(ctx context.Context, t Target, log *slog.Logger) {
 	}
 	it, err := archdoc.Interpret(ctx, t.Model, archdoc.InterpretOptions{Cap: b.Explain.Cap, Consent: func(r archdoc.Request) error {
 		log.Info("explaining", "models", r.Model, "estimate", fmt.Sprintf("$%.4f", r.Estimate))
+		b.step(ctx, t.Run, queries.RunPhaseExplaining, log)
 		return nil
 	}})
 	e := explained{}
@@ -345,7 +371,7 @@ func (b *Builder) CatchUp(ctx context.Context) (int, error) {
 			}
 		}
 		// All three, as a build writes them: the descriptions and parts too, its site built again.
-		if err := b.Again(ctx, v.ID, b.Log.With("run", v.ID, "from", "catch-up")); err != nil {
+		if err := b.Again(ctx, v.ID, false, b.Log.With("run", v.ID, "from", "catch-up")); err != nil {
 			b.Log.Error("catching up", "run", v.ID, "error", err.Error())
 			continue
 		}
@@ -394,7 +420,9 @@ func deref(s *string) string {
 // (Explain1) as one. It never fails the build; what it could not do, it logs.
 func (b *Builder) Enhance(ctx context.Context, t Target, log *slog.Logger) (archdoc.Model, float64) {
 	var mem archdoc.Memory
-	if row, err := b.Q.AIMemory(ctx, t.Repository); err == nil && row.SealedMemory != nil {
+	if t.Afresh {
+		// Enhance again: nothing remembered; what it answers now is kept in its place.
+	} else if row, err := b.Q.AIMemory(ctx, t.Repository); err == nil && row.SealedMemory != nil {
 		if plain, err := vault.OpenZipped(t.Key, row.SealedMemory, vault.MemoryOf(t.Project)); err != nil {
 			log.Error("could not open the AI memory", "error", err.Error())
 		} else if err := json.Unmarshal(plain, &mem); err != nil {
@@ -404,7 +432,7 @@ func (b *Builder) Enhance(ctx context.Context, t Target, log *slog.Logger) (arch
 		log.Error("could not read the AI memory", "error", err.Error())
 	}
 
-	allowed := b.Explain != nil
+	allowed := b.Explain != nil && t.Paid
 	if allowed && b.Allowance != nil {
 		ans, err := b.Allowance.Explanation(ctx, t.Org)
 		if err != nil {
@@ -421,10 +449,11 @@ func (b *Builder) Enhance(ctx context.Context, t Target, log *slog.Logger) (arch
 			return archdoc.ErrStopped
 		}
 		log.Info("enhancing", "what", r.What, "models", r.Model, "estimate", fmt.Sprintf("$%.4f", r.Estimate))
+		b.step(ctx, t.Run, queries.RunPhaseExplaining, log)
 		return nil
 	}
 	m, kept, e, err := archdoc.EnhanceModel(ctx, t.Model, archdoc.EnhanceOptions{
-		Label: &archdoc.LabelOptions{Consent: consent}, Explain: &archdoc.ExplainOptions{Consent: consent}, Memory: mem})
+		Label: &archdoc.LabelOptions{Consent: consent}, Explain: &archdoc.ExplainOptions{Consent: consent, Again: t.Afresh}, Memory: mem})
 	if err != nil {
 		log.Info("enhancing stopped", "error", err.Error())
 	}
@@ -469,9 +498,10 @@ func (b *Builder) sealSite(ctx context.Context, key seal.Key, project, run int64
 }
 
 // Again writes one private version's AI anew — its descriptions and parts, its site built again with
-// them, and the whole system — for catching up, and for Explain now (docs/local-version.md §15.5). The
-// version keeps the fingerprint of the model CI sent.
-func (b *Builder) Again(ctx context.Context, run int64, log *slog.Logger) error {
+// them, and the whole system — for catching up, and for Explain now (docs/local-version.md §15.5);
+// afresh, Enhance again, nothing answered before reused. The version keeps the fingerprint of the model
+// CI sent.
+func (b *Builder) Again(ctx context.Context, run int64, afresh bool, log *slog.Logger) error {
 	j, err := b.Q.PrivateJob(ctx, run)
 	if err != nil {
 		return err
@@ -489,7 +519,7 @@ func (b *Builder) Again(ctx context.Context, run int64, log *slog.Logger) error 
 		return err
 	}
 	t := Target{Run: run, Repository: j.RepositoryID, Project: j.ProjectID, Org: j.OrganisationID, OrgName: j.OrganisationName,
-		Key: key, Model: rec.Model, Fingerprint: fp}
+		Key: key, Model: rec.Model, Fingerprint: fp, Paid: true, Afresh: afresh}
 	rec.Model, t.EnhanceCost = b.Enhance(ctx, t, log)
 	if _, err := b.sealSite(ctx, key, j.ProjectID, run, rec); err != nil {
 		return err
@@ -505,9 +535,13 @@ type ExplainWorker struct {
 }
 
 func (w *ExplainWorker) Work(ctx context.Context, job *river.Job[jobs.Explain]) error {
-	log := w.Log.With("run", job.Args.RunID, "from", "explain now")
-	if err := w.Again(ctx, job.Args.RunID, log); err != nil {
+	log := w.Log.With("run", job.Args.RunID, "from", "explain now", "afresh", job.Args.Afresh)
+	if err := w.Again(ctx, job.Args.RunID, job.Args.Afresh, log); err != nil {
 		log.Error("explain now failed", "error", err.Error())
+		// Not being written any more: the version reads as it was — explained, or not, and why.
+		if err := w.Q.ExplainStopped(context.WithoutCancel(ctx), job.Args.RunID); err != nil {
+			log.Error("could not record that it stopped", "error", err.Error())
+		}
 		return river.JobCancel(err)
 	}
 	return nil

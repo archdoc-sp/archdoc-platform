@@ -857,3 +857,133 @@ drafted — introduction, solution strategy, cross-cutting concepts, risks; cons
 quality requirements stay questions, since a draft would invent intent. What needs no model comes first;
 components keep one line.
 → `docs/local-version.md` §16.9
+
+**2026-11-25 — Features as processes, drawn; forks read from the code**
+The design round drew the Features list as processes, a feature's page as the process standing still on a
+rail with its forks and failures, an example's path lit on it, and Scenarios as examples played. Checked
+in every state; the user, "yes to all": the forks and failures are read from the code — a fact, TypeScript
+and Go first — not written by the model, since the engine never read an `if` and a process's failures are
+its most important part; a scenario makes up only its person and moment; supporting at the foot of
+Features; before AI, chains that call nothing set at the foot as *on their own*; a rail, not lanes.
+→ `docs/local-version.md` §16.11; `design/Features as processes.dc.html`
+
+**2026-11-25 — The quality baseline: measured by a judge, against the user's keys**
+The quality set is scored by a runner and a judge of its own (`docs/experiments/quality-set/tool/`, a separate
+module so the platform's dependencies don't change). The judge is Sonnet 5.5, held to a schema item by item;
+Haiku was judged too weak to grade Haiku. Where AI runs is named for each run, never inherited, and a run answered
+by another model is refused. The baseline: features follow the code's layout (gpt-oss everywhere), plumbing is
+called a feature, and stories rarely match. Every later step must beat it. One run each, so noise is not yet known.
+→ `docs/local-version.md` §16.2
+
+**2026-11-25 — Forks read from the code; records of format 2**
+A process's forks and failures are facts the engine reads (TypeScript and Go first), not the model's
+writing: conditions on each step, early stops and failures, a Go flow's steps past its cut that lead
+somewhere, River's schedules, an app's own calls to routes. They travel in the record as short excerpts,
+so a published record is format 2: the platform's engine pin moves before a CI run of the new engine
+publishes, or the record is refused as too new.
+→ `docs/local-version.md` §16.10, step 4; the engine's decisions, 25 Nov
+
+**2026-11-25 — The explanation reads what the project's people wrote; records of format 3**
+The explanation reads, beside the facts, the README, documents' openings, tests' names, the words pages
+show and doc comments, each a short cited excerpt; the handler's first lines are left out, the forks
+carrying a process's conditions and failures instead. The evidence is in the model, so a private record
+carries it (format 3): the trust page must say so, and the engine pin moves before a CI publish.
+→ `docs/local-version.md` §16.3; the engine's decisions, 25 Nov
+
+**2026-11-25 — Evidence kept: measured against the baseline, and the judge's noise**
+Judged a second time, unchanged outputs moved by up to ten points, so smaller changes are not counted. With
+evidence, Haiku's features are named in users' words and stop following the folders (shaped by the code 0–11%,
+was 12–40%), with fewer wrong claims; stories fell, since scenarios are still chosen from the widest flows —
+the next step's work. Kept. On gpt-oss it improved where it finished, but Immich's grouping answer passed its
+16,000-token cap: the local version's largest subject must finish before the step is whole there.
+→ `docs/local-version.md` §16.3
+
+**2026-11-25 — Features as processes: built and measured**
+A feature is one process, from what starts it to what it ends in, made of chains — entry points the engine
+joins by how data moves (records format 4) — and the explanation names the supporting ones apart; a
+scenario is an example of a feature, with a person and a moment. On Haiku, features found moved within the
+judge's noise and stories rose a little; the share shaped by the code rose on Immich until tables the
+schema hangs from were left out of the chains (42% to 20%). The grouping request's cap rose to 32,000: on
+Immich thinking filled 16,000. gpt-oss leaves most of Immich's chains out, each then a feature by rule — the
+local version's open item. The pages are built as drawn; steps carry no sentence until depth.
+→ `docs/local-version.md` §16.4; the engine's decisions, 25 Nov
+
+**2026-11-26 — gpt-oss's chains left out: joined, and its scenarios kept**
+gpt-oss left most of Immich's chains out of its processes, each then a feature by rule (134). A chain left
+out now joins the process it shares most with; rerun on this machine, Immich has 67 features, archdoc 17,
+the platform 10, features found about level. The same rerun wrote almost no scenarios: the model named each
+scenario's flow by its feature's ID, and every one was dropped. The feature's ID now stands for its flow;
+gpt-oss's stories wait for a rerun and its judgement (about 17¢). The tool now keeps what the engine fixed
+in each answer, so a run says what was corrected.
+→ `docs/local-version.md` §16.4; the engine's decisions, 25 and 26 Nov
+
+**2026-11-26 — A scenario's flow is chosen by rule, not named by the model**
+The rerun with the fix for "feature:1" still lost gpt-oss's scenarios: it named real routes it was not
+given, or a feature given no flow. Each answer was kept, so the cause is known without another run.
+Asking a model to name the flow it means is the weak point; depth chooses each scenario's flow by rule —
+its feature's own — and asks the model only to tell it. Kept from the rerun: gpt-oss varies widely from
+run to run (Immich 67 to 81 features, 60% to 77% found), so one local run says little alone.
+→ `docs/local-version.md` §16.4, §16.5; the engine's decisions, 26 Nov
+
+
+**2026-11-26 — Vendor logos on diagrams: allowed**
+A box showed only its kind's icon — "the icon says what a thing is, not who made it" (the engine's
+`web/app/src/ui/kinds.ts`, never logged here). Reversed: a box may carry its technology's logo — Go,
+PostgreSQL, GitHub, Claude — because a reader knows the stack at a glance. Kind still shows by hue and cap;
+a technology with no mark keeps its kind's icon and its name. Marks from Simple Icons (CC0), a pinned
+version, shipped with the app, never fetched. First used in the general architecture for the slides.
+→ `docs/academic/diagrams/`; `kinds.ts`'s comment changes when the overview is built
+
+**2026-11-26 — The overview: the general architecture as a view, laid out in zones**
+Beside the C4 diagrams, one compact picture: where things run, what talks to what, over which protocol
+and port. Named the overview — free since the page once called Overview became Home. Our own zone layout,
+not Graphviz: zones are where things run, outside services sit at the edge grouped by provider, arrows
+carry protocol chips. Facts first: the engine reads the Dev Container's Compose, keeps ports, routes calls
+through a proxy and knows an SDK's service — gaps the C4 views share. Its design base: the slides' drawing.
+→ `docs/academic/diagrams/general-architecture.*`
+
+**2026-11-26 — Depth: built, measured on Haiku, kept; the local model once at the end**
+Each feature told in its own request, scenarios walked on flows chosen by rule, a check of what cites.
+On Haiku, features found stayed level (65%), stories found rose from 10% to 23%, scenarios from 6 to 21
+across the three subjects, for 13.7¢ against 9.1¢. Kept. The user, after four local reruns of hours each:
+a change is tried on one small subject and its answers read before any full run; each step is measured on
+Haiku alone, and gpt-oss once, at the end of the quality round. Next: scenarios that walk a fork, not
+only the happy path, belong to choosing them; first, the documents carry the explanation.
+→ `docs/local-version.md` §16.5, §16.10; the engine's decisions, 26 Nov
+
+**2026-11-26 — The documents carry the explanation; the small levers with them**
+Built in one go, as the user asked, and measured once on Haiku. The generated sections carry the thesis,
+the areas, each process above its flow and the concepts; four of the person's chapters get a draft beside
+them, never in them, shown side by side with Copy. The drafts score about 3 of 5 usable and 3 to 4 accurate:
+kept, as a start to edit. The worked examples moved nothing beyond the judge's noise; kept, since the
+copying they guard against is the local model's. A Haiku grouping slip on archdoc (every chain unknown) did
+not recur when rerun; the engine now reads the two likeliest forms. Next in the round: the local model,
+measured once; scenarios that walk a fork remain the lever for stories.
+→ `docs/local-version.md` §16.9, §16.10; the engine's decisions, 26 Nov
+
+
+**2026-11-28 — Enhance with AI is asked for, not automatic, on the platform**
+A public repository read by pasting its link, and a private version published by CI, are read free:
+no model is asked. What was answered before for the repository, and an explanation of the same
+architecture, are still applied for nothing. The rest waits for the button — the user's call: a reader
+decides when AI is worth it. A version reads as *not asked* (runs.ai_skipped 'not_asked', migration
+15), which the catch-up after a reset leaves alone. Private: Explain now, for Admins and Owners, within
+the month. Public: anyone may press it — POST /runs/{id}/explain, three times in ten minutes from one
+address, within the platform's day — and a job (ExplainRun) enhances the stored version where it
+stands, no clone: its model and coverage in a scratch directory, the descriptions written, its site
+built again by a credential-less child, its whole system explained. The Setup page shows a moving bar
+while it waits and builds. Tried on dockersamples/example-voting-app: read in 1.9 s, not asked, nothing
+sent.
+→ `internal/generate/explainrun.go`, `internal/build/build.go` (Target.Paid), tests `TestAReaderAsksForTheAI`, `TestTheAllowance`
+
+
+**2026-11-28 — The platform's Enhance box as the local one; Enhance again for managers only**
+The user asked for parity with the local box, and for Enhance again "not for the guests". The version's
+AI endpoints now say what it cost (runs.ai_cost); the box counts what it wrote from the model, and lists
+what was sent from the explanation's calls. Enhance again: POST …/runs/{id}/explain with {"again":
+true}, Admins and Owners of a private project only, within the month — the job (jobs.Explain.Afresh)
+applies no memory and reuses no explanation of the same architecture, so everything is asked anew.
+Public visitors and Members are never offered it. A version being written reads *running* even when
+explained before, and a job that stops clears that (ExplainStopped) so it never reads running forever.
+Show the AI's work, the view beside it, is the engine's (its decisions, 28 Nov).
+→ `internal/private/private.go`, `internal/build/build.go` (Target.Afresh), test `TestExplainNow`

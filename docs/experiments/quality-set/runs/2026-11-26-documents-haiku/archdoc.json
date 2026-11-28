@@ -1,0 +1,520 @@
+{
+  "subject": "archdoc",
+  "commit": "287c4342b7e4",
+  "where": "online",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "seconds": 137.157498541,
+  "cost_usd": 0.030487299999999995,
+  "cost_known": true,
+  "estimate_usd": 0.025213300000000004,
+  "thesis": "ArchDoc is a Go command-line tool (cmd/archdoc) that reads a repository's configuration and code and writes its architecture documentation, with a React web app (web/host) compiled into the same binary. The language model is kept out of the facts: the Anthropic API is the only external system, and it is asked only for labels and prose. Each fact is traced to the file and line that proves it.",
+  "features": [
+    {
+      "name": "Checking a plan against the architecture",
+      "says": "Compares a plan file with the code as it is now and reports what the plan would change or leaves out.",
+      "starts": "A person in the web app picks plan files in their repository.",
+      "ends": "The app shows the plan as archdoc reads it and what a check would send, then the answered check is saved in the run history.",
+      "entries": [
+        "route:cmd/archdoc ANY /api/plan/check",
+        "command:cmd/archdoc status",
+        "route:cmd/archdoc ANY /api/ask/send",
+        "route:cmd/archdoc GET /api/runs",
+        "route:cmd/archdoc GET /api/runs/{id}",
+        "route:cmd/archdoc GET /api/summary",
+        "route:cmd/archdoc ANY /api/plan/files",
+        "route:cmd/archdoc GET /api/plan"
+      ],
+      "told": {
+        "overview": "A person in the web app picks plan files in their repository, and archdoc checks the plan against the code as it is now, reporting what the plan would change or leaves out. The app shows the plan as archdoc reads it and what a check would send, then saves the answered check in the run history. It is built from the serve layer, which reads plan files through extract, compares the stored versions in model, asks the semantic check, and writes answers and runs to the store.",
+        "steps": [
+          "The check opens the store and reads the plan files the person named, stopping at once if there are none.",
+          "Each plan path is validated and read as a Markdown or text file inside the repository, and a bad path fails the request with a clear message.",
+          "It loads the recorded model versions and needs exactly two to compare the committed model with the code as it is now.",
+          "It reads the plan's facts, compares the two versions, and lists what has moved, skipping the comparison when nothing has gone or come.",
+          "It collects the additions the plan asks for and refuses the request if there are none.",
+          "It looks for a remembered check with the same key and, if one exists, returns it unsent instead of asking again.",
+          "Otherwise it runs the check with a completer built for the semantic layer, using the answering and plan schema.",
+          "It logs the run: the exchanges, the rendered output and the recorded bytes are saved to the run history.",
+          "Only when the run succeeds is the answered check kept for later requests."
+        ],
+        "fails": "A path outside the repository, a file that is not Markdown or text, a missing file, something that is not a regular file, or a plan too large is refused with a specific error. A request with no plan named ends early, and a check with no recorded versions fails with no version recorded.",
+        "background": "The finished check is kept in the answers table and the run is written to the runs table, so a later request with the same key gets the remembered check."
+      }
+    },
+    {
+      "name": "Managing the list of projects",
+      "says": "Adds, forgets, opens and reveals the projects archdoc remembers on this machine.",
+      "starts": "A person opens the projects list in the web app, or runs bare archdoc.",
+      "ends": "The list shows the projects the person chose, most recently touched first, and forgotten ones are gone from it.",
+      "entries": [
+        "route:cmd/archdoc ANY /api/home/add",
+        "route:cmd/archdoc ANY /api/home/folders",
+        "route:cmd/archdoc ANY /api/home/forget",
+        "route:cmd/archdoc ANY /api/home/open",
+        "route:cmd/archdoc ANY /api/home/reveal",
+        "route:cmd/archdoc GET /api/home",
+        "route:cmd/archdoc GET /api/system"
+      ]
+    },
+    {
+      "name": "Arranging a view by hand",
+      "says": "Lets a person move the boxes of a view and save the arrangement, or return it to the automatic layout.",
+      "starts": "A person drags boxes in a view in the web app, or saves a named view.",
+      "ends": "The view is drawn with the saved arrangement, or the automatic layout is restored and the saved views are listed.",
+      "entries": [
+        "route:cmd/archdoc ANY /api/layout",
+        "route:cmd/archdoc ANY /api/layout/reset",
+        "route:cmd/archdoc ANY /api/views/save",
+        "route:cmd/archdoc GET /api/scene",
+        "route:cmd/archdoc GET /api/views"
+      ],
+      "told": {
+        "overview": "A person drags boxes in a view in the web app, or saves a named view, and the process keeps that arrangement so the view is drawn the way they left it, or restores the automatic layout and lists the saved views. It is built from the serve, arrange, store, render and core parts, and it reads .archdoc/views.yaml.",
+        "steps": [
+          "The server first takes the latest recorded version from the store, opening it and reading the versions table.",
+          "It then works out the engine's automatic layout for the requested view, building the view from the model and placing its elements.",
+          "Depending on the view kind, the render code picks the matching view builder, such as context, container, data flow, deployment, component, main, structure or data.",
+          "It loads any saved arrangement for the view and reapplies it, and if the saved arrangement is stale it falls back to the automatic placement.",
+          "When a person's arrangement is saved, the server checks that each element belongs to the view and then writes the layout back to the store."
+        ],
+        "fails": "A request naming an element that is not in the view is refused with an error before anything is written."
+      }
+    },
+    {
+      "name": "Updating the documentation",
+      "says": "Regenerates the documentation of a repository, free or with AI within the limits the person agrees to.",
+      "starts": "A person presses Update in the web app, after reviewing what an AI update would send and cost.",
+      "ends": "The documentation is regenerated and the update is shown as finished, or it is stopped and the in-flight request dropped.",
+      "entries": [
+        "route:cmd/archdoc ANY /api/update",
+        "route:cmd/archdoc ANY /api/update/preview",
+        "route:cmd/archdoc ANY /api/update/stop",
+        "route:cmd/archdoc GET /api/updating"
+      ]
+    },
+    {
+      "name": "Reading the generated documentation",
+      "says": "Browses the documentation archdoc generated, its model and what breaks when a part goes down.",
+      "starts": "A person opens the documentation pages in the web app.",
+      "ends": "The person has read a generated document, a part of the model or the list of what breaks if a part is down.",
+      "entries": [
+        "route:cmd/archdoc GET /api/breaks",
+        "route:cmd/archdoc GET /api/docs",
+        "route:cmd/archdoc GET /api/docs/{name}",
+        "route:cmd/archdoc GET /api/model"
+      ],
+      "told": {
+        "overview": "A person opens the generated documentation pages in the web app and reads a document, a part of the model, or the list of what breaks if a part is down. The request goes through the serve, store, render and core parts, which load the version asked for or the latest one.",
+        "steps": [
+          "The server first resolves which version the request names, opening the store and closing it again, and it reads the requested version from the versions table only when the request names one.",
+          "If the requested version is not a number, the request fails with a message saying the version must be a version number.",
+          "When no version is named, the server asks the store for the latest version instead.",
+          "The render part then asks whether the chosen part has any breakage at all, and if not, the request ends there with nothing to show.",
+          "Otherwise it finds the part in the model, gathers the containers and nodes around it, and works out which stores and queues depend on it.",
+          "If the part cannot be matched to exactly one store or queue, the request ends with a not-found response saying which part was asked about.",
+          "The result is the list of what stops when that part goes down."
+        ],
+        "fails": "A version that is not a number is refused with an error before anything is read. If the part is unknown, has no breakage, or matches more than one store or queue, the request ends early with a not-found response."
+      }
+    },
+    {
+      "name": "Comparing the architecture between two versions",
+      "says": "Shows what changed in the architecture between two commits or two saved versions.",
+      "starts": "A person runs archdoc diff or opens the app's diff, and picks two versions.",
+      "ends": "A report lists the structural changes between the two, with the versions named.",
+      "entries": [
+        "command:cmd/archdoc diff",
+        "route:cmd/archdoc GET /api/diff",
+        "route:cmd/archdoc GET /api/versions"
+      ],
+      "told": {
+        "overview": "A person runs archdoc diff, or opens the app's diff, and picks two versions; the process reports the structural changes between them, with the versions named. It is built from the command and the web diff route, which lead into the serve, store, model and core parts, and it reads saved versions from the versions table.",
+        "steps": [
+          "The command checks its flags and its positional arguments, which must be a path and one or two commits, and refuses anything else with a usage message.",
+          "The diff routine builds the architecture model for each side, reading a commit's tree from git or scanning the files in place, and the store and extractor supply those reads.",
+          "The two models are compared, and the comparison yields a list of drifts, each one a structural change between the two versions.",
+          "If the list is empty, the command says there is no change to the architecture and stops; otherwise it can print the result as JSON.",
+          "A summary of the comparison is printed, and the full list by class and id is shown only when the detail option is set."
+        ],
+        "fails": "Bad flags, a missing or unknown value, a wrong number of positional arguments, a revision that starts with a dash, or a missing git all stop the run with a usage or error message before any comparison is made."
+      }
+    },
+    {
+      "name": "Exporting and sharing the documentation",
+      "says": "Turns a view or the whole documentation into a published site, an image or text another tool opens.",
+      "starts": "A person runs archdoc export or presses Download in the web app.",
+      "ends": "A site, an SVG or a Mermaid text file is written where the person can share or open it.",
+      "entries": [
+        "command:cmd/archdoc export",
+        "route:cmd/archdoc GET /api/export",
+        "route:cmd/archdoc GET /api/svg"
+      ],
+      "told": {
+        "overview": "A person runs archdoc export or presses Download in the web app to turn a view or the whole documentation into a published site, an image, or a text file another tool opens. The command builds the published site from the web app assets and a record of the repository, and the export routes return Mermaid text or SVG for a single view. The work crosses the command, render, serve, core, store and arrange parts, and it reads stored versions from the versions table.",
+        "steps": [
+          "The command first checks its flags and its one target, refusing a mix of site and record or a missing repository path. When a record is wanted, it makes one from the repository's generated model, which needs a prior generate run.",
+          "It gathers the documents from the record or the rendered sections and captures the export server's state, reading the commit and remote from the repository.",
+          "It builds the build information and the core model, then writes the record file when one was asked for, which ends the run there.",
+          "For a site it bundles the web app assets and asks the export server to export every version and view from the store, using the render package to produce each view.",
+          "Finally it writes the site to the chosen path so the person can share it."
+        ],
+        "fails": "Bad flags, a missing repository path, asking for both a site and a record, or a missing generated model or documents stop the run with a usage or missing-file message. Writing only a record ends early once the record is written."
+      }
+    },
+    {
+      "name": "Choosing where the AI runs",
+      "says": "Lets a person pick whether AI runs in the cloud or on a local model, and shows what the app is enhanced with.",
+      "starts": "A person clicks the Enhance with AI button or opens its settings in the web app.",
+      "ends": "The app shows which AI is in use on this machine, and the enhanced wording appears on every page.",
+      "entries": [
+        "route:cmd/archdoc ANY /api/ai/where",
+        "route:cmd/archdoc GET /api/ai",
+        "route:cmd/archdoc GET /api/ai/enhanced"
+      ],
+      "told": {
+        "overview": "A person chooses whether the app's AI runs in the cloud or on a local model, and the app then shows which AI is in use on this machine and the enhanced wording on every page. The choice is remembered for this machine, and the environment overrides it when it has set the choice itself. The process is built from the serve, semantic and store parts.",
+        "steps": [
+          "A request to change where AI runs is first checked: if the switch is turned off it is refused, and a body that is not a valid choice is refused as a bad request. The chosen place is then remembered for this machine, but only if the environment has not already set it, and a local model is refused unless it has both a server address and a model name.",
+          "Once saved, the server reads back which AI is now current and whether it is ready to answer, and stops early when it is ready."
+        ],
+        "fails": "The request is refused when the switch is off, when the body is not a choice of online or this machine, when the environment has set the choice, when a local model lacks its address or model name, or when the value is neither of the two allowed places."
+      }
+    },
+    {
+      "name": "Opening the app for a repository or a folder of them",
+      "says": "Starts the web app for one documented repository, or for a folder of several, and opens it in the browser.",
+      "starts": "A person runs archdoc serve, or opens a repository's address in the browser.",
+      "ends": "The person sees the documented repository or the list of documented repositories in the browser.",
+      "entries": [
+        "command:cmd/archdoc serve",
+        "route:cmd/archdoc ANY /at/{id}/",
+        "route:cmd/archdoc ANY /repos/{name}/api/"
+      ],
+      "told": {
+        "overview": "The serve command starts the web app for one repository, or for a folder of several, and opens it in the browser. The process crosses the command, server, serve, system, store and recent parts.",
+        "steps": [
+          "The command parses its flags, and a help request or a misspelled or valueless flag stops it early with a usage message.",
+          "The server starts listening, and the serve part checks whether the path is a repository with archdoc history.",
+          "If the path is not a repository, the system part reads it as a folder of repositories and reads each one's latest version from the store.",
+          "When the person asked to remember the place, the app records it as opened.",
+          "The app then asks the system part for the versions of the repository or folder and reads the latest version from the store.",
+          "Finally the app opens the recent-places list."
+        ],
+        "fails": "The command stops with a usage message for help or bad flags, and serving stops with an error when the path has no archdoc history or when a folder is given where a single repository is expected."
+      }
+    },
+    {
+      "name": "Restarting or stopping archdoc on this machine",
+      "says": "Stops archdoc running on this machine and starts it again in the current terminal.",
+      "starts": "A person runs archdoc restart in a terminal, or presses stop in the web app.",
+      "ends": "The earlier archdoc is stopped and the new one is running in this terminal, or the machine shows no archdoc running.",
+      "entries": [
+        "command:cmd/archdoc restart",
+        "route:cmd/archdoc ANY /api/machine/busy",
+        "route:cmd/archdoc ANY /api/machine/stop"
+      ],
+      "told": {
+        "overview": "A person restarts archdoc from a terminal, or stops it from the web app, so that the archdoc serving this machine's library is replaced by a new one in the same terminal, or the machine is left with no archdoc running. The restart command stops this machine's archdoc and runs it in this terminal on the same address [code:8], and the running instance is whichever archdoc is serving this machine's library [code:9]. The flow crosses the command, server, serve, recent, core and semantic parts of cmd/archdoc, and it reads the machine's busy state before it acts [code:25].",
+        "steps": [
+          "The command first parses its flags, refusing unknown or valueless ones with a usage message, and refusing any path argument since restart only applies to this machine's archdoc.",
+          "It looks for the archdoc already running on this machine, and if that check shows it is not a home-mode instance with a matching process, it stops without restarting. If the restart would stop archdoc from a non-terminal or without input, it refuses and tells the person to run it from a terminal instead.",
+          "It starts serving this machine's archdoc in the background, building its core and checking that the semantic index is ready.",
+          "It then assembles the panel, reading the remembered repositories, the local model state and, only when something is not ready, whether a question can be asked."
+        ],
+        "fails": "The restart is refused with a usage message for a bad flag, a missing value, a path argument, or when no archdoc is running to stop in this terminal, and nothing is stopped in those cases; a non-terminal run is also refused rather than risking a stop."
+      }
+    },
+    {
+      "name": "Checking completeness and coverage",
+      "says": "Shows which human sections are still empty or out of date and how much of the system the diagrams show.",
+      "starts": "A person opens the completeness or coverage page in the web app, or fixes a rule in rules.yaml.",
+      "ends": "The page lists the sections needing attention and the coverage figures, and corrections are shown as rules that were applied.",
+      "entries": [
+        "route:cmd/archdoc GET /api/completeness",
+        "route:cmd/archdoc GET /api/coverage",
+        "route:cmd/archdoc GET /api/rules"
+      ],
+      "told": {
+        "overview": "A person opens the completeness or coverage page in the web app, or edits a rule in rules.yaml, and the process reports which human sections are still empty or out of date and how much of the system the diagrams show. It is built from the serve layer, which reads version data from the store, asks render for section states, and loads rules and coverage through their own parts, so the page lists the sections needing attention and the coverage figures, and shows the corrections applied as rules.",
+        "steps": [
+          "The completeness request first works out which version to read, opening the store and closing it again, and rejects a version parameter that is not a number.",
+          "When a version is named it is fetched from the versions table, and otherwise the latest version is read.",
+          "With that version in hand, render works out the state of each human section, and any error from that stops the request."
+        ],
+        "fails": "A version parameter that is not a number is refused with an error, and a server with a fixed completeness result returns that result early without reading the store."
+      }
+    },
+    {
+      "name": "Writing your own architecture chapters",
+      "says": "Lets the team write the chapters archdoc does not generate and answers the questions those chapters raise.",
+      "starts": "A person opens a human-owned section in the web app or runs generate for the first time.",
+      "ends": "Each chapter the team owns is shown as written, untouched or missing, and the chapters are included in the PDF.",
+      "entries": [
+        "route:cmd/archdoc GET /api/questions",
+        "route:cmd/archdoc GET /api/yours/{name}"
+      ],
+      "told": {
+        "overview": "When a person opens a human-owned section in the web app, the questions that section raises are served from the latest version of the repository's architecture data, so the team can answer them. The questions are regenerated from the model by the serve and render layers, and the human-owned chapters are included in the PDF.",
+        "steps": [
+          "The server first resolves which version to read, either the one the request names or the latest, opening and closing the store as it does so.",
+          "A version number that is not a number is refused right away, and the store is asked for the named version only when one was given.",
+          "When no version is named, the store's latest version is taken, and a failure there is reported as a section that is not a number.",
+          "The render layer lists the sections in arc42's fixed order, and only when the requested section is a human-owned one does it build the questions.",
+          "The questions are produced from the model, with entry points gathered for one section and the most depended-on parts for another.",
+          "The model's container is read last, and the section title and questions are sent back as the response. Chapters that are not human-owned return early with their rendered content instead of questions."
+        ],
+        "fails": "A version that is not a number, or a section that is not a number, is refused with an error before anything is read. Requests for a section that is not human-owned end early without questions."
+      }
+    },
+    {
+      "name": "Asking the architecture a question",
+      "says": "Sends a question about the architecture to the AI and shows the answer, or shows the answer already known.",
+      "starts": "A person types a question in the web app.",
+      "ends": "The answer is shown with the facts it rests on, and a follow-up question can carry the conversation before it.",
+      "entries": [
+        "route:cmd/archdoc GET /api/ask",
+        "route:cmd/archdoc GET /api/interpretation"
+      ],
+      "told": {
+        "overview": "A person types a question about the architecture in the web app, and the app sends it to the AI through the ask route, or shows an answer already known. The answer comes back with the facts it rests on, and a follow-up question can carry the conversation before it. The route is built from the serve, store, semantic and core parts, and reads the versions table to find the latest model.",
+        "steps": [
+          "The request is refused with a bad-request reply when the question is empty or when the earlier conversation is not a readable list of questions and answers.",
+          "The server finds the latest model by opening the store and reading the newest version, and it closes the store and stops if there is no version to read.",
+          "It takes the recent conversation a follow-up carries, and when there is no earlier conversation it builds the facts the question rests on from the model, keeping only the parts the question names.",
+          "It builds the prompt for the AI and works out which answering model to use, where the answer will go, and what the call would cost.",
+          "It returns the answer key so the answer can be shown with its facts, or the cost and destination when the answer must still be asked for."
+        ],
+        "fails": "A missing question, an unreadable earlier conversation, or a store that has no latest version is refused before any call to the AI is made."
+      }
+    },
+    {
+      "name": "Documenting a repository",
+      "says": "Reads a repository's code and configuration and writes its architecture documentation.",
+      "starts": "A person runs archdoc on a repository folder in a terminal.",
+      "ends": "The generated documentation files exist in the repository's .archdoc folder and the person's own sections are left untouched.",
+      "entries": [
+        "command:cmd/archdoc generate"
+      ],
+      "told": {
+        "overview": "A person runs archdoc on a repository folder and it reads the repository's code and configuration, then writes its architecture documentation into the repository's .archdoc folder while leaving the person's own sections untouched. It is built as a pipeline through the command layer, the store, the extractor, the model, the rules and validation stages, and the semantic and render parts.",
+        "steps": [
+          "The command parses its flags first, and it refuses unknown or malformed flags with a usage message that suggests a near match.",
+          "The generate routine takes a lock on the repository's store so that only one run writes at a time, and it releases the lock when the run ends.",
+          "The extractor scans the folder for the repository's code, configuration and container files, and it stops with an error when the path is not a directory or when there is nothing to describe.",
+          "The extracted facts are turned into a normalised model, and the rules file is loaded and compiled into checks that the validation stage records its findings against.",
+          "Semantic recall looks up earlier answers, and validation is applied to them when any were recalled.",
+          "When labelling is requested, the run asks the semantic layer for a plan, builds the answer from it, and in a real run applies the labels and stores the resulting exchanges.",
+          "The run is logged, the store is opened and closed, and the documentation files are committed through the renderer.",
+          "Finally the recorded exchanges and results are saved, and any explanation of the plan and schema is printed.",
+          "Validation outcomes are reported as OK or as an error, depending on whether every operation applied cleanly."
+        ],
+        "fails": "The command stops with a usage error for unknown, valueless or missing arguments, and it prints the help text when asked for it. Generation returns early when the path is not a directory, when the extractor finds nothing usable, or when the lock cannot be taken before the context is cancelled."
+      }
+    },
+    {
+      "name": "Asking a coding agent about the architecture",
+      "says": "Lets a coding agent ask the architecture questions through the MCP protocol.",
+      "starts": "A person registers archdoc once with their coding agent, which then starts it in the folder it works in.",
+      "ends": "The agent answers questions about components, classes and their impact from the committed documentation.",
+      "entries": [
+        "command:cmd/archdoc mcp"
+      ],
+      "told": {
+        "overview": "A person registers archdoc once with their coding agent, and the agent then starts it in the folder it works in so it can ask architecture questions over MCP and get answers from the committed documentation. The entry point finds the repository from that folder and answers the agent's questions over the Model Context Protocol.",
+        "steps": [
+          "The command first finds the repository the agent is working in, starting from the folder it was launched in.",
+          "It serves incoming requests and checks each one is a valid JSON-RPC 2.0 call with a method before handling it.",
+          "When the agent sends an initialize request, the command builds the architecture from the core package so answers come from the committed documentation."
+        ],
+        "fails": "It stops early when no repository is found above the folder, or when the folder is the home directory or a filesystem root. Malformed requests and bad command-line flags are refused with a usage error."
+      }
+    }
+  ],
+  "supporting": [
+    {
+      "name": "command:cmd/archdoc help",
+      "says": "Prints the help for archdoc and its commands, without error.. A person at a terminal who wants to know which command to run."
+    },
+    {
+      "name": "command:cmd/archdoc version",
+      "says": "Reports which version of archdoc this is.. A person or a support check at a terminal."
+    },
+    {
+      "name": "route:cmd/archdoc ANY /",
+      "says": "Serves the web app page at the root address.. The web app opened in a browser."
+    },
+    {
+      "name": "route:cmd/archdoc ANY / serve.frontend",
+      "says": "Serves the web app page at the root address for another request form.. The web app opened in a browser."
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/",
+      "says": "Routes API requests under the api path that are not matched by a named route.. The web app's own requests in the browser."
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/ serve.newServer.func",
+      "says": "Routes further API requests under the api path that are not matched by a named route.. The web app's own requests in the browser."
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/ serve.systemMux.func",
+      "says": "Routes further API requests under the api path that are not matched by a named route.. The web app's own requests in the browser."
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/session",
+      "says": "Gives the page a session check during the session start.. The web app in the browser."
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/session serve.Server.session",
+      "says": "Gives the page the token it must send with every action it takes.. The web app in the browser."
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Maya checks her plan file against the current architecture",
+      "moment": "Tuesday morning, at her desk with the archdoc web app open",
+      "feature": "Checking a plan against the architecture",
+      "flow": "route:cmd/archdoc ANY /api/plan/check",
+      "steps": [
+        "Maya picks her plan files in the web app, and the app opens the store.",
+        "The app reads the plan file from her repository and refuses it if the path or type is wrong.",
+        "The app looks up the versions of the plan already on record, and stops if there are none.",
+        "The app compares the stored versions and the current code to see what has moved.",
+        "The app sends the plan to the semantic check, unless an answer for it is already saved.",
+        "The app shows her the plan as archdoc read it, along with what the check would send.",
+        "The app logs the run and saves the answered check in the run history."
+      ]
+    },
+    {
+      "title": "Tom moves boxes in a view and saves the arrangement",
+      "moment": "Tuesday morning, at his desk with the archdoc web app open in a browser",
+      "feature": "Arranging a view by hand",
+      "flow": "route:cmd/archdoc ANY /api/layout",
+      "steps": [
+        "Tom drags a box to a new spot, and the app asks the server for the latest version of the repository.",
+        "The server opens the store and reads the newest version recorded for the repository.",
+        "The server builds the view he is looking at from the model, using the current layout data.",
+        "Each box is placed where the saved arrangement says it should go.",
+        "If the box he moved is not part of this view, the server refuses the change and shows an error.",
+        "Otherwise the server writes the new arrangement to disk, so the view is drawn the way he left it next time."
+      ]
+    },
+    {
+      "title": "Priya reads which parts break when a store goes down",
+      "moment": "Tuesday morning, at her desk with the archdoc web pages open in a browser",
+      "feature": "Reading the generated documentation",
+      "flow": "route:cmd/archdoc GET /api/breaks",
+      "steps": [
+        "Priya opens the breakage page and asks for a version, or leaves it blank for the latest.",
+        "The server opens the store and closes it again, refusing the request if the version is not a number.",
+        "The version she asked for is looked up in the versions table, or the latest one is read when none was given.",
+        "The renderer checks whether the part she named has any breakage at all.",
+        "It works out which store and which queue the part belongs to, and if either match is ambiguous the page comes back as not found.",
+        "The list of what breaks if that part is down is sent back to her as the page."
+      ]
+    },
+    {
+      "title": "Lucas compares two commits to see what changed in the architecture",
+      "moment": "Tuesday morning, at his desk before the sprint review",
+      "feature": "Comparing the architecture between two versions",
+      "flow": "command:cmd/archdoc diff",
+      "steps": [
+        "Lucas runs the diff command and names the repository and two commits to compare.",
+        "The tool reads the architecture as it stood at the first commit, pulling the files from git.",
+        "It builds the same architecture picture from the second commit as well.",
+        "The two pictures are lined up against each other, element by element.",
+        "Every structural difference between them is gathered into one list.",
+        "Lucas reads the summary, which names both versions and counts what was added, removed or changed."
+      ]
+    },
+    {
+      "title": "Amara exports her documentation as a shareable site",
+      "moment": "Friday afternoon, at her desk before a team review",
+      "feature": "Exporting and sharing the documentation",
+      "flow": "command:cmd/archdoc export",
+      "steps": [
+        "Amara runs the export command with a repository path and asks for a site. The command checks that the generated model and documents exist before going further.",
+        "A record of the repository is gathered from the stored versions and written out.",
+        "The web app assets are copied in, and the documentation is rendered into pages.",
+        "The finished site is written to the place Amara chose, ready to share."
+      ]
+    },
+    {
+      "title": "Kenji picks whether the app's AI runs online or on his machine",
+      "moment": "Tuesday evening, at his desk, in the web app's settings",
+      "feature": "Choosing where the AI runs",
+      "flow": "route:cmd/archdoc ANY /api/ai/where",
+      "steps": [
+        "Kenji clicks the Enhance with AI button and opens its settings. He chooses to run the AI on this machine and gives the local model's address and name. The app checks that the choice is allowed and that the local model has what it needs. The choice is saved for this machine, so it stays the same on the next visit.",
+        "The app then shows which AI is in use here and the enhanced wording appears on every page."
+      ]
+    },
+    {
+      "title": "Sofia opens her documented repository in the browser to review it",
+      "moment": "Monday morning, at her desk with a terminal open",
+      "feature": "Opening the app for a repository or a folder of them",
+      "flow": "command:cmd/archdoc serve",
+      "steps": [
+        "Sofia runs the serve command on her repository's folder.",
+        "The server starts listening and hands the work to the serve step.",
+        "The app checks that the folder holds archdoc history, and it does.",
+        "The latest stored versions of the repository are loaded from the store.",
+        "The app records that this place was opened, so it shows up in her recent list.",
+        "The repository's versions are gathered again for the page she sees.",
+        "The browser shows her the documented repository."
+      ]
+    }
+  ],
+  "concepts": null,
+  "review": [
+    "The language model is isolated from fact-making: the README says diagrams and facts come from the code alone and the model only supplies wording, and the tool still works with it removed. Worth knowing before trusting AI-written labels, which test:55 shows fall back to plain verbs when no model is set.",
+    "Paid AI runs are guarded by consent and a dry-run preview that shows what would be sent before anything is spent, and the update process refuses when the switch is off or a key is missing.",
+    "The web app is compiled into the binary, so building needs both Go 1.27 and Node 24, while using the tool needs neither. A binary built without the web step still runs but its page only says what to run. Question: is the release build guaranteed to include the web step?",
+    "cmd/archdoc is one application, and several processes cross six or more internal packages, such as the plan check, export and restart paths. Changes in serve or store therefore touch many features at once.",
+    "Several processes read the versions table, including the plan check, diff and export, so a schema change there reaches all of them.",
+    "Restart and stop act on whatever archdoc serves this machine's library, found through a busy-state check and a running-instance lookup. Question: what happens to another user's or another project's running instance if the check reads a stale state?",
+    "Several API routes accept any HTTP method (ANY), and the page is protected by a session token handed out by GET /api/session. Question: do the state-changing routes check the token and method consistently, or only some of them?",
+    "Reading code, not only configuration, is what finds service connections that configuration never declares, such as Immich's machine-learning link. Languages not yet read are a limit, and the README admits Immich was the test case."
+  ],
+  "notes": [
+    "Look first at the single arrow from cmd/archdoc to the Anthropic API: it is the only external system in the model, so it is the only path out of the system. The user's arrow to web/host shows a person browsing the architecture docs in the browser.",
+    "The web host appears as its own container, but the README says it is compiled into the archdoc binary, so the box is a build-time part rather than a separate running process.",
+    "This diagram is dense; look for the serve component, where most feature paths meet, before reading the leaf parts. The arrows into the store show how many processes depend on the versions table."
+  ],
+  "drafts": {
+    "01-introduction-and-goals": "# Draft — 1. Introduction and Goals\n\n\n\n\n*◇ Written by AI (claude-haiku-5-5) on top of the facts archdoc proved — each sentence names the facts it rests on. Regenerated when someone enhances again.*\n\n## What it is\n\nArchDoc is a Go command-line tool (cmd/archdoc) that reads a repository's configuration and code and writes its architecture documentation, with a React web app (web/host) compiled into the same binary. The language model is kept out of the facts: the Anthropic API is the only external system, and it is asked only for labels and prose. Each fact is traced to the file and line that proves it. — *rests on* `app:cmd/archdoc`, `app:web/host`, `ext:anthropic-api`, `actor:user`, `readme:1`, `readme:4` and 5 more\n\n## What people do with it\n\n- **Checking a plan against the architecture** — Compares a plan file with the code as it is now and reports what the plan would change or leaves out. Starts: A person in the web app picks plan files in their repository.\n- **Managing the list of projects** — Adds, forgets, opens and reveals the projects archdoc remembers on this machine. Starts: A person opens the projects list in the web app, or runs bare archdoc.\n- **Arranging a view by hand** — Lets a person move the boxes of a view and save the arrangement, or return it to the automatic layout. Starts: A person drags boxes in a view in the web app, or saves a named view.\n- **Updating the documentation** — Regenerates the documentation of a repository, free or with AI within the limits the person agrees to. Starts: A person presses Update in the web app, after reviewing what an AI update would send and cost.\n- **Reading the generated documentation** — Browses the documentation archdoc generated, its model and what breaks when a part goes down. Starts: A person opens the documentation pages in the web app.\n- **Comparing the architecture between two versions** — Shows what changed in the architecture between two commits or two saved versions. Starts: A person runs archdoc diff or opens the app's diff, and picks two versions.\n- **Exporting and sharing the documentation** — Turns a view or the whole documentation into a published site, an image or text another tool opens. Starts: A person runs archdoc export or presses Download in the web app.\n- **Choosing where the AI runs** — Lets a person pick whether AI runs in the cloud or on a local model, and shows what the app is enhanced with. Starts: A person clicks the Enhance with AI button or opens its settings in the web app.\n- **Opening the app for a repository or a folder of them** — Starts the web app for one documented repository, or for a folder of several, and opens it in the browser. Starts: A person runs archdoc serve, or opens a repository's address in the browser.\n- **Restarting or stopping archdoc on this machine** — Stops archdoc running on this machine and starts it again in the current terminal. Starts: A person runs archdoc restart in a terminal, or presses stop in the web app.\n- **Checking completeness and coverage** — Shows which human sections are still empty or out of date and how much of the system the diagrams show. Starts: A person opens the completeness or coverage page in the web app, or fixes a rule in rules.yaml.\n- **Writing your own architecture chapters** — Lets the team write the chapters archdoc does not generate and answers the questions those chapters raise. Starts: A person opens a human-owned section in the web app or runs generate for the first time.\n- **Asking the architecture a question** — Sends a question about the architecture to the AI and shows the answer, or shows the answer already known. Starts: A person types a question in the web app.\n- **Documenting a repository** — Reads a repository's code and configuration and writes its architecture documentation. Starts: A person runs archdoc on a repository folder in a terminal.\n- **Asking a coding agent about the architecture** — Lets a coding agent ask the architecture questions through the MCP protocol. Starts: A person registers archdoc once with their coding agent, which then starts it in the folder it works in.\n\n## Quality goals\n\nYours to say: the code shows what was built, not what it must be good at.",
+    "11-risks-and-technical-debt": "# Draft — 11. Risks and Technical Debt\n\n\n\n\n*◇ Written by AI (claude-haiku-5-5) on top of the facts archdoc proved — each sentence names the facts it rests on. Regenerated when someone enhances again.*\n\n## What the code shows\n\n- The language model is isolated from fact-making: the README says diagrams and facts come from the code alone and the model only supplies wording, and the tool still works with it removed. Worth knowing before trusting AI-written labels, which test:55 shows fall back to plain verbs when no model is set. — *rests on* `readme:6`, `readme:15`, `test:55`, `app:cmd/archdoc\u003eext:anthropic-api`\n- Paid AI runs are guarded by consent and a dry-run preview that shows what would be sent before anything is spent, and the update process refuses when the switch is off or a key is missing. — *rests on* `feature:4`, `code:29`, `code:31`, `test:3`, `test:4`\n- cmd/archdoc is one application, and several processes cross six or more internal packages, such as the plan check, export and restart paths. Changes in serve or store therefore touch many features at once. — *rests on* `app:cmd/archdoc`, `feature:1`, `feature:3`, `feature:7`, `feature:9`\n- Several processes read the versions table, including the plan check, diff and export, so a schema change there reaches all of them. — *rests on* `feature:1`, `feature:2`, `feature:3`, `feature:4`, `feature:5`, `feature:6` and 5 more\n- Reading code, not only configuration, is what finds service connections that configuration never declares, such as Immich's machine-learning link. Languages not yet read are a limit, and the README admits Immich was the test case. — *rests on* `readme:14`, `readme:20`, `readme:7`, `app:cmd/archdoc`, `test:46`\n\n## What it cannot settle\n\n- The web app is compiled into the binary, so building needs both Go 1.27 and Node 24, while using the tool needs neither. A binary built without the web step still runs but its page only says what to run. Question: is the release build guaranteed to include the web step? — *rests on* `readme:22`, `readme:23`, `app:web/host`\n- Restart and stop act on whatever archdoc serves this machine's library, found through a busy-state check and a running-instance lookup. Question: what happens to another user's or another project's running instance if the check reads a stale state? — *rests on* `feature:10`, `code:8`, `code:9`, `code:25`, `route:cmd/archdoc ANY /api/machine/stop`\n- Several API routes accept any HTTP method (ANY), and the page is protected by a session token handed out by GET /api/session. Question: do the state-changing routes check the token and method consistently, or only some of them? — *rests on* `route:cmd/archdoc ANY /api/update`, `route:cmd/archdoc ANY /api/layout`, `route:cmd/archdoc GET /api/session serve.Server.session`, `feature:2`\n\nWhich of these are risks the team accepts, and what debt it knows of that the code does not show, are yours to say."
+  },
+  "fixes": {
+    "check: rewritten": 15,
+    "features: steps starting at the same flow step merged": 4,
+    "features: unresolved citation dropped": 13,
+    "notes: a shortened ID made whole": 1,
+    "review: a point beyond eight left out": 1,
+    "review: a shortened ID made whole": 1,
+    "scenarios: dropped, its step numbers do not rise from 1 within the flow": 1,
+    "scenarios: steps starting at the same flow step merged": 4
+  },
+  "described": {
+    "Anthropic API": "Hosted AI model service that archdoc calls to generate descriptive text for the architecture.",
+    "User": "A developer or reader who documents this repository and browses its architecture docs.",
+    "archdoc": "Command-line tool that extracts the repository's architecture model and builds or serves the documentation."
+  },
+  "parts": {
+    "adapters": "The adapters component in the @archdoc/host container, spanning 3 files and 129 lines under web/host/src/adapters, is used by the top-level src component through two imports. Its files are local.ts, published.ts and read.ts, which together suggest it adapts host data access for the rest of the host code.",
+    "archdoc": "The archdoc component is the root Go package of the archdoc tool, holding 16 files with command-style units such as compare, enhance, find, generate, init, interpret and locate. It draws on internal/core, internal/render, internal/semantic and internal/store, which are its largest dependencies, along with several smaller internal packages. It is itself used by the cmd/archdoc command and by the server component, so it serves as the library behind those entry points.",
+    "cmd/archdoc": "The cmd/archdoc component is the command-line entry point of the archdoc container, spanning 11 files and 2385 lines with main.go as its startup file. Its cli.go dispatches subcommands: generate writes architecture documentation, diff reports changes between commits, export builds the published site, status checks whether docs match the code, mcp lets a coding agent query the architecture, serve runs the app for one repository, and version prints the version. The component relies heavily on the archdoc component with 30 imports and on the server component with 2 imports. A restart command runs archdoc from the terminal, and help prints usage.",
+    "internal/arrange": "The internal/arrange component is a small package of two files totaling 395 lines, arrange.go and files.go, located in the archdoc container. It depends on the internal/core component, importing it in two places. It is used by the archdoc component with three imports and by the internal/serve component with four imports.",
+    "internal/code": "The internal/code component holds the language-specific source parsing for archdoc, with files covering Go, Java, Python, C#, and Dart among its 13 files and 6185 lines. Shared parsing and symbol resolution live in parse.go and resolve.go, and golang_flow.go adds Go flow analysis on top of the Go parser. It depends on the internal/core component, importing it 12 times. The internal/extract component uses it, importing it twice.",
+    "internal/core": "The internal/core component is the archdoc container's core package, holding 6 files and 1899 lines across encode.go, layout.go, model.go, ops.go, types.go and version.go. It is imported by many sibling components, most heavily by internal/render (42 imports) and internal/model (27 imports), followed by internal/semantic, internal/extract, internal/code and the archdoc root. It is also used by internal/serve, internal/validate, internal/arrange, internal/rules, internal/store and internal/system, with smaller import counts from each.",
+    "internal/extract": "The internal/extract component holds 13 files and about 3370 lines that discover and extract facts from a codebase, spanning discovery, language-specific readers such as golang.go and dotnet.go, and deployment sources such as compose.go and deploy.go. Its files also cover endpoints, gateways, environment files, and apps, which indicates it reads these parts of a system into structured facts. It depends on internal/code with 2 imports and on internal/core with 14 imports, making core the heaviest of its dependencies. The archdoc component and internal/serve both import it, so it supplies extracted facts to the main tool and to the serving layer.",
+    "internal/model": "The internal/model component is the largest part of the archdoc container's internal code, with 13 files and 4938 lines. Its files cover access, api, catalog, code, components, data, dependencies, derive, diff, and flows, which suggests it holds the data model that the rest of the system is built from. It depends on internal/core, which it imports 27 times. It is used by the archdoc component and by internal/serve, which import it 4 and 3 times respectively.",
+    "internal/render": "The internal/render component holds 25 files and about 6,617 lines that turn the analysed architecture into documentation output, including arc42 sections, boundary, break, C4 text, and component views. It depends heavily on internal/core, which it imports 42 times. The archdoc command, internal/serve, and internal/semantic all import it, with archdoc importing it 20 times and internal/serve 26 times.",
+    "internal/semantic": "The internal/semantic component holds 14 files and about 5,000 lines that handle the semantic side of archdoc, including Claude-based interpretation, explanation and question answering (ask.go, claude.go, explain.go). Its interpretation logic is split across files for intent, interpretation, input handling, seeds and a local variant, along with egress.go for outbound calls. It depends on internal/core for 18 imports, on internal/render for one, and on internal/validate for two. The archdoc root package uses it 24 times and internal/serve uses it 12 times.",
+    "internal/serve": "The internal/serve component is the HTTP layer of archdoc, spanning 12 files and 3317 lines, with serve.go as its entry point and heavy use of the render and core components. It handles GET routes for AI status, AI-enhanced output, questions, breaks, coverage, generated docs, export, the model, the plan, and rules, each mapped to a Server method. Other routes save layouts and views, check plans, send questions, start and stop updates with preview, and serve per-repository and per-id paths, so its writes are gated by user consent. It draws on arrange, extract, model, recent, semantic, store, and system components, and is used by the archdoc and server components.",
+    "internal/store": "The internal/store component is a set of 8 files totalling 829 lines that persists and coordinates the state archdoc works with.",
+    "internal/validate": "The internal/validate component is a small package of two files, apply.go and validate.go, totalling 597 lines within the archdoc container. It depends on internal/core, which it imports six times, and it is imported by the archdoc component seven times. It is also used by internal/rules and internal/semantic, which import it once and twice respectively.",
+    "web": "The web component is a small directory of 2 files totaling 42 lines inside the archdoc container.','"
+  }
+}

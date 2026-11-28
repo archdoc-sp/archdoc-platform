@@ -1,0 +1,322 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.5666666666666667,
+    "features_layout": 0.04477611940298507,
+    "stories_found": 0,
+    "scenarios_concrete": 2.75,
+    "scenarios_accurate": 1.75,
+    "specificity_thesis": 2,
+    "specificity_features": 2,
+    "specificity_parts": 4,
+    "wrong_claims": 5,
+    "output_features": 134,
+    "output_scenarios": 4
+  },
+  "usage": {
+    "input": 19963,
+    "output": 3407
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "yes",
+        "matched": [
+          "Upload Asset",
+          "POST /api/faces, and 7 routes and 5 jobs",
+          "change-media-location, and 5 routes and 6 jobs",
+          "POST /api/assets/bulk-upload-check"
+        ],
+        "why": "Upload Asset covers the upload and the cli upload command, with the processing jobs split into separate entries. It says nothing about checksum duplicates or quota."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "no",
+        "matched": [],
+        "why": "No feature covers mobile sync."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "partly",
+        "matched": [
+          "POST /api/search/smart, and 1 job",
+          "GET /api/search/suggestions",
+          "/search/[[photos=photos]]/[[assetId=id]]",
+          "/map/[[photos=photos]]/[[assetId=id]]",
+          "/photos/[[assetId=id]]",
+          "PUT /api/assets/copy, and 2 routes",
+          "POST /api/download/archive"
+        ],
+        "why": "Search, map, timeline and download appear only as scattered fragments."
+      },
+      {
+        "key": "Recognising people",
+        "found": "partly",
+        "matched": [
+          "POST /api/faces, and 7 routes and 5 jobs",
+          "POST /api/cluster-groups/requests/:id/accept, and 1 route and 1 job",
+          "PUT /api/cluster-groups/:id/requests, and 3 routes",
+          "POST /api/cluster-groups/:id/leave, and 1 route and 1 page"
+        ],
+        "why": "Face jobs and cluster groups are split across fragments with no description of the process."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "yes",
+        "matched": [
+          "Manage Album",
+          "POST /api/activities, and 3 routes"
+        ],
+        "why": "Album create, share and delete, plus activities (likes and comments). It lacks the notification emails."
+      },
+      {
+        "key": "Shared links",
+        "found": "partly",
+        "matched": [
+          "Share \u0026 Collaborate",
+          "/shared-links",
+          "/share/[key]/[[photos=photos]]/[[assetId=id]]",
+          "/s/[slug]/[[photos=photos]]/[[assetId=id]]"
+        ],
+        "why": "Shared links are folded together with partners; expiry and password are not described."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "partly",
+        "matched": [
+          "Share \u0026 Collaborate"
+        ],
+        "why": "Only mentioned as partner connections inside Share \u0026 Collaborate."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "partly",
+        "matched": [
+          "PATCH /api/assets, and 4 routes and 2 pages",
+          "DELETE /api/assets/:id/edits, and 2 routes",
+          "PUT /api/tags",
+          "DELETE /api/duplicates",
+          "/favorites/[[photos=photos]]/[[assetId=id]]",
+          "/utilities/geolocation"
+        ],
+        "why": "Scattered fragments for edits, duplicates, tags and favourites, with no description of the process and no locked folder."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "partly",
+        "matched": [
+          "POST /api/trash/empty",
+          "POST /api/trash/restore",
+          "AssetEmptyTrash",
+          "AssetDeleteCheck",
+          "/trash/[[photos=photos]]/[[assetId=id]]"
+        ],
+        "why": "Only route and job fragments, with no description."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "partly",
+        "matched": [
+          "System Administration",
+          "POST /api/libraries/:id/validate"
+        ],
+        "why": "Library management pages and the library validate route appear only as pieces."
+      },
+      {
+        "key": "Memories",
+        "found": "yes",
+        "matched": [
+          "POST /api/memories, and 7 routes and 1 job"
+        ],
+        "why": "Memory CRUD and the MemoryGenerate job."
+      },
+      {
+        "key": "Workflows",
+        "found": "partly",
+        "matched": [
+          "GET /api/workflows/:id",
+          "GET /api/workflows/triggers",
+          "GET /api/plugins"
+        ],
+        "why": "Only route fragments, with no description of the trigger, filter and action process."
+      },
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Authenticate User",
+          "POST /api/cluster-groups/:id/leave, and 1 route and 1 page",
+          "POST /api/oauth/authorize",
+          "POST /api/api-keys/:id/rotate, and 7 routes"
+        ],
+        "why": "OAuth login, admin sign-up and API keys appear, but mixed with recovery commands."
+      },
+      {
+        "key": "Managing users",
+        "found": "partly",
+        "matched": [
+          "PATCH /api/admin/users/:id/preferences, and 11 routes",
+          "Authenticate User"
+        ],
+        "why": "User preferences and licence routes are present; admin user creation and deletion are not described."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "partly",
+        "matched": [
+          "Background Maintenance",
+          "System Administration",
+          "PUT /api/system-config",
+          "GET /api/queues/:name",
+          "DELETE /api/admin/database-backups",
+          "POST /api/admin/maintenance"
+        ],
+        "why": "Maintenance, backups, integrity and config routes appear, though dominated by job names."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Background Maintenance",
+        "kind": "layout",
+        "why": "Bundles scheduled jobs, integrity checks and maintenance mode by code grouping; partially overlaps the server-running feature but is shaped by job names."
+      },
+      {
+        "output": "Authenticate User",
+        "kind": "layout",
+        "why": "Covers sign-in, but mixes in recovery commands, library sync and user-delete jobs, which the key lists as not features."
+      },
+      {
+        "output": "System Administration",
+        "kind": "layout",
+        "why": "A grab-bag of admin pages, library management and the CLI server-info command, which the key lists as not a feature."
+      },
+      {
+        "output": "GET / ; GET /ping ; POST /predict (machine-learning routes)",
+        "kind": "plumbing",
+        "why": "The key says the ML service's /predict and ping are not features."
+      },
+      {
+        "output": "GET /api/server/ping, version, features, config, public config, custom.css, .well-known/immich",
+        "kind": "plumbing",
+        "why": "The key lists server ping, version, features, public config, custom CSS and well-known as not a feature."
+      },
+      {
+        "output": "disable-oauth-login, enable-oauth-login, disable-password-login, enable-password-login, change-media-location",
+        "kind": "plumbing",
+        "why": "Recovery shell commands, which the key lists as not features."
+      },
+      {
+        "output": "Single-route and single-job entries (AssetDeleteCheck, FileDelete, AuditTableCleanup, DatabaseBackup, DELETE /api/assets, etc.)",
+        "kind": "layout",
+        "why": "Roughly 80 fragments, one per route or job, named after code entry points, not what a person does."
+      },
+      {
+        "output": "Web page entries (/favorites, /folders, /map, /photos, /search, /trash, /sharing, /utilities, etc.)",
+        "kind": "layout",
+        "why": "Named after URL routes; each is a fragment of a real feature."
+      },
+      {
+        "output": "Duplicate DELETE/GET/POST /api/admin/database-backups and maintenance entries",
+        "kind": "duplicate",
+        "why": "The same routes are listed twice, once via the MaintenanceWorkerController."
+      },
+      {
+        "output": "POST /api/api-keys/:id/rotate and 7 routes",
+        "kind": "real",
+        "why": "API key management is a real process, only touched on in the key under signing in."
+      },
+      {
+        "output": "POST /api/activities, and 3 routes",
+        "kind": "real",
+        "why": "Likes and comments are part of the albums feature, so this is a fragment of it."
+      },
+      {
+        "output": "Upload Asset",
+        "kind": "layout",
+        "why": "Matched to the upload feature but its entry points include asset metadata routes."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Leo logs in via OAuth on the web",
+        "feature": "Signing in",
+        "concrete": 3,
+        "accurate": 2
+      },
+      {
+        "output": "Sophia tags a batch of photos in an album",
+        "feature": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "concrete": 3,
+        "accurate": 2
+      },
+      {
+        "output": "Alex updates a sharing workflow for a partner",
+        "feature": "Workflows",
+        "concrete": 3,
+        "accurate": 2
+      },
+      {
+        "output": "Nina explores her library from the web",
+        "feature": "Finding photos — the timeline, search, the map",
+        "concrete": 2,
+        "accurate": 1
+      }
+    ],
+    "specificity": {
+      "thesis": 2,
+      "features": 2,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Leo logs in via OAuth ... AuthService creates a new user record, assigning a new cluster group; browser stores the token in local storage",
+        "why": "The key says an OAuth account is created on first sign-in only if that setting is on, and says nothing about cluster groups or local storage."
+      },
+      {
+        "claim": "Alex updates a sharing workflow for a partner (an example of Share \u0026 Collaborate)",
+        "why": "Workflows are triggers, filters and actions on photos and have nothing to do with partner sharing."
+      },
+      {
+        "claim": "Nina explores ... (an example of System Administration); client calls GET /api/assets/:id to fetch a sample asset",
+        "why": "Explore is a way of finding photos, not administration."
+      },
+      {
+        "claim": "Sophia tags a batch of photos (an example of Manage Album)",
+        "why": "Tagging belongs to organising photos, not albums."
+      },
+      {
+        "claim": "Its modular design ... its 3-2-1 backup strategy is baked into the user-documentation and automated restore flows",
+        "why": "The key describes nightly database backups with the last 14 kept and a restore in maintenance mode, not a 3-2-1 strategy."
+      }
+    ],
+    "summary": "The output reaches most real areas (upload, albums, memories, shared links, partners, trash, libraries, admin), mostly as route and job fragments rather than whole processes. It misses mobile sync, and the 134 features are padded with plumbing and recovery commands that the key lists as not features. None of the key's stories is told, and the scenarios are thin and partly off-topic or inaccurate."
+  }
+}

@@ -1,0 +1,1731 @@
+{
+  "subject": "immich",
+  "commit": "cbf5d83a693d",
+  "where": "local",
+  "models": [
+    "gpt-oss:20b"
+  ],
+  "seconds": 3894.777707833,
+  "cost_usd": 0,
+  "cost_known": true,
+  "thesis": "Immich is a full‑stack media management platform that follows a traditional client‑server architecture, with separate containers for the NestJS API, a FastAPI machine‑learning microservice, a Postgres data store, a Valkey cache, and optional external services such as SMTP and OAuth providers. The server exposes a rich REST and WebSocket API that all front‑end clients (Flutter mobile, SvelteKit web, and a TypeScript CLI) consume, while background jobs orchestrate asset ingestion, metadata extraction, and integrity checks. Its modular design, highlighted in the container diagram, allows independent scaling of the API, ML, and workers, and its 3‑2‑1 backup strategy is baked into the user‑documentation and automated restore flows.",
+  "features": [
+    {
+      "name": "Background Maintenance",
+      "says": "System runs scheduled jobs for backups, integrity checks, and maintenance mode",
+      "starts": "Cron schedule or admin trigger",
+      "ends": "Database backup created, integrity report updated, maintenance mode toggled",
+      "entries": [
+        "route:immich-server DELETE /api/admin/integrity/report/:id",
+        "job:immich-server IntegrityChecksumFiles",
+        "job:immich-server IntegrityChecksumFilesRefresh",
+        "job:immich-server IntegrityDeleteReportType",
+        "job:immich-server IntegrityDeleteReports",
+        "job:immich-server IntegrityMissingFiles",
+        "job:immich-server IntegrityMissingFilesQueueAll",
+        "job:immich-server IntegrityMissingFilesRefresh",
+        "job:immich-server IntegrityUntrackedFiles",
+        "job:immich-server IntegrityUntrackedFilesQueueAll",
+        "job:immich-server IntegrityUntrackedRefresh",
+        "page:web /admin/maintenance",
+        "page:web /admin/maintenance/integrity-report/[type]",
+        "route:immich-server GET /api/admin/integrity/report",
+        "route:immich-server GET /api/admin/integrity/report/:id/file",
+        "route:immich-server GET /api/admin/integrity/report/:type/csv",
+        "route:immich-server GET /api/admin/integrity/summary",
+        "route:immich-server POST /api/admin/database-backups/start-restore",
+        "command:immich-server disable-maintenance-mode",
+        "command:immich-server enable-maintenance-mode",
+        "job:immich-server VersionCheck",
+        "page:web /",
+        "route:immich-server DELETE /api/server/license",
+        "route:immich-server GET /api/server/about",
+        "route:immich-server GET /api/server/license",
+        "route:immich-server GET /api/server/version-check",
+        "route:immich-server GET /api/system-metadata/admin-onboarding",
+        "route:immich-server GET /api/system-metadata/reverse-geocoding-state",
+        "route:immich-server GET /api/system-metadata/version-check-state",
+        "route:immich-server POST /api/admin/maintenance",
+        "route:immich-server POST /api/system-metadata/admin-onboarding",
+        "route:immich-server PUT /api/server/license",
+        "route:immich-server DELETE /api/libraries/:id",
+        "job:immich-server LibraryDelete",
+        "job:immich-server LibraryDeleteCheck",
+        "job:immich-server LibraryScanAssetsQueueAll",
+        "job:immich-server LibraryScanQueueAll",
+        "job:immich-server LibrarySyncAssets",
+        "job:immich-server LibrarySyncFilesQueueAll",
+        "route:immich-server GET /api/libraries",
+        "route:immich-server GET /api/libraries/:id",
+        "route:immich-server GET /api/libraries/:id/statistics",
+        "route:immich-server PATCH /api/libraries/:id",
+        "route:immich-server POST /api/libraries",
+        "route:immich-server POST /api/libraries/:id/scan",
+        "route:immich-server PUT /api/libraries/:id",
+        "route:immich-server DELETE /api/notifications",
+        "job:immich-server NotificationsCleanup",
+        "job:immich-server NotifyAlbumInvite",
+        "job:immich-server NotifyAlbumUpdate",
+        "route:immich-server DELETE /api/notifications/:id",
+        "route:immich-server GET /api/notifications",
+        "route:immich-server GET /api/notifications/:id",
+        "route:immich-server POST /api/admin/notifications",
+        "route:immich-server PUT /api/notifications",
+        "route:immich-server PUT /api/notifications/:id",
+        "route:immich-server GET /api/queues",
+        "page:web /admin/queues",
+        "route:immich-server GET /api/workflows/:id/logs",
+        "job:immich-server WorkflowAssetTrigger",
+        "job:immich-server LibraryRemoveAsset",
+        "job:immich-server MemoryCleanup",
+        "job:immich-server SendMail",
+        "job:immich-server StorageTemplateMigration"
+      ]
+    },
+    {
+      "name": "Authenticate User",
+      "says": "A user logs in, registers, or authenticates via OAuth, and receives a session token",
+      "starts": "User, web page, or external OAuth provider",
+      "ends": "Authenticated session and user profile stored",
+      "entries": [
+        "route:immich-server POST /api/oauth/callback",
+        "command:immich-server grant-admin",
+        "command:immich-server list-users",
+        "command:immich-server reset-admin-password",
+        "command:immich-server revoke-admin",
+        "job:immich-server LibrarySyncFiles",
+        "job:immich-server NotifyUserSignup",
+        "job:immich-server UserDeleteCheck",
+        "job:immich-server UserSyncUsage",
+        "page:web /admin/server-status",
+        "page:web /auth/change-password",
+        "page:web /locked/[[photos=photos]]/[[assetId=id]]",
+        "page:web /partners/[userId]/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server DELETE /api/admin/users/:id",
+        "route:immich-server DELETE /api/auth/pin-code",
+        "route:immich-server DELETE /api/users/profile-image",
+        "route:immich-server GET /api/admin/users",
+        "route:immich-server GET /api/admin/users/:id",
+        "route:immich-server GET /api/admin/users/:id/calendar-heatmap",
+        "route:immich-server GET /api/admin/users/:id/preferences",
+        "route:immich-server GET /api/auth/status",
+        "route:immich-server GET /api/cluster-groups/:id/users",
+        "route:immich-server GET /api/server/config",
+        "route:immich-server GET /api/server/statistics",
+        "route:immich-server GET /api/users",
+        "route:immich-server GET /api/users/:id",
+        "route:immich-server GET /api/users/:id/profile-image",
+        "route:immich-server GET /api/users/me",
+        "route:immich-server PATCH /api/admin/users/:id",
+        "route:immich-server PATCH /api/users/me",
+        "route:immich-server POST /api/admin/auth/unlink-all",
+        "route:immich-server POST /api/admin/notifications/test-email",
+        "route:immich-server POST /api/admin/users",
+        "route:immich-server POST /api/admin/users/:id/restore",
+        "route:immich-server POST /api/auth/change-password",
+        "route:immich-server POST /api/auth/pin-code",
+        "route:immich-server POST /api/users/profile-image",
+        "route:immich-server PUT /api/admin/users/:id",
+        "route:immich-server PUT /api/auth/pin-code",
+        "route:immich-server PUT /api/users/me",
+        "route:immich-server POST /api/sync/stream",
+        "job:immich-server SessionCleanup",
+        "page:web /auth/login",
+        "route:immich-server DELETE /api/sessions",
+        "route:immich-server DELETE /api/sessions/:id",
+        "route:immich-server GET /api/admin/users/:id/sessions",
+        "route:immich-server GET /api/sessions",
+        "route:immich-server PATCH /api/sessions/:id",
+        "route:immich-server POST /api/auth/login",
+        "route:immich-server POST /api/auth/logout",
+        "route:immich-server POST /api/auth/session/lock",
+        "route:immich-server POST /api/auth/session/unlock",
+        "route:immich-server POST /api/oauth/backchannel-logout",
+        "route:immich-server POST /api/oauth/link",
+        "route:immich-server POST /api/oauth/unlink",
+        "route:immich-server POST /api/sessions",
+        "route:immich-server POST /api/sessions/:id/lock",
+        "route:immich-server POST /api/sync/ack",
+        "route:immich-server PUT /api/sessions/:id",
+        "command:immich-server schema-check",
+        "command:immich-server version",
+        "command:packages/cli login",
+        "command:packages/cli logout"
+      ]
+    },
+    {
+      "name": "Manage Album",
+      "says": "A user creates, updates, shares, or deletes an album and its assets",
+      "starts": "User through /api/albums endpoints",
+      "ends": "Album record persisted, shares updated, assets linked",
+      "entries": [
+        "route:immich-server POST /api/albums",
+        "job:immich-server UserDelete",
+        "page:web /albums",
+        "page:web /albums/[albumId=id]/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server DELETE /api/albums/:id",
+        "route:immich-server DELETE /api/albums/:id/assets",
+        "route:immich-server GET /api/albums",
+        "route:immich-server GET /api/albums/:id",
+        "route:immich-server GET /api/albums/statistics",
+        "route:immich-server GET /api/map/markers",
+        "route:immich-server PATCH /api/albums/:id",
+        "route:immich-server PUT /api/albums/:id/assets",
+        "route:immich-server PUT /api/albums/assets",
+        "route:immich-server PUT /api/albums/:id/users",
+        "route:immich-server DELETE /api/albums/:id/user/:userId",
+        "route:immich-server PUT /api/albums/:id/user/:userId",
+        "route:immich-server PATCH /api/tags/:id",
+        "job:immich-server TagCleanup",
+        "page:web /tags/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server DELETE /api/tags/:id",
+        "route:immich-server GET /api/tags",
+        "route:immich-server GET /api/tags/:id",
+        "route:immich-server POST /api/tags",
+        "route:immich-server PUT /api/tags/:id",
+        "route:immich-server PUT /api/tags/:id/assets",
+        "job:immich-server AssetExtractMetadata",
+        "job:immich-server StorageTemplateMigrationSingle",
+        "route:immich-server DELETE /api/tags/:id/assets",
+        "route:immich-server PATCH /api/assets/:id",
+        "route:immich-server PUT /api/assets/:id",
+        "route:immich-server PUT /api/tags/assets",
+        "page:web /utilities/large-files/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server POST /api/search/large-assets",
+        "route:immich-server POST /api/search/metadata",
+        "route:immich-server POST /api/search/random",
+        "route:immich-server POST /api/search/statistics",
+        "route:immich-server POST /api/people/:id/merge",
+        "job:immich-server AssetFileMigration",
+        "job:immich-server AssetGenerateThumbnailsQueueAll",
+        "job:immich-server FileMigrationQueueAll",
+        "job:immich-server PersonCleanup",
+        "job:immich-server PersonFileMigration",
+        "job:immich-server PersonGenerateThumbnail",
+        "page:web /people",
+        "page:web /people/[personId]/[[photos=photos]]/[[assetId=id]]",
+        "page:web /people/manage",
+        "route:immich-server DELETE /api/people",
+        "route:immich-server GET /api/people",
+        "route:immich-server GET /api/people/:id",
+        "route:immich-server GET /api/people/:id/thumbnail",
+        "route:immich-server PATCH /api/people/:id",
+        "route:immich-server PUT /api/people",
+        "route:immich-server PUT /api/people/:id"
+      ]
+    },
+    {
+      "name": "Share \u0026 Collaborate",
+      "says": "A user creates shared links or partner connections to share assets or libraries",
+      "starts": "User via /api/shared-links or /api/partners",
+      "ends": "Shared link or partner record persisted, permissions set",
+      "entries": [
+        "route:immich-server DELETE /api/shared-links/:id/assets",
+        "route:immich-server DELETE /api/shared-links/:id",
+        "route:immich-server GET /api/shared-links",
+        "route:immich-server GET /api/shared-links/:id",
+        "route:immich-server GET /api/shared-links/me",
+        "route:immich-server PATCH /api/shared-links/:id",
+        "route:immich-server POST /api/shared-links",
+        "route:immich-server POST /api/shared-links/login",
+        "route:immich-server PUT /api/shared-links/:id/assets",
+        "route:immich-server POST /api/partners",
+        "route:immich-server DELETE /api/partners/:id",
+        "route:immich-server GET /api/partners",
+        "route:immich-server POST /api/partners/:id",
+        "route:immich-server PUT /api/partners/:id",
+        "route:immich-server PATCH /api/workflows/:id",
+        "page:web /workflows",
+        "page:web /workflows/[workflowId]",
+        "route:immich-server DELETE /api/workflows/:id",
+        "route:immich-server GET /api/workflows",
+        "route:immich-server POST /api/workflows",
+        "route:immich-server PUT /api/workflows/:id",
+        "route:immich-server POST /api/stacks",
+        "job:immich-server AssetDelete",
+        "route:immich-server DELETE /api/stacks",
+        "route:immich-server DELETE /api/stacks/:id",
+        "route:immich-server GET /api/stacks",
+        "route:immich-server GET /api/stacks/:id",
+        "route:immich-server PATCH /api/stacks/:id",
+        "route:immich-server PUT /api/stacks/:id"
+      ]
+    },
+    {
+      "name": "System Administration",
+      "says": "An admin updates configuration, monitors health, and manages system settings",
+      "starts": "Admin via /api/admin routes or CLI commands",
+      "ends": "Configuration persisted, health status updated",
+      "entries": [
+        "command:packages/cli server-info",
+        "page:web /admin",
+        "page:web /admin/library-management",
+        "page:web /admin/library-management/[id]",
+        "page:web /admin/library-management/[id]/edit",
+        "page:web /admin/library-management/new",
+        "page:web /admin/queues/[name]",
+        "page:web /admin/system-settings",
+        "page:web /admin/users",
+        "page:web /admin/users/[id]",
+        "page:web /admin/users/[id]/edit",
+        "page:web /admin/users/new",
+        "page:web /archive/[[photos=photos]]/[[assetId=id]]",
+        "page:web /auth/logout",
+        "page:web /auth/onboarding",
+        "page:web /auth/pin-prompt",
+        "page:web /buy",
+        "page:web /explore"
+      ]
+    },
+    {
+      "name": "Upload Asset",
+      "says": "A user uploads one or more photos/videos, which are stored, processed, and made searchable",
+      "starts": "User or mobile app via /api/assets upload",
+      "ends": "Asset record in database and files in storage",
+      "entries": [
+        "route:immich-server POST /api/assets",
+        "route:immich-server DELETE /api/assets/:id/metadata/:key",
+        "route:immich-server DELETE /api/assets/metadata",
+        "route:immich-server GET /api/assets/:id/metadata",
+        "route:immich-server GET /api/assets/:id/metadata/:key",
+        "route:immich-server PUT /api/assets/:id/metadata",
+        "route:immich-server PUT /api/assets/metadata",
+        "command:packages/cli upload",
+        "route:immich-server GET /api/assets/:id/ocr",
+        "job:immich-server Ocr",
+        "route:immich-server DELETE /api/sync/ack",
+        "route:immich-server GET /api/sync/ack",
+        "job:immich-server AssetDetectDuplicates",
+        "job:immich-server OcrQueueAll",
+        "job:immich-server AssetDetectDuplicatesQueueAll"
+      ]
+    },
+    {
+      "name": "POST /api/faces, and 7 routes and 5 jobs",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/faces",
+        "job:immich-server AssetDetectFaces",
+        "job:immich-server AssetDetectFacesQueueAll",
+        "job:immich-server AssetEditThumbnailGeneration",
+        "job:immich-server AssetGenerateThumbnails",
+        "job:immich-server FacialRecognitionQueueAll",
+        "route:immich-server DELETE /api/faces/:id",
+        "route:immich-server GET /api/assets/:id",
+        "route:immich-server GET /api/faces",
+        "route:immich-server GET /api/people/:id/statistics",
+        "route:immich-server GET /api/timeline/buckets",
+        "route:immich-server PUT /api/faces/:id",
+        "route:immich-server PUT /api/people/:id/reassign"
+      ]
+    },
+    {
+      "name": "change-media-location, and 5 routes and 6 jobs",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "command:immich-server change-media-location",
+        "job:immich-server AssetEncodeVideo",
+        "job:immich-server AssetEncodeVideoQueueAll",
+        "job:immich-server SidecarCheck",
+        "job:immich-server SidecarQueueAll",
+        "job:immich-server SidecarWrite",
+        "job:immich-server SmartSearchQueueAll",
+        "route:immich-server DELETE /api/asset-files/:id",
+        "route:immich-server GET /api/asset-files",
+        "route:immich-server GET /api/asset-files/:id",
+        "route:immich-server GET /api/asset-files/:id/download",
+        "route:immich-server GET /api/assets/:id/video/playback"
+      ]
+    },
+    {
+      "name": "PATCH /api/admin/users/:id/preferences, and 11 routes",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server PATCH /api/admin/users/:id/preferences",
+        "route:immich-server DELETE /api/users/me/license",
+        "route:immich-server DELETE /api/users/me/onboarding",
+        "route:immich-server GET /api/users/me/license",
+        "route:immich-server GET /api/users/me/onboarding",
+        "route:immich-server GET /api/users/me/preferences",
+        "route:immich-server PATCH /api/users/me/preferences",
+        "route:immich-server POST /api/download/info",
+        "route:immich-server PUT /api/admin/users/:id/preferences",
+        "route:immich-server PUT /api/users/me/license",
+        "route:immich-server PUT /api/users/me/onboarding",
+        "route:immich-server PUT /api/users/me/preferences"
+      ]
+    },
+    {
+      "name": "POST /api/memories, and 7 routes and 1 job",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/memories",
+        "job:immich-server MemoryGenerate",
+        "route:immich-server DELETE /api/memories/:id",
+        "route:immich-server DELETE /api/memories/:id/assets",
+        "route:immich-server GET /api/memories",
+        "route:immich-server GET /api/memories/statistics",
+        "route:immich-server PATCH /api/memories/:id",
+        "route:immich-server PUT /api/memories/:id",
+        "route:immich-server PUT /api/memories/:id/assets"
+      ]
+    },
+    {
+      "name": "POST /api/api-keys/:id/rotate, and 7 routes",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/api-keys/:id/rotate",
+        "route:immich-server DELETE /api/api-keys/:id",
+        "route:immich-server GET /api/api-keys",
+        "route:immich-server GET /api/api-keys/:id",
+        "route:immich-server GET /api/api-keys/me",
+        "route:immich-server PATCH /api/api-keys/:id",
+        "route:immich-server POST /api/api-keys",
+        "route:immich-server PUT /api/api-keys/:id"
+      ]
+    },
+    {
+      "name": "PATCH /api/assets, and 4 routes and 2 pages",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server PATCH /api/assets",
+        "page:web /places",
+        "page:web /utilities/duplicates/[[photos=photos]]/[[assetId=id]]",
+        "route:immich-server GET /api/duplicates",
+        "route:immich-server GET /api/search/cities",
+        "route:immich-server GET /api/search/explore",
+        "route:immich-server PUT /api/assets"
+      ]
+    },
+    {
+      "name": "POST /api/activities, and 3 routes",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/activities",
+        "route:immich-server DELETE /api/activities/:id",
+        "route:immich-server GET /api/activities",
+        "route:immich-server GET /api/activities/statistics"
+      ]
+    },
+    {
+      "name": "PUT /api/cluster-groups/:id/requests, and 3 routes",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server PUT /api/cluster-groups/:id/requests",
+        "route:immich-server DELETE /api/cluster-groups/requests/:id",
+        "route:immich-server GET /api/cluster-groups/:id/requests",
+        "route:immich-server GET /api/cluster-groups/requests"
+      ]
+    },
+    {
+      "name": "DELETE /api/assets/:id/edits, and 2 routes",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/assets/:id/edits",
+        "route:immich-server GET /api/assets/:id/edits",
+        "route:immich-server PUT /api/assets/:id/edits"
+      ]
+    },
+    {
+      "name": "POST /api/cluster-groups/:id/leave, and 1 route and 1 page",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/cluster-groups/:id/leave",
+        "page:web /auth/register",
+        "route:immich-server POST /api/auth/admin-sign-up"
+      ]
+    },
+    {
+      "name": "POST /api/cluster-groups/requests/:id/accept, and 1 route and 1 job",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/cluster-groups/requests/:id/accept",
+        "job:immich-server FacialRecognition",
+        "route:immich-server POST /api/people"
+      ]
+    },
+    {
+      "name": "PUT /api/assets/copy, and 2 routes",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server PUT /api/assets/copy",
+        "route:immich-server GET /api/timeline/bucket",
+        "route:immich-server POST /api/duplicates/resolve"
+      ]
+    },
+    {
+      "name": "/maintenance, and 1 route",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /maintenance",
+        "route:immich-server GET /api/server/version"
+      ]
+    },
+    {
+      "name": "GET /api/assets/:id/video/stream/:sessionId/:variantIndex/:filename, and 1 job",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/assets/:id/video/stream/:sessionId/:variantIndex/:filename",
+        "job:immich-server HlsSessionCleanup"
+      ]
+    },
+    {
+      "name": "POST /api/search/smart, and 1 job",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/search/smart",
+        "job:immich-server SmartSearch"
+      ]
+    },
+    {
+      "name": "disable-oauth-login",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "command:immich-server disable-oauth-login"
+      ]
+    },
+    {
+      "name": "disable-password-login",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "command:immich-server disable-password-login"
+      ]
+    },
+    {
+      "name": "enable-oauth-login",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "command:immich-server enable-oauth-login"
+      ]
+    },
+    {
+      "name": "enable-password-login",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "command:immich-server enable-password-login"
+      ]
+    },
+    {
+      "name": "AssetDeleteCheck",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "job:immich-server AssetDeleteCheck"
+      ]
+    },
+    {
+      "name": "AssetEmptyTrash",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "job:immich-server AssetEmptyTrash"
+      ]
+    },
+    {
+      "name": "AssetExtractMetadataQueueAll",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "job:immich-server AssetExtractMetadataQueueAll"
+      ]
+    },
+    {
+      "name": "AuditTableCleanup",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "job:immich-server AuditTableCleanup"
+      ]
+    },
+    {
+      "name": "DatabaseBackup",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "job:immich-server DatabaseBackup"
+      ]
+    },
+    {
+      "name": "FileDelete",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "job:immich-server FileDelete"
+      ]
+    },
+    {
+      "name": "/favorites/[[photos=photos]]/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /favorites/[[photos=photos]]/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/folders/[[photos=photos]]/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /folders/[[photos=photos]]/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/map/[[photos=photos]]/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /map/[[photos=photos]]/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/memory/[[photos=photos]]/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /memory/[[photos=photos]]/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/photos/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /photos/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/recently-added/[[photos=photos]]/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /recently-added/[[photos=photos]]/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/s/[slug]/[[photos=photos]]/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /s/[slug]/[[photos=photos]]/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/search/[[photos=photos]]/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /search/[[photos=photos]]/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/share/[key]/[[photos=photos]]/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /share/[key]/[[photos=photos]]/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/shared-links",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /shared-links"
+      ]
+    },
+    {
+      "name": "/shared-links/[id]/edit",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /shared-links/[id]/edit"
+      ]
+    },
+    {
+      "name": "/sharing",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /sharing"
+      ]
+    },
+    {
+      "name": "/trash/[[photos=photos]]/[[assetId=id]]",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /trash/[[photos=photos]]/[[assetId=id]]"
+      ]
+    },
+    {
+      "name": "/user-settings",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /user-settings"
+      ]
+    },
+    {
+      "name": "/utilities",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /utilities"
+      ]
+    },
+    {
+      "name": "/utilities/geolocation",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "page:web /utilities/geolocation"
+      ]
+    },
+    {
+      "name": "GET /",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-machine-learning GET /"
+      ]
+    },
+    {
+      "name": "GET /ping",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-machine-learning GET /ping"
+      ]
+    },
+    {
+      "name": "POST /predict",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-machine-learning POST /predict"
+      ]
+    },
+    {
+      "name": "DELETE /api/admin/database-backups",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/admin/database-backups"
+      ]
+    },
+    {
+      "name": "DELETE /api/admin/database-backups",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/admin/database-backups MaintenanceWorkerController.deleteDatabaseBackup"
+      ]
+    },
+    {
+      "name": "DELETE /api/assets",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/assets"
+      ]
+    },
+    {
+      "name": "DELETE /api/assets/:id/video/stream/:sessionId",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/assets/:id/video/stream/:sessionId"
+      ]
+    },
+    {
+      "name": "DELETE /api/duplicates",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/duplicates"
+      ]
+    },
+    {
+      "name": "DELETE /api/duplicates/:id",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/duplicates/:id"
+      ]
+    },
+    {
+      "name": "DELETE /api/people/:id",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/people/:id"
+      ]
+    },
+    {
+      "name": "DELETE /api/queues/:name/jobs",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/queues/:name/jobs"
+      ]
+    },
+    {
+      "name": "DELETE /api/stacks/:id/assets/:assetId",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server DELETE /api/stacks/:id/assets/:assetId"
+      ]
+    },
+    {
+      "name": "GET /api/.well-known/immich",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/.well-known/immich"
+      ]
+    },
+    {
+      "name": "GET /api/admin/config",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/config"
+      ]
+    },
+    {
+      "name": "GET /api/admin/config/defaults",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/config/defaults"
+      ]
+    },
+    {
+      "name": "GET /api/admin/database-backups",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/database-backups"
+      ]
+    },
+    {
+      "name": "GET /api/admin/database-backups",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/database-backups MaintenanceWorkerController.listDatabaseBackups"
+      ]
+    },
+    {
+      "name": "GET /api/admin/database-backups/:filename",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/database-backups/:filename"
+      ]
+    },
+    {
+      "name": "GET /api/admin/database-backups/:filename",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/database-backups/:filename MaintenanceWorkerController.downloadDatabaseBackup"
+      ]
+    },
+    {
+      "name": "GET /api/admin/maintenance/detect-install",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/maintenance/detect-install"
+      ]
+    },
+    {
+      "name": "GET /api/admin/maintenance/detect-install",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/maintenance/detect-install MaintenanceWorkerController.detectPriorInstall"
+      ]
+    },
+    {
+      "name": "GET /api/admin/maintenance/status",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/maintenance/status"
+      ]
+    },
+    {
+      "name": "GET /api/admin/maintenance/status",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/maintenance/status MaintenanceWorkerController.maintenanceStatus"
+      ]
+    },
+    {
+      "name": "GET /api/admin/users/:id/statistics",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/admin/users/:id/statistics"
+      ]
+    },
+    {
+      "name": "GET /api/albums/:id/map-markers",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/albums/:id/map-markers"
+      ]
+    },
+    {
+      "name": "GET /api/assets/:id/original",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/assets/:id/original"
+      ]
+    },
+    {
+      "name": "GET /api/assets/:id/thumbnail",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/assets/:id/thumbnail"
+      ]
+    },
+    {
+      "name": "GET /api/assets/:id/video/stream/:sessionId/:variantIndex/playlist.m3u8",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/assets/:id/video/stream/:sessionId/:variantIndex/playlist.m3u8"
+      ]
+    },
+    {
+      "name": "GET /api/assets/:id/video/stream/main.m3u8",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/assets/:id/video/stream/main.m3u8"
+      ]
+    },
+    {
+      "name": "GET /api/assets/statistics",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/assets/statistics"
+      ]
+    },
+    {
+      "name": "GET /api/config",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/config"
+      ]
+    },
+    {
+      "name": "GET /api/config/defaults",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/config/defaults"
+      ]
+    },
+    {
+      "name": "GET /api/custom.css",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/custom.css"
+      ]
+    },
+    {
+      "name": "GET /api/jobs",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/jobs"
+      ]
+    },
+    {
+      "name": "GET /api/map/reverse-geocode",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/map/reverse-geocode"
+      ]
+    },
+    {
+      "name": "GET /api/memories/:id",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/memories/:id"
+      ]
+    },
+    {
+      "name": "GET /api/oauth/mobile-redirect",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/oauth/mobile-redirect"
+      ]
+    },
+    {
+      "name": "GET /api/plugins",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/plugins"
+      ]
+    },
+    {
+      "name": "GET /api/plugins/:id",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/plugins/:id"
+      ]
+    },
+    {
+      "name": "GET /api/plugins/methods",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/plugins/methods"
+      ]
+    },
+    {
+      "name": "GET /api/plugins/templates",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/plugins/templates"
+      ]
+    },
+    {
+      "name": "GET /api/public/config",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/public/config"
+      ]
+    },
+    {
+      "name": "GET /api/public/config/defaults",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/public/config/defaults"
+      ]
+    },
+    {
+      "name": "GET /api/queues/:name",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/queues/:name"
+      ]
+    },
+    {
+      "name": "GET /api/queues/:name/jobs",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/queues/:name/jobs"
+      ]
+    },
+    {
+      "name": "GET /api/search/person",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/search/person"
+      ]
+    },
+    {
+      "name": "GET /api/search/places",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/search/places"
+      ]
+    },
+    {
+      "name": "GET /api/search/suggestions",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/search/suggestions"
+      ]
+    },
+    {
+      "name": "GET /api/server/apk-links",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/server/apk-links"
+      ]
+    },
+    {
+      "name": "GET /api/server/config",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/server/config MaintenanceWorkerController.getServerConfig"
+      ]
+    },
+    {
+      "name": "GET /api/server/features",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/server/features"
+      ]
+    },
+    {
+      "name": "GET /api/server/media-types",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/server/media-types"
+      ]
+    },
+    {
+      "name": "GET /api/server/ping",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/server/ping"
+      ]
+    },
+    {
+      "name": "GET /api/server/ping",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/server/ping MaintenanceWorkerController.pingServer"
+      ]
+    },
+    {
+      "name": "GET /api/server/storage",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/server/storage"
+      ]
+    },
+    {
+      "name": "GET /api/server/version",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/server/version MaintenanceWorkerController.getServerVersion"
+      ]
+    },
+    {
+      "name": "GET /api/server/version-history",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/server/version-history"
+      ]
+    },
+    {
+      "name": "GET /api/system-config",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/system-config"
+      ]
+    },
+    {
+      "name": "GET /api/system-config/defaults",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/system-config/defaults"
+      ]
+    },
+    {
+      "name": "GET /api/system-config/storage-template-options",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/system-config/storage-template-options"
+      ]
+    },
+    {
+      "name": "GET /api/users/me/calendar-heatmap",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/users/me/calendar-heatmap"
+      ]
+    },
+    {
+      "name": "GET /api/view/folder",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/view/folder"
+      ]
+    },
+    {
+      "name": "GET /api/view/folder/unique-paths",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/view/folder/unique-paths"
+      ]
+    },
+    {
+      "name": "GET /api/workflows/:id",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/workflows/:id"
+      ]
+    },
+    {
+      "name": "GET /api/workflows/:id/share",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/workflows/:id/share"
+      ]
+    },
+    {
+      "name": "GET /api/workflows/triggers",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server GET /api/workflows/triggers"
+      ]
+    },
+    {
+      "name": "POST /api/admin/database-backups/upload",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/admin/database-backups/upload"
+      ]
+    },
+    {
+      "name": "POST /api/admin/database-backups/upload",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/admin/database-backups/upload MaintenanceWorkerController.uploadDatabaseBackup"
+      ]
+    },
+    {
+      "name": "POST /api/admin/maintenance",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/admin/maintenance MaintenanceWorkerController.setMaintenanceMode"
+      ]
+    },
+    {
+      "name": "POST /api/admin/maintenance/login",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/admin/maintenance/login"
+      ]
+    },
+    {
+      "name": "POST /api/admin/maintenance/login",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/admin/maintenance/login MaintenanceWorkerController.maintenanceLogin"
+      ]
+    },
+    {
+      "name": "POST /api/admin/notifications/templates/:name",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/admin/notifications/templates/:name"
+      ]
+    },
+    {
+      "name": "POST /api/assets/bulk-upload-check",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/assets/bulk-upload-check"
+      ]
+    },
+    {
+      "name": "POST /api/assets/jobs",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/assets/jobs"
+      ]
+    },
+    {
+      "name": "POST /api/auth/validateToken",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/auth/validateToken"
+      ]
+    },
+    {
+      "name": "POST /api/download/archive",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/download/archive"
+      ]
+    },
+    {
+      "name": "POST /api/jobs",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/jobs"
+      ]
+    },
+    {
+      "name": "POST /api/libraries/:id/validate",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/libraries/:id/validate"
+      ]
+    },
+    {
+      "name": "POST /api/oauth/authorize",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/oauth/authorize"
+      ]
+    },
+    {
+      "name": "POST /api/trash/empty",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/trash/empty"
+      ]
+    },
+    {
+      "name": "POST /api/trash/restore",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/trash/restore"
+      ]
+    },
+    {
+      "name": "POST /api/trash/restore/assets",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server POST /api/trash/restore/assets"
+      ]
+    },
+    {
+      "name": "PUT /api/admin/config",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server PUT /api/admin/config"
+      ]
+    },
+    {
+      "name": "PUT /api/jobs/:name",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server PUT /api/jobs/:name"
+      ]
+    },
+    {
+      "name": "PUT /api/queues/:name",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server PUT /api/queues/:name"
+      ]
+    },
+    {
+      "name": "PUT /api/system-config",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server PUT /api/system-config"
+      ]
+    },
+    {
+      "name": "PUT /api/tags",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:immich-server PUT /api/tags"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Leo logs in via OAuth on the web",
+      "moment": "Monday morning, on his laptop, at home",
+      "feature": "Authenticate User",
+      "flow": "route:immich-server POST /api/oauth/callback",
+      "steps": [
+        "Leo clicks the \"Login with Google\" button on the Immich web page.",
+        "The front‑end redirects him to the Google OAuth endpoint, then back to /api/oauth/callback with a code and state.",
+        "The callback controller forwards the request to AuthService, which validates the OAuth settings and state.",
+        "AuthService retrieves the user profile from Google and resolves the OAuth session ID.",
+        "It searches the local database for an existing user with that OAuth ID.",
+        "If no match exists, AuthService creates a new user record, assigning a new cluster group.",
+        "The service generates a JWT session token, signs it, and stores a session entry.",
+        "A success response, including the JWT and user profile, is sent back to the browser.",
+        "The browser stores the token in local storage and sets up an authenticated WebSocket connection.",
+        "Leo now sees his media library populated."
+      ]
+    },
+    {
+      "title": "Sophia tags a batch of photos in an album",
+      "moment": "Wednesday afternoon, on her tablet, in the office",
+      "feature": "Manage Album",
+      "flow": "route:immich-server PUT /api/tags/assets",
+      "steps": [
+        "Sophia opens the album page in the web client and selects several assets.",
+        "She clicks \"Add tags\" and the client sends a PUT request to /api/tags/assets with the asset IDs and tag payload.",
+        "The TagController receives the request and delegates to TagService.bulkTagAssets.",
+        "TagService upserts the asset‑tag links in the tag_asset table, then loads the affected assets and their current tags.",
+        "It queues a SidecarWrite job to persist the updated metadata to the storage layer.",
+        "The SidecarWrite worker triggers AssetExtractMetadata, which processes the asset’s EXIF and updates the asset_exif table.",
+        "After the jobs finish, the web page reloads the album and shows the new tags."
+      ]
+    },
+    {
+      "title": "Alex updates a sharing workflow for a partner",
+      "moment": "Friday night, on his phone, in the living room",
+      "feature": "Share \u0026 Collaborate",
+      "flow": "route:immich-server PATCH /api/workflows/:id",
+      "steps": [
+        "Alex opens the workflow editor and changes the trigger event to \"Asset uploaded\".",
+        "The client sends a PATCH request to /api/workflows/:id with the updated steps.",
+        "The WorkflowController validates the user’s permission and calls WorkflowService.update.",
+        "WorkflowService updates the workflow record, deletes old steps, writes new ones, and clears related logs."
+      ]
+    },
+    {
+      "title": "Nina explores her library from the web",
+      "moment": "Sunday morning, on her laptop, at a café",
+      "feature": "System Administration",
+      "flow": "page:web /explore",
+      "steps": [
+        "Nina navigates to the /explore page in the web app.",
+        "The client issues GET /api/assets/:id to fetch a sample asset and GET /api/people to list people.",
+        "The API returns asset and person data, which the page displays in a timeline and people grid."
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Activity",
+      "says": "User actions on assets, such as likes or comments"
+    },
+    {
+      "name": "Album",
+      "says": "A collection of assets that a user can create and organize"
+    },
+    {
+      "name": "Asset",
+      "says": "A photo or video stored in the system"
+    },
+    {
+      "name": "User",
+      "says": "An account that can upload, view, and manage assets"
+    },
+    {
+      "name": "Tag",
+      "says": "A hierarchical label that can be attached to assets"
+    },
+    {
+      "name": "Shared Link",
+      "says": "A public or private link that gives access to assets or albums"
+    },
+    {
+      "name": "album_asset",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "album_user",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "api_key",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_audio",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_edit",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_exif",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_face",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_file",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_job_status",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_keyframe",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_metadata",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_ocr",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "asset_video",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "cluster_group",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "cluster_group_request",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "face_search",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "geodata_places",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "integrity_report",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "library",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "memory",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "memory_asset",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "move_history",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "naturalearth_countries",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "notification",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "ocr_search",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "partner",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "person",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "person_group",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "plugin",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "plugin_method",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "session",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "session_sync_checkpoint",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "smart_search",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "stack",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "system_metadata",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "tag_asset",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "tag_closure",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "user_metadata",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "version_history",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "video_stream_segment",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "video_stream_session",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "video_stream_variant",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "workflow",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "workflow_log",
+      "says": "Left out by the model; a group of its own by the rule."
+    },
+    {
+      "name": "workflow_step",
+      "says": "Left out by the model; a group of its own by the rule."
+    }
+  ],
+  "review": [
+    "The immich-server component imports a large number of other components (Asset Management, Authentication, etc.), which increases build time and potential for circular dependencies.",
+    "It is unclear whether Redis is used exclusively for caching or also as a broker for background jobs, which could affect fault tolerance and scaling.",
+    "The architecture isolates heavy ML tasks in a separate FastAPI container, but this introduces network latency for each asset processing step, potentially impacting upload performance.",
+    "External services such as SMTP, OAuth providers, Hugging Face Hub, tiles.immich.cloud, and version APIs create single points of failure without apparent fallbacks.",
+    "The database schema contains many audit tables for each entity, adding significant write overhead and storage consumption.",
+    "The API documentation references OpenAPI and Swagger, but there is no explicit rate limiting or throttling defined in the code or documentation, potentially exposing the system to abuse.",
+    "Integrity checks appear to be triggered via multiple entry points (cron, admin, page), but it is unclear whether they run automatically on server start or require explicit invocation."
+  ],
+  "notes": [
+    "The diagram shows immich-server as the central hub; external services like OAuth and SMTP are connected directly, highlighting potential single points of failure.",
+    "The dense connectivity between containers emphasizes that immich-server connects to all clients and external services, underscoring its critical role and potential bottleneck.",
+    "The mobile app’s reliance on @immich/sdk indicates tight coupling to the server API’s contract, making SDK changes propagate to the client.",
+    "The CLI imports @immich/sdk and various utilities, mirroring the API surface and allowing command‑line interaction with the server.",
+    "With 41 UI components, the web front‑end is highly modular but also complex, which can affect maintainability.",
+    "The ML service is a lightweight FastAPI container that pulls models from Hugging Face, isolating heavy inference from the API.",
+    "The server contains 75 components, reflecting a highly modular NestJS application but also a large surface for potential coupling.",
+    "The mobile app’s main components focus on navigation and media handling, keeping the core logic separate from UI.",
+    "The web app’s main components centralize data fetching and UI logic, supporting a clear separation between pages and services.",
+    "The server’s main services (auth, asset, background, system) highlight the core responsibilities of the API.",
+    "The folder structure separates domain logic from UI, facilitating independent development and easier testing.",
+    "The web folder layout mirrors the component diagram, with a clear separation of pages and shared components.",
+    "The server’s folder hierarchy groups areas (auth, asset, background, system) in line with the architectural diagram.",
+    "The extensive table list and audit tables suggest a heavy reliance on relational integrity, which may cause performance bottlenecks under high load.",
+    "The deployment diagram shows media files mounted on a volume; the path is configurable, which is essential for scaling and portability."
+  ],
+  "described": {
+    "Email server (SMTP)": "External SMTP server used to send notification emails.",
+    "Hugging Face Hub": "External model hub providing machine learning models for image analysis.",
+    "Identity provider (OpenID Connect)": "External OpenID Connect provider used for user authentication.",
+    "Telemetry collector (OpenTelemetry)": "External OpenTelemetry collector for aggregating application telemetry.",
+    "User": "A person who uses the Immich application to backup and manage media.",
+    "database": "PostgreSQL database storing media metadata and user data.",
+    "immich-machine-learning": "Service performing machine learning inference on media.",
+    "immich-server": "Central API server handling requests from clients and coordinating services.",
+    "immich-web": "Immich web interface for accessing media and managing settings.",
+    "redis": "In-memory datastore used for caching and background task queues.",
+    "tiles.immich.cloud": "External tile service providing map tiles for location-based media.",
+    "version.dev.immich.cloud": "External service providing development build version information.",
+    "version.immich.cloud": "External service providing production build version information."
+  },
+  "parts": {
+    "activity": "Handles CRUD endpoints for activities, creating, listing, deleting, and providing statistics. Stores activity data in the activity table with metadata such as user, album, asset, comment, and like status. Depends on album, asset, and user services to link activities to media and performers. Operates within the server via its controller, DTO, repository, and service layers.",
+    "activity (cmp:mobile/activity)": "The activity component models, retrieves, and displays activity events in the mobile app, using the Activity model (F2), service (F6), and repository (F5). Providers (F3, F4) expose activity data to the UI, while widgets like comment_bubble (F7) and dismissible_activity (F8) render individual activities. It relies on assets, constants, extensions, infrastructure, mixins, presentation, routing, timeline, and user modules (F9–F19) for resources, navigation, and UI helpers. The presentation layer (F21) and utils (F22) consume this component for display logic and utility functions.",
+    "admin": "The admin component provides the administrative UI within the web container, handling routes such as /admin, /admin/users, /admin/library-management, and /admin/system-settings. It defines layouts and page logic for each admin route via Svelte files like +layout.ts and +page.svelte, and manages background jobs status and queue views. The component imports a broad set of utilities from auth, lib, library, maintenance, search, and user modules, integrating features such as authentication, storage templates, variable panels, and system services.",
+    "album": "Album exposes a full set of REST endpoints for CRUD, asset linking, user sharing, and statistics retrieval. It defines the core tables album, album_asset, album_user and audit tables that track changes. The component depends on auth, asset, email, schema, user, utils, and shared logic from src, base, and middleware to enforce permissions, handle assets, and send notifications.",
+    "album (cmp:mobile/album)": "This component models and displays albums, defining data structures in album.model.dart and album_search.model.dart and providing UI widgets like album_selector.widget.dart and album_action_filled_button.dart. It offers sorting, title, and filtering logic through album_sort_by_options.provider.dart, album_title.provider.dart, and album_filter.utils.dart, and communicates with infrastructure via album.provider.dart. The album component depends on asset, constants, domain, drift-album, extensions, local-album, presentation, providers, remote-album, routing, services, setting, theme, user, and widgets modules. Other parts of the application—asset, domain, drift-album, infrastructure, local-album, pages, partner, presentation, providers, remote-album, routing, services, setting, timeline, utils, widgets—import and use album for their functionality.",
+    "album (cmp:web/album)": "The album component provides the UI for listing, viewing, and managing photo albums, including cards, tables, and maps. It handles the /albums listing route and the album detail route /albums/[albumId=id]/[[photos=photos]]/[[assetId=id]], rendering album data accordingly. The component depends on assets, auth, context-menu, and various lib utilities, and is used by asset, lib/components, lib/utils, routes, and shared-link components.",
+    "api-key": "The ApiKey component exposes CRUD endpoints such as POST /api/api-keys, GET /api/api-keys/:id, PATCH /api/api-keys/:id, DELETE /api/api-keys/:id, and related routes for rotating and updating keys. It persists key data in the api_key table, storing fields like id, name, key, userId, and permissions. Its controller relies on the ApiKeyService and ApiKeyRepository, while depending on auth, user, and utils modules to enforce security and user context.",
+    "api-key (cmp:web/api-key)": "This component implements UI for creating, updating, and viewing API keys, including permission selection. Its service layer (api-key.service.ts) handles API key operations and is used by the modals. It depends on lib utilities, managers, and user context, and is imported by lib/modals and user components.",
+    "app": "The app component in the immich-server container contains two files, 75 lines in server/src, and exposes GET /api/.well-known/immich and GET /api/custom.css. Its controller imports the top-level src module, config, event, middleware, and system-config components. The component is imported by src, base, maintenance, and workers to access its functionality.",
+    "asset": "Asset component exposes REST endpoints for managing assets, including CRUD, edits, metadata, OCR, and media streams, as shown in F60‑F87. It stores asset data in tables asset, asset_file, asset_metadata, asset_edit, asset_exif, asset_video, etc., declared in F88‑F103. The component depends on core libraries and services such as src, auth, base, dtos, middleware, utils, and integrates with OCR and person components (F13‑F27). Other modules like album, library, search, and workflow import it (F28‑F57), highlighting its central role in the application.",
+    "asset (cmp:mobile/asset)": "The asset component contains the asset domain logic, models and services for the mobile app. It defines asset models, edits, faces, OCR data and provides extensions and mixins to enrich asset objects. Asset entities map to infrastructure storage tables via entity classes used by repositories. The component is heavily depended upon, imported by album, cast, presentation, and used by activity, routing, search, and upload modules.",
+    "asset (cmp:web/asset)": "The asset component supplies UI for viewing and inspecting media assets, containing viewer, navigation, activity, and detail panels. It integrates with album, auth, face, lib, people, slideshow, timeline, shared-link, and other utilities via numerous imports. The asset component is heavily consumed by modules such as album, face, folder, lib, routes, and timeline. Through its imports, it relies on lib's actions, components, elements, managers, modals, stores, services, and utils for core functionality and state management.",
+    "auth": "Auth exposes endpoints for login, logout, password changes, token validation, and pin‑code management (e.g., POST /api/auth/login, /logout, /change-password, /validateToken, /pin-code CRUD, session lock/unlock). It is used by a wide array of components, providing core authentication services to the rest of the system. The component resides under server/src, with controllers, DTOs, and services that orchestrate these routes, and depends on utilities such as oauth and middleware.",
+    "auth (cmp:mobile/auth)": "The auth component implements user authentication, providing state, provider, and guard logic for immich_mobile. It exposes repositories and API services that interact with backend endpoints, using secure storage and network modules to manage credentials. The component depends on shared utilities, domain logic, and UI routing, and is consumed by pages, widgets, and presentation layers.",
+    "auth (cmp:web/auth)": "The auth component hosts authentication routes like /auth/login, /auth/logout, /auth/change-password, and /auth/onboarding, and uses utilities from lib/utils/auth.ts, the auth-manager component, and a confirmation modal. Its auth-manager.svelte.ts provides state and methods for login flows, while auth.ts handles token storage and validation. The component is heavily imported by many parts of the application—admin, album, asset, folder, lib, and routes—linking authentication to core functionality.",
+    "backup": "The backup component supplies a repository (F2) that stores backup data via drift, an architecture tied to the domain model (F8) and local album assets (F12, F13). Its UI includes a toggle button (F3), info card (F6), and list tile (F7) that rely on extensions, providers, and theme components (F10, F15, F19). Other parts such as drift-backup, infrastructure, presentation, services, setting, and widgets import the backup module (F21–F26), making it the central point for backup-related state and display.",
+    "bin": "bin hosts command‑line utilities for syncing, evident from its two files sync‑open‑api.ts and sync‑sql.ts. They import src, access, auth, config, logging, machine‑learning, repositories, sync, and utils to execute sync logic.",
+    "cast": "The cast component defines state, actions and a provider for media casting (F2, F3, F4). It relies on asset, domain, presentation and services modules for its logic (F5-8). The component is integrated across asset, presentation, services, utils and widgets layers (F9-13). All reside in mobile/lib under immich_mobile, totaling 3 files and 144 lines (F1).",
+    "cleanup": "The cleanup component handles removal of unused local assets and updates the user timeline. It is integrated into the mobile UI through the cleanup preview page and its provider and service. The component depends on constants, domain, extensions, setting and user modules to perform its logic. Other parts of the app such as presentation, routing and setting import cleanup to offer cleanup functionality.",
+    "cluster-group": "Handles cluster‑group REST: DELETE /api/cluster-groups/requests/:id to decline (F20), GET /api/cluster-groups/requests for all requests (F23), POST /api/cluster-groups/requests/:id/accept to accept (F25), POST /api/cluster-groups/:id/leave to leave (F24). Defines cluster_group and cluster_group_request tables with respective columns (F27,F28). Depends on core modules: src, activity, auth, base, middleware, schema, user, utils (F8‑F15). Used by base, person, schema, and user components (F16‑F19).",
+    "commands": "The commands component resides at server/src/commands, containing 8 CLI utilities for server administration. It defines commands to enable/disable maintenance, OAuth, and password login, grant or revoke admin rights, list users, reset passwords, and check database schema. The component imports core logic from top‑level src, cli utilities, and user services, and is used by the main server entry point.",
+    "commands (cmp:packages/cli/commands)": "The commands component houses the CLI commands for asset, auth, and server‑info, totaling 679 lines across three files. It imports four utilities from the top‑level src module, depending on shared functionality. The top‑level src module imports this component in three places, integrating command functionality into the CLI entry point.",
+    "config": "The config component implements the REST API for configuration management, exposing routes such as GET /api/admin/config, GET /api/config, and GET /api/public/config to retrieve admin, user, and public settings, and a PUT /api/admin/config to update system configuration. Controllers in this component (ConfigAdminController, ConfigUserController, ConfigPublicController) use ConfigRepository and ConfigDTO to fetch or persist config data, while default values are served via GET /api/admin/config/defaults, GET /api/config/defaults, and GET /api/public/config/defaults. It relies on shared utilities such as system-config, middleware, and utils for validation, logging, and applying defaults, integrating tightly with the core server and many other modules.",
+    "constants": "The constants component centralizes shared values such as colors, aspect ratios, enums, and error codes for immich_mobile. It also provides filter definitions and locale strings used throughout the UI. It is imported by core modules such as activity, album, asset, and auth, among many others. By consolidating these constants, immich_mobile avoids duplication and ensures consistency across the domain, infrastructure, and presentation layers.",
+    "context-menu": "The context-menu component in immich-web centralizes user interactions for menu actions, comprising three TypeScript files that manage navigation, state, and utilities (F1, F2, F3, F4). It imports a shared actions library to trigger menu-specific behavior (F5) and is integrated into the album view and other UI components via multiple import points (F6, F7).",
+    "database": "The database component hosts backup logic, exposing routes to list, delete, download, upload, and restore backups. Its services interact with the database repository and DTOs, while the controller orchestrates REST endpoints and job triggers. It depends on shared modules such as auth, config, logging, storage, and utils, enabling integrated security, configuration, and file handling. Other parts of the application, like maintenance and search, import this component for backup tasks, and the top‑level src layer uses it for overall server functionality.",
+    "domain": "The domain module defines core business models for assets and application configuration, such as BaseAsset and various config types. It imports shared utilities and data layers—lib, album, asset, auth, constants, drift-album, drift-backup, entities, extensions, infrastructure, local-album, local-asset, log, providers, remote-album, repositories, server-info, services, setting, timeline, user, utils—so other components receive domain objects. Other parts of the app—including lib, album, asset, auth, and various data layers—use the domain for core business logic.",
+    "download": "The download component processes download requests, providing archive generation and download info endpoints. It is implemented through four files—controller, DTO, repository, and service—located in server/src and relies on core, auth, storage, and utility modules. The component is imported by the base module, linking it into the application’s core functionality.",
+    "download (cmp:mobile/download)": "The download component provides state, actions, and services for managing media downloads within the mobile app, using a dedicated model, repository, and provider to expose this functionality. It exposes a download page and a floating status button, enabling users to view and control download progress. The component relies on constants, domain entities, extensions, and utilities to perform its operations and integrates with the asset viewer and routing mechanisms. Other modules such as asset, pages, partner, presentation, remote-album, routing, timeline, and utils import this component to trigger or display download-related functionality.",
+    "drift-album": "The drift‑album component provides pages and widgets for viewing and managing drift albums within the mobile app. It interacts with the drift album API repository and relies on shared features such as album, auth, extensions, and theme. The component is integrated across several layers, being imported by album, domain, presentation, remote‑album, routing, and utils modules.",
+    "drift-backup": "drift-backup supplies backup UI pages and provider logic for the mobile app, offering selection, detail, options, and page navigation for backups. It depends on core modules like asset, backup, constants, domain, entities, extensions, local-album, presentation, providers, routing, services, setting, theme, upload, user, and widgets to function. Other components such as backup, domain, pages, providers, routing, and widgets import drift-backup to integrate its UI and logic.",
+    "dtos": "The dtos directory holds 9 data‑transfer object definitions—including bounding boxes, calendar heatmaps, editing state, environment, EXIF, JSON schema, onboarding, streaming, and time‑bucket structures—used throughout the server. It imports core source modules (10 imports) and a utilities module (1 import) to construct these types. Asset, media, user, timeline, config, plugin, services, sync, and others import these DTOs to format requests, responses, and internal state.",
+    "duplicate": "The Duplicate component runs duplicate detection logic, handling background jobs for finding and queuing duplicate assets. It exposes REST endpoints for retrieving duplicates (GET /api/duplicates), deleting groups (DELETE /api/duplicates), dismissing a group (DELETE /api/duplicates/:id), and resolving groups (POST /api/duplicates/resolve). The component depends on several core modules, importing asset (F7), auth (F8), database (F10), middleware (F11), schema (F12), search (F13), utils (F14), and the top‑level src (F6). Duplicate is also required by the base module, providing foundational duplicate handling services.",
+    "emails": "The \"emails\" component houses reusable email UI pieces such as buttons, footers, and layout wrappers for Immich's notification system. It defines specific email templates (welcome and test) that can be rendered by other parts of the server. The component imports core email logic and utilities for rendering and styling. It is referenced by Album, Email, and License modules to generate email content.",
+    "extensions": "This component houses 13 Dart files (537 lines) providing utility extensions for common types like AsyncValue, BuildContext, Codec, Collection, DateTime, Duration, LatLngBounds, MapLibreController, and Platform. It depends on the Map and Widgets components, importing each twice to enhance map controls and widget functionality. Many components, such as activity, album, asset, backup, domain, search, setting, and widgets, import it.",
+    "face": "This controller exposes CRUD routes for face entities, handling deletion (F7), listing (F8), creation (F9), and reassignment (F10). It imports the auth module and middleware to secure its endpoints (F4, F5). Additionally, it uses the top-level src utilities and person services for data handling (F3, F6).",
+    "face (cmp:web/face)": "The face component supplies UI for face management, including pages for assigning faces, searching people, and displaying person details. It uses a Svelte store for face data and connects with asset, lib, people, person, and search modules to fetch and manipulate data. The component interacts with the asset component to update face assignments and is also invoked by the people module to show face-related information. Through its imports from lib managers and utils, it leverages shared actions and utilities to maintain consistent state across the immich-web application.",
+    "feature-message": "It defines the FeatureMessage model (F2) and supplies a service to fetch or manage messages (F3). The UI layer includes a dialog widget (F4) and a placeholder widget (F5) for displaying messages. The component relies on domain, extensions, setting, theme, utils, and widgets modules (F7–F12) and is used by presentation, utils, and widgets components (F13–F15).",
+    "folder": "The folder component, consisting of four files totaling 454 lines (F1), shows a UI for browsing photo folders, defined in folder.page.dart (F2). Its state is handled by folder.provider.dart (F3), business logic is in folder.service.dart (F5) and API calls via folder_api.repository.dart (F4). It uses asset, constants, domain, extensions, models, presentation, providers, repositories, routing, theme, timeline, utils, and widgets to render the folder view and access data (F6,F7,F8,F9,F10,F12,F13,F14,F15,F16,F17,F18,F19). The routing component imports folder to enable navigation to folder screens (F20).",
+    "folder (cmp:web/folder)": "This folder component implements the /folders page, handling optional photos and assetId parameters via the route at /folders/[[photos=photos]]/[[assetId=id]]. Its logic is split between +page.svelte and +page.ts, which use the folders store (web/src/lib/stores/folders.svelte.ts) and the lib managers to fetch and render folder data. The page imports asset and auth components for display and authentication, plus numerous lib modules—including components, elements, utils, and the timeline component—to build the user interface.",
+    "integrity": "Integrity processes checksum, missing, untracked, and report cleanup jobs by delegating to IntegrityService. Its admin API provides endpoints to retrieve, delete, download, export, and summarize integrity reports. Integrity relies on core modules such as src, asset, auth, base, cores, event, logging, middleware, schema, utils, and is used by base and schema.",
+    "job": "It provides API endpoints to retrieve queue status, create jobs, and run queued jobs. These endpoints are implemented in JobController, which relies on DTOs, a repository, and a service. The component imports utilities from asset, auth, queue, utils, and supports event logging via event, logging, and middleware. Base and database modules import it, and it itself depends on the top‑level src package.",
+    "lib": "The lib directory (web/src/lib) bundles shared modules such as commands, constants, types, route, and utilities, exposing them via index.ts. It imports asset, auth, managers, stores, and utils to provide cross‑component functionality, and its utilities are leveraged throughout the application. Many features—including admin, album, asset, auth, and others—import lib extensively, making it a core dependency for most UI and service layers.",
+    "lib (top level)": "It hosts the app’s entry point and a window manager executor, establishing the initial widget tree and coordinating UI rendering. It imports core utilities, constants, and extensions to support application logic. It brings together networking, routing, services, and theming, and supplies pages, providers, settings, share intents, and view intents to the rest of the system. The domain and utils modules rely on this lib for foundational functions, indicating its central role.",
+    "lib/actions": "The lib/actions module contains reusable Svelte actions such as click‑outside, focus‑trap, and shortcut that manage UI interaction behavior. It is imported by numerous components (album, asset, context‑menu, routes) to provide consistent focus, navigation, and modal handling across the app. Additional actions include image‑loader, scroll‑memory, and a utility wrapper, supporting image loading and state persistence within a 11‑file, 623‑line library.",
+    "lib/components": "lib/components holds 85 Svelte UI files, 7359 lines, acting as the visual foundation for Immich Web. Key components such as ActionMenuItem, AdaptiveImage, and LoadingDots are defined here. It imports modules from album, asset, auth, context‑menu, lib, and related utilities, enabling shared functionality across the app. Higher‑level modules like admin, album, asset, and routes consume lib/components extensively, importing dozens of its elements.",
+    "lib/elements": "The lib/elements directory contains a collection of reusable Svelte UI components such as DateInput, Dropdown, DurationInput, FormatMessage, GroupTab, HotModuleReload, Portal, RadioButton, Skeleton, and SkipLink. These components import helpers from the shared lib, lib/actions, and lib/utils modules. The elements library is imported by many feature modules including admin, album, asset, auth, folder, lib/components, lib/modals, maintenance, map, routes, shared-link, slideshow, tag, timeline, and user.",
+    "lib/managers": "The lib/managers directory bundles various Svelte manager modules that encapsulate state and behavior for UI features such as virtual scrolling, accordions, activity logging, and more. These managers depend on core services like asset, auth, lib utilities, and stores, bringing in shared logic across the application. They are imported by a wide range of higher‑level components—from admin and album to the map and search modules—providing centralized functionality throughout the site.",
+    "lib/modals": "The lib/modals directory defines Svelte modal components for tasks like downloading (F2), editing avatars (F3), selecting cluster users (F4), viewing cluster members (F5), creating faces (F6), previewing email templates (F7), picking geolocations (F8), and confirming updates (F9). It imports shared utilities from the lib ecosystem—including API key handling (F13), asset operations (F14), authentication checks (F15), general lib modules (F16), and service helpers (F21)—enabling modals to perform complex logic. These modal components are used throughout the app, appearing in admin (F27), asset (F28), auth (F29), routes (F32), shared‑link (F33), timeline (F34), user (F35), and workflow (F36) sections. Together, lib/modals centralizes dialog logic, simplifying modal usage for other features while leveraging the core lib infrastructure (F1).",
+    "lib/services": "The lib/services package bundles core application services such as job, queue, integrity, and database backup logic, as shown by its seven service files (F2-F8). It pulls in shared utilities, managers, and modals from the lib namespace (F9-F12) to implement its functionality. The services are consumed by high‑level application modules such as admin, album, asset, auth, and user (F13-F20).",
+    "lib/stores": "The lib/stores directory hosts core state stores for the web app, including drag-and-drop, keyboard, media‑query, notification, OCR, preferences, sidebar, upload, and websocket. These stores are imported by many feature modules such as admin, album, asset, lib, lib/components, lib/managers, lib/modals, lib/utils, maintenance, map, memory, people, place, routes, search, share, shared‑link, timeline, user, workflow. The stores rely on helpers from asset, auth, lib, lib/managers, lib/utils, and maintenance modules.",
+    "lib/utils": "The lib/utils directory supplies a range of helper modules—actions, adaptive image loading, event management, byte units, and date‑time utilities—that other parts of immich‑web call to avoid duplicate code. It imports components from lib/actions and lib/managers, linking it to the app’s core logic and state handling. The utilities are consumed by many high‑level features, including admin, album, asset, and timeline, demonstrating its role as a shared backbone across the UI. With over thirty‑three files and 3,000 lines, lib/utils acts as a centralized support library that other modules depend on for common functionality.",
+    "library": "The library component provides CRUD endpoints for libraries, exposing routes like /api/libraries, /api/libraries/:id, and supports statistics, scanning, and validation. Background jobs such as LibraryDelete, LibraryDeleteCheck, LibraryRemoveAsset, LibraryScanQueueAll, LibrarySyncAssets, and LibrarySyncFiles are handled by the service to manage deletion, cleanup, scanning, and synchronization. The module relies on other components like asset, base, core, event, middleware, schema, user, utils, and declares the 'library' table schema.",
+    "library (cmp:web/library)": "Provides modals for adding and editing exclusion patterns and folders in the library UI. It interacts with library.service.ts to perform library operations. The component imports utilities and managers from lib and is used by the admin component.",
+    "license": "The license component defines data transfer objects for license information and an email template for license notifications. It depends on the shared emails component for rendering the template and the user component for accessing user data. The component is imported by the main server module and by the user module to send license emails. The component occupies 61 lines across two source files within server/src.",
+    "local-album": "It defines the data model, service, and repository for albums stored locally, using entities defined in its files and depends on infrastructure and domain layers. It supplies UI widgets such as a bottom sheet and thumbnail for local albums, integrating with album and asset components and the presentation and widgets layers. The component is consumed by higher‑level modules like album, asset, backup, and routing, enabling them to perform album‑related operations and display local albums.",
+    "local-asset": "It defines local asset data structures and persistence via a model, entity, and repository. It depends on asset, constants, domain, infrastructure, and local‑album components for its functionality. Higher‑level modules such as asset, backup, cleanup, domain, infrastructure, local‑album, services, timeline, and view‑intent import it to manage local assets.",
+    "log": "The log component implements logging by defining a model, service, entity, and repository. It depends on constants, domain, infrastructure, setting, and utils to support its operations. Various parts of the app—including domain, infrastructure, pages, providers, routing, services, setting, and utils—import the log component for their functionality.",
+    "logging": "The logging component defines a middleware interceptor (server/src/middleware/logging.interceptor.ts) and a repository (server/src/repositories/logging.repository.ts) for capturing and storing log data. It depends on the top‑level source module and configuration settings to set up its behavior. Multiple services such as api, asset, base, and database import logging to record operations.",
+    "main": "The main component in the immich‑machine‑learning container exposes the machine‑learning API, handling GET /, GET /ping, and POST /predict. It imports configuration, models and schemas to support these endpoints. The root endpoint returns a default response, /ping checks liveness, and /predict processes prediction requests.",
+    "maintenance": "It defines admin endpoints for maintenance mode, backup handling, and server introspection, e.g., GET /api/admin/maintenance/status (F37,F38) and DELETE /api/admin/database-backups (F32). The component uses a dedicated guard (F4), service (F9), and repositories (F5,F6) to perform tasks and relies on auth (F13), database (F17), and logging (F19) modules. Other parts of the system import it for scheduling and utility purposes, with imports from src (F27), cli (F28), database (F29), utils (F30), and workers (F31).",
+    "maintenance (cmp:web/maintenance)": "The maintenance component provides the /maintenance page, defined in +page.svelte and +page.ts, serving as the entry point for admin maintenance tasks. It renders backup‑related UI using MaintenanceBackupsList.svelte and MaintenanceBackupEntry.svelte, displaying backup items and actions. Restore flow is handled by MaintenanceRestoreFlow.svelte and RestoreFlowDetectInstall.svelte, guiding users through backup restoration and install detection. The component relies on maintenance.service.ts, maintenance.store.ts, and maintenance utils, and imports UI elements from lib/components, lib/elements, and lib/services, linking it to admin and routes modules.",
+    "map": "The map component provides API endpoints for retrieving map markers and reverse geocoding coordinates. It uses services such as auth, base, config, logging, middleware, schema, system-metadata, and utils to perform these operations. The MapController, MapService, MapRepository, and MapDTO coordinate to handle GET requests for /api/map/markers and /api/map/reverse-geocode. Other components like album, base, and metadata import this map module for their own functionality.",
+    "map (cmp:mobile/map)": "The map component defines domain models, events, markers, and state to represent map data. It implements a service and repository for data access and exposes a map widget, a location picker page, and a bottom sheet for UI interaction. The component relies on domain, extensions, infrastructure, mixins, presentation, providers, and other shared utilities. Other parts such as asset, extensions, infrastructure, presentation, routing, and timeline import this map component for map-related functionality.",
+    "map (cmp:web/map)": "The map component renders a page at /map/[[photos=photos]]/[[assetId=id]] that shows geotagged photos along with a timeline panel. It imports asset, auth, lib, and related submodules such as components, elements, managers, stores, and utils, enabling photo handling, authentication, state management, and utilities. MapModal and MapSettingsModal modals let users adjust map options or view details for selected photos. The map module is referenced by album and lib/components, showing it can be embedded within other UI parts.",
+    "media": "The media component orchestrates media file operations by handling the change-media-location command and various asset jobs. It relies on repositories, services, and utilities from src, asset, base, cli, config, cores, dtos, logging, machine-learning, and utils to perform these tasks. Other parts of the system, like base and utils, import the media component to access its media-related functionality.",
+    "memory": "Memory provides REST endpoints for CRUD and asset handling, including GET /api/memories, POST /api/memories, PATCH /api/memories/:id, DELETE /api/memories/:id, DELETE /api/memories/:id/assets, PUT /api/memories/:id/assets, PUT /api/memories/:id, and statistics via GET /api/memories/statistics. It defines tables memory, memory_asset, memory_asset_audit, and memory_audit, and schedules jobs MemoryCleanup and MemoryGenerate for housekeeping. The service imports modules from src, asset, auth, base, middleware, schema, user, utils, and is used by base and schema components.",
+    "memory (cmp:mobile/memory)": "The memory component defines the data model and service for memory records used by the mobile app. It stores memory entities in infrastructure entities and persists them via a memory repository. Presentation widgets such as memory_card, memory_lane, and memory_bottom_info expose memory data to the UI, while the provider supplies the repository to the rest of the app. Memory is consumed by infrastructure, pages, presentation, and routing components and depends on domain, extensions, infrastructure, presentation, providers, remote-asset, routing, user, and utils.",
+    "memory (cmp:web/memory)": "The memory component serves the /memory/[[photos=photos]]/[[assetId=id]] page, handling user memory views. It renders MemoryViewer, MemoryPhotoViewer, and MemoryVideoViewer components based on the asset type. It depends on asset, auth, lib utilities, actions, components, managers, stores, and the timeline module for data fetching and state. The photo component imports memory to provide memory navigation.",
+    "metadata": "The metadata component, located in server/src, contains a repository (metadata.repository.ts) and a service (metadata.service.ts) that manage metadata persistence and extraction. It imports core utilities, asset handling, base functions, event handling, logging, mapping, person data, and a utility library from other top-level modules. The service handles jobs such as AssetExtractMetadata, AssetExtractMetadataQueueAll, SidecarCheck, SidecarQueueAll, and SidecarWrite, delegating each to a dedicated method. The base component imports this metadata component to access its functionalities.",
+    "middleware": "The middleware bundle implements cross‑cutting concerns such as auth guarding (F2), error interception (F3), file upload handling (F4), global exception filtering (F5), and a websocket adapter (F6). It imports config (F10), logging (F11), storage (F12), asset (F8), auth (F9), and utils (F13) to support these tasks. The middleware is used by the top‑level src (F14) and many feature modules—including activity (F15), album (F16), api‑key (F17), app (F18), asset (F19), auth (F20)—ensuring consistent behavior across the server.",
+    "models": "The models component implements machine‑learning models such as CLIP, facial‑recognition, and OCR, organized into modules like base, cache, and constants. It imports configuration, schema definitions, and session handling to support runtime settings, data validation, and state management. Main and the sessions component import the models package to access the provided algorithms and utilities. The component’s 13 files and 1260 lines provide a modular structure for training and inference across different modalities.",
+    "models (cmp:mobile/models)": "The models component defines core data structures used throughout the app, such as authentication models, folder hierarchy models, and server configuration models. These models are compiled from 11 files totaling 227 lines located in mobile/lib/models. The component depends on utilities through a single import, enabling helper functions for the data models. It is imported by a wide range of modules—auth, backup, download, folder, providers, repositories, routing, server-info, services, setting, utils, and widgets—demonstrating its central role.",
+    "move": "The move component defines the move_history table used to log file relocations, listing id, entityId, pathType, oldPath, and newPath. It exposes a repository that interacts with this table, imported in server/src/repositories/move.repository.ts. Other parts of the server (base, cores, schema) depend on move via its exports, and the component itself imports utilities from the top‑level src and schema.",
+    "network": "The network component supplies connectivity utilities and HTTP services to the mobile app, handling capability checks, request logic, and provider integration. It is imported by lib, auth, infrastructure, providers, services, setting, upload, and utils modules, enabling network access across the entire application. The component depends on the providers and repositories modules for state management and data persistence within the network logic.",
+    "notification": "The notification component exposes CRUD and admin endpoints for notifications, rendering templates, and sending test emails, and it stores data in a notification table with metadata fields. It also runs scheduled jobs that clean up old notifications, notify album invites and updates, notify user signups, and send emails via the NotificationService. The component imports and relies on top‑level src, album, asset, auth, base, config, email, event, middleware, schema, user, and utils modules, and is itself used by base, schema, and websocket components.",
+    "oauth": "Handles OAuth flows: mobile redirect, start, callback, logout, link, and unlink actions under /api/oauth. Uses OAuthRepository for persistence and imports auth, logging, middleware, user, utils for integration. Integrated into the application via imports from auth and base modules, enabling OAuth functionality throughout.",
+    "ocr": "The ocr component provides OCR functionality by handling JOB Ocr and OcrQueueAll jobs via OcrService. It stores results in the ocr_search table, linking asset IDs to extracted text. The component depends on core services such as src, asset, base, machine-learning, schema, and utils. Other modules like asset, base, schema, and utils import this component to access OCR data.",
+    "ocr (cmp:mobile/ocr)": "It defines the OCR domain model (F2) and service (F3) that perform text extraction, backed by a repository (F4). UI widgets (F5, F6) provide an overlay and toggle button for OCR in the asset viewer. An OCR provider (F7) makes OCR results available throughout the app. The OCR component is imported by asset (F14), infrastructure (F15), and presentation (F16) modules and depends on asset (F8), domain (F9), extensions (F10), infrastructure (F11), providers (F12), and widgets (F13).",
+    "pages": "The 'pages' component delivers the mobile app's UI screens such as backup, app log, splash, login, and library pages. It relies on core modules like album, auth, constants, domain, and services to populate data and manage navigation. Other parts of the system depend on pages for rendering, so it is imported by lib, download, drift-backup, folder, presentation, routing, search, and share-intent modules.",
+    "partner": "Handles partner CRUD via API endpoints: GET /api/partners (F18), POST /api/partners (F19), POST /api/partners/:id (F20), PUT /api/partners/:id (F21), DELETE /api/partners/:id (F17). Provides data persistence by declaring tables partner (F22) and partner_audit (F23). Relies on partner.repository (F4) and partner.service (F7) for database access, and integrates auth, base, middleware, schema, user, and src components (F8-F13). Other parts such as base, schema, and utils import it, indicating it supplies shared functionality for auditing and partner management (F14-16).",
+    "partner (cmp:mobile/partner)": "The partner component offers domain logic for partner data via PartnerService (F2) and PartnerRepository (F4), exposing an entity model (F3). It exposes UI screens through PartnerPage (F5) and interactive widgets such as PartnerDetailBottomSheet (F7) and PartnerUserAvatar (F8), while actions are coordinated in PartnerAction (F6). It communicates with the back-end via PartnerApiRepository (F9) and relies on components such as album (F10), asset (F11), constants (F12), user (F21), infrastructure (F17), and presentation (F18) to access shared resources. The partner component is consumed by infrastructure (F24), presentation (F25), routing (F26), user (F27), and utils (F28) modules, making it central to user and data handling.",
+    "partner (cmp:web/partner)": "The partner component provides the UI for selecting and viewing a partner’s assets, rendering a modal and a page under /partners/[userId] that displays photos and assets. It imports and relies on asset, auth, lib, lib/components, lib/utils, and timeline modules to fetch authenticated asset data, display timelines, and use shared utilities. The component is integrated into the user flow, being imported by the user component to present partner data.",
+    "people": "People defines a service, repository, widget, provider, and utilities for managing person entities in immich_mobile. It relies on domain, extensions, infrastructure, person, presentation, providers, routing, theme, user, and utils components for its implementation. It is used by asset, infrastructure, person, presentation, search, services, and widgets modules within the app.",
+    "people (cmp:web/people)": "The people module supplies the UI for browsing, selecting, and editing person data, exposing routes at /people and /people/[personId]/[[photos=photos]]/[[assetId=id]]. It renders lists of people through PeopleCard and infinite scrolling via PeopleInfiniteScroll and provides a PeoplePickerModal for selection. The module relies on utility functions from people-utils and integrates with authentication, asset handling, face recognition, and core lib utilities. Other components import it: the asset page uses it and the face component references it, enabling person‑related data to appear alongside assets and face thumbnails.",
+    "person": "Person component defines data structures and UI for person entities: it declares the Person model (F2), Person entity (F3) and provides edit and option UI widgets (F4, F5, F6). It exposes a repository for API interactions (F7) and imports helper modules such as extensions, infrastructure, people, providers, repositories, user, utils, widgets (F8–F15). Other components depend on it for person‑related data and actions, including asset, infrastructure, people, presentation, routing, search, utils, widgets (F16–F23).",
+    "person (cmp:web/person)": "The person component provides UI and logic for managing person entities, including editing birth dates and handling merge suggestions. It exposes a person.service.ts and person.ts utilities to perform CRUD operations and data transformations. The component imports asset, core lib modules, managers, and utilities from lib and lib/utils to support its functionality. Higher‑level components like face and people import person to leverage its services and UI features.",
+    "photo": "The photo component defines the /photos/[[assetId=id]] route in immich-web, serving as the main page for viewing individual or list photos. It imports the asset component to display photo data, auth to secure access, lib and lib/utils for shared utilities, lib/components for UI helpers, memory for local caching, and timeline for navigation context. The component uses a params file (web/src/params/photos.ts) to expose query or path parameters for photo operations. Overall, this small module orchestrates photo presentation by combining the imported utilities, handling authentication, and rendering asset details within the route context.",
+    "place": "Handles the /places route, rendering the main page of the application. It imports utilities from lib/utils/places-utils.ts and composes PlacesControls.svelte, PlacesList.svelte, and PlacesCardGroup.svelte to build the UI. The page relies on auth for access control, lib components, stores, and utils, and connects to the search component for querying places. This component is part of immich-web, located in web/src, spanning six files and 360 lines of code.",
+    "plugin": "The plugin component exposes REST endpoints for listing plugins, retrieving a plugin by ID, fetching plugin methods, and obtaining workflow templates. It defines data transfer objects for plugin manifests and plugins, uses a repository and service, and persists plugin and method information in the 'plugin' and 'plugin_method' tables. The component imports utilities from logging, middleware, schema, and utils, and is imported by the top‑level src, base, schema, utils, and workflow layers.",
+    "presentation": "The presentation layer contains 103 files that define UI actions and widgets for immich_mobile, including delete, edit, favorite, lock, and open_in_browser actions. It imports core domain and UI modules such as activity, album, asset, auth, and search to execute these actions, leveraging 49 imports for asset handling and 57 for extensions to support navigation and state updates. Other components such as activity, album, asset, cast, and routing depend on this presentation layer for their UI behavior, importing it across 1–30 modules.",
+    "providers": "The providers directory (33 files, 1668 lines) supplies shared services like API access, auth, and background sync to the immich_mobile app. It pulls in functionality from core modules such as album, asset, auth, constants, domain, drift-backup, entities, extensions, infrastructure, log, memory, models, network, remote-album, repositories, routing, secure-storage, server-info, services, setting, timeline, and utils. The component is imported by many modules including lib, activity, album, asset, auth, backup, domain, pages, services, and widgets, making it central to the app.",
+    "queue": "The queue component exposes REST endpoints for managing job queues, including listing all queues, retrieving a specific queue, updating, emptying queues, and fetching jobs within a queue. Its controller (queue.controller.ts) coordinates these routes by delegating to the queue service (queue.service.ts) and uses DTOs for validation (queue.dto.ts, queue-legacy.dto.ts). The component depends on shared utilities such as authentication, base handlers, configuration, event emission, middleware, and general utilities, imported from the top‑level src and other common modules. The queue module is imported by the main application module and by the job scheduler, allowing the scheduler to trigger queue operations.",
+    "remote-album": "It offers a service (F2) that uses infrastructure (F15) to retrieve remote albums, exposing entities (F3) that describe album, asset (F4) and user (F5) details. A bottom sheet widget (F7) presents these remote albums in the UI, while a provider (F8) supplies the service to the presentation layer. The component depends on album (F9), asset (F10), constants (F11), domain (F12), download (F13), drift-album (F14), infrastructure (F15), presentation (F16), providers (F17), remote-asset (F18), services (F19), stack (F20), user (F21), and widgets (F22) for its operation. It is consumed by album (F23), domain (F24), drift-album (F25), infrastructure (F26), local-album (F27), presentation (F28), providers (F29), services (F30), and widgets (F31).",
+    "remote-asset": "It defines data structures and a repository for remote assets, mapping domain models to infrastructure entities. The component relies on the asset, domain, infrastructure, stack, user, and utils modules for its functionality. Other modules such as asset, infrastructure, memory, remote‑album, services, and timeline import it to manage remote assets.",
+    "repositories": "The repositories component contains 2 files that provide data access logic. It exports a view repository that uses the database schema and shared utilities to query and format data. The component is imported by the application entry points and core modules to supply repository functions.",
+    "repositories (cmp:mobile/repositories)": "The repositories package bundles data access logic for immich_mobile, organizing eight modules that cover API, biometric, media, GCast, permissions, sessions, share handling, and widget services. It depends on constants, domain, extensions, models, providers, and share-intent components for configuration, domain models, extension utilities, and dependency injection. Other modules such as activity, asset, auth, domain, download, drift-album, folder, network, partner, person, providers, services, setting, share-intent, and widgets rely on this package for data operations.",
+    "routes": "The routes component defines the web application's page structure, mapping URLs like /, /archive/…, /buy, and /explore to Svelte pages. It imports a wide range of subcomponents—album, asset, auth, lib modules, maintenance, shared‑link, timeline, and user—to render each route. The routes directory comprises 49 files and 3390 lines, including Svelte and TypeScript files located under web/src/routes.",
+    "routing": "The routing component provides navigation infrastructure for immich_mobile, defining routes and observers in router.dart, app_navigation_observer.dart, custom_transition_builders.dart, duplicate_guard.dart, and locked_guard.dart. It manages route transitions and guards, blocking duplicate navigation and enforcing locked screens. Routing imports feature modules such as album, asset, auth, settings, and others to map screens to routes. Many components, including lib, activity, album, asset, auth, backup, download, and more, import routing to register their pages.",
+    "schema": "The schema component defines the database structure, declaring tables like face_search, geodata_places, naturalearth_countries, and smart_search, and supplies enums and functions. It includes migrations that create and modify tables, such as InitialMigration, AddNotificationsTable, AddUserAvatarColorColumn, AddAssetVisibilityColumn, and others. The schema is imported by the top‑level src module and used by almost every data‑handling component—activity, album, asset, cluster‑group, database, and many more. Repositories and services rely on its exports to enforce consistency across the application.",
+    "search": "The Search component processes search-related API endpoints, providing city, explore, person, place, suggestion, large asset, metadata, random, smart, and statistics queries. It relies on a dedicated controller, DTO, repository, and service to handle request validation, database access, and business logic. Search is integrated with other modules such as album, asset, auth, base, database, middleware, person, schema, and utils, and is consumed by base, duplicate, and utils components.",
+    "search (cmp:mobile/search)": "The search component provides search functionality within the mobile app, defined in 23 files with 1234 lines in mobile/lib. It exposes models such as SearchResult, SearchCuratedContent, and SearchFilter, and implements a SearchService that communicates with the SearchApiRepository. Stateful providers manage search input focus, page state, and filter selection, integrating with other parts of the app. The component depends on asset, domain, extensions, infrastructure, pages, people, person, presentation, providers, services, theme, utils, and widgets, and is used by pages, presentation, shared-link, and utils.",
+    "search (cmp:web/search)": "Search component renders the search page at /search/[[photos=photos]]/[[assetId=id]] and handles user queries. It uses SearchBar.svelte for input, SearchManager to perform lookups, and SearchStore to hold results. The component imports and collaborates with auth, asset, lib, timeline and other submodules, enabling authenticated searches and result display. Other modules such as admin, album, face, people, place, timeline and lib/components depend on Search for search functionality.",
+    "secure-storage": "It bundles provider, repository, and service files for secure storage in the immich_mobile container. The component supplies secure storage functionality used by auth, providers, and routing modules. It enables other components to read/write sensitive data via the repository and service layers.",
+    "server": "The server component implements a REST API under /api/server that exposes endpoints for configuration, statistics, license management, and health checks. It relies on shared modules for configuration, logging, utilities, licensing, and core services. Other parts of the system, such as base, maintenance, version, and websocket, import it to provide server status and configuration.",
+    "server-info": "The server-info component encapsulates logic to fetch and expose remote server metadata via a dedicated service, provider, and model. Its model represents server attributes, the provider streams updates to the UI, and the service performs HTTP calls. The component relies on core models, providers, services, user context, and utilities for network handling. Other modules such as backup, domain, map, pages, presentation, providers, setting, shared-link, and widgets import server-info to access server details.",
+    "service-worker": "The service-worker component in the immich-web container implements browser-side background tasks and caching logic. web/src/service-worker/index.ts serves as the entry point for registering and managing the service worker. The messaging.ts module handles inter-thread communication, while request.ts manages fetch requests intercepted by the service worker.",
+    "services": "The services component defines shared user logic, exporting functionality via index.ts and shared/user-methods.ts. It imports core modules from src, asset, dtos, and utils to support these operations. The component is used by the top‑level src module and by the user module to access user‑related services.",
+    "services (cmp:mobile/services)": "It provides core services such as action handling, API calls, settings, background/foreground uploads, deep linking, GCast, logging, local auth, and localization. These services import domain logic, entities, extensions, infrastructure, memory, models, and network utilities. The services component is used by the top‑level lib, album, asset, auth, cast, domain, download, infrastructure, map, pages, presentation, providers, remote‑album, routing, search, server‑info, setting, share‑intent, shared‑link, upload, and utils modules.",
+    "session": "The session component exposes CRUD and management routes for user sessions, including create, retrieve, update, lock, and delete operations. Session data is stored in a 'session' table with columns id, token, createdAt, updatedAt, expiresAt, userId, parentId, deviceType, deviceOS, appVersion, updateId, isPendingSyncReset, pinExpiresAt, oauthSid, and oauthBearerToken. SessionService (F6) implements these endpoints and schedules a cleanup job (F19) to purge expired sessions. It imports utilities from auth (F8), base (F9), event (F10), middleware (F11), schema (F12), user (F13), utils (F14), and is used by base (F15), schema (F16), sync (F17), and user (F18).",
+    "sessions": "The sessions package hosts runtime helpers for ANN, ORT, and RKNN models, with modules like ann.loader, ort, and rknn.rknnpool. It imports configuration, model definitions, and schema types to instantiate and validate session objects. Model components rely on sessions for loading and executing inference, importing it six times. The package resides under machine-learning/immich_ml/sessions, containing 6 files across 597 lines.",
+    "setting": "The setting component defines a model, service, entity, repository, page, providers, and widgets to manage user preferences. It depends on album, asset, auth, backup, cleanup, constants, domain, extensions, infrastructure, local-album, log, memory, models, network, providers, repositories, routing, server-info, services, theme, timeline, user, utils, widgets components. Other components such as lib, album, asset, auth, backup, cleanup, domain, drift-backup, feature-message, infrastructure, log, map, pages, presentation, providers, routing, services, theme, timeline, utils, widgets import setting for configuration and UI rendering.",
+    "share": "It serves the page at /share/[key]/[[photos=photos]]/[[assetId=id]], rendering a shared asset view for the given key with optional photo and asset ID parameters. The page uses asset, auth, shared-link, timeline, and lib utilities/stores/components to fetch, display, and manage shared content. Error handling for this share route is provided by +error.svelte.",
+    "share-intent": "share-intent handles incoming share intents, presenting them via share_intent.page and coordinating uploads through share_intent_upload.provider and share_intent_service. It defines the attachment model in share_intent_attachment.model.dart and relies on extensions, pages, repositories, routing, services, and utils for integration. This component is imported by the top-level lib, repositories, and routing modules, making share-intent features accessible across the app.",
+    "shared-link": "This component implements the shared‑link API, providing routes for creating, retrieving, updating, deleting links, adding and removing assets, and link‑specific login. It manages persistence through the shared_link and shared_link_asset tables via dedicated repositories and service logic. The module relies on asset, album, auth, and logging subsystems to validate users, access assets, and log actions.",
+    "shared-link (cmp:mobile/shared-link)": "Shared‑link component manages creation, editing, and display of shared link entities within the mobile app, using its model, provider, service, pages, and widget. It relies on extensions, providers, routing, search, server‑info, services, utils, and widgets to support its functionality. Routing imports this component to handle navigation for shared link screens.",
+    "shared-link (cmp:web/shared-link)": "The shared-link component defines the UI for creating, editing and listing shared links, with Svelte components such as SharedLinkFormFields, SharedLinkExpiration, ShareCover and a create modal. Its page routes are at /shared-links and /shared-links/[id]/edit, powered by SvelteKit layouts and pages. It provides a shared-link.service and utility functions that other components import to manage link data. The component depends on core libraries such as auth, lib, and several sub‑modules for UI elements, stores, and managers.",
+    "slideshow": "The slideshow component displays slides in the Immich web UI, defined in web/src/lib (F1). Its configuration is handled by a modal defined in web/src/lib/modals/SlideshowSettingsModal.svelte (F2). State is managed through a Svelte store in web/src/lib/stores/slideshow.store.ts (F3) and slide navigation history is kept in slideshow-history.ts (F4). It pulls UI elements from lib/components (F5) and lib/elements (F6), and is imported by album (F7) and asset (F8) components.",
+    "smart-info": "smart-info is a service module inside immich-server that processes smart search jobs. It imports utilities from the top-level source, base, config, event, and utils modules to support job handling. The service defines handlers for the SmartSearch job via handleEncodeClip and for SmartSearchQueueAll via handleQueueEncodeClip.",
+    "src (top level)": "The src directory in immich‑server contains the main server code: nine files spanning 3768 lines. It pulls in modules such as album, api, asset, auth, config, middleware, services, storage, and websocket to construct the application. Other components such as access, activity, album, api‑key, asset, auth, and base import this folder’s exports, making it a central hub in the codebase.",
+    "src (top level) (cmp:packages/cli/.)": "The top‑level src folder implements CLI commands for logging in, logging out, showing server info, and uploading assets. Its index.ts file imports utilities and a queue helper that together manage asset upload logic and progress. The src module pulls in the commands component and is itself imported by it, forming a two‑way dependency for command handling.",
+    "src (top level) (cmp:web/.)": "The src top‑level directory in immich‑web contains 2 files, 49 lines total, indicating a small but focused module. It provides hooks for client‑side and server‑side logic via hooks.client.ts and hooks.server.ts.",
+    "stack": "It exposes CRUD endpoints for stack resources, handling creation, listing, updating, and deletion via the defined routes. It provides an endpoint to remove an asset from a specific stack. The component declares stack and stack_audit tables, relies on its service and repository for business logic, and depends on auth, asset, and schema modules for authentication, asset integration, and database schema support.",
+    "stack (cmp:mobile/stack)": "It defines domain, entity, repository, and action layers for the stack feature. It pulls in utilities, constants, user and asset components for its logic. Other modules such as asset, infrastructure, presentation, remote‑album, remote‑asset, and utils import this component.",
+    "storage": "storage provides services for file and template storage, handling file deletion and migration jobs. It relies on core modules such as config, event, library, logging, and utils, and imports these components at top level and base. The storage component is used by many parts of the application, including src, base, cores, database, download, maintenance, middleware, system-config, and utils.",
+    "sync": "Handles POST /api/sync/ack, DELETE /api/sync/ack, GET /api/sync/ack, and POST /api/sync/stream for sync acknowledgements and streaming. The service performs audit cleanup via JOB AuditTableCleanup and manages sync checkpoints through sync-checkpoint and sync repositories. Data is stored in the session_sync_checkpoint table, which holds sessionId, type, createdAt, updatedAt, ack, and updateId columns. It relies on auth, base, middleware, schema, and utils components, and is consumed by base, bin, schema, utils, and websocket modules.",
+    "system-config": "The system-config component exposes REST endpoints that allow clients to retrieve, update, and view defaults for system settings, as well as obtain storage template options. Implemented via a controller and service pair in server/src, it relies on shared modules such as src, base, config, event, middleware, storage, and utils to handle requests. It is integrated into the application and configuration layers, being imported by both the main app component and the config module.",
+    "system-metadata": "SystemMetadata handles system configuration metadata via REST endpoints that get and update values such as admin onboarding, reverse geocoding, and version check states. It defines the system_metadata table with key/value columns, exposing a repository and service that persist these settings. The controller, DTO, and table files are imported by core modules like src, base, database, maintenance, and utilities, making the metadata accessible throughout the server.",
+    "tag": "Tag handles CRUD operations, asset tagging, bulk tagging, and the TagCleanup job through its controller and service. It imports core modules such as src, asset, auth, base, logging, middleware, schema, user, and utils. Tag integrates with asset, base, schema, utils, and workflow modules and defines the tag, tag_asset, and tag_closure tables.",
+    "tag (cmp:mobile/tag)": "It defines the Tag domain model used to represent image tags. The Tag service (F3) and TagsApi repository (F4) provide business logic and API communication for tag operations, and the tag action (F5) connects these to UI logic. It is exposed to the presentation layer via tag provider (F6), and imports constants, infrastructure, presentation, providers, user, utils, and widgets (F7–F13); it is also used by presentation (F14) and widgets (F15).",
+    "tag (cmp:web/tag)": "The tag component serves the page /tags/[[photos=photos]]/[[assetId=id]] (F15, F5). It displays asset information using the asset component and renders tag-related actions with the tag service (F7, F4). Modals for creating and editing tags are included through TagCreateModal.svelte and TagEditModal.svelte, while auth, lib, and timeline utilities are imported for user verification and UI rendering (F2, F3, F8, F9, F10, F11, F12, F13, F14).",
+    "telemetry": "The telemetry component contains a repository and service that manage telemetry data storage and retrieval. It depends on the core utilities, configuration, event handling, and logging modules to function within the application. Other parts of the system, such as the main server, base layer, and worker processes, import telemetry to access its functionality.",
+    "theme": "The theme component defines and provides the visual appearance of the app by supplying color schemes, dynamic theme logic, and theme data. It extends core functionality through extensions and a provider that supplies theme settings to the rest of the app. The component relies on constants, setting, and utilities for configuration and helper functions. It is imported by many modules—album, asset, backup, drift-album, drift-backup, feature-message, folder, map, pages, people, presentation, search, setting, widgets—allowing them to access themed styles.",
+    "timeline": "Timeline exposes two GET endpoints: /api/timeline/bucket and /api/timeline/buckets. The controller resides in server/src/controllers/timeline.controller.ts and delegates logic to timeline.service.ts. It imports asset, auth, base, dtos, middleware, utils, and the top‑level src component.",
+    "timeline (cmp:web/timeline)": "Timeline provides the chronological view of assets, composed of Month, Scrubber, AssetLayout, AssetSelectControlBar, and TimelineAssetViewer components. It supports actions such as archiving, changing dates, descriptions, and locations via dedicated action components. Timeline imports shared utilities, managers, and stores from lib, and depends on auth and asset modules for data and user context. Other modules like album, folder, map, and routes import Timeline to display assets in their contexts.",
+    "transcoding": "The TranscodingService listens for HlsSessionCleanup jobs and removes obsolete HLS streams. It imports utilities from src, base, cores, event, and utils to support cleanup operations. Defined in server/src/services/transcoding.service.ts, the service is part of the immich-server container’s media processing layer.",
+    "trash": "Trash provides POST /api/trash/empty, /api/trash/restore, and /api/trash/restore/assets to manage deleted assets. Its controller forwards requests to TrashService, which implements empty and restore logic, including the JOB AssetEmptyTrash job. TrashService uses TrashRepository, Asset, Auth, Base, Middleware, Schema, and Utils to persist changes and enforce authentication and validation, and is used by Base.",
+    "trash (cmp:web/trash)": "The trash component provides the UI and logic for viewing and restoring assets that users have deleted. It relies on TrashService to fetch deleted assets and execute restore actions. The page imports Asset, Auth, Lib, Lib/components, Lib/managers, Lib/utils, and Timeline modules to render each trashed item and enforce permissions. This component fits within the user namespace of the web app, enabling authenticated users to manage their deleted media via the /trash route.",
+    "upload": "The upload component implements profile image uploading through its action (F2), provider (F3), repository (F4), and upload speed calculation utility (F5). It relies on asset, constants, domain, entities, network, presentation, providers, services, utils, and user modules for its functionality (F6–F15). Other components such as drift-backup, local-album, presentation, services, utils, and widgets import upload for various purposes (F16–F21).",
+    "user": "Provides admin and self‑service endpoints to create, read, update, delete, and manage users, including profile images, licenses, onboarding, and preferences. Runs background jobs to delete users, check deletions, and sync usage statistics. Defines user, metadata, and audit tables to store user credentials, preferences, and history. Depends on auth, asset, logging, and other core services, and is used by components such as server, library, and workflow.",
+    "user (cmp:mobile/user)": "The user component defines domain models and infrastructure entities for user data. It provides services and repositories that handle API communication and local persistence. The component depends on the domain, infrastructure, partner, and provider layers. Other modules such as auth, activity, album, and remote-album import it to manage user state and metadata.",
+    "user (cmp:web/user)": "The user component provides the /user-settings page, defined by web/src/routes/(user)/user-settings/+page.svelte and +page.ts (F10, F11, F30). It renders DeviceCard, PinCodeCreateForm, and UserApiKeyGrid components for device, PIN, and API key management (F2, F3, F4). UserDeleteConfirmModal and UserRestoreConfirmModal handle account deletion and restoration, while user-admin.service.ts and user.service.ts provide backend access and state is kept in user.svelte.ts (F5, F6, F7, F8, F9). It relies on auth, api-key, and various lib components and utilities and is imported by admin, routes, and other modules (F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29).",
+    "utils": "The utils component bundles general‑purpose helper functions like access control, asset handling, byte conversion, configuration, database utilities, date formatting, duplicate detection, editor helpers, and event handling. It imports core modules such as src, access, asset, auth, config, logging, and search to provide these utilities. Components ranging from src to album, api, asset, auth, and many others depend on utils for common logic. This centralization keeps shared logic in one place, simplifying maintenance across the immich‑server.",
+    "utils (cmp:mobile/utils)": "The utils directory bundles helper functions for UI, async control, caching, and data formatting used across the app, including action button helpers, async mutexes, bootstrap logic, byte unit conversion, custom image caching, widget binding, datetime utilities, and debounce functions. It imports core modules such as domain, network, and log, and is used by high‑level features like asset, download, presentation, and routing. These dependencies enable consistent, reusable logic across the mobile application.",
+    "version": "The version component processes version queries, providing a CLI command that prints the current Immich release (CMD version) and a job that checks for updates (Job VersionCheck). It persists update history in a dedicated version_history table, storing id, createdAt, and version fields. The component is imported by base, maintenance, schema, and server modules, enabling them to access version information. It imports utilities from the top‑level src, base, event, schema, server, and utils packages to support its functionality.",
+    "video-stream": "This component exposes HLS streaming endpoints for assets, handling session termination, segment fetching, and media playlists. It declares three tables—video_stream_session, video_stream_variant, and video_stream_segment—to persist session info, variant details, and segment metadata. The controller depends on authentication, middleware, logging, and repository layers, while the repository interacts with the schema tables. Other core components such as base and schema import this module, integrating it into the larger application.",
+    "view": "The view component provides two GET endpoints: /api/view/folder to fetch assets by original path and /api/view/folder/unique-paths to list unique paths. It relies on the asset service (F5), src utilities (F4), auth checks (F6), base utilities (F7), and middleware routing (F8) to process requests. These routes are implemented in ViewController (F2) and backed by ViewService (F3), within a two‑file, 52‑line module (F1).",
+    "view-intent": "Handles the mobile view‑intent flow by exposing payloads and file paths. Routes intents to platform‑specific handlers and resolves assets for display. Depends on asset, auth, domain, local‑asset, providers, routing, and timeline modules. Other components such as lib, asset, pages, and widgets import it to integrate intent handling.",
+    "widgets": "Widgets provide reusable UI elements for the immich_mobile app, comprising 48 files and 8434 lines of code located in mobile/lib/widgets. The directory includes common dialog widgets, app bar modules, date/time pickers, loading indicators, dropdowns, and image placeholders. It relies on numerous components such as album, asset, auth, backup, extensions, domain, presentation, routing, and user for data and functionality. Many higher‑level components import widgets, including activity, album, asset, backup, drift‑album, and presentation.",
+    "workers": "The workers component provides background job logic for the Immich server, handling API, maintenance, and microservice tasks. It pulls in six modules from the top‑level src package to support its functionality. Dependencies include the api, app, config, logging, maintenance, middleware, telemetry, and utils components.",
+    "workflow": "It defines the workflow domain, declaring the workflow, workflow_step, and workflow_log tables (F34-36) and provides services for execution (F8) and CRUD (F9). It exposes endpoints for CRUD operations on workflows and retrieving logs, shares, and triggers (F25-F33, F28-F30). The ExecutionService processes job triggers such as WorkflowAssetTrigger when assets change (F24). The component depends on core modules like src, album, asset, auth, base, event, middleware, plugin, schema, tag, user, utils (F10-F21) and is consumed by base and schema (F22,F23).",
+    "workflow (cmp:web/workflow)": "The workflow component renders the /workflows page, presenting a list of user workflows. It also serves the /workflows/[workflowId] route, showing details of a selected workflow. Data operations are handled by workflow.service.ts and workflow utilities, supporting CRUD and state transformations. The UI incorporates modals for adding, editing, duplicating steps, viewing logs, picking templates and triggers, and relies on auth, lib, and manager components for authentication and shared functionality."
+  }
+}

@@ -26,6 +26,16 @@ func (q *Queries) AIMemory(ctx context.Context, repositoryID int64) (AIMemoryRow
 	return i, err
 }
 
+const explainStopped = `-- name: ExplainStopped :exec
+UPDATE runs SET ai_queued_at = NULL WHERE id = $1
+`
+
+// Explain now stopped before it recorded anything: the version reads as it was.
+func (q *Queries) ExplainStopped(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, explainStopped, id)
+	return err
+}
+
 const keepAIMemory = `-- name: KeepAIMemory :exec
 INSERT INTO ai_memory (repository_id, memory, sealed_memory, updated_at)
 VALUES ($1, $2, $3, now())

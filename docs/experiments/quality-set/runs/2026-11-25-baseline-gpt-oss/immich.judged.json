@@ -1,0 +1,239 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.4,
+    "features_layout": 0.5454545454545454,
+    "stories_found": 0,
+    "scenarios_concrete": 3,
+    "scenarios_accurate": 3,
+    "specificity_thesis": 2,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 3,
+    "output_features": 11,
+    "output_scenarios": 1
+  },
+  "usage": {
+    "input": 10159,
+    "output": 1916
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "partly",
+        "matched": [
+          "AssetManagementService",
+          "CLIService"
+        ],
+        "why": "Upload is lost in a huge asset bundle; CLI upload is listed but with no process."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "yes",
+        "matched": [
+          "SyncService"
+        ],
+        "why": "Sync stream and ack are covered, though described thinly as syncing between devices and clusters."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "no",
+        "matched": [],
+        "why": "Search and timeline are not given as a feature."
+      },
+      {
+        "key": "Recognising people",
+        "found": "no",
+        "matched": [],
+        "why": "Not a feature; Person appears only as a concept."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "partly",
+        "matched": [
+          "NotificationService",
+          "AssetManagementService"
+        ],
+        "why": "Only the album invite and update notifications appear; no album process."
+      },
+      {
+        "key": "Shared links",
+        "found": "partly",
+        "matched": [
+          "UserAndAuthService"
+        ],
+        "why": "Shared links are named in a bundle with users and auth, with no process."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "no",
+        "matched": [],
+        "why": "Not present."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "partly",
+        "matched": [
+          "AssetManagementService"
+        ],
+        "why": "Edit routes are in the asset bundle, but no organising process."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "partly",
+        "matched": [
+          "AssetManagementService"
+        ],
+        "why": "AssetDelete and AssetDeleteCheck jobs are in the bundle, but trash and restore are not described."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "no",
+        "matched": [],
+        "why": "Library management pages appear only under WebUI; Library is a concept."
+      },
+      {
+        "key": "Memories",
+        "found": "no",
+        "matched": [],
+        "why": "Only a concept, no feature."
+      },
+      {
+        "key": "Workflows",
+        "found": "yes",
+        "matched": [
+          "PluginService"
+        ],
+        "why": "Plugins and workflows with the WorkflowAssetTrigger job and workflow routes."
+      },
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "UserAndAuthService"
+        ],
+        "why": "Login, admin sign-up, PIN and sessions are in the entry points, but as a bundle."
+      },
+      {
+        "key": "Managing users",
+        "found": "partly",
+        "matched": [
+          "AdminAndConfigService"
+        ],
+        "why": "Admin user routes are in a broad admin bundle."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "partly",
+        "matched": [
+          "AdminAndConfigService",
+          "MaintenanceService"
+        ],
+        "why": "Config, backups, integrity and maintenance are named, without the process."
+      }
+    ],
+    "extra": [
+      {
+        "output": "AssetManagementService",
+        "kind": "layout",
+        "why": "Named after a service and a catch-all of 159 entry points; mixes upload, delete, edits and metadata rather than one process."
+      },
+      {
+        "output": "AdminAndConfigService",
+        "kind": "layout",
+        "why": "Service-shaped grouping of admin users, config, backups, integrity and commands."
+      },
+      {
+        "output": "UserAndAuthService",
+        "kind": "layout",
+        "why": "Service-shaped bundle of users, auth, sessions, notifications and shared links."
+      },
+      {
+        "output": "WebUI",
+        "kind": "layout",
+        "why": "Named after the web client; lists pages, not a process."
+      },
+      {
+        "output": "NotificationService",
+        "kind": "layout",
+        "why": "Service-named; notifications are steps inside album sharing and user creation, not a feature of their own."
+      },
+      {
+        "output": "ServerInfoService",
+        "kind": "plumbing",
+        "why": "Ping, version, features and config are listed in the key as not a feature."
+      },
+      {
+        "output": "MaintenanceService",
+        "kind": "layout",
+        "why": "Service-named; maintenance mode is a recovery command or part of running the server."
+      },
+      {
+        "output": "MachineLearningService",
+        "kind": "plumbing",
+        "why": "The ML /predict is a step inside uploading and searching, not a feature."
+      },
+      {
+        "output": "CLIService",
+        "kind": "plumbing",
+        "why": "Includes login, logout and server-info, which the key says are setup for upload, not features."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Completing OAuth login",
+        "feature": "Signing in",
+        "concrete": 3,
+        "accurate": 3
+      }
+    ],
+    "specificity": {
+      "thesis": 2,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "The thesis calls Immich a media library behind a NestJS API with 'machine‑learning‑driven tagging'",
+        "why": "The key describes search by content and face recognition from the ML service, not automatic tagging."
+      },
+      {
+        "claim": "The OAuth scenario creates a 'cluster group' when a new user signs in",
+        "why": "The key says OAuth sign-in can create the account on first sign-in; it does not mention creating a cluster group."
+      },
+      {
+        "claim": "The review says the system writes to both PostgreSQL and Redis in tight succession for each asset upload",
+        "why": "The key describes the upload as saved to the library and then processed by background jobs; it does not describe a dual write."
+      }
+    ],
+    "summary": "The output finds sync, workflows and, loosely, sign-in, and it shows the OAuth flow in some detail. But its features are code-layout service names with route lists rather than things a person does, so upload, search, people, albums, partner sharing, memories and external libraries are missing or buried. It also treats ML predict, server info and CLI login as features."
+  }
+}

@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"regexp"
@@ -20,6 +21,7 @@ import (
 
 	"github.com/cruzambrociogl/archdoc-platform/internal/accounts"
 	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
+	"github.com/cruzambrociogl/archdoc-platform/internal/explained"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 	"github.com/cruzambrociogl/archdoc-platform/internal/seal"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
@@ -47,7 +49,8 @@ type Reader struct {
 	Now       func() time.Time
 	// Explain queues Explain now for a version (the worker's build.ExplainWorker); nil where there is no
 	// worker to do it, and then no one is offered it.
-	Explain func(ctx context.Context, run int64) error
+	// Afresh is Enhance again, on a version explained already.
+	Explain func(ctx context.Context, run int64, afresh bool) error
 }
 
 // Routes adds the endpoints, under an organisation's project.
@@ -161,7 +164,8 @@ func (rd *Reader) versions(w http.ResponseWriter, r *http.Request) {
 		for _, p := range ps {
 			list = append(list, map[string]any{"id": p.ID, "at": p.At, "outcome": p.Outcome, "refusal": p.Refusal, "message": p.Message,
 				"branch": p.Branch, "commit": p.CommitSha, "sent_by": p.SentBy, "run": p.RunID, "run_status": p.RunStatus,
-				"run_error": p.RunError, "same_as": p.SameAs, "finished_at": p.RunFinishedAt, "started_at": p.RunStartedAt})
+				"run_error": p.RunError, "same_as": p.SameAs, "finished_at": p.RunFinishedAt, "started_at": p.RunStartedAt,
+				"run_phase": p.RunPhase})
 		}
 		out["publishes"] = list
 	}
@@ -197,13 +201,26 @@ func (rd *Reader) version(w http.ResponseWriter, r *http.Request) (accounts.Acce
 	return a, pr, v, key, true
 }
 
-var safeFile = regexp.MustCompile(`^[A-Za-z0-9._/-]+$`)
+// safeFile is a file name the site may hold: anything the engine names an answer by
+// (serve.StaticName: "questions@section=1.json", "scene@level=component~app~cmd_api.json"), never a
+// way out of the version's own folder — no "..", no leading slash, no backslash, no control character.
+func safeFile(file string) bool {
+	if file == "" || strings.HasPrefix(file, "/") || strings.Contains(file, "..") || strings.ContainsRune(file, '\\') {
+		return false
+	}
+	for _, r := range file {
+		if r < 0x20 || r == 0x7f {
+			return false
+		}
+	}
+	return true
+}
 
 // GET …/runs/{id}/data/{file} → one file of the version's site, opened: what the shared app reads,
 // as it reads a public version's. Sandboxed, as those are: opened on its own, it runs nothing.
 func (rd *Reader) data(w http.ResponseWriter, r *http.Request) {
 	file := r.PathValue("file")
-	if file == "" || strings.Contains(file, "..") || strings.HasPrefix(file, "/") || !safeFile.MatchString(file) {
+	if !safeFile(file) {
 		notFound(w)
 		return
 	}
@@ -261,7 +278,7 @@ func (rd *Reader) interpretation(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "private, no-cache")
-	w.Write(b)
+	w.Write(explained.Readable(b))
 }
 
 // GET …/setup → for Admins and Owners: the workflow files, the project id, and whether it is bound.
@@ -391,16 +408,16 @@ func (rd *Reader) ai(w http.ResponseWriter, r *http.Request) {
 	}
 	state := "failed"
 	switch {
+	case v.AiQueuedAt != nil: // asked for — or, explained already, asked for again
+		state = "running"
 	case v.SealedInterpretation != nil:
 		state = "enhanced"
-	case v.AiQueuedAt != nil:
-		state = "running"
 	case v.AiSkipped != nil:
 		state = *v.AiSkipped // "month" or "paused"
 	case v.InterpretationError == nil:
 		state = "running" // published, its explanation not recorded yet
 	}
-	out := map[string]any{"state": state, "models": v.AiModels, "at": v.FinishedAt, "why": v.InterpretationError}
+	out := map[string]any{"state": state, "models": v.AiModels, "at": v.FinishedAt, "why": v.InterpretationError, "cost": explained.Dollars(v.AiCost)}
 	if a.Manages() && rd.Allowance != nil {
 		month, err := rd.Allowance.Month(r.Context(), pr.OrganisationID)
 		if err != nil {
@@ -414,7 +431,8 @@ func (rd *Reader) ai(w http.ResponseWriter, r *http.Request) {
 			rd.fail(w, "the allowance", err)
 			return
 		}
-		out["can_explain"] = rd.Explain != nil && ans.OK() && (state == "failed" || state == "month" || state == "paused")
+		out["can_explain"] = rd.Explain != nil && ans.OK() && (state == "not_asked" || state == "failed" || state == "month" || state == "paused")
+		out["can_again"] = rd.Explain != nil && ans.OK() && state == "enhanced"
 		if !ans.OK() {
 			out["back"] = ans.Back
 		}
@@ -422,13 +440,23 @@ func (rd *Reader) ai(w http.ResponseWriter, r *http.Request) {
 	reply(w, http.StatusOK, out)
 }
 
-// POST …/runs/{id}/explain → Explain now: for Admins and Owners, on a version the AI skipped or failed on,
+// POST …/runs/{id}/explain → Explain now: for Admins and Owners, on a version no one has asked for yet, or the AI skipped or failed on,
 // as the month allows; the worker writes its descriptions, parts and the whole system. 202, then the
-// version reads as being written until it is done.
+// version reads as being written until it is done. {"again": true} is Enhance again, on a version
+// explained already: everything asked anew, what it writes replacing what is there.
 func (rd *Reader) explainNow(w http.ResponseWriter, r *http.Request) {
 	a, pr, v, _, ok := rd.version(w, r)
 	if !ok {
 		return
+	}
+	var ask struct {
+		Again bool `json:"again"`
+	}
+	if r.ContentLength != 0 {
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<10)).Decode(&ask); err != nil && !errors.Is(err, io.EOF) {
+			reply(w, http.StatusBadRequest, map[string]string{"error": "the request could not be read"})
+			return
+		}
 	}
 	if !a.Manages() {
 		reply(w, http.StatusForbidden, map[string]string{"error": "An Admin or Owner can explain it now."})
@@ -438,9 +466,15 @@ func (rd *Reader) explainNow(w http.ResponseWriter, r *http.Request) {
 		reply(w, http.StatusConflict, map[string]string{"error": "explaining isn’t possible here"})
 		return
 	}
-	if v.SealedInterpretation != nil || v.AiQueuedAt != nil {
-		reply(w, http.StatusConflict, map[string]string{"error": "this version is explained, or being explained, already"})
+	switch {
+	case v.AiQueuedAt != nil:
+		reply(w, http.StatusConflict, map[string]string{"error": "this version is being explained already"})
 		return
+	case v.SealedInterpretation != nil && !ask.Again:
+		reply(w, http.StatusConflict, map[string]string{"error": "this version is explained already — Enhance again asks anew"})
+		return
+	case v.SealedInterpretation == nil && ask.Again:
+		ask.Again = false // nothing to ask again: explained as it is
 	}
 	if rd.Allowance != nil {
 		ans, err := rd.Allowance.Explanation(r.Context(), pr.OrganisationID)
@@ -457,7 +491,7 @@ func (rd *Reader) explainNow(w http.ResponseWriter, r *http.Request) {
 		rd.fail(w, "queue", err)
 		return
 	}
-	if err := rd.Explain(r.Context(), v.ID); err != nil {
+	if err := rd.Explain(r.Context(), v.ID, ask.Again); err != nil {
 		rd.fail(w, "queue", err)
 		return
 	}

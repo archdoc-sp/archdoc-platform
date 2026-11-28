@@ -12,10 +12,48 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const explainTarget = `-- name: ExplainTarget :one
+SELECT v.id, v.repository_id, v.status, v.model, v.coverage, v.site_key, (v.interpretation IS NOT NULL)::boolean AS explained, v.ai_queued_at
+FROM runs r
+JOIN repositories repo ON repo.id = r.repository_id
+JOIN runs v ON v.id = COALESCE(r.same_as, r.id)
+WHERE r.id = $1 AND repo.unseen_since IS NULL AND repo.visibility = 'public'
+`
+
+type ExplainTargetRow struct {
+	ID           int64
+	RepositoryID int64
+	Status       RunStatus
+	Model        []byte
+	Coverage     []byte
+	SiteKey      *string
+	Explained    bool
+	AiQueuedAt   *time.Time
+}
+
+// The version a public run is — itself, or the one it found the same architecture as — as Enhance with AI
+// explains it: its repository, its model and site, whether it is explained or being explained.
+func (q *Queries) ExplainTarget(ctx context.Context, id int64) (ExplainTargetRow, error) {
+	row := q.db.QueryRow(ctx, explainTarget, id)
+	var i ExplainTargetRow
+	err := row.Scan(
+		&i.ID,
+		&i.RepositoryID,
+		&i.Status,
+		&i.Model,
+		&i.Coverage,
+		&i.SiteKey,
+		&i.Explained,
+		&i.AiQueuedAt,
+	)
+	return i, err
+}
+
 const explained = `-- name: Explained :exec
 UPDATE runs SET interpretation = $1, interpretation_error = $2,
-    ai_cost = $3, ai_tokens_in = $4, ai_tokens_out = $5, ai_models = $6
-WHERE id = $7 AND status = 'running'
+    ai_cost = $3, ai_tokens_in = $4, ai_tokens_out = $5, ai_models = $6,
+    ai_skipped = $7
+WHERE id = $8 AND status = 'running'
 `
 
 type ExplainedParams struct {
@@ -25,10 +63,12 @@ type ExplainedParams struct {
 	AiTokensIn          *int32
 	AiTokensOut         *int32
 	AiModels            *string
+	AiSkipped           *string
 	ID                  int64
 }
 
-// A running run's explanation, or why it has none, and what it cost.
+// A running run's explanation, or why it has none — not asked for, when no one has yet — and what it
+// cost.
 func (q *Queries) Explained(ctx context.Context, arg ExplainedParams) error {
 	_, err := q.db.Exec(ctx, explained,
 		arg.Interpretation,
@@ -37,6 +77,7 @@ func (q *Queries) Explained(ctx context.Context, arg ExplainedParams) error {
 		arg.AiTokensIn,
 		arg.AiTokensOut,
 		arg.AiModels,
+		arg.AiSkipped,
 		arg.ID,
 	)
 	return err
@@ -60,6 +101,38 @@ func (q *Queries) ExplainedAt(ctx context.Context, arg ExplainedAtParams) ([]byt
 	var interpretation []byte
 	err := row.Scan(&interpretation)
 	return interpretation, err
+}
+
+const explainedLater = `-- name: ExplainedLater :exec
+UPDATE runs SET interpretation = $1, interpretation_error = $2,
+    ai_cost = $3, ai_tokens_in = $4, ai_tokens_out = $5, ai_models = $6,
+    ai_skipped = NULL, ai_queued_at = NULL
+WHERE id = $7
+`
+
+type ExplainedLaterParams struct {
+	Interpretation      []byte
+	InterpretationError *string
+	AiCost              pgtype.Numeric
+	AiTokensIn          *int32
+	AiTokensOut         *int32
+	AiModels            *string
+	ID                  int64
+}
+
+// A public version's explanation, asked for after it was read (Enhance with AI): written on the version
+// whatever its status, and no longer queued or not asked.
+func (q *Queries) ExplainedLater(ctx context.Context, arg ExplainedLaterParams) error {
+	_, err := q.db.Exec(ctx, explainedLater,
+		arg.Interpretation,
+		arg.InterpretationError,
+		arg.AiCost,
+		arg.AiTokensIn,
+		arg.AiTokensOut,
+		arg.AiModels,
+		arg.ID,
+	)
+	return err
 }
 
 const failRun = `-- name: FailRun :execrows
@@ -468,7 +541,10 @@ func (q *Queries) RunForJob(ctx context.Context, id int64) (RunForJobRow, error)
 const runInterpretation = `-- name: RunInterpretation :one
 SELECT COALESCE(v.interpretation, r.interpretation)::jsonb AS interpretation,
     COALESCE(r.interpretation_error, v.interpretation_error) AS interpretation_error,
-    COALESCE(v.ai_models, r.ai_models) AS ai_models
+    COALESCE(v.ai_models, r.ai_models) AS ai_models,
+    COALESCE(v.ai_skipped, r.ai_skipped) AS ai_skipped,
+    COALESCE(v.ai_queued_at, r.ai_queued_at) AS ai_queued_at,
+    COALESCE(v.ai_cost, r.ai_cost) AS ai_cost
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 LEFT JOIN runs v ON v.id = r.same_as
@@ -479,6 +555,9 @@ type RunInterpretationRow struct {
 	Interpretation      []byte
 	InterpretationError *string
 	AiModels            *string
+	AiSkipped           *string
+	AiQueuedAt          *time.Time
+	AiCost              pgtype.Numeric
 }
 
 // A run's explanation as the API serves it: its version's, or its own while it has no version; and
@@ -486,7 +565,14 @@ type RunInterpretationRow struct {
 func (q *Queries) RunInterpretation(ctx context.Context, id int64) (RunInterpretationRow, error) {
 	row := q.db.QueryRow(ctx, runInterpretation, id)
 	var i RunInterpretationRow
-	err := row.Scan(&i.Interpretation, &i.InterpretationError, &i.AiModels)
+	err := row.Scan(
+		&i.Interpretation,
+		&i.InterpretationError,
+		&i.AiModels,
+		&i.AiSkipped,
+		&i.AiQueuedAt,
+		&i.AiCost,
+	)
 	return i, err
 }
 
@@ -531,6 +617,21 @@ type SetProgressParams struct {
 // What the engine says it is doing, while it reads the code: the latest only.
 func (q *Queries) SetProgress(ctx context.Context, arg SetProgressParams) error {
 	_, err := q.db.Exec(ctx, setProgress, arg.Progress, arg.ID)
+	return err
+}
+
+const setRunModel = `-- name: SetRunModel :exec
+UPDATE runs SET model = $1 WHERE id = $2
+`
+
+type SetRunModelParams struct {
+	Model []byte
+	ID    int64
+}
+
+// A version's model, its descriptions and what each part does written by Enhance with AI.
+func (q *Queries) SetRunModel(ctx context.Context, arg SetRunModelParams) error {
+	_, err := q.db.Exec(ctx, setRunModel, arg.Model, arg.ID)
 	return err
 }
 

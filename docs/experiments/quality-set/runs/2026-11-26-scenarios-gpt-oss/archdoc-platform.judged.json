@@ -1,0 +1,222 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.5,
+    "features_layout": 0.4166666666666667,
+    "stories_found": 0.2,
+    "scenarios_concrete": 3,
+    "scenarios_accurate": 3,
+    "specificity_thesis": 2,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 4,
+    "output_features": 12,
+    "output_scenarios": 1
+  },
+  "usage": {
+    "input": 9397,
+    "output": 2237
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "yes",
+        "matched": [
+          "Authentication \u0026 Account"
+        ],
+        "why": "Covers sign-in by email or OAuth and sessions. It is thin on first-time account creation and the failure cases."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "partly",
+        "matched": [
+          "Authentication \u0026 Account"
+        ],
+        "why": "Covers deleting the account and ways in. Sign out everywhere is not clearly there and the entry points are mixed with org routes."
+      },
+      {
+        "key": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "found": "yes",
+        "matched": [
+          "Organisation Management",
+          "Audit Log Viewer"
+        ],
+        "why": "Create, rename, delete, members and invites, with the audit log. Guest roles and the invite expiry rules are not described."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "yes",
+        "matched": [
+          "Project Management"
+        ],
+        "why": "Create, branches, rename, delete, export and the setup page route all appear."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "partly",
+        "matched": [
+          "Publish Artefacts"
+        ],
+        "why": "The publish endpoint and its job are present. The feature description is generic, and the refusals, the sealing and the no-change case appear only in the scenario."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "partly",
+        "matched": [
+          "Run Lifecycle",
+          "Repository Browsing"
+        ],
+        "why": "Creating a run from a public repo, with its branch and diff, is split across the two features. Cloning, reuse of a commit already read, and the failure cases are not described."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "partly",
+        "matched": [
+          "Run Lifecycle"
+        ],
+        "why": "Viewing runs and data files is there, but not access by role or opening files with the organisation's key."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "partly",
+        "matched": [
+          "Run Lifecycle"
+        ],
+        "why": "AI explanation and the explain route appear inside Run Lifecycle, with no allowance behaviour in the features. Only the review mentions the allowance."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "no",
+        "matched": [],
+        "why": "catch_up is set apart as supporting and described as updating usage records, which is wrong. It is not a feature."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "partly",
+        "matched": [
+          "Email Settings"
+        ],
+        "why": "Only the preference settings are covered. The emails themselves and their triggers are not."
+      },
+      {
+        "key": "Retention",
+        "found": "no",
+        "matched": [],
+        "why": "The retention job is only an entry point listed under Authentication, with no feature of its own."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "no",
+        "matched": [],
+        "why": "The recheck job is set apart as supporting, though it is a real scheduled process."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Run Lifecycle",
+        "kind": "layout",
+        "why": "Run-centred bundle of routes (create run, view run, AI, data files, interpretation). Partly overlaps Documenting a public repository and Reading the docs, but is shaped by the routes."
+      },
+      {
+        "output": "Repository Browsing",
+        "kind": "real",
+        "why": "Public repository metadata, head and diff. Closest to Documenting a public repository but it is not the process of publishing docs for one."
+      },
+      {
+        "output": "Email Settings",
+        "kind": "duplicate",
+        "why": "Already covered in Authentication \u0026 Account, which mentions muting notifications, and the key's Emails feature."
+      },
+      {
+        "output": "Audit Log Viewer",
+        "kind": "real",
+        "why": "Admins reading the audit log is in the key only as part of Organisations and people, not as a separate feature."
+      },
+      {
+        "output": "GET /orgs/{org}/projects/{project}",
+        "kind": "layout",
+        "why": "A single route listed as a feature."
+      },
+      {
+        "output": "GET /orgs/{org}/projects/{project}/runs/{id}/ai",
+        "kind": "layout",
+        "why": "A single route listed as a feature."
+      },
+      {
+        "output": "GET /orgs/{org}/projects/{project}/runs/{id}/data/{file...}",
+        "kind": "layout",
+        "why": "A single route listed as a feature."
+      },
+      {
+        "output": "GET /orgs/{org}/projects/{project}/runs/{id}/interpretation",
+        "kind": "layout",
+        "why": "A single route listed as a feature."
+      },
+      {
+        "output": "route:cmd/fakeci GET /mint, /.well-known/jwks and /.well-known/openid-configuration; GET /healthz",
+        "kind": "plumbing",
+        "why": "The key lists these as not a feature. The output sets them apart as supporting, which is correct."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "partly",
+        "matched": "Nina's publish scenario covers the same CI publish and binding the repo to the project, but not project creation, the build or the explanation."
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "partly",
+        "matched": "Nina's scenario mentions checking that the repo is bound and rejecting requests, but does not walk through a refusal for another repository or its visibility."
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Nina triggers a publish from GitHub Actions",
+        "feature": "Publishing a private project's docs from CI",
+        "concrete": 3,
+        "accurate": 3
+      }
+    ],
+    "specificity": {
+      "thesis": 2,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "job:worker catch_up — Background job that updates AI allowance usage records",
+        "why": "The key says the hourly job explains the versions the allowance stopped, not that it updates usage records."
+      },
+      {
+        "claim": "internal/recheck rechecks queued jobs",
+        "why": "The key says it checks whether public repositories were made private or deleted, not queued jobs."
+      },
+      {
+        "claim": "The worker seals the ZIP, records the publish in the database, and triggers an email to owners via Mailpit",
+        "why": "The key says emails go out only when a publish is refused, not on every publish."
+      },
+      {
+        "claim": "the code does not persist a daily reset, which could allow a burst to exceed the intended quota",
+        "why": "Weak. The key describes the allowance as the platform's day and the organisation's month, so a daily limit does exist."
+      }
+    ],
+    "summary": "The output finds the main account, organisation, project and publish areas, and it correctly sets the fakeci and healthz endpoints apart. Its features are bundled around routes, and four are bare route stubs. It misses retention, rechecking public repositories and the AI catch-up as features, gives no allowance behaviour, and has a single thin scenario. The first-time publish is covered only in part."
+  }
+}

@@ -192,7 +192,13 @@ type Explanation struct {
 	TokensIn       int64
 	TokensOut      int64
 	Models         string // the models asked; empty when none was
+	// Skipped is why none was asked for: NotAsked, when the AI waits for a reader's Enhance with AI.
+	Skipped string
 }
+
+// NotAsked marks a version whose AI no one has asked for yet: archdoc reads a repository free, and
+// writes with AI only when someone presses Enhance with AI.
+const NotAsked = "not_asked"
 
 // Explained records a running run's explanation.
 func (s *Store) Explained(ctx context.Context, id int64, e Explanation) error {
@@ -203,7 +209,42 @@ func (s *Store) Explained(ctx context.Context, id int64, e Explanation) error {
 	tokensIn, tokensOut := int32(min(e.TokensIn, math.MaxInt32)), int32(min(e.TokensOut, math.MaxInt32))
 	return s.q.Explained(ctx, queries.ExplainedParams{
 		ID: id, Interpretation: e.Interpretation, InterpretationError: nonEmpty(e.Error),
+		AiCost: cost, AiTokensIn: &tokensIn, AiTokensOut: &tokensOut, AiModels: nonEmpty(e.Models), AiSkipped: nonEmpty(e.Skipped),
+	})
+}
+
+// ExplainedLater records a public version's explanation asked for after it was read: whatever its
+// status, and no longer queued.
+func (s *Store) ExplainedLater(ctx context.Context, id int64, e Explanation) error {
+	var cost pgtype.Numeric
+	if err := cost.Scan(strconv.FormatFloat(e.Cost, 'f', 6, 64)); err != nil {
+		return err
+	}
+	tokensIn, tokensOut := int32(min(e.TokensIn, math.MaxInt32)), int32(min(e.TokensOut, math.MaxInt32))
+	return s.q.ExplainedLater(ctx, queries.ExplainedLaterParams{
+		ID: id, Interpretation: e.Interpretation, InterpretationError: nonEmpty(e.Error),
 		AiCost: cost, AiTokensIn: &tokensIn, AiTokensOut: &tokensOut, AiModels: nonEmpty(e.Models),
+	})
+}
+
+// SetModel keeps a version's model as Enhance with AI wrote it.
+func (s *Store) SetModel(ctx context.Context, id int64, model []byte) error {
+	return s.q.SetRunModel(ctx, queries.SetRunModelParams{ID: id, Model: model})
+}
+
+// ExplainTarget is the version a public run is, as Enhance with AI explains it.
+func (s *Store) ExplainTarget(ctx context.Context, run int64) (queries.ExplainTargetRow, error) {
+	return s.q.ExplainTarget(ctx, run)
+}
+
+// QueueExplainRun marks a public version as being explained and queues the job that does it, at once.
+func (s *Store) QueueExplainRun(ctx context.Context, version int64) error {
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		if err := s.q.WithTx(tx).QueueExplain(ctx, version); err != nil {
+			return err
+		}
+		_, err := s.river.InsertTx(ctx, tx, jobs.ExplainRun{RunID: version}, nil)
+		return err
 	})
 }
 

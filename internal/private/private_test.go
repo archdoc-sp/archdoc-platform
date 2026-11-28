@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -89,8 +90,9 @@ func (m *memory) Remove(_ context.Context, prefix string) error {
 	return nil
 }
 
-// fakeClaude answers an explanation's two requests, and counts them.
-func fakeClaude(t *testing.T) *int {
+// fakeClaude answers an explanation's requests, and counts them; during, given, runs at each request
+// before it is answered — while the build waits on the AI.
+func fakeClaude(t *testing.T, during ...func()) *int {
 	t.Helper()
 	var mu sync.Mutex
 	n := 0
@@ -99,6 +101,9 @@ func fakeClaude(t *testing.T) *int {
 		mu.Lock()
 		n++
 		mu.Unlock()
+		for _, f := range during {
+			f()
+		}
 		answer := `{"concepts":[],"areas":[],"systems":[]}`
 		usage := map[string]any{"input_tokens": 200000, "output_tokens": 50000}
 		switch {
@@ -108,6 +113,13 @@ func fakeClaude(t *testing.T) *int {
 			usage = map[string]any{"input_tokens": 1000, "output_tokens": 100}
 		case strings.Contains(string(b), "You are writing"):
 			answer = `{"thesis":{"text":"A shop: an API in front of a database.","cites":["svc:api"]},"scenarios":[],"review":[{"text":"The API is the only way in.","kind":"observation","cites":["svc:api"]}],"notes":[]}`
+		}
+		if strings.Contains(string(b), "You are checking what was written") { // the check: nothing to correct
+			answer = `{"verdicts":[]}`
+		}
+		if strings.Contains(string(b), `"stream":true`) { // the engine streams what may answer at length
+			streamed(w, answer)
+			return
 		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{"id": "msg", "type": "message", "role": "assistant", "model": archdoc.Haiku,
@@ -164,7 +176,7 @@ func newWorld(t *testing.T) *world {
 	w.builder = &build.Builder{DB: w.db, Q: w.q, Vault: v, Bucket: w.bucket, Allowance: al, Explain: &build.Explainer{Cap: 1}, Log: log, Now: clock,
 		ContentType: sites.ContentType}
 	// Explain now, done at once here: the worker's job, without the queue.
-	rd.Explain = func(ctx context.Context, run int64) error { return w.builder.Again(ctx, run, log) }
+	rd.Explain = func(ctx context.Context, run int64, afresh bool) error { return w.builder.Again(ctx, run, afresh, log) }
 	mux := http.NewServeMux()
 	acc.Routes(mux)
 	pub.Routes(mux)
@@ -224,6 +236,25 @@ func (w *world) get(session, path string) (int, []byte) {
 // publish sends a record of services at commit on branch, and builds what it queued.
 func (w *world) publish(commit, branch string, services ...string) publish.Answer {
 	w.t.Helper()
+	a := w.send(commit, branch, services...)
+	if a.Outcome == "accepted" {
+		w.build(a.Run)
+	}
+	return a
+}
+
+// build is the worker's job for one queued run, without the queue.
+func (w *world) build(run int64) {
+	w.t.Helper()
+	worker := &build.Worker{Builder: w.builder}
+	if err := worker.Work(context.Background(), &river.Job[jobs.Build]{JobRow: &rivertype.JobRow{Attempt: 1}, Args: jobs.Build{RunID: run}}); err != nil {
+		w.t.Fatalf("building run %d: %v", run, err)
+	}
+}
+
+// send publishes a record of services at commit on branch, and leaves what it queued unbuilt.
+func (w *world) send(commit, branch string, services ...string) publish.Answer {
+	w.t.Helper()
 	body := recordtest.Gzip(recordtest.Record(w.t, commit, services...))
 	req, _ := http.NewRequest(http.MethodPost, w.api.URL+"/publish?project=prj_shop", bytes.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+w.gh.Mint(oidctest.GitHub(aud, "acme-labs/shop", "701458223", branch, commit)))
@@ -234,12 +265,6 @@ func (w *world) publish(commit, branch string, services ...string) publish.Answe
 	defer res.Body.Close()
 	var a publish.Answer
 	json.NewDecoder(res.Body).Decode(&a)
-	if a.Outcome == "accepted" {
-		worker := &build.Worker{Builder: w.builder}
-		if err := worker.Work(context.Background(), &river.Job[jobs.Build]{JobRow: &rivertype.JobRow{Attempt: 1}, Args: jobs.Build{RunID: a.Run}}); err != nil {
-			w.t.Fatalf("building run %d: %v", a.Run, err)
-		}
-	}
 	return a
 }
 
@@ -266,6 +291,13 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 	}
 
 	base := "/orgs/acme-labs/projects/shop"
+	// Read free: published, built, no model asked, the version not asked for yet; then Explain now.
+	if *sent != 0 {
+		t.Fatalf("the publish asked the AI %d times; it waits for Explain now", *sent)
+	}
+	if code, b := w.post(w.owner, base+"/runs/"+itoa(a.Run)+"/explain"); code != http.StatusAccepted {
+		t.Fatalf("explain now: %d %s", code, b)
+	}
 	code, body := w.get(w.member, base+"/versions")
 	var vs struct {
 		Versions []struct {
@@ -296,8 +328,8 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 		t.Errorf("the explanation, opened: %d %s", code, it)
 	}
 	// The descriptions, then the whole system's two requests.
-	if *sent != 3 {
-		t.Errorf("%d requests to the AI, want 3", *sent)
+	if *sent != 4 { // the descriptions, then the whole system's three: grouped, written, checked
+		t.Errorf("%d requests to the AI, want 4", *sent)
 	}
 	if code, m := w.get(w.member, base+"/runs/"+itoa(v)+"/data/model.json"); code != 200 || !bytes.Contains(m, []byte("Serves the shop")) {
 		t.Errorf("the site's model has no AI description: %d %.200s", code, m)
@@ -319,6 +351,15 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 	if code, _ := w.get(w.member, base+"/runs/"+itoa(v)+"/data/../../etc/passwd"); code != 404 {
 		t.Errorf("a path out of the site: %d", code)
 	}
+	if code, _ := w.get(w.member, base+"/runs/"+itoa(v)+`/data/..\summary.json`); code != 404 {
+		t.Errorf("a backslash in a file's name: %d", code)
+	}
+	// A file named by its question, as the app asks for most of them (serve.StaticName): a team
+	// chapter's questions, a view's drawing. Refused by its name once, so every such screen said
+	// "There’s nothing here."
+	if code, q := w.get(w.member, base+"/runs/"+itoa(v)+"/data/questions@section=1.json"); code != 200 || !bytes.Contains(q, []byte(`"markdown"`)) {
+		t.Errorf("a file whose name holds @ and =: %d %.200s", code, q)
+	}
 	// Another project's run id, through this project: not found.
 	if code, _ := w.get(w.member, "/orgs/acme-labs/projects/other/runs/"+itoa(v)+"/data/summary.json"); code != 404 {
 		t.Errorf("a run read through another project: %d", code)
@@ -331,7 +372,7 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 		t.Fatalf("the second publish: %+v", b)
 	}
 	json.Unmarshal(mustGet(w, w.member, base+"/versions"), &vs)
-	if len(vs.Versions) != 1 || len(w.bucket.files) != files || *sent != 3 {
+	if len(vs.Versions) != 1 || len(w.bucket.files) != files || *sent != 4 {
 		t.Errorf("an unchanged publish: %d versions, %d files (was %d), %d requests", len(vs.Versions), len(w.bucket.files), files, *sent)
 	}
 	// A run of no version reads as the version it found unchanged.
@@ -359,16 +400,64 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 // The AI allowance: a used-up month publishes and reads, unexplained, saying why; on the 1st the
 // newest version of each line is explained, the default branch first, and counted against the new
 // month. The platform's day pauses everyone. Amounts are for Admins and Owners.
+// The setup page, before the first version: the publish arrived and waits for the worker; then it is a
+// version — built from the record alone, no model asked: the AI waits for Explain now. What it says comes
+// from here.
+func TestTheSetupPageSeesTheBuildsStep(t *testing.T) {
+	sent := fakeClaude(t)
+	w := newWorld(t)
+	step := func() string {
+		var vs struct {
+			Versions  []any `json:"versions"`
+			Publishes []struct {
+				RunStatus *string `json:"run_status"`
+				RunPhase  *string `json:"run_phase"`
+			} `json:"publishes"`
+		}
+		json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/projects/shop/versions"), &vs)
+		if len(vs.Publishes) == 0 {
+			return "no publish"
+		}
+		p := vs.Publishes[0]
+		deref := func(s *string) string {
+			if s == nil {
+				return "-"
+			}
+			return *s
+		}
+		return fmt.Sprintf("%d versions, %s, %s", len(vs.Versions), deref(p.RunStatus), deref(p.RunPhase))
+	}
+
+	a := w.send(commitA, "main", "api", "db")
+	if a.Outcome != "accepted" {
+		t.Fatalf("the publish: %+v", a)
+	}
+	if got := step(); got != "0 versions, queued, -" {
+		t.Errorf("before the worker starts: %s", got)
+	}
+	w.build(a.Run)
+	if got := step(); !strings.HasPrefix(got, "1 versions, done") {
+		t.Errorf("once built: %s", got)
+	}
+	if *sent != 0 {
+		t.Errorf("building asked the AI %d times; it waits for Explain now", *sent)
+	}
+}
+
 func TestTheAllowance(t *testing.T) {
 	sent := fakeClaude(t)
 	w := newWorld(t)
 	ctx := context.Background()
 	al := w.builder.Allowance
+	base := "/orgs/acme-labs/projects/shop/runs/"
 	// The month nearly spent: $2.95 of $3.
 	al.Record(ctx, allowance.Spend{Org: w.org.ID, Project: w.project.ID, Kind: "question", Cost: 2.95})
-	w.publish(commitA, "main", "api", "db") // explained: the month isn't used up yet
-	if *sent != 3 {                         // the descriptions, then the whole system's two
-		t.Fatalf("%d requests, want 3", *sent)
+	a := w.publish(commitA, "main", "api", "db")
+	if *sent != 0 {
+		t.Fatalf("published, %d requests: the AI waits for Explain now", *sent)
+	}
+	if code, b := w.post(w.owner, base+itoa(a.Run)+"/explain"); code != http.StatusAccepted || *sent != 4 { // the descriptions, then the whole system's three
+		t.Fatalf("explain now, the month not used up yet: %d %s, %d requests", code, b, *sent)
 	}
 	month := allowance.MonthReport{}
 	json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/ai"), &month)
@@ -379,11 +468,8 @@ func TestTheAllowance(t *testing.T) {
 		t.Errorf("a member sees the month's amounts: %d", code)
 	}
 
-	// Used up: published, read, not explained, and why.
-	w.publish(commitB, "main", "api", "db", "cache")
-	if *sent != 3 {
-		t.Errorf("explained past the month's limit: %d requests", *sent)
-	}
+	// Used up: published and read, not asked for; Explain now refused, and why.
+	b := w.publish(commitB, "main", "api", "db", "cache")
 	var vs struct {
 		Versions []struct {
 			ID           int64   `json:"id"`
@@ -394,25 +480,27 @@ func TestTheAllowance(t *testing.T) {
 	}
 	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
 	latest := vs.Versions[0]
-	if latest.Explained || latest.Skipped == nil || *latest.Skipped != "month" || latest.NotExplained == nil ||
-		*latest.NotExplained != "not explained: Acme Labs’ AI for November is used up" {
-		t.Fatalf("a version past the month: %+v", latest)
+	if latest.Explained || latest.Skipped == nil || *latest.Skipped != "not_asked" || latest.NotExplained != nil {
+		t.Fatalf("a version published, not asked for: %+v", latest)
 	}
-	if code, b := w.get(w.member, "/orgs/acme-labs/projects/shop/runs/"+itoa(latest.ID)+"/data/summary.json"); code != 200 || len(b) == 0 {
+	if code, body := w.post(w.owner, base+itoa(b.Run)+"/explain"); code != http.StatusConflict || !bytes.Contains(body, []byte("used up")) || *sent != 4 {
+		t.Errorf("explain now past the month: %d %s, %d requests", code, body, *sent)
+	}
+	if code, body := w.get(w.member, "/orgs/acme-labs/projects/shop/runs/"+itoa(latest.ID)+"/data/summary.json"); code != 200 || len(body) == 0 {
 		t.Errorf("an unexplained version still reads: %d", code)
 	}
-	// Still November: catching up explains nothing.
-	if n, _ := w.builder.CatchUp(ctx); n != 0 || *sent != 3 {
-		t.Errorf("caught up in the same month: %d, %d requests", n, *sent)
-	}
-	// The 1st, 00:00 UTC: caught up, the newest of the line, counted against December.
+	// The 1st, 00:00 UTC: catching up explains what the month stopped — a version no one asked for, it
+	// leaves alone. Explain now works again, counted against December.
 	w.now = time.Date(2026, 12, 1, 0, 0, 1, 0, time.UTC)
-	if n, err := w.builder.CatchUp(ctx); n != 1 || err != nil || *sent != 6 { // all three again: the descriptions, then the whole system's two
-		t.Fatalf("catching up on the 1st: %d, %v, %d requests", n, err, *sent)
+	if n, err := w.builder.CatchUp(ctx); n != 0 || err != nil || *sent != 4 {
+		t.Fatalf("catching up on the 1st: %d, %v, %d requests — a version not asked for is not caught up", n, err, *sent)
+	}
+	if code, body := w.post(w.owner, base+itoa(b.Run)+"/explain"); code != http.StatusAccepted || *sent != 8 {
+		t.Fatalf("explain now in December: %d %s, %d requests", code, body, *sent)
 	}
 	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
 	if !vs.Versions[0].Explained || vs.Versions[0].Skipped != nil {
-		t.Errorf("after catching up: %+v", vs.Versions[0])
+		t.Errorf("after explain now: %+v", vs.Versions[0])
 	}
 	json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/ai"), &month)
 	if month.UsedUp || month.Explanations.Count != 1 || !month.Starts.Equal(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)) {
@@ -421,10 +509,9 @@ func TestTheAllowance(t *testing.T) {
 
 	// The platform's day: everyone paused, whatever their own month.
 	al.Record(ctx, allowance.Spend{Kind: "explanation", Cost: 10})
-	w.publish(commitC, "main", "api", "db", "cache", "search")
-	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
-	if vs.Versions[0].Skipped == nil || *vs.Versions[0].Skipped != "paused" {
-		t.Errorf("past the platform's day: %+v", vs.Versions[0])
+	c := w.publish(commitC, "main", "api", "db", "cache", "search")
+	if code, body := w.post(w.owner, base+itoa(c.Run)+"/explain"); code != http.StatusConflict || *sent != 8 {
+		t.Errorf("explain now past the platform's day: %d %s, %d requests", code, body, *sent)
 	}
 }
 
@@ -536,7 +623,12 @@ func TestExportAndHeaders(t *testing.T) {
 // post sends a change as the website does: JSON, from the app's own origin, with the session.
 func (w *world) post(session, path string) (int, []byte) {
 	w.t.Helper()
-	req, _ := http.NewRequest(http.MethodPost, w.api.URL+path, strings.NewReader("{}"))
+	return w.postBody(session, path, "{}")
+}
+
+func (w *world) postBody(session, path, body string) (int, []byte) {
+	w.t.Helper()
+	req, _ := http.NewRequest(http.MethodPost, w.api.URL+path, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Origin", app)
 	req.AddCookie(&http.Cookie{Name: accounts.SessionCookie, Value: session})
@@ -551,7 +643,8 @@ func (w *world) post(session, path string) (int, []byte) {
 
 // Enhance with AI on the platform (docs/local-version.md §15.5, §15.8): a version the month stopped says
 // so to everyone; to Admins and Owners the month too, and — once the AI is back — Explain now, which
-// writes all three, its site built again. A Member may not; a version explained already isn't again.
+// writes all three, its site built again. A Member may not; a version explained already isn't again —
+// but for Enhance again, which an Admin or Owner asks for: everything anew, nothing remembered reused.
 func TestExplainNow(t *testing.T) {
 	sent := fakeClaude(t)
 	w := newWorld(t)
@@ -572,6 +665,8 @@ func TestExplainNow(t *testing.T) {
 		State      string          `json:"state"`
 		Month      json.RawMessage `json:"month"`
 		CanExplain *bool           `json:"can_explain"`
+		CanAgain   *bool           `json:"can_again"`
+		Cost       *float64        `json:"cost"`
 	}
 	read := func(session string) state {
 		t.Helper()
@@ -579,10 +674,10 @@ func TestExplainNow(t *testing.T) {
 		json.Unmarshal(mustGet(w, session, base+"/ai"), &s)
 		return s
 	}
-	if s := read(w.owner); s.State != "month" || s.Month == nil || s.CanExplain == nil || *s.CanExplain {
+	if s := read(w.owner); s.State != "not_asked" || s.Month == nil || s.CanExplain == nil || *s.CanExplain {
 		t.Errorf("the owner, the month used up: %+v", s)
 	}
-	if s := read(w.member); s.State != "month" || s.Month != nil || s.CanExplain != nil {
+	if s := read(w.member); s.State != "not_asked" || s.Month != nil || s.CanExplain != nil {
 		t.Errorf("a member reads the state alone: %+v", s)
 	}
 
@@ -596,7 +691,7 @@ func TestExplainNow(t *testing.T) {
 	if code, b := w.post(w.owner, base+"/explain"); code != http.StatusAccepted {
 		t.Fatalf("explain now: %d %s", code, b)
 	}
-	if s := read(w.member); s.State != "enhanced" || *sent != 3 {
+	if s := read(w.member); s.State != "enhanced" || *sent != 4 {
 		t.Errorf("after explain now: %+v, %d requests", s, *sent)
 	}
 	if code, m := w.get(w.member, base+"/data/model.json"); code != 200 || !bytes.Contains(m, []byte("Serves the shop")) {
@@ -605,4 +700,38 @@ func TestExplainNow(t *testing.T) {
 	if code, _ := w.post(w.owner, base+"/explain"); code != http.StatusConflict {
 		t.Errorf("explained twice: %d", code)
 	}
+
+	// Enhance again: offered to the owner alone, with what it cost; asked anew, every request sent again.
+	if s := read(w.owner); s.CanAgain == nil || !*s.CanAgain || s.CanExplain == nil || *s.CanExplain || s.Cost == nil || *s.Cost <= 0 {
+		t.Errorf("the owner, explained: %+v", s)
+	}
+	if s := read(w.member); s.CanAgain != nil || s.Cost == nil {
+		t.Errorf("a member reads what it cost, and no Enhance again: %+v", s)
+	}
+	if code, _ := w.postBody(w.member, base+"/explain", `{"again":true}`); code != http.StatusForbidden {
+		t.Errorf("a member enhanced it again: %d", code)
+	}
+	if code, b := w.postBody(w.owner, base+"/explain", `{"again":true}`); code != http.StatusAccepted || *sent != 8 {
+		t.Fatalf("enhance again: %d %s, %d requests — nothing remembered may be reused", code, b, *sent)
+	}
+	if s := read(w.member); s.State != "enhanced" {
+		t.Errorf("after enhance again: %+v", s)
+	}
+}
+
+// streamed answers a request the engine streams — one that may answer at length — as the API does:
+// its events, the answer in one delta.
+func streamed(w http.ResponseWriter, answer string) {
+	w.Header().Set("Content-Type", "text/event-stream")
+	event := func(name string, data map[string]any) {
+		b, _ := json.Marshal(data)
+		fmt.Fprintf(w, "event: %s\ndata: %s\n\n", name, b)
+	}
+	event("message_start", map[string]any{"type": "message_start", "message": map[string]any{"id": "msg", "type": "message", "role": "assistant",
+		"model": archdoc.Haiku, "content": []any{}, "usage": map[string]any{"input_tokens": 2000, "output_tokens": 1}}})
+	event("content_block_start", map[string]any{"type": "content_block_start", "index": 0, "content_block": map[string]any{"type": "text", "text": ""}})
+	event("content_block_delta", map[string]any{"type": "content_block_delta", "index": 0, "delta": map[string]any{"type": "text_delta", "text": answer}})
+	event("content_block_stop", map[string]any{"type": "content_block_stop", "index": 0})
+	event("message_delta", map[string]any{"type": "message_delta", "delta": map[string]any{"stop_reason": "end_turn"}, "usage": map[string]any{"output_tokens": 500}})
+	event("message_stop", map[string]any{"type": "message_stop"})
 }

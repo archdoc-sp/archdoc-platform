@@ -1,0 +1,229 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.3333333333333333,
+    "features_layout": 1,
+    "stories_found": 0,
+    "scenarios_concrete": 2,
+    "scenarios_accurate": 3,
+    "specificity_thesis": 2,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 2,
+    "output_features": 8,
+    "output_scenarios": 1
+  },
+  "usage": {
+    "input": 8644,
+    "output": 1845
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "partly",
+        "matched": [
+          "CLI"
+        ],
+        "why": "The CLI lists generate and the other commands, but nothing describes reading the code offline, versioning, rules.yaml or opening the app."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "partly",
+        "matched": [
+          "UI"
+        ],
+        "why": "The /api/home routes (add, forget, open, reveal) are listed under UI, but the projects list is never described."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "partly",
+        "matched": [
+          "Documentation"
+        ],
+        "why": "Docs endpoints are listed, but not the Home, C4, Features, Scenarios or Reference reading experience."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "partly",
+        "matched": [
+          "Update Manager",
+          "Diagnostics"
+        ],
+        "why": "Update, preview and stop routes plus versions and diff are present, but only as endpoints; new versions and Changes are not described."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "partly",
+        "matched": [
+          "AI Assistant"
+        ],
+        "why": "AI routes are listed with a vague 'AI-powered explanations'; choosing a provider, cost agreement and ◇ marking are missing."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "partly",
+        "matched": [
+          "API"
+        ],
+        "why": "/api/ask and /api/ask/send appear inside the API feature, with no description of the cited questions and answers."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "partly",
+        "matched": [
+          "Repository"
+        ],
+        "why": "The plan check and plan files routes sit in Repository, but the requirement-by-requirement check is not described."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "no",
+        "matched": [],
+        "why": "Nothing on rules.yaml corrections."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "partly",
+        "matched": [
+          "UI",
+          "Documentation"
+        ],
+        "why": "The layout, layout reset and views save routes and export exist, but the process is not explained."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "no",
+        "matched": [],
+        "why": "No GitHub Action or PR comment."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "partly",
+        "matched": [
+          "CLI"
+        ],
+        "why": "The export command is listed, but not --site or the static site."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "Not mentioned."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "no",
+        "matched": [],
+        "why": "Not mentioned."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "no",
+        "matched": [],
+        "why": "Not mentioned."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "partly",
+        "matched": [
+          "CLI"
+        ],
+        "why": "The mcp command is listed with no description of what an agent gets."
+      }
+    ],
+    "extra": [
+      {
+        "output": "UI",
+        "kind": "layout",
+        "why": "Grouped by route prefix (/api/home, /api/layout); it mixes the projects list and layout persistence, so it is shaped by the code rather than a user task."
+      },
+      {
+        "output": "Diagnostics",
+        "kind": "layout",
+        "why": "A bundle of GET endpoints (breaks, coverage, diff, runs, summary) with no single user process."
+      },
+      {
+        "output": "CLI",
+        "kind": "layout",
+        "why": "Named after the command-line layer and lists every command; it is not a process a person does."
+      },
+      {
+        "output": "API",
+        "kind": "layout",
+        "why": "The REST API layer, including session and the catch-all routes; the key lists these as plumbing."
+      },
+      {
+        "output": "Documentation",
+        "kind": "layout",
+        "why": "Groups the docs, export and views endpoints by code area; it only partly maps to reading the docs, downloading and saved views."
+      },
+      {
+        "output": "Repository",
+        "kind": "layout",
+        "why": "A grab-bag of the /at/ and /repos/ proxies plus plan routes; named after code, not a person's task."
+      },
+      {
+        "output": "Update Manager",
+        "kind": "layout",
+        "why": "Named after a code module, though it does cover the real update process."
+      },
+      {
+        "output": "AI Assistant",
+        "kind": "layout",
+        "why": "Generic grouping of the /api/ai routes; it only partly covers enhancing and asking."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Saving a layout",
+        "feature": "Arranging and downloading the diagrams",
+        "concrete": 2,
+        "accurate": 3
+      }
+    ],
+    "specificity": {
+      "thesis": 2,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Its distinctive feature is the tight integration of AI reasoning for interactive questions and automatic documentation generation.",
+        "why": "The key says archdoc reads the code offline and for free; AI is an optional enhancement, not the core."
+      },
+      {
+        "claim": "Saving a layout: serve.Server writes the updated layout back to the store",
+        "why": "The key says the arrangement is kept in .archdoc/layout.yaml, not in a store, and the flow starts from dragging boxes."
+      }
+    ],
+    "summary": "The output names the right code areas and lists the real CLI commands and routes, and the parts sample is accurate about the internal packages. But its features are code-layout groupings (UI, API, CLI, Diagnostics) rather than the user processes in the key, so CI checking, corrections, sharing, multi-repo and PDF are absent. It gives one thin scenario, with no AI, CI or documenting story."
+  }
+}

@@ -78,7 +78,8 @@ await owner.shot('p1-setup')
 // The publish, by the real script.
 const first = publish(project, 'main')
 pass('the publish is taken', first.ok && first.out.includes('Received main'), first.out)
-pass('the setup page sees it arrive', (await owner.until(`document.body.textContent.includes('The first publish arrived')`)) === true)
+// Built at once here, without AI: the notice while it builds ("· building it") may never show.
+pass('the setup page sees it arrive, built', (await owner.until(`document.querySelector('.acc-notice-title')?.textContent === 'The first publish arrived'`)) === true)
 pass('bound to the repository, by its first publish', (await owner.until(`document.body.textContent.includes('github.com/cruzambrociogl/archdoc · id ${repoID}')`)) === true)
 await owner.shot('p2-arrived')
 

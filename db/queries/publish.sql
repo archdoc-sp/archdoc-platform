@@ -102,7 +102,7 @@ SELECT outcome FROM publishes WHERE project_id = @project_id ORDER BY id DESC LI
 -- A project's publishes, newest first, each with what became of its run.
 SELECT pb.id, pb.at, pb.outcome, pb.refusal, pb.message, pb.branch, pb.commit_sha, pb.sent_by, pb.run_id,
     r.status AS run_status, r.error AS run_error, r.same_as, r.finished_at AS run_finished_at,
-    r.started_at AS run_started_at
+    r.started_at AS run_started_at, r.phase AS run_phase
 FROM publishes pb LEFT JOIN runs r ON r.id = pb.run_id
 WHERE pb.project_id = @project_id
 ORDER BY pb.id DESC
@@ -119,7 +119,7 @@ ORDER BY r.finished_at DESC, r.id DESC;
 -- name: PrivateVersion :one
 -- One version of a project, as its documentation is read: a run that is one, or that found one unchanged.
 SELECT v.id, v.ref, v.commit_sha, v.site_key, v.sealed_interpretation, v.interpretation_error, v.ai_skipped, v.finished_at,
-    v.ai_models, v.ai_queued_at
+    v.ai_models, v.ai_queued_at, v.ai_cost
 FROM runs r JOIN runs v ON v.id = COALESCE(r.same_as, r.id) AND v.status = 'done'
 WHERE r.id = @id AND r.repository_id = @repository_id;
 
@@ -130,7 +130,7 @@ SELECT r.id, r.repository_id, r.ref, p.id AS project_id, p.organisation_id
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 JOIN projects p ON p.id = repo.project_id
-WHERE r.ai_skipped IS NOT NULL AND r.status = 'done' AND p.deleted_at IS NULL
+WHERE r.ai_skipped IN ('month', 'paused') AND r.status = 'done' AND p.deleted_at IS NULL
   AND NOT EXISTS (SELECT 1 FROM runs n WHERE n.repository_id = r.repository_id AND n.ref = r.ref AND n.status = 'done' AND n.id > r.id)
 ORDER BY (r.ref = '') DESC, r.finished_at DESC;
 
