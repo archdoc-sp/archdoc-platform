@@ -456,8 +456,9 @@ files of code. It couldn't read the Kotlin, C and Java in mobile/android/app, th
 server/src/queries and the Swift in mobile/ios, and 9 more. 33 files were read only in part and 10
 calls go to an address known only at run time." *To improve:* the name; the tags on a crowded
 diagram; whether quoting a rewritten sentence's first words reassures a reader or alarms them; Home's
-link and its trust sentence as one; and the check's rewrites sometimes keep a fact's label, "(code:19)",
-in their words — an engine fix, seen in this trial.
+link and its trust sentence as one. Since (28 Nov): the diagram is shown on asking, What the AI wrote
+lists its words part by part, the tabs align with the page, and the ⋯ menu dropped the version and
+What archdoc knows; the check's rewrites no longer keep a fact's label, "(code:19)", in their words.
 
 ---
 
