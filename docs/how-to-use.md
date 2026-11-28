@@ -147,7 +147,8 @@ Then, in the app:
   button says what the AI did with each version: enhanced, being written, or not enhanced and why — the
   month's AI used up, or paused for the day. Admins and Owners also see the month's spending, and can
   **Explain now** a version the AI skipped or failed on. While the first publish is built, its Setup page
-  shows a moving bar. A project whose CI's
+  shows a moving bar; before one has arrived, it says so and what to do — no bar, since nothing is
+  happening that archdoc can see. A project whose CI's
   last publish was refused says so on its page — the cause, with *Check its setup*, for Admins and Owners.
 - **Show the AI's work**, a switch in Enhance with AI once a project is enhanced: off, every page reads
   as from the code alone and the button says *AI hidden*; on, the AI's work is back at once. Nothing is

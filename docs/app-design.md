@@ -437,7 +437,9 @@ build failed*, with the reason. A refused publish: *The last publish was refused
 message (another project has the repository, the branch doesn't publish…). Built because the first
 real run from GitHub showed "Waiting…" for 1 min 40 s after the publish had arrived. *To improve:* no
 progress bar or elapsed time; the steps are words, not the three-step strip a first run could show;
-and the refused notice is the same box as the others.
+and the refused notice is the same box as the others. Since (28 Nov): a moving bar while it is built;
+before anything has arrived, "No publish has arrived yet." and what to do, with no bar — the user saw
+the bar move with no CI running and took it for a fault (archdoc sees a publish arrive, not CI start).
 
 **5. Coverage — What archdoc knows in the menu, in three tabs** (engine, 28 Nov;
 `web/app/src/screens/trust/Trust.tsx`, `screens/Coverage.tsx`). The menu's *In detail* group gained

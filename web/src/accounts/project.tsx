@@ -280,11 +280,13 @@ const promise =
  * worker, building, then explaining with AI, which takes the longest — failed, refused, or none yet.
  */
 function Arriving({ latest }: { latest?: Publish }) {
+  // Nothing arrived: archdoc can't see CI start, only a publish arrive — so no moving bar, which would
+  // say something is happening; what to do instead. The page shows the publish as soon as it comes.
   if (!latest)
     return (
       <>
-        <H>Waiting for the first publish…</H>
-        <Progress label="Waiting for the first publish" />
+        <H>No publish has arrived yet.</H>
+        <P small>Commit the workflow below, or run it again from your CI. Its publish shows here as soon as it arrives, and is built at once.</P>
       </>
     )
   const from = `From ${latest.branch} at ${latest.commit.slice(0, 7)}, ${ago(latest.at)}.`
