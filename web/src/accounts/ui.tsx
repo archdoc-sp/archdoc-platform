@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { AccountButton } from '@archdoc/app'
+import { AccountButton, ThemeButton } from '@archdoc/app'
 import type { Org, Role } from './api'
 import { me } from '../hosted'
 import type { Me } from '../hosted'
@@ -129,6 +129,7 @@ export function AuthPage({ children }: { children: ReactNode }) {
           archdoc
         </a>
         <div className="topbar-spacer" />
+        <ThemeButton />
       </header>
       <main className="acc-auth">{children}</main>
     </div>
@@ -146,6 +147,7 @@ export function AppPage(props: { org?: Org; at?: 'projects' | 'people' | 'audit'
         <OrgSwitcher current={props.org?.slug} />
         {props.org && <OrgNav org={props.org} at={props.at} />}
         <div className="topbar-spacer" />
+        <ThemeButton />
         <AccountButton />
       </header>
       <main className="acc-main">

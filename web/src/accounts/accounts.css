@@ -6,7 +6,8 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--page);
+  /* The app's page colour, so a project's settings and its documentation sit on the same white. */
+  background: var(--surface);
 }
 .acc-brand {
   color: var(--ink);
@@ -43,7 +44,7 @@
 }
 .acc-q {
   font-weight: 600;
-  font-size: 10px;
+  font-size: var(--t-eyebrow);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -210,8 +211,10 @@
   cursor: pointer;
 }
 .acc-choice-item.on {
-  border-left-color: var(--accent);
+  /* The colour of the edges first, then the left edge's own: the other way round, the shorthand wiped
+     the magenta that marks the choice. */
   border-color: var(--rule);
+  border-left-color: var(--accent);
 }
 .acc-choice-label {
   font-weight: 600;
