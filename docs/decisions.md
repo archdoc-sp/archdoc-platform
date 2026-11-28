@@ -989,6 +989,64 @@ Show the AI's work, the view beside it, is the engine's (its decisions, 28 Nov).
 → `internal/private/private.go`, `internal/build/build.go` (Target.Afresh), test `TestExplainNow`
 
 
+**2026-11-28 — Where a page starts: three layouts, one measure each**
+Settled in the design (UI consistency, 10) and built. A reading page is one centred column of 1080, the
+question 30 below the bar; a narrower measure lives inside it, left-aligned, so the title never moves.
+A diagram view is the whole width: a 48 toolbar, tabs or breadcrumb at its left and tools at its right,
+then the canvas, 16 round both. Projects and the account pages: one column of 880. Measured at 1440 on
+every page: reading pages at 92 from the menu, diagram views at 16, the rest at the same edge.
+→ `design/UI consistency.dc.html`; engine `styles/page.css`, `explorer.css`; `web/src/accounts/accounts.css`
+
+**2026-11-28 — Tabs switch what a page shows; the toggle is an option on it**
+The user approved the design's rule (UI consistency, 1). Underlined tabs for Coverage, Data,
+Architecture's levels, Usage's faces, a scenario's three ways, a part's questions and a project's pages;
+the small-caps toggle for Fit/100%, Classic C4, the scenario on a dynamic diagram, a date in Changes and
+the audit log's filters. The rounded pills, the app's only rounded controls, are gone; tags went square.
+→ engine `styles/ui.css` (`.tabs`, `.tab`); `accounts.css` (`.acc-tab`, `.acc-filter`)
+
+**2026-11-28 — Coverage takes the common header**
+Approved (UI consistency, 2). Its bordered band is gone: the tab's question in small caps, "Coverage" at
+26px, the tabs, the sentence at 17px and the version, in the centred column, as Nav F draws it. The
+diagram is a bordered button; the report's jumps are links, not boxes. The third tab keeps its count.
+→ engine `screens/trust/Trust.tsx`
+
+**2026-11-28 — One section heading, one label**
+Approved (UI consistency, 3 and 4). A page's section is serif at 22px with its count in mono beside it,
+in the app and on the account pages; a group inside a panel or a card takes the small-caps label. That
+label is one token — 10.5px, 600, .12em — and above a page's title it is the page's question ("How does
+anything get in?", "What does it rely on?", "What has a person corrected?").
+→ engine `styles/ui.css`, `process.css`, `page.css`; `accounts.css` (`.acc-section`, `.acc-rows-head`)
+
+**2026-11-28 — Links by where they stand**
+Approved (UI consistency, 5). A link on its own — an action, a breadcrumb, a menu — is magenta with no
+underline; one inside a sentence keeps a faint underline (35%), so it reads as a link among words. The
+same rule on the account pages, whose actions and breadcrumbs were underlined.
+→ engine `styles/base.css`; `accounts.css` (`.acc-link`, `.acc-crumb`)
+
+**2026-11-28 — One project card in both places**
+Approved (UI consistency, 6). The local card takes the hosted one's look — a serif name at 20px, details
+in mono, actions as links over a rule, two a row in the 880 column — and the hosted card is brought to
+the same measures; each place keeps its own details (a folder here, a provider and repository there).
+→ engine `screens/Projects.tsx`; `web/src/accounts/org.tsx`, `accounts.css`
+
+**2026-11-28 — One text box**
+Approved (UI consistency, 7). White, a 1px rule, square corners, the magenta focus ring; 34px for search,
+filters and forms, 44px only on Start, where the box is the page's one task. A search or a filter starts
+with the lens, which replaces the "/" glyph; a form field keeps its label above.
+→ engine `ui/Lens.tsx`, `styles/page.css`, `shell.css`; `accounts.css` (`.acc-field`)
+
+**2026-11-28 — › between places, / only inside a name**
+Approved (UI consistency, 8). The account bar's organisation switcher read "/ Your personal space";
+it reads › now, as the app's breadcrumb does. A slash stays only where it is part of a name: a
+repository's owner/name, a path.
+→ `web/src/accounts/ui.tsx`
+
+**2026-11-28 — Every dismissal the bordered button; one notice at a time**
+Approved (UI consistency, 9). A notice's Got it — or Later — is the bordered button at its right, never a
+link under its text. Two notices never stack: while the marks' first-visit hint shows, the page's
+notice band waits, and comes when the hint is answered.
+→ engine `shell/Notice.tsx`, `App.tsx`
+
 **2026-12-02 — The logo: the magenta tile in the tab, the header lockup in every bar**
 The favicon in all three bars was two linked squares, which a coding session drew on 9 Oct. It was not
 the branding sheet's mark, and on a dark tab bar it measured 1.0–1.4 : 1. The user chose the sheet's

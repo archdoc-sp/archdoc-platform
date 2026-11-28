@@ -194,7 +194,7 @@ function OrgSwitcher({ current }: { current?: string }) {
   return (
     <div className="pop-anchor" ref={anchor}>
       <button className={`acc-switcher ${open ? 'on' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="acc-slash">/</span> {here ? (here.personal ? 'Your personal space' : here.name) : 'Your organisations'} <span className="caret">▾</span>
+        <span className="acc-slash">›</span> {here ? (here.personal ? 'Your personal space' : here.name) : 'Your organisations'} <span className="caret">▾</span>
       </button>
       {open && (
         <div className="pop more-pop acc-switcher-pop">

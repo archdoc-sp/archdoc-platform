@@ -281,13 +281,13 @@ const promise =
  */
 function Arriving({ latest }: { latest?: Publish }) {
   // Nothing arrived: archdoc can't see CI start, only a publish arrive — so no moving bar, which would
-  // say something is happening; what to do instead. The page shows the publish as soon as it comes.
+  // say something is happening; a box with a dashed edge, and what to do instead. The page shows the
+  // publish as soon as it comes.
   if (!latest)
     return (
-      <>
-        <H>No publish has arrived yet.</H>
-        <P small>Commit the workflow below, or run it again from your CI. Its publish shows here as soon as it arrives, and is built at once.</P>
-      </>
+      <Live still title="No publish has arrived yet.">
+        Commit the workflow below, or run it again from your CI. Its publish shows here as soon as it arrives, and is built at once.
+      </Live>
     )
   const from = `From ${latest.branch} at ${latest.commit.slice(0, 7)}, ${ago(latest.at)}.`
   if (latest.outcome === 'refused') {
@@ -304,23 +304,51 @@ function Arriving({ latest }: { latest?: Publish }) {
       </Notice>
     )
   }
-  const step =
-    latest.run_status === 'queued' || !latest.run_status
-      ? 'It waits for the worker to start building it.'
-      : 'Building the documentation from it — usually well under a minute; it opens here when it’s done.'
+  const waiting = latest.run_status === 'queued' || !latest.run_status
   return (
-    <Notice quiet title="The first publish arrived · building it">
-      {from} {step}
-      <Progress label="Building the documentation" />
-    </Notice>
+    <Live
+      title="The first publish arrived · building it"
+      steps={
+        waiting
+          ? [['done', 'Arrived'], ['now', 'Waiting for the worker'], ['next', 'Building'], ['next', 'Opens here']]
+          : [['done', 'Arrived'], ['done', 'Picked up'], ['now', 'Building'], ['next', 'Opens here']]
+      }
+    >
+      {from} {waiting ? 'It waits for the worker to start building it.' : 'Building the documentation from it — usually well under a minute; it opens here when it’s done.'}
+    </Live>
   )
 }
 
-/** A bar that moves while archdoc works on something whose length it can't tell: waiting, building. */
-function Progress({ label }: { label: string }) {
+type Step = ['done' | 'now' | 'next', string]
+
+/**
+ * Setup's wait, where it is (Accounts, Setup before the first version): what happened, in a pale box;
+ * the four steps — done filled with ✓, the current one bold on a solid ring, those to come muted on a
+ * dashed one; and a moving bar along the box's bottom edge while archdoc works. Nothing yet is the
+ * same box, its edge dashed, with no steps and no bar.
+ */
+function Live(props: { title: string; still?: boolean; steps?: Step[]; children: ReactNode }) {
   return (
-    <div className="acc-progress" role="progressbar" aria-label={label} aria-busy="true">
-      <span className="acc-progress-run" />
+    <div className={`acc-live ${props.still ? 'still' : ''}`} role="status" aria-busy={!props.still}>
+      <h1 className="acc-live-title">{props.title}</h1>
+      <p className="acc-live-text">{props.children}</p>
+      {props.steps && (
+        <ol className="acc-steps" aria-label="Where it is">
+          {props.steps.map(([k, l]) => (
+            <li key={l} className={`acc-step ${k}`} aria-current={k === 'now' ? 'step' : undefined}>
+              <span className="acc-step-mark" aria-hidden="true">
+                {k === 'done' ? '✓' : ''}
+              </span>
+              {l}
+            </li>
+          ))}
+        </ol>
+      )}
+      {!props.still && (
+        <span className="acc-live-bar" aria-hidden="true">
+          <span />
+        </span>
+      )}
     </div>
   )
 }

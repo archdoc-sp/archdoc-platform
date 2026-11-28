@@ -407,6 +407,11 @@ a ⋯ menu like the top bar's, each item with a line saying what it does — was
 *To improve:* the names show only on hover, so on a touch screen the icons are unexplained; a
 card with a panel open no longer lines up with its row; the four icons are archdoc's own drawing, not
 from a set; and whether *Remove from the list* and *Start over* belong beside the everyday two.
+*Built 28 Nov, from the design (Projects on this machine):* the hosted card's look — a serif name at
+20px, the folder in mono, the actions as links over a rule — two cards a row in the 880 column; a
+card's panel opens under its row, the row's width, a notch at its icon, the card's border in ink and
+the icon outlined on a pale fill; on a touch screen and at phone width the icons show their names. A
+project gone missing offers *Find it…* (Add a project) and Remove alone.
 
 **2. Start over** (engine; it replaced *Remove archdoc's files*, built and dropped the same day).
 The circular arrow opens a panel under the card: "Starts box-office over, as on its first day: archdoc
@@ -419,6 +424,12 @@ offers no button. *To improve:* the panel is plain text and bullets in the share
 while the project is read again shows only "Starting over…" on the button; nothing says afterwards
 where the files went (the panel said so before); and the box for a person's files, unticked, may
 surprise someone who meant "everything".
+*Built 28 Nov, from the design:* "Start box-office over"; the Trash's folder as a small-caps label; what
+goes as rows, path and what it is ("`.archdoc/` · its 2 versions, the model and the AI's
+explanations"); the person's files in a pale box, "Also what you wrote — N files", with a line naming
+them ticked or not; *Start over* in ink, *Cancel* a link. While it runs, a box with what is happening,
+the seconds and a moving bar; afterwards the project stays on Projects, its card saying "Started
+over." and where the files went, its line "version 1, from the code alone · opened just now".
 
 **3. Remove the AI's work** (engine, `web/app/src/shell/Enhance.tsx`). A link under *Where AI runs*
 in the *Enhanced* popover — "Remove the AI's work… Back to the facts alone, free; Enhance asks anew" —
@@ -430,6 +441,11 @@ every version stay, that What was sent to AI keeps its record, and that enhancin
 `update` capability). *To improve:* a destructive action as a link in small text; no undo (the Trash
 is Start over's, not this one's); and Changes shows the version it records as descriptions gone,
 with nothing saying why.
+*Built 28 Nov, from the design (Enhance with AI):* a row of its own under *Where AI runs*, above a rule:
+an ink, underlined link. The confirmation, with ◇: a pale box, "Removes what AI wrote here", then three
+marked lines — ✓ free, ✓ the facts and every version stay, ! no undo, with the switch as the way to only
+set it aside; *Remove the AI's work* in ink; a toast afterwards: "Removed. These docs are from the code
+alone; Enhance asks anew." The switch goes back on.
 
 **4. The Setup page while the first publish is built** (platform, `web/src/accounts/project.tsx`).
 Before the first version, Setup no longer reads "Waiting for the first publish…" once CI's publish has
@@ -444,6 +460,12 @@ progress bar or elapsed time; the steps are words, not the three-step strip a fi
 and the refused notice is the same box as the others. Since (28 Nov): a moving bar while it is built;
 before anything has arrived, "No publish has arrived yet." and what to do, with no bar — the user saw
 the bar move with no CI running and took it for a fault (archdoc sees a publish arrive, not CI start).
+*Built 28 Nov, from the design (Accounts, Setup):* nothing yet is a box with a dashed edge and no bar;
+arrived and building keep the moving bar, 3px of ink along the box's bottom edge, with a four-step
+strip under the text — Arrived ✓ · Waiting for the worker · Building · Opens here, then Arrived ✓ ·
+Picked up ✓ · Building · Opens here: done filled with ✓, the current step bold on a solid ring, those
+to come muted on a dashed one. `aria-busy`; the bar stands still for reduced motion. The code's own
+messages kept; a failed build and a refused publish stay notices.
 
 **5. Coverage — What archdoc knows in the menu, in three tabs** (engine, 28 Nov;
 `web/app/src/screens/trust/Trust.tsx`, `screens/Coverage.tsx`). The menu's *In detail* group gained
@@ -481,6 +503,23 @@ second view listing each stage — grouping, what it is for, the features, the k
 it costs. A public visitor or a Member sees no Enhance again. *To improve:* the switch is drawn here,
 not from the design system; *AI hidden* uses the enhanced face, so hidden and shown look alike but for
 the words; What was sent to AI on the platform is a view in the popover, not the local page.
+*Built 28 Nov, from the design (Enhance with AI):* *AI hidden* has its own face, a dashed muted ◇. The
+switch is square — a 32×18 track, an 11px knob, ink when on — in a bordered row, "Show the AI's work ·
+on/off". Hidden, Home says so where What is it for? stood, in the notice look with *Show it*, and its
+tag reads "Read from the code alone · the AI's work is hidden"; a component's page says its description
+is kept, never "isn't enhanced". A toast when it is hidden or shown again. Where AI runs' note: "A key is
+looked for in the order shown…".
+
+**7. One look for each thing done twice — built 28 Nov** (engine and platform; `UI consistency.dc.html`,
+`decisions.md` 28 Nov). Three layouts, one measure each: a reading page is one centred column of 1080,
+its question 30 below the bar (92 from the menu at 1440, measured on every page); a diagram view the
+whole width, a 48 toolbar — tabs or breadcrumb at its left, tools at its right — and a 16 gutter
+round the canvas (Overview's tools moved right; a feature, a scenario and a change are diagram views);
+a page with no side menu, Projects and the account pages, one column of 880. Coverage takes the common
+header. Underlined tabs switch what a page shows; the small-caps toggle is an option on it; the pills
+are gone. Sections serif 22 with a mono count; labels one token, phrased as questions above a title;
+standalone links unlined, those in a sentence faintly; one text box with the lens; › between places;
+every dismissal the bordered button at the right, one notice at a time.
 
 ---
 
