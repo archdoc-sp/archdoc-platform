@@ -252,7 +252,7 @@ export function ProjectVersions({ org, project }: { org: string; project: string
               av={String(x.number)}
               label={`Version ${x.number}${i === 0 ? ' · current' : ''}`}
               sub={`${x.branch} · ${x.commit.slice(0, 7)} · ${ago(x.created_at)}${x.started_at ? ` · built in ${Math.max(1, Math.round((new Date(x.created_at).getTime() - new Date(x.started_at).getTime()) / 1000))} s` : ''}`}
-              meta={x.explained ? 'explained' : x.not_explained ? 'not explained' : undefined}
+              meta={x.explained ? 'explained' : x.ai_skipped === 'not_asked' ? 'not enhanced yet' : x.not_explained ? 'not explained' : undefined}
             />
           ))}
         </Rows>
@@ -280,7 +280,13 @@ const promise =
  * worker, building, then explaining with AI, which takes the longest — failed, refused, or none yet.
  */
 function Arriving({ latest }: { latest?: Publish }) {
-  if (!latest) return <H>Waiting for the first publish…</H>
+  if (!latest)
+    return (
+      <>
+        <H>Waiting for the first publish…</H>
+        <Progress label="Waiting for the first publish" />
+      </>
+    )
   const from = `From ${latest.branch} at ${latest.commit.slice(0, 7)}, ${ago(latest.at)}.`
   if (latest.outcome === 'refused') {
     return (
@@ -299,13 +305,21 @@ function Arriving({ latest }: { latest?: Publish }) {
   const step =
     latest.run_status === 'queued' || !latest.run_status
       ? 'It waits for the worker to start building it.'
-      : latest.run_phase === 'explaining'
-        ? 'Explaining it with AI: what each part does, then the features and scenarios. This takes a minute or two; the documentation opens here when it’s done.'
-        : 'Building the documentation from it…'
+      : 'Building the documentation from it — usually well under a minute; it opens here when it’s done.'
   return (
     <Notice quiet title="The first publish arrived · building it">
       {from} {step}
+      <Progress label="Building the documentation" />
     </Notice>
+  )
+}
+
+/** A bar that moves while archdoc works on something whose length it can't tell: waiting, building. */
+function Progress({ label }: { label: string }) {
+  return (
+    <div className="acc-progress" role="progressbar" aria-label={label} aria-busy="true">
+      <span className="acc-progress-run" />
+    </div>
   )
 }
 
@@ -329,7 +343,8 @@ export function ProjectSetup({ org, project }: { org: string; project: string })
       <Q>How does {v.project.name} publish?</Q>
       {first ? (
         <Notice quiet title="The first publish arrived" actions={<Btn href={`/o/${org}/${project}`}>Read the documentation →</Btn>}>
-          Version 1, from {first.branch} at {first.commit.slice(0, 7)}, {ago(first.created_at)}.
+          Version 1, from {first.branch} at {first.commit.slice(0, 7)}, {ago(first.created_at)}. Read from the code alone; Enhance with AI, in its
+          documentation, writes the rest when an Admin or Owner asks.
         </Notice>
       ) : (
         <Arriving latest={v.publishes?.[0]} />

@@ -291,6 +291,13 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 	}
 
 	base := "/orgs/acme-labs/projects/shop"
+	// Read free: published, built, no model asked, the version not asked for yet; then Explain now.
+	if *sent != 0 {
+		t.Fatalf("the publish asked the AI %d times; it waits for Explain now", *sent)
+	}
+	if code, b := w.post(w.owner, base+"/runs/"+itoa(a.Run)+"/explain"); code != http.StatusAccepted {
+		t.Fatalf("explain now: %d %s", code, b)
+	}
 	code, body := w.get(w.member, base+"/versions")
 	var vs struct {
 		Versions []struct {
@@ -393,12 +400,12 @@ func TestAPublishedVersionIsReadOnlyByThoseWhoMay(t *testing.T) {
 // The AI allowance: a used-up month publishes and reads, unexplained, saying why; on the 1st the
 // newest version of each line is explained, the default branch first, and counted against the new
 // month. The platform's day pauses everyone. Amounts are for Admins and Owners.
-// The setup page, before the first version: the publish arrived and waits for the worker; then, while
-// the AI is asked, it is being explained; then it is a version. What it says comes from here.
+// The setup page, before the first version: the publish arrived and waits for the worker; then it is a
+// version — built from the record alone, no model asked: the AI waits for Explain now. What it says comes
+// from here.
 func TestTheSetupPageSeesTheBuildsStep(t *testing.T) {
-	var w *world
-	var mu sync.Mutex
-	var during []string
+	sent := fakeClaude(t)
+	w := newWorld(t)
 	step := func() string {
 		var vs struct {
 			Versions  []any `json:"versions"`
@@ -420,13 +427,6 @@ func TestTheSetupPageSeesTheBuildsStep(t *testing.T) {
 		}
 		return fmt.Sprintf("%d versions, %s, %s", len(vs.Versions), deref(p.RunStatus), deref(p.RunPhase))
 	}
-	fakeClaude(t, func() {
-		s := step()
-		mu.Lock()
-		during = append(during, s)
-		mu.Unlock()
-	})
-	w = newWorld(t)
 
 	a := w.send(commitA, "main", "api", "db")
 	if a.Outcome != "accepted" {
@@ -436,18 +436,11 @@ func TestTheSetupPageSeesTheBuildsStep(t *testing.T) {
 		t.Errorf("before the worker starts: %s", got)
 	}
 	w.build(a.Run)
-	mu.Lock()
-	defer mu.Unlock()
-	if len(during) == 0 {
-		t.Fatal("the AI was never asked")
-	}
-	for _, s := range during {
-		if s != "0 versions, running, explaining" {
-			t.Errorf("while the AI is asked: %s, want 0 versions, running, explaining", s)
-		}
-	}
 	if got := step(); !strings.HasPrefix(got, "1 versions, done") {
 		t.Errorf("once built: %s", got)
+	}
+	if *sent != 0 {
+		t.Errorf("building asked the AI %d times; it waits for Explain now", *sent)
 	}
 }
 
@@ -456,11 +449,15 @@ func TestTheAllowance(t *testing.T) {
 	w := newWorld(t)
 	ctx := context.Background()
 	al := w.builder.Allowance
+	base := "/orgs/acme-labs/projects/shop/runs/"
 	// The month nearly spent: $2.95 of $3.
 	al.Record(ctx, allowance.Spend{Org: w.org.ID, Project: w.project.ID, Kind: "question", Cost: 2.95})
-	w.publish(commitA, "main", "api", "db") // explained: the month isn't used up yet
-	if *sent != 4 {                         // the descriptions, then the whole system's three
-		t.Fatalf("%d requests, want 4", *sent)
+	a := w.publish(commitA, "main", "api", "db")
+	if *sent != 0 {
+		t.Fatalf("published, %d requests: the AI waits for Explain now", *sent)
+	}
+	if code, b := w.post(w.owner, base+itoa(a.Run)+"/explain"); code != http.StatusAccepted || *sent != 4 { // the descriptions, then the whole system's three
+		t.Fatalf("explain now, the month not used up yet: %d %s, %d requests", code, b, *sent)
 	}
 	month := allowance.MonthReport{}
 	json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/ai"), &month)
@@ -471,11 +468,8 @@ func TestTheAllowance(t *testing.T) {
 		t.Errorf("a member sees the month's amounts: %d", code)
 	}
 
-	// Used up: published, read, not explained, and why.
-	w.publish(commitB, "main", "api", "db", "cache")
-	if *sent != 4 {
-		t.Errorf("explained past the month's limit: %d requests", *sent)
-	}
+	// Used up: published and read, not asked for; Explain now refused, and why.
+	b := w.publish(commitB, "main", "api", "db", "cache")
 	var vs struct {
 		Versions []struct {
 			ID           int64   `json:"id"`
@@ -486,25 +480,27 @@ func TestTheAllowance(t *testing.T) {
 	}
 	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
 	latest := vs.Versions[0]
-	if latest.Explained || latest.Skipped == nil || *latest.Skipped != "month" || latest.NotExplained == nil ||
-		*latest.NotExplained != "not explained: Acme Labs’ AI for November is used up" {
-		t.Fatalf("a version past the month: %+v", latest)
+	if latest.Explained || latest.Skipped == nil || *latest.Skipped != "not_asked" || latest.NotExplained != nil {
+		t.Fatalf("a version published, not asked for: %+v", latest)
 	}
-	if code, b := w.get(w.member, "/orgs/acme-labs/projects/shop/runs/"+itoa(latest.ID)+"/data/summary.json"); code != 200 || len(b) == 0 {
+	if code, body := w.post(w.owner, base+itoa(b.Run)+"/explain"); code != http.StatusConflict || !bytes.Contains(body, []byte("used up")) || *sent != 4 {
+		t.Errorf("explain now past the month: %d %s, %d requests", code, body, *sent)
+	}
+	if code, body := w.get(w.member, "/orgs/acme-labs/projects/shop/runs/"+itoa(latest.ID)+"/data/summary.json"); code != 200 || len(body) == 0 {
 		t.Errorf("an unexplained version still reads: %d", code)
 	}
-	// Still November: catching up explains nothing.
-	if n, _ := w.builder.CatchUp(ctx); n != 0 || *sent != 4 {
-		t.Errorf("caught up in the same month: %d, %d requests", n, *sent)
-	}
-	// The 1st, 00:00 UTC: caught up, the newest of the line, counted against December.
+	// The 1st, 00:00 UTC: catching up explains what the month stopped — a version no one asked for, it
+	// leaves alone. Explain now works again, counted against December.
 	w.now = time.Date(2026, 12, 1, 0, 0, 1, 0, time.UTC)
-	if n, err := w.builder.CatchUp(ctx); n != 1 || err != nil || *sent != 8 { // all four again: the descriptions, then the whole system's three
-		t.Fatalf("catching up on the 1st: %d, %v, %d requests", n, err, *sent)
+	if n, err := w.builder.CatchUp(ctx); n != 0 || err != nil || *sent != 4 {
+		t.Fatalf("catching up on the 1st: %d, %v, %d requests — a version not asked for is not caught up", n, err, *sent)
+	}
+	if code, body := w.post(w.owner, base+itoa(b.Run)+"/explain"); code != http.StatusAccepted || *sent != 8 {
+		t.Fatalf("explain now in December: %d %s, %d requests", code, body, *sent)
 	}
 	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
 	if !vs.Versions[0].Explained || vs.Versions[0].Skipped != nil {
-		t.Errorf("after catching up: %+v", vs.Versions[0])
+		t.Errorf("after explain now: %+v", vs.Versions[0])
 	}
 	json.Unmarshal(mustGet(w, w.owner, "/orgs/acme-labs/ai"), &month)
 	if month.UsedUp || month.Explanations.Count != 1 || !month.Starts.Equal(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)) {
@@ -513,10 +509,9 @@ func TestTheAllowance(t *testing.T) {
 
 	// The platform's day: everyone paused, whatever their own month.
 	al.Record(ctx, allowance.Spend{Kind: "explanation", Cost: 10})
-	w.publish(commitC, "main", "api", "db", "cache", "search")
-	json.Unmarshal(mustGet(w, w.member, "/orgs/acme-labs/projects/shop/versions"), &vs)
-	if vs.Versions[0].Skipped == nil || *vs.Versions[0].Skipped != "paused" {
-		t.Errorf("past the platform's day: %+v", vs.Versions[0])
+	c := w.publish(commitC, "main", "api", "db", "cache", "search")
+	if code, body := w.post(w.owner, base+itoa(c.Run)+"/explain"); code != http.StatusConflict || *sent != 8 {
+		t.Errorf("explain now past the platform's day: %d %s, %d requests", code, body, *sent)
 	}
 }
 
@@ -671,10 +666,10 @@ func TestExplainNow(t *testing.T) {
 		json.Unmarshal(mustGet(w, session, base+"/ai"), &s)
 		return s
 	}
-	if s := read(w.owner); s.State != "month" || s.Month == nil || s.CanExplain == nil || *s.CanExplain {
+	if s := read(w.owner); s.State != "not_asked" || s.Month == nil || s.CanExplain == nil || *s.CanExplain {
 		t.Errorf("the owner, the month used up: %+v", s)
 	}
-	if s := read(w.member); s.State != "month" || s.Month != nil || s.CanExplain != nil {
+	if s := read(w.member); s.State != "not_asked" || s.Month != nil || s.CanExplain != nil {
 		t.Errorf("a member reads the state alone: %+v", s)
 	}
 

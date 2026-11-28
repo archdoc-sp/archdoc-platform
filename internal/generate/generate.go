@@ -190,8 +190,13 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 		return store.Outcome{}, err
 	}
 	log.Info("generated", "took", since(phase))
-	w.enhance(ctx, j, dir, log)
-	w.explain(ctx, j, dir, log)
+	// Free only: what was answered before is applied, nothing is asked (Enhance with AI asks).
+	w.enhance(ctx, j, dir, false, log)
+	w.explain(ctx, j, dir, false, func(e store.Explanation) {
+		if err := w.Store.Explained(context.WithoutCancel(ctx), j.Run, e); err != nil {
+			log.Error("could not record the explanation", "error", err.Error())
+		}
+	}, log)
 	w.phase(ctx, j.Run, store.Storing, log)
 
 	model, err := os.ReadFile(filepath.Join(dir, modelFile))

@@ -47,16 +47,13 @@ func childEnv() []string {
 	return out
 }
 
-// explain runs the Explaining phase on the model the engine wrote into dir, and records what came of
-// it on the run. Its own failures are logged, never returned: they do not fail the run.
-func (w *Worker) explain(ctx context.Context, j store.Job, dir string, log *slog.Logger) {
+// explain runs the Explaining phase on the model the engine wrote into dir, and hands what came of it
+// to record. An explanation of the same architecture is reused, free, whether paid or not; unpaid, no
+// model is asked, and the version reads as not asked yet until a reader presses Enhance with AI. Its
+// own failures are logged, never returned: they do not fail the run.
+func (w *Worker) explain(ctx context.Context, j store.Job, dir string, paid bool, record func(store.Explanation), log *slog.Logger) {
 	if w.Explain == nil {
 		return
-	}
-	record := func(e store.Explanation) {
-		if err := w.Store.Explained(context.WithoutCancel(ctx), j.Run, e); err != nil {
-			log.Error("could not record the explanation", "error", err.Error())
-		}
 	}
 	b, err := os.ReadFile(filepath.Join(dir, modelFile))
 	if err != nil {
@@ -75,6 +72,11 @@ func (w *Worker) explain(ctx context.Context, j store.Job, dir string, log *slog
 	} else if ok {
 		record(store.Explanation{Interpretation: prev})
 		log.Info("explanation reused: this architecture was explained before")
+		return
+	}
+	if !paid {
+		record(store.Explanation{Skipped: store.NotAsked})
+		log.Info("not explained: no one has asked yet")
 		return
 	}
 

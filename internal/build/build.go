@@ -63,6 +63,9 @@ func (b *Builder) now() time.Time {
 	return time.Now()
 }
 
+// notAsked marks a version whose AI no one has asked for yet: Explain now asks (store.NotAsked's value).
+const notAsked = "not_asked"
+
 // Prefix is where a run's sealed files are kept.
 func Prefix(project, run int64) string { return fmt.Sprintf("private/%d/runs/%d/", project, run) }
 
@@ -219,6 +222,10 @@ type Target struct {
 	// EnhanceCost is what its descriptions and parts cost (Enhance), charged with its explanation: one
 	// version's AI is one charge against the month.
 	EnhanceCost float64
+	// Paid asks a model. Unpaid — a version CI published — only what is free is applied: the descriptions
+	// answered before, an explanation of the same architecture; the AI waits for Explain now (decisions,
+	// 28 Nov).
+	Paid bool
 }
 
 // Explain1 explains one version as the allowance allows, and records what came of it: the explanation
@@ -250,6 +257,11 @@ func (b *Builder) Explain1(ctx context.Context, t Target, log *slog.Logger) {
 		charge(t.EnhanceCost)
 		record(prev, "", "", explained{cost: t.EnhanceCost})
 		log.Info("explanation reused: this architecture was explained before")
+		return
+	}
+	if !t.Paid {
+		record(nil, "", notAsked, explained{})
+		log.Info("not explained: no one has asked yet")
 		return
 	}
 	if b.Explain == nil {
@@ -415,7 +427,7 @@ func (b *Builder) Enhance(ctx context.Context, t Target, log *slog.Logger) (arch
 		log.Error("could not read the AI memory", "error", err.Error())
 	}
 
-	allowed := b.Explain != nil
+	allowed := b.Explain != nil && t.Paid
 	if allowed && b.Allowance != nil {
 		ans, err := b.Allowance.Explanation(ctx, t.Org)
 		if err != nil {
@@ -501,7 +513,7 @@ func (b *Builder) Again(ctx context.Context, run int64, log *slog.Logger) error 
 		return err
 	}
 	t := Target{Run: run, Repository: j.RepositoryID, Project: j.ProjectID, Org: j.OrganisationID, OrgName: j.OrganisationName,
-		Key: key, Model: rec.Model, Fingerprint: fp}
+		Key: key, Model: rec.Model, Fingerprint: fp, Paid: true}
 	rec.Model, t.EnhanceCost = b.Enhance(ctx, t, log)
 	if _, err := b.sealSite(ctx, key, j.ProjectID, run, rec); err != nil {
 		return err

@@ -24,9 +24,11 @@ import (
 // whatever the platform's day allows, for nothing: a version the AI was not allowed for reads as the last
 // one did, and is the same model. The whole system is explained after (explain.go).
 
-// enhance writes the run's descriptions and parts into dir. Its own failures are logged, never
+// enhance writes the run's descriptions and parts into dir. Unpaid, it applies only what was answered
+// before for the repository — free — and asks nothing: archdoc reads a repository free, and asks a
+// model only when a reader presses Enhance with AI (explainrun.go). Its own failures are logged, never
 // returned: the documentation stands without them.
-func (w *Worker) enhance(ctx context.Context, j store.Job, dir string, log *slog.Logger) {
+func (w *Worker) enhance(ctx context.Context, j store.Job, dir string, paid bool, log *slog.Logger) {
 	if w.Explain == nil {
 		return
 	}
@@ -48,8 +50,8 @@ func (w *Worker) enhance(ctx context.Context, j store.Job, dir string, log *slog
 		}
 	}
 
-	allowed := true
-	if w.Allowance != nil {
+	allowed := paid
+	if allowed && w.Allowance != nil {
 		ans, err := w.Allowance.Public(ctx)
 		if err != nil {
 			log.Error("could not read the allowance", "error", err.Error())

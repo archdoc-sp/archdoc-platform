@@ -961,3 +961,18 @@ not recur when rerun; the engine now reads the two likeliest forms. Next in the 
 measured once; scenarios that walk a fork remain the lever for stories.
 → `docs/local-version.md` §16.9, §16.10; the engine's decisions, 26 Nov
 
+
+**2026-11-28 — Enhance with AI is asked for, not automatic, on the platform**
+A public repository read by pasting its link, and a private version published by CI, are read free:
+no model is asked. What was answered before for the repository, and an explanation of the same
+architecture, are still applied for nothing. The rest waits for the button — the user's call: a reader
+decides when AI is worth it. A version reads as *not asked* (runs.ai_skipped 'not_asked', migration
+15), which the catch-up after a reset leaves alone. Private: Explain now, for Admins and Owners, within
+the month. Public: anyone may press it — POST /runs/{id}/explain, three times in ten minutes from one
+address, within the platform's day — and a job (ExplainRun) enhances the stored version where it
+stands, no clone: its model and coverage in a scratch directory, the descriptions written, its site
+built again by a credential-less child, its whole system explained. The Setup page shows a moving bar
+while it waits and builds. Tried on dockersamples/example-voting-app: read in 1.9 s, not asked, nothing
+sent.
+→ `internal/generate/explainrun.go`, `internal/build/build.go` (Target.Paid), tests `TestAReaderAsksForTheAI`, `TestTheAllowance`
+

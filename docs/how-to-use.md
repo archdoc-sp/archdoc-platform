@@ -141,9 +141,13 @@ Then, in the app:
   recommended, or OpenAI or Gemini, not yet measured against it, each on your key — or a model on this
   machine (Ollama or LM Studio, free, rougher). It shows which keys it found, never a key itself. Afterwards it says
   which model wrote what, and offers to write about parts added since, or to enhance again.
-- **On the platform** the same button says what the AI did with each version: enhanced, being written,
-  or not enhanced and why — the month's AI used up, or paused for the day. Admins and Owners also see
-  the month's spending and can **Explain now** a version the AI skipped or failed on. A project whose CI's
+- **On the platform** a version is read free, and its AI waits for the same button: **Enhance with AI**.
+  On a public repository anyone can press it, and archdoc pays, within its day of AI; on a private
+  project an Admin or Owner presses it, and it counts against the organisation's month. Afterwards the
+  button says what the AI did with each version: enhanced, being written, or not enhanced and why — the
+  month's AI used up, or paused for the day. Admins and Owners also see the month's spending, and can
+  **Explain now** a version the AI skipped or failed on. While the first publish is built, its Setup page
+  shows a moving bar. A project whose CI's
   last publish was refused says so on its page — the cause, with *Check its setup*, for Admins and Owners.
 - **Remove the AI's work…**, in Enhance with AI once a project is enhanced: back to the facts alone.
   What the AI wrote — descriptions, what each part does, the whole system, the answers Ask remembers —

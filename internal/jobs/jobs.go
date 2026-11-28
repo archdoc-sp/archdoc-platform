@@ -42,6 +42,14 @@ type Explain struct {
 
 func (Explain) Kind() string { return "explain" }
 
+// ExplainRun writes a public version's AI — descriptions, parts and the whole system — when a reader
+// presses Enhance with AI: archdoc reads a repository free, and asks a model only then.
+type ExplainRun struct {
+	RunID int64 `json:"run_id"`
+}
+
+func (ExplainRun) Kind() string { return "explain_run" }
+
 // CatchUp explains the versions the AI allowance stopped, once the AI is back: each line's newest,
 // the default branch first (decisions, 18 Nov). Periodic.
 type CatchUp struct{}

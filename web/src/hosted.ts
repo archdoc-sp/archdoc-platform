@@ -204,7 +204,15 @@ function repository(repo: HostedRepository): Source {
       return res
     },
     url,
-    act: () => Promise.reject(new Error('the website shows documentation; it changes nothing')),
+    // The one change a reader may ask for: Enhance with AI on a version read free, within archdoc's day.
+    async act<T>(path: string, body?: unknown): Promise<T> {
+      if (path !== '/api/ai/explain') throw new Error('the website shows documentation; it changes nothing')
+      const v = Number((body as { version?: number } | undefined)?.version) || latest
+      const res = await fetch(`/api/runs/${v}/explain`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      const out = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(out.error ?? res.statusText)
+      return out as T
+    },
     // The repository is on GitHub, at the commit the site says: a run whose clone named no remote
     // still links to the line.
     link(place, file, line) {
@@ -226,7 +234,7 @@ export interface ProjectVersion {
   started_at: string | null
   explained: boolean
   not_explained: string | null
-  ai_skipped: 'month' | 'paused' | null
+  ai_skipped: 'month' | 'paused' | 'not_asked' | null
 }
 
 /**

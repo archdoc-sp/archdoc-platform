@@ -429,7 +429,7 @@ func (rd *Reader) ai(w http.ResponseWriter, r *http.Request) {
 			rd.fail(w, "the allowance", err)
 			return
 		}
-		out["can_explain"] = rd.Explain != nil && ans.OK() && (state == "failed" || state == "month" || state == "paused")
+		out["can_explain"] = rd.Explain != nil && ans.OK() && (state == "not_asked" || state == "failed" || state == "month" || state == "paused")
 		if !ans.OK() {
 			out["back"] = ans.Back
 		}
@@ -437,7 +437,7 @@ func (rd *Reader) ai(w http.ResponseWriter, r *http.Request) {
 	reply(w, http.StatusOK, out)
 }
 
-// POST …/runs/{id}/explain → Explain now: for Admins and Owners, on a version the AI skipped or failed on,
+// POST …/runs/{id}/explain → Explain now: for Admins and Owners, on a version no one has asked for yet, or the AI skipped or failed on,
 // as the month allows; the worker writes its descriptions, parts and the whole system. 202, then the
 // version reads as being written until it is done.
 func (rd *Reader) explainNow(w http.ResponseWriter, r *http.Request) {

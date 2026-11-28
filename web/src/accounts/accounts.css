@@ -614,3 +614,41 @@
 .acc-auth:has(.acc-trust) {
   max-width: 760px;
 }
+
+/* A bar that moves while archdoc works on something whose length it can't tell (Setup: waiting,
+   building). Still for those who ask for less motion. */
+.acc-progress {
+  position: relative;
+  height: 3px;
+  margin: 10px 0 2px;
+  overflow: hidden;
+  background: var(--rule-soft, rgba(127, 127, 127, 0.2));
+  border-radius: 2px;
+}
+.acc-progress-run {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -35%;
+  width: 35%;
+  background: var(--accent, currentColor);
+  border-radius: 2px;
+  animation: acc-progress 1.4s ease-in-out infinite;
+}
+@keyframes acc-progress {
+  0% {
+    left: -35%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-progress-run {
+    left: 0;
+    width: 100%;
+    opacity: 0.5;
+    animation: none;
+  }
+}
+

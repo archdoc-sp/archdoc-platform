@@ -130,7 +130,7 @@ SELECT r.id, r.repository_id, r.ref, p.id AS project_id, p.organisation_id
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
 JOIN projects p ON p.id = repo.project_id
-WHERE r.ai_skipped IS NOT NULL AND r.status = 'done' AND p.deleted_at IS NULL
+WHERE r.ai_skipped IN ('month', 'paused') AND r.status = 'done' AND p.deleted_at IS NULL
   AND NOT EXISTS (SELECT 1 FROM runs n WHERE n.repository_id = r.repository_id AND n.ref = r.ref AND n.status = 'done' AND n.id > r.id)
 ORDER BY (r.ref = '') DESC, r.finished_at DESC;
 
