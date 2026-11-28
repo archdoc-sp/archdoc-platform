@@ -439,6 +439,20 @@ real run from GitHub showed "Waiting…" for 1 min 40 s after the publish had ar
 progress bar or elapsed time; the steps are words, not the three-step strip a first run could show;
 and the refused notice is the same box as the others.
 
+**5. Not read — a menu entry, and the report behind it** (engine, 28 Nov; `web/app/src/screens/Coverage.tsx`).
+The menu's *In detail* group gained *Not read*, beside Reference, with an eye struck through: the
+user's call, against §3.1's ten entries. Its page, *What archdoc couldn't read*, opens with one
+sentence — on Immich, "archdoc read 5 applications: 1,761 files of code. It couldn't read the Kotlin, C
+and Java in mobile/android/app, the SQL in server/src/queries and the Swift in mobile/ios, and 9
+more. 33 files were read only in part and 10 calls go to an address known only at run time." — then
+five groups: not read at all (a line per folder: its files, its language, why, three of its names),
+read in part, read but couldn't follow, left out on purpose (closed), beyond what reading code can
+tell, and, closed, what archdoc read. Home links it under its trust sentence ("12 things archdoc
+couldn't read →"); What archdoc knows has a row for it above About these docs, which links to it
+instead of holding it. *To improve:* the menu's word; whether the file names, three per line, help or
+crowd; Home's link and its trust sentence as one; and the AI's part of this report — whether it ran,
+what it left out rather than invent — still to come.
+
 ---
 
 ## 9. Sample content invented for the drawing
