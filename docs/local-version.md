@@ -489,6 +489,9 @@ everything else.
 - **Not drawn, left as they are:** a private project out of its AI allowance or paused (the accounts
   round); the run log's page; two models side by side.
 
+**Built since, not drawn (27 Nov):** *Remove the AI's work*, a link under *Where AI runs* and on the
+popover without AI set up, with its confirmation — `app-design.md` §8.1, for the next design round.
+
 ## 15. One behaviour in both places — a version, "behind", and Enhance with AI on the platform
 
 > Decided with the user, 24 Nov 2026, after Enhance with AI was built: the local app and the platform
