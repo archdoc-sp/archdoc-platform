@@ -84,9 +84,10 @@ The pages, in the menu on the left:
 - **Usage:** how it is used — screens, API, command line.
 - **Changes:** every version, and what changed in each.
 - **Reference:** every list — entry points, components, dependencies.
-- **Not read:** what archdoc couldn't read, and why — code in a language it doesn't read, code outside
-  the applications it reads, files it read only in part, calls it couldn't follow, and what it left
-  out on purpose, like tests.
+- **Coverage:** what archdoc knows, in three tabs on the same diagram — what was read, what the AI
+  wrote, and what wasn't: code in a language archdoc doesn't read or outside the applications it
+  reads, files read only in part, calls it couldn't follow, what the AI didn't write or wrote and was
+  taken out, and what was left out on purpose, like tests.
 - **Documentation:** the Markdown documents. **Write the documents** puts them in
   `docs/architecture/`; from then on, every update keeps them current.
 
