@@ -514,12 +514,31 @@ looked for in the order shown…".
 `decisions.md` 28 Nov). Three layouts, one measure each: a reading page is one centred column of 1080,
 its question 30 below the bar (92 from the menu at 1440, measured on every page); a diagram view the
 whole width, a 48 toolbar — tabs or breadcrumb at its left, tools at its right — and a 16 gutter
-round the canvas (Overview's tools moved right; a feature, a scenario and a change are diagram views);
+round the canvas (Overview's tools moved right; a scenario and a change are diagram views — a feature was, until item 8);
 a page with no side menu, Projects and the account pages, one column of 880. Coverage takes the common
 header. Underlined tabs switch what a page shows; the small-caps toggle is an option on it; the pills
 are gone. Sections serif 22 with a mono count; labels one token, phrased as questions above a title;
 standalone links unlined, those in a sentence faintly; one text box with the lens; › between places;
 every dismissal the bordered button at the right, one notice at a time.
+
+**8. Built as drawn, from a side-by-side pass — 28 Nov** (engine and platform; Nav F, Features as
+processes, Accounts; `decisions.md` 28 Nov). Every screen was set beside its design at 1440, light, and
+each difference listed before anything changed; the user chose which to build. Built: the wordmark in
+Spectral 19 with a divider; a selected row tinted with a magenta edge; a canvas's panel only once
+something is selected; a part's toolbar starting *Architecture › api*; "◇ What to notice." beneath
+Overview and Architecture too; Overview's canvas its drawing's size and *↓ Download*. Home: the step you
+are on numbered in ink, three questions to ask, each part's sentence serif 21, the features as rows over
+rules, *All N features →*, the review as rows. A **parts map** — names only, lit and dimmed, zoom and
+drag — on Home, a feature's page and Usage. Features as rows inset 14 with *N examples* in magenta;
+Scenarios a group per feature, the feature at the left; Usage's list unboxed, its entry a box with a
+serif title and the parts it touches; Coverage's hint beside its diagram button. A feature's page is a
+reading page, as Features as processes draws it. Projects and the account pages: content 880 wide at
+280; the organisation switcher a tile, a name and a role; account rows plain inside their box.
+*Kept, by the user's choice:* the dotted underline under what AI wrote; the page's name in the
+breadcrumb; the canvas's own controls on the canvas; the citation chips under Home's first sentence;
+couldn't-follow as boxes; Changes as built; two project cards a row; what is built but not drawn —
+the minimap, the zoom buttons, Legend, the status bar, *Automatic layout*, Compare, Saved views — until
+the design is updated. *Not built:* Projects' *Settings* button — nothing is behind it yet.
 
 ---
 

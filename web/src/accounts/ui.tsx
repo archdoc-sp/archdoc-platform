@@ -37,9 +37,9 @@ export function Rows(props: { head?: string; sub?: string; children: ReactNode }
   )
 }
 
-export function Row(props: { av?: string; label: ReactNode; sub?: ReactNode; meta?: ReactNode; tag?: string; quietTag?: boolean; actions?: ReactNode }) {
+export function Row(props: { av?: string; label: ReactNode; sub?: ReactNode; meta?: ReactNode; tag?: string; quietTag?: boolean; actions?: ReactNode; big?: boolean }) {
   return (
-    <div className="acc-row">
+    <div className={`acc-row ${props.big ? 'big' : ''}`}>
       {props.av !== undefined && <span className="acc-av">{props.av}</span>}
       <div className="acc-row-main">
         <div className="acc-row-label">
@@ -176,6 +176,17 @@ function OrgNav({ org, at }: { org: Org; at?: string }) {
   )
 }
 
+const roleNames = { owner: 'Owner', admin: 'Admin', member: 'Member', guest: 'Guest' } as const
+
+/** An organisation's tile: the first letters of its first two words, "Acme Labs" → "AL". */
+const tileOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('')
+
 /** The organisation switcher: the personal space first, then the others; and a new one. */
 function OrgSwitcher({ current }: { current?: string }) {
   const [m, setM] = useState<Me>()
@@ -193,15 +204,25 @@ function OrgSwitcher({ current }: { current?: string }) {
   const here = orgs.find((o) => o.slug === current)
   return (
     <div className="pop-anchor" ref={anchor}>
-      <button className={`acc-switcher ${open ? 'on' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="acc-slash">›</span> {here ? (here.personal ? 'Your personal space' : here.name) : 'Your organisations'} <span className="caret">▾</span>
+      {/* Accounts: the organisation's square tile, its name and your role in it, in one bordered button. */}
+      <button className={`acc-switcher ${open ? 'on' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Switch organisation">
+        {here && (
+          <span className={`acc-switcher-tile ${here.personal ? 'personal' : ''}`} aria-hidden="true">
+            {here.personal ? (m.user?.initials ?? '') : tileOf(here.name)}
+          </span>
+        )}
+        <span className="acc-switcher-name">{here ? (here.personal ? 'Your personal space' : here.name) : 'Your organisations'}</span>
+        {here && <span className="acc-switcher-role">{here.personal ? 'personal' : roleNames[here.role]}</span>}
+        <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path d="M3 4.5l3 3 3-3" />
+        </svg>
       </button>
       {open && (
         <div className="pop more-pop acc-switcher-pop">
           {orgs.map((o) => (
             <a key={o.slug} className="more-item" href={`/o/${o.slug}`}>
               <span className="more-label">{o.personal ? 'Your personal space' : o.name}</span>
-              <span className="more-right">{o.personal ? '' : { owner: 'Owner', admin: 'Admin', member: 'Member', guest: 'Guest' }[o.role]}</span>
+              <span className="more-right">{o.personal ? '' : roleNames[o.role]}</span>
             </a>
           ))}
           <a className="more-item acc-switcher-new" href="/o/new">

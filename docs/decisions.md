@@ -1037,7 +1037,8 @@ with the lens, which replaces the "/" glyph; a form field keeps its label above.
 
 **2026-11-28 — › between places, / only inside a name**
 Approved (UI consistency, 8). The account bar's organisation switcher read "/ Your personal space";
-it reads › now, as the app's breadcrumb does. A slash stays only where it is part of a name: a
+it reads › now, as the app's breadcrumb does. *Later the same day the switcher became Accounts' tile,
+name and role (below), with no separator.* A slash stays only where it is part of a name: a
 repository's owner/name, a path.
 → `web/src/accounts/ui.tsx`
 
@@ -1046,6 +1047,37 @@ Approved (UI consistency, 9). A notice's Got it — or Later — is the bordered
 link under its text. Two notices never stack: while the marks' first-visit hint shows, the page's
 notice band waits, and comes when the hint is answered.
 → engine `shell/Notice.tsx`, `App.tsx`
+
+**2026-11-28 — Built as drawn, after a side-by-side pass; the user's keeps**
+Each screen set beside its design at the same width and theme, every difference listed before any
+change; the user chose. Built as drawn (app-design §8.1, item 8). Kept against the drawing, by choice: the
+dotted underline under AI's words; the page's name in the breadcrumb; the canvas's controls on the
+canvas, with the looks and Download; Home's citation chips; couldn't-follow as boxes; Changes as built;
+two project cards a row; the built-but-undrawn canvas tools until the design is updated.
+→ engine `web/app/src`, `web/src/accounts`
+
+**2026-11-28 — A feature's page is a reading page**
+Features as processes draws it in the reading column — crumb, band, four facts, the rail beside its
+parts — and the user chose the drawing over UI consistency's rule that made it a diagram view. Its
+failures read by the message their code answers with ("Sold out"), the whole condition on hover.
+→ engine `screens/explained/Processes.tsx`, `process.ts` (`failLabel`)
+
+**2026-11-28 — The parts map: names only, to read at a glance**
+Where a small C4 diagram could not be read — Home's What is it for?, a feature's Its parts, Usage's
+entry — a map of the parts by name alone: the people at the left, then what they call, then what that
+keeps and calls out to; what is used lit, the rest dimmed; drag to move, buttons (or ⌘-scroll) to zoom.
+The user's ask: a new kind of diagram, readable, zoomable.
+→ engine `ui/PartsMap.tsx`, `ui/partsLayout.ts`
+
+**2026-11-28 — What to notice under Overview and Architecture, named when borrowed**
+The explanation writes notes for the diagrams it chooses; Overview has none of its own, and a level
+may have none. Beneath each, its own note, else another level's — "What to notice, in The outside
+world." with a link — so a note is never shown as written for a diagram it was not.
+→ engine `screens/explained/Explained.tsx` (`Notice`), `screens/overview/Whole.tsx`
+
+**2026-11-28 — Projects' Settings button not built**
+Projects on this machine draws a Settings button in the bar. This machine's settings are designed but
+not built, so a button would open nothing; it waits for them.
 
 **2026-12-02 — The logo: the magenta tile in the tab, the header lockup in every bar**
 The favicon in all three bars was two linked squares, which a coding session drew on 9 Oct. It was not

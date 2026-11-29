@@ -214,7 +214,7 @@ export function AccountSettings() {
       {error && <Notice title={error} />}
 
       <Section>Profile</Section>
-      <Row av={m.user.initials} label={m.user.name} sub={m.user.email} meta={`Your name and picture come from ${first} when you sign in with it.`} />
+      <Row big av={m.user.initials} label={m.user.name} sub={m.user.email} meta={`Your name and picture come from ${first} when you sign in with it.`} />
 
       <Section>Ways to sign in</Section>
       <Rows>

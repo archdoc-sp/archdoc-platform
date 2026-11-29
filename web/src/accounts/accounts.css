@@ -15,10 +15,16 @@
 }
 .acc-main {
   width: 100%;
-  max-width: 880px;
+  /* A page with no side menu (UI consistency, 10; Accounts): its content one centred column 880 wide, 36
+     inside its edges, the question 30 below the bar. */
+  max-width: 952px;
   margin: 0 auto;
-  /* A page with no side menu (UI consistency, 10): one centred column of 880, the question 30 below the bar. */
-  padding: 30px 16px 64px;
+  padding: 30px 36px 70px;
+}
+@media (max-width: 640px) {
+  .acc-main {
+    padding: 18px 16px 60px;
+  }
 }
 .acc-auth {
   width: 100%;
@@ -258,9 +264,9 @@
 }
 .acc-row {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px 14px;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 14px;
   background: var(--surface);
 }
 .acc-rows-list > .acc-row + .acc-row {
@@ -275,22 +281,24 @@
   min-width: 0;
 }
 .acc-row-label {
-  font-size: 13.5px;
+  font-size: 14px;
+  font-weight: 600;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 8px;
   align-items: baseline;
 }
 .acc-row-sub {
-  font-size: 12.5px;
-  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
   margin-top: 2px;
   overflow-wrap: anywhere;
 }
 .acc-row-meta {
-  font-size: 11.5px;
-  color: var(--faint);
+  font: 400 11.5px var(--font-mono);
+  color: var(--muted);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 .acc-row-acts {
   display: flex;
@@ -307,18 +315,40 @@
     padding-left: 40px;
   }
 }
-/* Initials take the page's own colour on ink, which reads in both themes. */
+/* Accounts: a row's initials in a light circle; the profile's own, large, on the AI's slate. */
 .acc-av {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--page);
-  font: 600 10.5px var(--font-sans);
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  color: var(--ink);
+  font: 700 10.5px var(--font-sans);
   letter-spacing: 0.04em;
+}
+.acc-row.big {
+  gap: 14px;
+}
+.acc-row.big .acc-av {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: var(--interp-ink);
+  color: var(--surface);
+  font-size: 15px;
+}
+.acc-row.big .acc-row-label {
+  font-size: 16px;
+}
+.acc-row.big .acc-row-sub {
+  color: var(--muted);
+}
+.acc-row.big .acc-row-meta {
+  font: 400 12px var(--font-sans);
 }
 /* A tag — Private, Owner, default — square and in small capitals, as on the local card (no rounded
    control is left: UI consistency, 1). */
@@ -433,20 +463,53 @@
 
 /* The organisation's bar */
 .acc-switcher {
-  border: 0;
-  background: none;
-  padding: 4px 6px;
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
   color: var(--ink);
+  font: inherit;
   cursor: pointer;
   white-space: nowrap;
 }
 .acc-switcher.on,
 .acc-switcher:hover {
-  background: var(--hover);
+  border-color: var(--ink);
 }
-.acc-slash {
-  color: var(--faint);
+.acc-switcher-tile {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 1px solid var(--rule);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.acc-switcher-tile.personal {
+  background: var(--panel);
+  color: var(--ink);
+}
+.acc-switcher-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acc-switcher-role {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .acc-switcher-role {
+    display: none;
+  }
 }
 .acc-switcher-pop {
   left: 0;
