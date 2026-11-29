@@ -1079,6 +1079,12 @@ world." with a link — so a note is never shown as written for a diagram it was
 Projects on this machine draws a Settings button in the bar. This machine's settings are designed but
 not built, so a button would open nothing; it waits for them.
 
+**2026-11-28 — Downloads carry archdoc's mark**
+The user's ask: what is downloaded should say archdoc made it. Built in the engine (its decisions, same
+day): a footer strip on downloaded diagrams, a comment in the text exports, the mark on the PDF's cover
+and a running foot on its pages. The files committed to a repository stay unbranded. The mark is the
+favicon's until a logo is designed — a design question for the next round.
+
 **2026-12-02 — The logo: the magenta tile in the tab, the header lockup in every bar**
 The favicon in all three bars was two linked squares, which a coding session drew on 9 Oct. It was not
 the branding sheet's mark, and on a dark tab bar it measured 1.0–1.4 : 1. The user chose the sheet's
