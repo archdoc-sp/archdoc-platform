@@ -1094,3 +1094,13 @@ graphite mark). The lockup is HTML on `--ink` and `--accent`, so the dark head i
 where the sheet says the ground's ink. The files: `../archdoc/web/brand/`; the rules:
 `../archdoc/docs/brand.md`. The GitHub App, the account picture and the social preview are uploaded by hand.
 → the canvas's *Brand Kit* page; `docs/brand-prompt.md`
+
+**2026-12-02 — The documentation follows arc42's template, and the PDF says what it proves**
+The user: Reference → Documentation should follow the arc42 standard; the PDF looked professional but
+not archdoc's. The chapters now carry arc42 9.1.3's own sub-sections, numbered (3.1/3.2, 5.1/5.2 Level 2
+with each container's white box, 6.n scenarios, 7.1), a Term / Definition glossary, the team's questions
+under 1.1–1.3, 8.n and 10.1–10.2, and the template's credit — in every place, since every place reads the
+same files. The PDF's cover opens with the three marks and their counts; citations and AI's words take
+their colours; the lockup's ruler marks the chapter; the lockup heads each page. A hosted project shows it
+from its next read. → the engine's `docs/decisions.md`, 2 Dec (both entries)
+
