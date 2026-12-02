@@ -33,10 +33,20 @@ function watchEngineApp(): Plugin {
   }
 }
 
+// The tab's icons are the engine's files, named from index.html. A build takes each into assets/; the
+// development server leaves the link as written, which from / would name the app's page. So, in
+// development only, they name the engine's folder where Vite serves it (fs.allow, below) — before Vite
+// reads the page, which would otherwise resolve the link against a deeper page's path.
+function engineBrandInDevelopment(): Plugin {
+  const brand = decodeURIComponent(new URL('../../archdoc/web/brand/', import.meta.url).pathname)
+  return { name: 'engine-brand-in-development', apply: 'serve', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('"../../archdoc/web/brand/', `"/@fs${brand}`) } }
+}
+
 export default defineConfig({
   plugins: [
     react(),
     watchEngineApp(),
+    engineBrandInDevelopment(),
     {
       name: 'content-security-policy',
       apply: 'build',

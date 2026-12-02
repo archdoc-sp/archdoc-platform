@@ -9,9 +9,10 @@
   /* The app's page colour, so a project's settings and its documentation sit on the same white. */
   background: var(--surface);
 }
-.acc-brand {
-  color: var(--ink);
-  text-decoration: none;
+/* The header lockup is the app's (.brand-mark, the engine's shell.css). On the sign-in pages it stands
+   alone in its bar: no divider after it. */
+.acc-brand-alone::after {
+  display: none;
 }
 .acc-main {
   width: 100%;

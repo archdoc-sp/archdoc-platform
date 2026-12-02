@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { AccountButton, ThemeButton } from '@archdoc/app'
+import { AccountButton, BrandLockup, ThemeButton } from '@archdoc/app'
 import type { Org, Role } from './api'
 import { me } from '../hosted'
 import type { Me } from '../hosted'
@@ -125,9 +125,8 @@ export function AuthPage({ children }: { children: ReactNode }) {
   return (
     <div className="acc">
       <header className="topbar">
-        <a className="brand-mark acc-brand" href="/">
-          archdoc
-        </a>
+        {/* The lockup alone in its bar, with nothing after it to divide from (Accounts, sign in). */}
+        <BrandLockup href="/" className="acc-brand-alone" />
         <div className="topbar-spacer" />
         <ThemeButton />
       </header>
@@ -141,9 +140,7 @@ export function AppPage(props: { org?: Org; at?: 'projects' | 'people' | 'audit'
   return (
     <div className="acc">
       <header className="topbar">
-        <a className="brand-mark acc-brand" href="/">
-          archdoc
-        </a>
+        <BrandLockup href="/" />
         <OrgSwitcher current={props.org?.slug} />
         {props.org && <OrgNav org={props.org} at={props.at} />}
         <div className="topbar-spacer" />
