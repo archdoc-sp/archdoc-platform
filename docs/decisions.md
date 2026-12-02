@@ -987,3 +987,14 @@ Public visitors and Members are never offered it. A version being written reads 
 explained before, and a job that stops clears that (ExplainStopped) so it never reads running forever.
 Show the AI's work, the view beside it, is the engine's (its decisions, 28 Nov).
 → `internal/private/private.go`, `internal/build/build.go` (Target.Afresh), test `TestExplainNow`
+
+
+**2026-12-02 — The logo: the magenta tile in the tab, the header lockup in every bar**
+The favicon in all three bars was two linked squares, which a coding session drew on 9 Oct. It was not
+the branding sheet's mark, and on a dark tab bar it measured 1.0–1.4 : 1. The user chose the sheet's
+magenta tile (16 form) for the tab, and the header lockup (the wordmark, a rule, the head) top-left in
+place of the bare wordmark. The tab follows the browser's theme inside one SVG (dark: `#C4739B` tile,
+graphite mark). The lockup is HTML on `--ink` and `--accent`, so the dark head is `#C4739B` (5.0 : 1)
+where the sheet says the ground's ink. The files: `../archdoc/web/brand/`; the rules:
+`../archdoc/docs/brand.md`. The GitHub App, the account picture and the social preview are uploaded by hand.
+→ the canvas's *Brand Kit* page; `docs/brand-prompt.md`
