@@ -140,20 +140,20 @@ def chip(cx, cy, s, strong=False):
 
 
 # ── Zones ────────────────────────────────────────────────────────────────────────────────────────
-zone(24, 116, 306, 464, "En tu máquina", icon="laptop")
-zone(44, 150, 266, 250, "archdoc · un solo binario", icon="binary", fill="#FFFFFF", stroke="#C8CFCD", dash="3 3")
+zone(24, 116, 330, 464, "En tu máquina", icon="laptop")
+zone(44, 150, 290, 250, "archdoc · un solo binario", icon="binary", fill="#FFFFFF", stroke="#C8CFCD", dash="3 3")
 zone(430, 116, 680, 510, "Plataforma · Docker", logos=("docker",), note="compose.yaml · Dev Container")
 zone(444, 296, 636, 262, "Sin salida a internet", icon="lock", fill="#EEF2F1", stroke="#9AA6A3")
 text(626, 320, "red services · internal: true", 11, 400, FA, "JetBrains Mono")
 
 # ── People ───────────────────────────────────────────────────────────────────────────────────────
-person(72, 24, "Desarrollador", "terminal y navegador")
+person(84, 24, "Desarrollador", "terminal y navegador")
 person(467, 24, "Usuario", "navegador")
 
 # ── Your machine ─────────────────────────────────────────────────────────────────────────────────
-box(61, 182, "archdoc serve", "app web local · Go + React", "127.0.0.1:7474", logos=("go", "react"))
-box(61, 302, "archdoc (CLI)", "tree-sitter · Graphviz · SQLite", "docs/architecture · .archdoc/", logos=("go",))
-box(61, 486, "Modelo local", "Ollama · LM Studio · vLLM", "localhost:11434/v1", style="external", logos=("ollama",),
+box(61, 182, "archdoc serve", "app web local · Go + React", "127.0.0.1:7474", logos=("go", "react"), w=256)
+box(61, 302, "archdoc (CLI)", "el motor · tree-sitter · Graphviz · SQLite", "docs/architecture · .archdoc/", logos=("go",), w=256)
+box(61, 486, "Modelo local", "Ollama · LM Studio · vLLM", "localhost:11434/v1", style="external", logos=("ollama",), w=256,
     tag="opcional")
 
 # ── The platform ─────────────────────────────────────────────────────────────────────────────────
@@ -167,7 +167,7 @@ box(800, 452, "seaweedfs", "SeaweedFS · S3 · sitios generados", "seaweedfs:833
 box(456, 520, "proxy", "tinyproxy · la única salida", "proxy:8888", icon="proxy")
 
 # ── Outside ──────────────────────────────────────────────────────────────────────────────────────
-box(1290, 186, "CI del cliente", "corre el mismo CLI", "POST /api/publish · record", style="external",
+box(1290, 186, "CI del cliente", "el motor archdoc · generate", "POST /api/publish · record", style="external",
     logos=("githubactions", "gitlab", "bitbucket"), w=286)
 box(1290, 296, "Correo", "hoy Mailpit, en Compose", "mailpit:1025 · web :8025", style="external", icon="mail",
     tag="temporal", w=286)
@@ -179,8 +179,8 @@ box(456, 666, "IA en la nube", "Claude · OpenAI · Gemini · DeepSeek · xAI", 
     style="external", logos=("claude", "openai", "googlegemini"), tag="opcional", w=300)
 
 # ── Arrows: drawn first would sit under the boxes; drawn here, chips sit on top of them ─────────
-arrow([(177, 80), (177, 150)])
-chip(177, 98, "terminal · :7474")
+arrow([(189, 80), (189, 150)])
+chip(189, 98, "terminal · :7474")
 arrow([(640, 80), (640, 186)])
 chip(640, 98, "HTTP :5173")
 
@@ -212,9 +212,9 @@ arrow([(572, 596), (572, 666)])
 chip(572, 631, "HTTPS :443")
 
 # The CLI, asking a model when someone chooses to.
-arrow([(177, 378), (177, 486)], dashed=True)
-chip(177, 440, "HTTP :11434")
-arrow([(293, 340), (380, 340), (380, 704), (456, 704)], dashed=True)
+arrow([(189, 378), (189, 486)], dashed=True)
+chip(189, 440, "HTTP :11434")
+arrow([(317, 340), (380, 340), (380, 704), (456, 704)], dashed=True)
 chip(380, 600, "HTTPS :443")
 
 # ── Key ──────────────────────────────────────────────────────────────────────────────────────────
