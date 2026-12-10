@@ -178,6 +178,27 @@ func (q *Queries) LastPublish(ctx context.Context, projectID int64) (PublishOutc
 	return outcome, err
 }
 
+const latestCIRun = `-- name: LatestCIRun :one
+SELECT id, project_id, run_key, at, failed_at, branch, commit_sha, sent_by, link FROM ci_runs WHERE project_id = $1 ORDER BY at DESC, id DESC LIMIT 1
+`
+
+func (q *Queries) LatestCIRun(ctx context.Context, projectID int64) (CiRun, error) {
+	row := q.db.QueryRow(ctx, latestCIRun, projectID)
+	var i CiRun
+	err := row.Scan(
+		&i.ID,
+		&i.ProjectID,
+		&i.RunKey,
+		&i.At,
+		&i.FailedAt,
+		&i.Branch,
+		&i.CommitSha,
+		&i.SentBy,
+		&i.Link,
+	)
+	return i, err
+}
+
 const newerRun = `-- name: NewerRun :one
 SELECT EXISTS (SELECT 1 FROM runs WHERE repository_id = $1 AND ref = $2 AND id > $3 AND status <> 'failed')
 `
@@ -195,6 +216,38 @@ func (q *Queries) NewerRun(ctx context.Context, arg NewerRunParams) (bool, error
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const noteCIRun = `-- name: NoteCIRun :exec
+INSERT INTO ci_runs (project_id, run_key, at, failed_at, branch, commit_sha, sent_by, link)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+ON CONFLICT (project_id, run_key) DO UPDATE SET failed_at = COALESCE(excluded.failed_at, ci_runs.failed_at)
+`
+
+type NoteCIRunParams struct {
+	ProjectID int64
+	RunKey    string
+	At        time.Time
+	FailedAt  *time.Time
+	Branch    string
+	CommitSha string
+	SentBy    string
+	Link      string
+}
+
+// A run CI said started, or sent no record: one row per run, its failure added when it comes.
+func (q *Queries) NoteCIRun(ctx context.Context, arg NoteCIRunParams) error {
+	_, err := q.db.Exec(ctx, noteCIRun,
+		arg.ProjectID,
+		arg.RunKey,
+		arg.At,
+		arg.FailedAt,
+		arg.Branch,
+		arg.CommitSha,
+		arg.SentBy,
+		arg.Link,
+	)
+	return err
 }
 
 const organisationKey = `-- name: OrganisationKey :one
@@ -686,6 +739,21 @@ func (q *Queries) ProjectVersions(ctx context.Context, repositoryID int64) ([]Pr
 		return nil, err
 	}
 	return items, nil
+}
+
+const pruneCIRuns = `-- name: PruneCIRuns :exec
+DELETE FROM ci_runs WHERE project_id = $1 AND at < $2
+`
+
+type PruneCIRunsParams struct {
+	ProjectID int64
+	Before    time.Time
+}
+
+// Only the latest run is ever shown: a week of them is plenty.
+func (q *Queries) PruneCIRuns(ctx context.Context, arg PruneCIRunsParams) error {
+	_, err := q.db.Exec(ctx, pruneCIRuns, arg.ProjectID, arg.Before)
+	return err
 }
 
 const recordPrivateUnchanged = `-- name: RecordPrivateUnchanged :execrows

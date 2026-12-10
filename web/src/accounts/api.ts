@@ -146,6 +146,23 @@ export interface Publish {
   run_phase: 'generating' | 'explaining' | null
 }
 
+/**
+ * The latest run CI told archdoc of, before its record (decisions, 10 Dec): the workflow's started job
+ * says it began; its publish job, when generate failed, that it sent no record. Where it is: running;
+ * failed; silent — nothing for half an hour, cancelled or failed where nothing says so; arrived — a
+ * publish came after it, and the publish says the rest.
+ */
+export interface CIRun {
+  at: string
+  failed_at: string | null
+  branch: string
+  commit: string
+  sent_by: string
+  /** The run's page at the provider; '' where its token can't build one (Bitbucket). */
+  link: string
+  state: 'running' | 'failed' | 'silent' | 'arrived'
+}
+
 export interface Versions {
   project: {
     name: string
@@ -162,6 +179,8 @@ export interface Versions {
   versions: ProjectVersion[]
   default_branch: string
   publishes?: Publish[]
+  /** For Admins and Owners, as publishes. */
+  ci_run?: CIRun
   /** Each branch's last publish, refused or not — why only in publishes, for Admins and Owners. */
   last_publish?: Record<string, { at: string; refused: boolean }>
 }

@@ -5,7 +5,7 @@
 import type { FormEvent, ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { App, ParentContext, SourceProvider } from '@archdoc/app'
-import type { Month, Publish, Setup as SetupData, Versions as VersionsData } from './api'
+import type { CIRun, Month, Publish, Setup as SetupData, Versions as VersionsData } from './api'
 import { ago, clock, day, dollars, get, hostOf, monthOf, possessive, post, providerMono, providerName } from './api'
 import { Actions, AppPage, Btn, Choice, Dialog, Field, H, Loading, NothingHere, Notice, P, Q, Row, Rows, Section, useSignedIn } from './ui'
 import { projectSource } from '../hosted'
@@ -244,6 +244,7 @@ export function ProjectVersions({ org, project }: { org: string; project: string
           : 'Nothing published yet. Its setup writes the workflow that publishes it.'}
       </H>
       {latest && <NotExplained v={latest} org={v.organisation.name} />}
+      {latest && <RunUnderWay run={v.ci_run} />}
       {v.versions.length > 0 && (
         <Rows head="Versions" sub="a version is kept only when the architecture changed">
           {v.versions.map((x, i) => (
@@ -275,18 +276,69 @@ export function ProjectVersions({ org, project }: { org: string; project: string
 const promise =
   'Your code never leaves your CI. We receive one file that describes your architecture, with short excerpts it cites. Download it from any run and read exactly what we got.'
 
+/** Where a run is, in one line: its branch and commit, and when. */
+const fromRun = (r: CIRun) => `From ${r.branch}${r.commit ? ` at ${r.commit.slice(0, 7)}` : ''}, ${ago(r.at)}.`
+
+/** The run's page at its CI, where there is one. */
+function RunLink({ run }: { run: CIRun }) {
+  if (!run.link) return null
+  return (
+    <>
+      {' '}
+      <a className="acc-link" href={run.link} target="_blank" rel="noreferrer">
+        See the run →
+      </a>
+    </>
+  )
+}
+
 /**
- * Before the first version: what became of the last publish. Arrived and being built — waiting for the
- * worker, building, then explaining with AI, which takes the longest — failed, refused, or none yet.
+ * A run CI told of, before its record arrived (decisions, 10 Dec): reading the code in the CI, with the
+ * moving bar — archdoc knows it started, from its started job; failed, when it sent no record; or
+ * silent, a dashed box, when nothing came for half an hour. Null once its publish came, which says the
+ * rest, or for a run there is nothing to say of.
  */
-function Arriving({ latest }: { latest?: Publish }) {
-  // Nothing arrived: archdoc can't see CI start, only a publish arrive — so no moving bar, which would
-  // say something is happening; a box with a dashed edge, and what to do instead. The page shows the
-  // publish as soon as it comes.
+function RunUnderWay({ run }: { run?: CIRun }) {
+  if (!run || run.state === 'arrived') return null
+  if (run.state === 'failed')
+    return (
+      <Notice title="The run sent nothing: its generate job failed">
+        {fromRun(run)} Nothing was sent to archdoc. Fix what the run’s log says, then push again or re-run it.
+        <RunLink run={run} />
+      </Notice>
+    )
+  if (run.state === 'silent')
+    return (
+      <Live still title="A run started, but nothing arrived.">
+        {fromRun(run)} It may have been cancelled, or failed before it could say so. The next run shows here as soon as it starts.
+        <RunLink run={run} />
+      </Live>
+    )
+  return (
+    <Live
+      title="The run started · reading the code in your CI"
+      steps={[['done', 'Started'], ['now', 'Reading the code'], ['next', 'Arrived'], ['next', 'Building'], ['next', 'Opens here']]}
+    >
+      {fromRun(run)} Your CI reads the code and sends one file; it is built here as soon as it arrives.
+      <RunLink run={run} />
+    </Live>
+  )
+}
+
+/**
+ * Before the first version: where the last run is. Started and reading the code in the CI; arrived and
+ * being built — waiting for the worker, then building; failed, refused, or none yet.
+ */
+function Arriving({ latest, run }: { latest?: Publish; run?: CIRun }) {
+  const under = RunUnderWay({ run })
+  if (under) return under
+  // Nothing yet: no run has said it started, and no publish arrived — so no moving bar, which would say
+  // something is happening; a box with a dashed edge, and what to do instead. A workflow older than the
+  // started job shows its run only when its publish arrives.
   if (!latest)
     return (
-      <Live still title="No publish has arrived yet.">
-        Commit the workflow below, or run it again from your CI. Its publish shows here as soon as it arrives, and is built at once.
+      <Live still title="No run has started yet.">
+        Commit the workflow below, or run it again from your CI. The run shows here as soon as it starts, and is built as soon as its record arrives.
       </Live>
     )
   const from = `From ${latest.branch} at ${latest.commit.slice(0, 7)}, ${ago(latest.at)}.`
@@ -377,7 +429,7 @@ export function ProjectSetup({ org, project }: { org: string; project: string })
           documentation, writes the rest when an Admin or Owner asks.
         </Notice>
       ) : (
-        <Arriving latest={v.publishes?.[0]} />
+        <Arriving latest={v.publishes?.[0]} run={v.ci_run} />
       )}
       {s.bound && (
         <Row
@@ -415,10 +467,11 @@ export function ProjectSetup({ org, project }: { org: string; project: string })
       </div>
       {shown.provider === 'gitlab' && <P small>Self-managed GitLab isn’t supported yet.</P>}
       {shown.provider === 'bitbucket' && <P small>Bitbucket’s token names the repository by UUID, which the first publish binds.</P>}
-      <Section>What its two jobs do</Section>
+      <Section>What its jobs do</Section>
       <Rows>
+        <Row label="started" sub="Checks out nothing and sends no file. It asks the CI for a token made for archdoc, and says the run started, so this page shows it at once." />
         <Row label="generate" sub="Checks out the code with read-only access and runs archdoc on it, offline. It keeps .archdoc/record.json as an artifact of the run; it can send nothing anywhere." />
-        <Row label="publish" sub="Checks out nothing. It takes that file, asks the CI for a token made for archdoc alone, and sends the file with it." />
+        <Row label="publish" sub="Checks out nothing. It takes that file, asks the CI for a token made for archdoc alone, and sends the file with it — or, when generate failed, says the run sent nothing." />
       </Rows>
       <P small>
         {promise} <a href="/trust">What the file holds, field by field</a>

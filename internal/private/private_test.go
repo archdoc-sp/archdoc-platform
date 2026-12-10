@@ -444,6 +444,68 @@ func TestTheSetupPageSeesTheBuildsStep(t *testing.T) {
 	}
 }
 
+// The setup page sees a run from its start (decisions, 10 Dec): running once its started job spoke;
+// silent when nothing came for SilentAfter; failed when it said it sent no record; arrived once its
+// publish came — the publish says the rest. Only for Admins and Owners, like the publishes.
+func TestTheSetupPageSeesARunStart(t *testing.T) {
+	w := newWorld(t)
+	notice := func(kind string) {
+		req, _ := http.NewRequest(http.MethodPost, w.api.URL+"/publish/"+kind+"?project=prj_shop", nil)
+		req.Header.Set("Authorization", "Bearer "+w.gh.Mint(oidctest.GitHub(aud, "acme-labs/shop", "701458223", "main", commitA)))
+		res, err := http.DefaultClient.Do(req)
+		if err != nil || res.StatusCode != http.StatusOK {
+			t.Fatalf("the %s notice: %v %v", kind, res.StatusCode, err)
+		}
+		res.Body.Close()
+	}
+	type run struct {
+		State  string `json:"state"`
+		Branch string `json:"branch"`
+		Commit string `json:"commit"`
+		Link   string `json:"link"`
+	}
+	state := func(who string) *run {
+		var vs struct {
+			CIRun *run `json:"ci_run"`
+		}
+		json.Unmarshal(mustGet(w, who, "/orgs/acme-labs/projects/shop/versions"), &vs)
+		return vs.CIRun
+	}
+	if r := state(w.owner); r != nil {
+		t.Fatalf("before any run: %+v", r)
+	}
+	// The publish endpoint's clock is the real one, the reader's the world's: the run is moved to a
+	// minute before the world's now.
+	notice("started")
+	start := w.now
+	w.db.Exec(context.Background(), `UPDATE ci_runs SET at = $1`, w.now.Add(-time.Minute))
+	if r := state(w.owner); r == nil || r.State != "running" || r.Branch != "main" || r.Commit != commitA || !strings.Contains(r.Link, "/actions/runs/") {
+		t.Errorf("once started: %+v", r)
+	}
+	if r := state(w.member); r != nil {
+		t.Errorf("a Member sees CI's runs: %+v", r)
+	}
+	w.now = start.Add(SilentAfter)
+	if r := state(w.owner); r == nil || r.State != "silent" {
+		t.Errorf("nothing for %v: %+v", SilentAfter, r)
+	}
+	// What the failed notice keeps (internal/publish's tests send it): set here, since the run was moved
+	// back beyond the week a notice prunes, by the real clock.
+	w.db.Exec(context.Background(), `UPDATE ci_runs SET failed_at = $1`, w.now)
+	if r := state(w.owner); r == nil || r.State != "failed" {
+		t.Errorf("it sent no record: %+v", r)
+	}
+	// A run after it, whose publish arrives.
+	w.now = start
+	w.q.NoteCIRun(context.Background(), queries.NoteCIRunParams{ProjectID: w.project.ID, RunKey: "next", At: start, Branch: "main", CommitSha: commitB})
+	if a := w.send(commitB, "main", "api"); a.Outcome != "accepted" {
+		t.Fatalf("the publish: %+v", a)
+	}
+	if r := state(w.owner); r == nil || r.State != "arrived" {
+		t.Errorf("its publish came: %+v", r)
+	}
+}
+
 func TestTheAllowance(t *testing.T) {
 	sent := fakeClaude(t)
 	w := newWorld(t)

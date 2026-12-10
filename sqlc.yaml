@@ -18,6 +18,7 @@ sql:
       - db/migrations/00012_retention.sql
       - db/migrations/00013_ai_memory.sql
       - db/migrations/00014_ai_queued.sql
+      - db/migrations/00016_ci_runs.sql
     queries: db/queries
     gen:
       go:

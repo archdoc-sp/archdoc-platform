@@ -92,14 +92,17 @@ func New(db *pgxpool.Pool, cfg Config) (*Publisher, error) {
 		perProject: &limit.PerAddress{N: cmp.Or(cfg.PerProject, 30), Window: 10 * time.Minute}}, nil
 }
 
-// Routes adds POST /publish?project=prj_….
+// Routes adds POST /publish?project=prj_…, and the two notices a run sends without a record:
+// /publish/started and /publish/failed.
 func (p *Publisher) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /publish", p.publish)
+	mux.HandleFunc("POST /publish/started", p.notice)
+	mux.HandleFunc("POST /publish/failed", p.notice)
 }
 
 // Answer is what the CI is told, and prints.
 type Answer struct {
-	Outcome string `json:"outcome"` // accepted, same, refused
+	Outcome string `json:"outcome"` // accepted, same, refused; noted, for a notice
 	Refusal string `json:"refusal,omitempty"`
 	Message string `json:"message"`
 	Todo    string `json:"what_to_do,omitempty"`
@@ -131,85 +134,8 @@ func (p *Publisher) publish(w http.ResponseWriter, r *http.Request) {
 		refuse(tooLarge(megabytes(r.ContentLength)+" gzipped", megabytes(MaxSent)+" gzipped"), nil, CI{})
 		return
 	}
-	raw, err := bearer(r)
-	if err != nil {
-		refuse(&Refusal{"token", http.StatusUnauthorized, "The publish carried no token.",
-			"Ask the CI for an OIDC token, as the setup page’s workflow does, and send it in Authorization.", true}, nil, CI{})
-		return
-	}
-	// 2. The token: its issuer, its signature, its audience.
-	ci, no := p.tokens.verify(ctx, raw)
-	if no != nil {
-		refuse(no, nil, CI{})
-		return
-	}
-	// 3. The project — needed from here on, to show a refusal to the project it was meant for.
-	pr, err := p.q.ProjectByPublicID(ctx, projectID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		refuse(noProject(projectID), nil, ci)
-		return
-	}
-	if err != nil {
-		p.fail(w, "project", err)
-		return
-	}
-	if !p.perProject.AllowKey(pr.PublicID) {
-		refuse(tooMany(), nil, ci)
-		return
-	}
-	// A token from another repository proves nothing about this project's: only from here does a
-	// refusal reach the project's page.
-	bound := pr.RepoID != nil
-	same := ci.Provider == string(pr.Provider) && ((bound && *pr.RepoID == ci.RepoID) ||
-		(!bound && (strings.EqualFold(ci.Path, pr.RepoOwner+"/"+pr.RepoName) || (ci.Provider == "bitbucket" && strings.EqualFold(ci.Path, pr.RepoOwner)))))
-	if !same {
-		refuse(anotherRepository(repoName(pr), sentFrom(ci)), &pr, ci)
-		return
-	}
-	// One repository, one project: an unbound project can't take a repository another one has.
-	if !bound {
-		if other, err := p.q.ProjectBoundTo(ctx, queries.ProjectBoundToParams{Provider: pr.Provider, RepoID: &ci.RepoID}); err == nil && other.ID != pr.ID {
-			refuse(repositoryTaken(sentFrom(ci)), &pr, ci)
-			return
-		} else if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			p.fail(w, "binding", err)
-			return
-		}
-	}
-	// The token's expiry, and its single use.
-	if !p.cfg.Now().Before(ci.Expires) {
-		refuse(expired(), &pr, ci)
-		return
-	}
-	if n, err := p.q.SpendToken(ctx, queries.SpendTokenParams{Issuer: ci.Issuer, TokenID: ci.TokenID, ExpiresAt: ci.Expires}); err != nil {
-		p.fail(w, "token", err)
-		return
-	} else if n == 0 {
-		refuse(replayed(), &pr, ci)
-		return
-	}
-	if pr.DeletedAt != nil {
-		refuse(deletedProject(pr.Name), &pr, ci)
-		return
-	}
-	// 4. The branch: the default — the first publish's — or one the project names. Never a tag or a
-	// pull request.
-	if ci.Branch == "" {
-		refuse(notABranch(ci.Ref), &pr, ci)
-		return
-	}
-	repo, err := p.q.PrivateRepository(ctx, &pr.ID)
-	hasRepo := err == nil
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		p.fail(w, "repository", err)
-		return
-	}
-	def := ci.Branch
-	if hasRepo && repo.DefaultBranch != nil {
-		def = *repo.DefaultBranch
-	}
-	if ci.Branch != def && !contains(pr.OtherBranches, ci.Branch) {
-		refuse(branchRefused(ci.Branch, def), &pr, ci)
+	pr, ci, ok := p.admit(w, r, projectID, "", refuse)
+	if !ok {
 		return
 	}
 	// 5. The record: decompressed within its limit, then read as strictly as the engine reads one.
@@ -263,6 +189,146 @@ func (p *Publisher) publish(w http.ResponseWriter, r *http.Request) {
 	p.cfg.Log.Info("publish accepted", "project", pr.PublicID, "run", run, "branch", ci.Branch, "commit", short(commit))
 	reply(w, http.StatusAccepted, Answer{Outcome: "accepted", Run: run, Project: pr.PublicID,
 		Message: fmt.Sprintf("Received %s at %s. archdoc builds its documentation now: %s/o/%s/%s", ci.Branch, short(commit), p.cfg.AppURL, pr.OrganisationSlug, pr.Slug)})
+}
+
+// notice takes what a run says without a record (decisions, 10 Dec): that it started — from a job of
+// its own at the start of the run — or that it sent none, its generate having failed. archdoc can't
+// see CI start, only what CI sends; this is what lets the setup page show a run from its start. The
+// same checks as a publish, the token spent the same way; a refusal is only the CI's to print — the
+// publish that follows is refused the same way, and that one is kept — and it binds nothing.
+func (p *Publisher) notice(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	projectID := r.URL.Query().Get("project")
+	failed := strings.HasSuffix(r.URL.Path, "/failed")
+	refuse := func(no *Refusal, _ *queries.ProjectByPublicIDRow, ci CI) {
+		p.cfg.Log.Info("notice refused", "project", projectID, "refusal", no.Code, "repository", ci.Path, "branch", ci.Branch)
+		reply(w, no.Status, Answer{Outcome: "refused", Refusal: no.Code, Message: no.Message, Todo: no.Todo, Project: projectID})
+	}
+	pr, ci, ok := p.admit(w, r, projectID, " notice", refuse)
+	if !ok {
+		return
+	}
+	now := p.cfg.Now()
+	// A token that names no run — none of the three's does today — is still one run: its own.
+	key := cmp.Or(ci.RunKey, "token:"+ci.TokenID)
+	params := queries.NoteCIRunParams{ProjectID: pr.ID, RunKey: key, At: now, Branch: ci.Branch, CommitSha: strings.ToLower(ci.Commit),
+		SentBy: ci.SentBy, Link: ci.RunLink}
+	if failed {
+		params.FailedAt = &now
+	}
+	if err := p.q.NoteCIRun(ctx, params); err != nil {
+		p.fail(w, "notice", err)
+		return
+	}
+	if err := p.q.PruneCIRuns(ctx, queries.PruneCIRunsParams{ProjectID: pr.ID, Before: now.Add(-7 * 24 * time.Hour)}); err != nil {
+		p.cfg.Log.Error("could not prune the project's runs", "error", err.Error())
+	}
+	at := ci.Branch
+	if ci.Commit != "" {
+		at += " at " + short(ci.Commit)
+	}
+	// Before its first publish the project's setup page waits for it; after, its Versions page.
+	page := fmt.Sprintf("%s/o/%s/%s/setup", p.cfg.AppURL, pr.OrganisationSlug, pr.Slug)
+	if pr.RepoID != nil {
+		page = fmt.Sprintf("%s/o/%s/%s/versions", p.cfg.AppURL, pr.OrganisationSlug, pr.Slug)
+	}
+	message := fmt.Sprintf("Noted: the run of %s started. The project's page shows it until its record arrives: %s", at, page)
+	if failed {
+		message = fmt.Sprintf("Noted: the run of %s sent no record. The project's page says so: %s", at, page)
+	}
+	p.cfg.Log.Info("notice noted", "project", pr.PublicID, "failed", failed, "branch", ci.Branch, "commit", short(ci.Commit))
+	reply(w, http.StatusOK, Answer{Outcome: "noted", Message: message, Project: pr.PublicID})
+}
+
+// admit runs the checks every request from CI passes, in §8.5's order — a token, its issuer, signature
+// and audience; the project it names; its rate; the repository, and binding's rule; the token's expiry
+// and single use; the project not deleted; the branch — and refuses, through refuse, the first that
+// fails. kind keeps a rate of its own: "" for publishes, " notice" for notices.
+func (p *Publisher) admit(w http.ResponseWriter, r *http.Request, projectID, kind string,
+	refuse func(*Refusal, *queries.ProjectByPublicIDRow, CI)) (pr queries.ProjectByPublicIDRow, ci CI, ok bool) {
+	ctx := r.Context()
+	raw, err := bearer(r)
+	if err != nil {
+		refuse(&Refusal{"token", http.StatusUnauthorized, "The publish carried no token.",
+			"Ask the CI for an OIDC token, as the setup page’s workflow does, and send it in Authorization.", true}, nil, CI{})
+		return pr, ci, false
+	}
+	// 2. The token: its issuer, its signature, its audience.
+	ci, no := p.tokens.verify(ctx, raw)
+	if no != nil {
+		refuse(no, nil, CI{})
+		return pr, ci, false
+	}
+	// 3. The project — needed from here on, to show a refusal to the project it was meant for.
+	pr, err = p.q.ProjectByPublicID(ctx, projectID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		refuse(noProject(projectID), nil, ci)
+		return pr, ci, false
+	}
+	if err != nil {
+		p.fail(w, "project", err)
+		return pr, ci, false
+	}
+	if !p.perProject.AllowKey(pr.PublicID + kind) {
+		refuse(tooMany(), nil, ci)
+		return pr, ci, false
+	}
+	// A token from another repository proves nothing about this project's: only from here does a
+	// refusal reach the project's page.
+	bound := pr.RepoID != nil
+	same := ci.Provider == string(pr.Provider) && ((bound && *pr.RepoID == ci.RepoID) ||
+		(!bound && (strings.EqualFold(ci.Path, pr.RepoOwner+"/"+pr.RepoName) || (ci.Provider == "bitbucket" && strings.EqualFold(ci.Path, pr.RepoOwner)))))
+	if !same {
+		refuse(anotherRepository(repoName(pr), sentFrom(ci)), &pr, ci)
+		return pr, ci, false
+	}
+	// One repository, one project: an unbound project can't take a repository another one has.
+	if !bound {
+		if other, err := p.q.ProjectBoundTo(ctx, queries.ProjectBoundToParams{Provider: pr.Provider, RepoID: &ci.RepoID}); err == nil && other.ID != pr.ID {
+			refuse(repositoryTaken(sentFrom(ci)), &pr, ci)
+			return pr, ci, false
+		} else if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			p.fail(w, "binding", err)
+			return pr, ci, false
+		}
+	}
+	// The token's expiry, and its single use.
+	if !p.cfg.Now().Before(ci.Expires) {
+		refuse(expired(), &pr, ci)
+		return pr, ci, false
+	}
+	if n, err := p.q.SpendToken(ctx, queries.SpendTokenParams{Issuer: ci.Issuer, TokenID: ci.TokenID, ExpiresAt: ci.Expires}); err != nil {
+		p.fail(w, "token", err)
+		return pr, ci, false
+	} else if n == 0 {
+		refuse(replayed(), &pr, ci)
+		return pr, ci, false
+	}
+	if pr.DeletedAt != nil {
+		refuse(deletedProject(pr.Name), &pr, ci)
+		return pr, ci, false
+	}
+	// 4. The branch: the default — the first publish's — or one the project names. Never a tag or a
+	// pull request.
+	if ci.Branch == "" {
+		refuse(notABranch(ci.Ref), &pr, ci)
+		return pr, ci, false
+	}
+	repo, err := p.q.PrivateRepository(ctx, &pr.ID)
+	hasRepo := err == nil
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		p.fail(w, "repository", err)
+		return pr, ci, false
+	}
+	def := ci.Branch
+	if hasRepo && repo.DefaultBranch != nil {
+		def = *repo.DefaultBranch
+	}
+	if ci.Branch != def && !contains(pr.OtherBranches, ci.Branch) {
+		refuse(branchRefused(ci.Branch, def), &pr, ci)
+		return pr, ci, false
+	}
+	return pr, ci, true
 }
 
 // take binds the project if it is not yet, and keeps the record sealed with a run to build it — or

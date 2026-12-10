@@ -459,7 +459,12 @@ real run from GitHub showed "Waiting…" for 1 min 40 s after the publish had ar
 progress bar or elapsed time; the steps are words, not the three-step strip a first run could show;
 and the refused notice is the same box as the others. Since (28 Nov): a moving bar while it is built;
 before anything has arrived, "No publish has arrived yet." and what to do, with no bar — the user saw
-the bar move with no CI running and took it for a fault (archdoc sees a publish arrive, not CI start).
+the bar move with no CI running and took it for a fault (archdoc sees a publish arrive, not CI start). Since (10 Dec): the bar starts with the run again — honestly: the workflow's *started* job tells
+archdoc the run began (decisions, 10 Dec), and the box reads *The run started · reading the code in your
+CI*, with the strip Started ✓ · Reading the code · Arrived · Building · Opens here and *See the run →*. A
+run whose generate failed: the notice *The run sent nothing: its generate job failed*; nothing for 30
+minutes: the dashed box *A run started, but nothing arrived.* Nothing at all: *No run has started yet.*
+The Versions page shows a run under way above its lists, in the same boxes.
 *Built 28 Nov, from the design (Accounts, Setup):* nothing yet is a box with a dashed edge and no bar;
 arrived and building keep the moving bar, 3px of ink along the box's bottom edge, with a four-step
 strip under the text — Arrived ✓ · Waiting for the worker · Building · Opens here, then Arrived ✓ ·

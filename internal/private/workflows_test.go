@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"gopkg.in/yaml.v3"
+
 	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
 )
 
@@ -38,6 +40,46 @@ func TestTheWorkflowsNameTheProject(t *testing.T) {
 	dev := Setup{ProjectID: "prj_x", Branch: "main", URL: "https://tunnel.example", Audience: "archdoc-development", ActionRef: pinned("")}.Workflows()[0].Text
 	if !strings.Contains(dev, "url: https://tunnel.example") || !strings.Contains(dev, "audience: archdoc-development") || !strings.Contains(dev, "archdoc@develop") {
 		t.Errorf("a development setup:\n%s", dev)
+	}
+}
+
+// Each file has the job that says the run started, beside generate — it checks nothing out — and
+// GitHub's publish runs when generate failed, to say the run sent no record. Each is still YAML.
+func TestTheWorkflowsSayARunStarted(t *testing.T) {
+	w := Setup{ProjectID: "prj_7kq2mx9vb4c", Branch: "main", URL: "https://app.archdoc.dev", Audience: "https://app.archdoc.dev", ActionRef: "develop"}.Workflows()
+	for _, f := range w {
+		var doc map[string]any
+		if err := yaml.Unmarshal([]byte(f.Text), &doc); err != nil {
+			t.Errorf("%s isn't YAML: %v\n%s", f.File, err, f.Text)
+		}
+	}
+	var gh struct {
+		Jobs map[string]struct {
+			Needs       any               `yaml:"needs"`
+			If          string            `yaml:"if"`
+			Permissions map[string]string `yaml:"permissions"`
+			Steps       []struct {
+				Uses string            `yaml:"uses"`
+				With map[string]string `yaml:"with"`
+			} `yaml:"steps"`
+		} `yaml:"jobs"`
+	}
+	yaml.Unmarshal([]byte(w[0].Text), &gh)
+	started, ok := gh.Jobs["started"]
+	if !ok || started.Needs != nil || len(started.Steps) != 1 || started.Steps[0].With["mode"] != "started" ||
+		started.Steps[0].With["project"] != "prj_7kq2mx9vb4c" || started.Permissions["id-token"] != "write" || started.Permissions["contents"] != "" {
+		t.Errorf("GitHub's started job: %+v", started)
+	}
+	if p := gh.Jobs["publish"]; p.If != "${{ !cancelled() }}" || p.Needs != "generate" {
+		t.Errorf("GitHub's publish must run when generate failed: %+v", p)
+	}
+	if !strings.Contains(w[1].Text, "archdoc-started") {
+		t.Errorf("GitLab's file doesn't say its template adds archdoc-started:\n%s", w[1].Text)
+	}
+	for _, want := range []string{"- parallel:", "name: archdoc started", "ARCHDOC_SEND: started", "name: archdoc generate"} {
+		if !strings.Contains(w[2].Text, want) {
+			t.Errorf("Bitbucket's file lacks %q:\n%s", want, w[2].Text)
+		}
 	}
 }
 

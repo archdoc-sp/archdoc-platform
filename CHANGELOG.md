@@ -8,6 +8,13 @@ says what is different, not why.
 
 Nothing deployed yet. The repository holds the plan, the direction and the workspace's records.
 
+- **A project's setup page shows a run from its start.** The workflow it writes has a third job,
+  *started*, which tells archdoc the run began — no file, no checkout — so the page shows *The run
+  started · reading the code in your CI* with its moving bar and a link to the run, instead of waiting
+  for the record. A run whose generate failed says it sent nothing, and the page says so; a run that
+  says nothing for half an hour is shown as such. A project's Versions page shows a run under way the
+  same way. Workflows written before keep working: their run shows when its publish arrives.
+
 - **A project's setup page says what became of its first publish.** Once CI's publish arrives it no
   longer reads "Waiting for the first publish…": it says the publish arrived and what the build is
   doing — waiting for the worker, building the documentation, then explaining it with AI, the minute

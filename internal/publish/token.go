@@ -1,6 +1,7 @@
 package publish
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
@@ -49,6 +50,11 @@ type CI struct {
 	TokenID string
 	Expires time.Time
 	SentBy  string
+	// RunKey is the provider's own id of the run the token was issued to — GitHub's run and attempt,
+	// GitLab's pipeline, Bitbucket's — so the jobs of one run are known as one; "" where it gives none.
+	RunKey string
+	// RunLink is that run's page at the provider, built from the claims; "" where they can't build it.
+	RunLink string
 }
 
 // tokens verifies CI tokens against their issuers' published keys, fetched once per issuer.
@@ -174,12 +180,21 @@ func (t *tokens) verify(ctx context.Context, raw string) (CI, *Refusal) {
 			wf = wf[i+1:]
 		}
 		ci.SentBy = "GitHub Actions, " + strings.SplitN(wf, "@", 2)[0]
+		if id := str("run_id"); id != "" {
+			attempt := cmp.Or(str("run_attempt"), "1")
+			ci.RunKey = id + "/" + attempt
+			ci.RunLink = "https://github.com/" + ci.Path + "/actions/runs/" + id + "/attempts/" + attempt
+		}
 	case "gitlab":
 		ci.RepoID, ci.Path, ci.Ref, ci.Commit = str("project_id"), str("project_path"), str("ref"), str("sha")
 		if str("ref_type") == "branch" {
 			ci.Branch = ci.Ref
 		}
 		ci.SentBy = "GitLab CI/CD, pipeline " + str("pipeline_id")
+		if id := str("pipeline_id"); id != "" {
+			ci.RunKey = id
+			ci.RunLink = "https://gitlab.com/" + ci.Path + "/-/pipelines/" + id
+		}
 	case "bitbucket":
 		ci.RepoID, ci.Ref, ci.Branch = str("repositoryUuid"), str("branchName"), str("branchName")
 		if m := bitbucketIssuer.FindStringSubmatch(iss); m != nil {
@@ -188,6 +203,8 @@ func (t *tokens) verify(ctx context.Context, raw string) (CI, *Refusal) {
 			ci.Path = str("workspace")
 		}
 		ci.SentBy = "Bitbucket Pipelines"
+		// Its claims name the pipeline by UUID only: no page to link to.
+		ci.RunKey = str("pipelineUuid")
 	}
 	if ci.RepoID == "" {
 		return CI{}, notSigned(name)

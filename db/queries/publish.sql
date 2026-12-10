@@ -164,3 +164,16 @@ ORDER BY cost DESC, p.name;
 -- The project a repository already publishes to: one at a time.
 SELECT p.id, p.name FROM projects p
 WHERE p.provider = @provider AND p.repo_id = @repo_id AND p.deleted_at IS NULL;
+
+-- name: NoteCIRun :exec
+-- A run CI said started, or sent no record: one row per run, its failure added when it comes.
+INSERT INTO ci_runs (project_id, run_key, at, failed_at, branch, commit_sha, sent_by, link)
+VALUES (@project_id, @run_key, @at, sqlc.narg(failed_at), @branch, @commit_sha, @sent_by, @link)
+ON CONFLICT (project_id, run_key) DO UPDATE SET failed_at = COALESCE(excluded.failed_at, ci_runs.failed_at);
+
+-- name: PruneCIRuns :exec
+-- Only the latest run is ever shown: a week of them is plenty.
+DELETE FROM ci_runs WHERE project_id = @project_id AND at < @before;
+
+-- name: LatestCIRun :one
+SELECT * FROM ci_runs WHERE project_id = @project_id ORDER BY at DESC, id DESC LIMIT 1;

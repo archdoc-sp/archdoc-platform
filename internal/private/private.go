@@ -168,8 +168,47 @@ func (rd *Reader) versions(w http.ResponseWriter, r *http.Request) {
 				"run_phase": p.RunPhase})
 		}
 		out["publishes"] = list
+		run, err := rd.Q.LatestCIRun(r.Context(), pr.ID)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			rd.fail(w, "ci run", err)
+			return
+		}
+		if err == nil {
+			var latest *time.Time
+			if len(ps) > 0 {
+				latest = &ps[0].At
+			}
+			out["ci_run"] = map[string]any{"at": run.At, "failed_at": run.FailedAt, "branch": run.Branch, "commit": run.CommitSha,
+				"sent_by": run.SentBy, "link": run.Link, "state": ciRunState(run, latest, rd.now())}
+		}
 	}
 	reply(w, http.StatusOK, out)
+}
+
+// SilentAfter is how long a run CI said started may send nothing before the page stops saying it is
+// under way: a cancelled run, or Bitbucket's after a failed step, never says so.
+const SilentAfter = 30 * time.Minute
+
+// ciRunState is where the latest run CI told of is (decisions, 10 Dec): "arrived" once a publish came
+// after it — the publish says the rest; "failed" when it sent no record; "silent" when nothing came for
+// SilentAfter; "running" until then.
+func ciRunState(run queries.CiRun, latestPublish *time.Time, now time.Time) string {
+	switch {
+	case latestPublish != nil && !latestPublish.Before(run.At):
+		return "arrived"
+	case run.FailedAt != nil:
+		return "failed"
+	case now.Sub(run.At) > SilentAfter:
+		return "silent"
+	}
+	return "running"
+}
+
+func (rd *Reader) now() time.Time {
+	if rd.Now != nil {
+		return rd.Now()
+	}
+	return time.Now()
 }
 
 // version is the request's run as a version of the project, and the organisation's key — or the

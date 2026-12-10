@@ -1104,3 +1104,14 @@ same files. The PDF's cover opens with the three marks and their counts; citatio
 their colours; the lockup's ruler marks the chapter; the lockup heads each page. A hosted project shows it
 from its next read. → the engine's `docs/decisions.md`, 2 Dec (both entries)
 
+
+**2026-12-10 — The setup page's bar starts with the run: CI says it started, from a job of its own**
+The user wanted the moving bar back from when the action starts. archdoc sees a publish arrive, never CI
+start, and on 28 Nov the bar went because it moved with nothing running. Chosen: a third job, `started`,
+beside generate — it checks nothing out, sends no file, takes a token of its own through every check a
+publish passes (refused only to the CI, binding nothing), and never fails the run; the publish job runs
+when generate failed too, to say the run sent no record. Not chosen: a token in the generate job (it would
+break "it can send nothing anywhere"), a ping from the publish job (too late to help), asking the provider
+(access archdoc doesn't have). Bitbucket runs no step after a failed one, and a cancelled run says nothing:
+after 30 minutes the page says nothing arrived. → `internal/publish/publish.go` (`notice`),
+`db/migrations/00016_ci_runs.sql`, the engine's `ci/publish.sh` and `action.yml` (`mode: started`)

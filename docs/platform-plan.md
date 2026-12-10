@@ -769,6 +769,9 @@ list of fields that carry the repository's own words, for the trust page.
 - **`generate`** checks out the code with read-only permission, runs the engine — offline — and keeps
   the record as an artifact of the run. It holds no credential that can send anything to us.
 - **`publish`** checks out nothing, takes the artifact, asks the provider for an OIDC token, sends.
+- **`started`** (since 10 Dec), beside `generate`: checks out nothing, sends no file — a token of its
+  own and that the run started, so the setup page shows the run from its start. `publish` runs when
+  `generate` failed too, to say the run sent no record (decisions, 10 Dec).
 - The artifact stays on the run: the customer can download what we received. Blocking the
   `generate` job's network (StepSecurity's `harden-runner`, or the provider's equivalent) is
   documented for those who want it; the engine needs none.

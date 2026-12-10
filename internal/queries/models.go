@@ -436,6 +436,18 @@ type Audit struct {
 	At             time.Time
 }
 
+type CiRun struct {
+	ID        int64
+	ProjectID int64
+	RunKey    string
+	At        time.Time
+	FailedAt  *time.Time
+	Branch    string
+	CommitSha string
+	SentBy    string
+	Link      string
+}
+
 type EmailLink struct {
 	TokenHash []byte
 	Email     string

@@ -95,11 +95,12 @@ func (i *Issuer) mint(k *rsa.PrivateKey, kid string, claims map[string]any) stri
 }
 
 // GitHub is a GitHub Actions token's claims for a push to branch of owner/name, the repository's id
-// given.
+// given; every token one run's, its first attempt.
 func GitHub(audience, repo, id, branch, sha string) map[string]any {
 	return map[string]any{"aud": audience, "repository": repo, "repository_id": id, "repository_owner": repo[:indexOr(repo, '/')],
 		"ref": "refs/heads/" + branch, "ref_type": "branch", "sha": sha, "event_name": "push", "jti": rand.Text(),
-		"workflow_ref": repo + "/.github/workflows/archdoc.yml@refs/heads/" + branch, "sub": "repo:" + repo + ":ref:refs/heads/" + branch}
+		"workflow_ref": repo + "/.github/workflows/archdoc.yml@refs/heads/" + branch, "sub": "repo:" + repo + ":ref:refs/heads/" + branch,
+		"run_id": "9123456789", "run_attempt": "1"}
 }
 
 // GitLab is a GitLab CI token's claims for a pipeline on branch of a project.
