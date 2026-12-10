@@ -1,6 +1,6 @@
 # archdoc — R1 delivery schedule
 
-> Planned 2026-08-24; revised 2 Oct and 9 Oct 2026. **Delivery on Friday 11 December 2026.**
+> Planned 2026-08-24; revised 2 Oct and 9 Oct 2026. **Last review Thursday 10 December; final delivery and presentation Monday 14 December 2026.**
 >
 > A working plan. Building will change it; the review dates will not. Depends on
 > `product-definition.md` (what), `stack-decision.md` (with what) and
@@ -75,6 +75,17 @@ projects told as a story, the data-flow view (F-16, brought back), the CLI rewor
 back as a subject with an overview a reader can take in, and Java and C# read. **27 Oct – 13 Nov is now free**; the
 planning week (13–17 Oct) decides what fills it. AC-9 missed its 5–8 Oct slot — Supabase was not on
 disk — and moves to the evidence sprint. `PROGRESS.md` has each piece with what it measured.
+
+**Where it stands — 9 Dec 2026.** After 9 Oct the plan below stopped driving the work (`decisions.md`,
+22 Oct). The review raised a hosted platform; it was decided 19 Oct and built from 20 Oct: three
+repositories, the app redesigned twice (design rounds up to Nav F), the system explained by AI on
+Haiku, accounts and private projects, the local version, Enhance with AI with local models, OpenAI and
+Gemini, a measured quality round, and the documentation as a PDF. The last change was 3 Dec.
+`schedule.csv` has these as rows under *7. Platform* and *8. Local version and quality*; rows with no
+commits behind them (design rounds, reading) say their dates are approximate. Not done from the old
+plan: the evidence sprint, AC-9's timing, and the hand-drawn Immich reference (so AC-3). The slides
+are done; the acceptance measurement and the final report were dropped. The last review is 10 Dec,
+the final delivery and presentation 14 Dec.
 
 ---
 
