@@ -1,0 +1,218 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.3333333333333333,
+    "features_layout": 0.4,
+    "stories_found": 0.3,
+    "scenarios_concrete": 2.6666666666666665,
+    "scenarios_accurate": 2.6666666666666665,
+    "specificity_thesis": 3,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 3,
+    "output_features": 5,
+    "output_scenarios": 3
+  },
+  "usage": {
+    "input": 8387,
+    "output": 1750
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "partly",
+        "matched": [
+          "Documentation upkeep"
+        ],
+        "why": "Regeneration is mentioned, but nothing about archdoc ., rules.yaml, offline reading or versions."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "yes",
+        "matched": [
+          "Repository setup"
+        ],
+        "why": "Pick, add, open and forget repositories matches the projects list."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "yes",
+        "matched": [
+          "Architecture reading"
+        ],
+        "why": "Browsing diagrams, views, model and chapters in the browser matches."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "partly",
+        "matched": [
+          "Documentation upkeep",
+          "Change review"
+        ],
+        "why": "Keeping docs in step plus showing what changed is split across two features."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "no",
+        "matched": [],
+        "why": "No feature on choosing where AI runs, the cost preview, or ◇ marking."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "yes",
+        "matched": [
+          "Architecture questions"
+        ],
+        "why": "Answers questions about the architecture with AI."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "partly",
+        "matched": [
+          "Architecture questions"
+        ],
+        "why": "The description mentions planned changes only briefly; the plan check shows up in a scenario."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "no",
+        "matched": [],
+        "why": "Rules are not described as a feature."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "no",
+        "matched": [],
+        "why": "Not covered."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "no",
+        "matched": [],
+        "why": "No GitHub Action or PR comment."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "no",
+        "matched": [],
+        "why": "Export is only listed as an entry point."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "Not covered."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "no",
+        "matched": [],
+        "why": "Not covered."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "no",
+        "matched": [],
+        "why": "Not covered."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "partly",
+        "matched": [
+          "Architecture questions"
+        ],
+        "why": "'including for coding agents' is mentioned in one phrase, with no MCP flow."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Architecture reading",
+        "kind": "layout",
+        "why": "Broad 'browse in the browser' feature; it overlaps the key's Reading the documentation but is attached to every command entry point, so its shape is layout-driven."
+      },
+      {
+        "output": "Documentation upkeep",
+        "kind": "duplicate",
+        "why": "Regeneration and keeping docs in step; it folds Documenting and Keeping up with the code together."
+      },
+      {
+        "output": "Repository setup",
+        "kind": "layout",
+        "why": "Pick, add, open and forget repositories; this is the projects list, but it is shaped around the server routes."
+      },
+      {
+        "output": "Change review",
+        "kind": "real",
+        "why": "Shows what changed and what would break; it partly matches Keeping up with the code (Changes, diff), but the key does not list impact analysis as a separate process."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "partly",
+        "matched": "Checking whether docs are current covers the drift check, but not Update, a new version or the Changes view."
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "yes",
+        "matched": "Checking a planned change walks the plan check, recalling saved answers, though without the looks-built/missing result."
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Checking whether docs are current (status)",
+        "feature": "Keeping up with the code",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Browsing the questions page",
+        "feature": "Reading the documentation",
+        "concrete": 2,
+        "accurate": 2
+      },
+      {
+        "output": "Checking a planned change",
+        "feature": "Did it build what I asked?",
+        "concrete": 3,
+        "accurate": 3
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Its shape is one binary with the main path running 'from a status or serve command'",
+        "why": "The key's main path starts with archdoc . documenting the repository; status is not a listed feature."
+      },
+      {
+        "claim": "Architecture questions 'Answers questions ... with AI, including for coding agents and planned changes'",
+        "why": "The key keeps agent access (MCP, nothing sent) and plan checking as separate features, and agent facts are cited, not AI answers."
+      },
+      {
+        "claim": "Scenario: status 'asks the semantic layer to explain the plan and estimate the cost of answering'",
+        "why": "Doubtful; the key has no such step in a docs-currency check, which is a free offline read."
+      }
+    ],
+    "summary": "The output finds the main reading, projects list and question features and has one plan-check walk, with correct package names and import counts. It misses most of the product: Enhance with AI, Corrections, CI checks, site export, sharing, multi-repo, PDF and diagram arrangement. Every feature is stuck to the same list of CLI entry points, and the thesis centres on code layout."
+  }
+}

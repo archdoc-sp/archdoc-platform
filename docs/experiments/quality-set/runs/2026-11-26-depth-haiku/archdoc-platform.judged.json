@@ -1,0 +1,224 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.75,
+    "features_layout": 0,
+    "stories_found": 0.2,
+    "scenarios_concrete": 3.1666666666666665,
+    "scenarios_accurate": 3.8333333333333335,
+    "specificity_thesis": 4,
+    "specificity_features": 4,
+    "specificity_parts": 3,
+    "wrong_claims": 3,
+    "output_features": 11,
+    "output_scenarios": 6
+  },
+  "usage": {
+    "input": 17056,
+    "output": 2296
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Sign in and manage your ways in"
+        ],
+        "why": "Sign-in with the four providers, a new account with a personal org, and linking by verified email are covered. Email-link expiry and single use are not."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "partly",
+        "matched": [
+          "Sign in and manage your ways in",
+          "Delete your account or leave an organisation"
+        ],
+        "why": "Adding or removing ways and account deletion are covered, with the sole-Owner refusal. Signing out everywhere and the notification emails are not."
+      },
+      {
+        "key": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "found": "yes",
+        "matched": [
+          "Manage your organisation and its people",
+          "Review who changed what",
+          "Delete your account or leave an organisation"
+        ],
+        "why": "Create, invite, roles, handover, delete, the audit log and leaving are all covered, though the narrative follows only creation."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "yes",
+        "matched": [
+          "Create, rename and delete projects",
+          "Read and export a project's versions"
+        ],
+        "why": "Create, rename, branches, delete (read-only for a month) and export are covered. The setup page appears under the publish feature."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "yes",
+        "matched": [
+          "Set up a private project and publish it from CI"
+        ],
+        "why": "Token checks, replay refusal, repository binding, sealing with the organisation key, build queueing and refusals shown on the page are all covered."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "yes",
+        "matched": [
+          "Generate documentation for a public repository"
+        ],
+        "why": "A pasted GitHub link, a chosen branch, a queued run and the generated site and explanation are covered."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "partly",
+        "matched": [
+          "Read and export a project's versions"
+        ],
+        "why": "Members reading a private project's versions with the organisation key are covered. Reading a public project and Guests are not."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "yes",
+        "matched": [
+          "Explain a version with AI"
+        ],
+        "why": "Explain now, the day and month allowance checks, sealing, charging spend and marking the version explained are all covered."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "yes",
+        "matched": [
+          "Explain a version with AI"
+        ],
+        "why": "The scheduled catch-up of versions the allowance stopped is covered within this feature."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "partly",
+        "matched": [
+          "Choose which emails you get"
+        ],
+        "why": "Only the preference switches and muting are covered, not the emails themselves."
+      },
+      {
+        "key": "Retention",
+        "found": "no",
+        "matched": [],
+        "why": "No feature covers the daily cleanup of sessions, links, audit entries, deleted projects and quiet-project notices."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "yes",
+        "matched": [
+          "Keep public repositories in step with GitHub"
+        ],
+        "why": "Hiding, then deleting once a later check agrees, and stopping on a rate limit are covered, though it is described as daily rather than hourly."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Review who changed what",
+        "kind": "real",
+        "why": "Reading the audit log is a real action, but the key treats the audit log only as an outcome of organisation changes, not as its own feature."
+      },
+      {
+        "output": "Read and export a project's versions",
+        "kind": "duplicate",
+        "why": "Overlaps the key's Reading the docs and the export part of Projects; matched there, but the audit/forbidden details add little."
+      },
+      {
+        "output": "Choose which emails you get",
+        "kind": "real",
+        "why": "Covers only the preference part of the key's Emails feature; sending is not covered."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "partly",
+        "matched": "Amara publishes her private project from CI covers the same feature and flow, but not the first-publish repository tie as a story or the setup of the project."
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "partly",
+        "matched": "Amara's scenario mentions refusals and the repository check, but does not walk through a fork's refusal, the CI log or the email to Admins."
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Tom creates a new organisation",
+        "feature": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Priya submits a GitHub repository link",
+        "feature": "Documenting a public repository",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Lucas opens a project to rename or delete it",
+        "feature": "Projects — create from a repository, choose branches, rename, delete, export",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Amara publishes her private project from CI",
+        "feature": "Publishing a private project's docs from CI",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Sofia deletes her own account",
+        "feature": "Your account — ways in, signing out everywhere, deleting it",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Omar turns off certain emails",
+        "feature": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "concrete": 2,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 4,
+      "features": 4,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Read and export a project's versions — \"Only admins and owners may manage the project, so anyone else is refused with a forbidden reply before any version data is read.\"",
+        "why": "The key has members and Guests reading versions, with only the AI spend figure limited to Admins. The output's wording suggests exports and reads are limited to Admins."
+      },
+      {
+        "claim": "Keep public repositories in step with GitHub — \"restores one it shows again\" and \"a daily recheck\"",
+        "why": "The key says an hourly schedule asks about each repository once a day. Restoring is not described, and deletion happens when a check a day later still finds it gone."
+      },
+      {
+        "claim": "Sign in — \"creates a new user, an identity, and a first organisation with an address and an admin membership\"",
+        "why": "The key says the new account gets a personal space. An Admin role instead of Owner is the output's detail and is not supported by the key."
+      }
+    ],
+    "summary": "The output covers most of the key's features: sign-in, organisations, projects, CI publishing, public documenting, AI explanation and the recheck. Several of its stories are step-by-step walks through code and are accurate. It lacks the retention job, the emails themselves, Guests and reading public docs, signing out everywhere, and the hourly cadence. None of the key's failure-driven stories are told, and the scenarios follow the code's happy path."
+  }
+}

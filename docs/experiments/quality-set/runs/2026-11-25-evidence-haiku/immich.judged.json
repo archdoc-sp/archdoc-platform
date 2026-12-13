@@ -1,0 +1,222 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.6,
+    "features_layout": 0.08333333333333333,
+    "stories_found": 0,
+    "scenarios_concrete": 4,
+    "scenarios_accurate": 4.5,
+    "specificity_thesis": 3,
+    "specificity_features": 2,
+    "specificity_parts": 4,
+    "wrong_claims": 2,
+    "output_features": 12,
+    "output_scenarios": 2
+  },
+  "usage": {
+    "input": 10842,
+    "output": 1899
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "yes",
+        "matched": [
+          "Uploading and browsing photos and videos",
+          "Processing uploads in the background"
+        ],
+        "why": "Upload and the background jobs are covered, but split across two features and mixed with browsing; the entry list is mostly delete routes."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "yes",
+        "matched": [
+          "Keeping mobile apps in sync"
+        ],
+        "why": "Sync stream and ack routes are listed, which is the same process."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "partly",
+        "matched": [
+          "Finding people, places and memories",
+          "Uploading and browsing photos and videos"
+        ],
+        "why": "Search by people, places, tags and dates is covered, but it is mixed with faces and memories and the timeline is not named."
+      },
+      {
+        "key": "Recognising people",
+        "found": "partly",
+        "matched": [
+          "Finding people, places and memories"
+        ],
+        "why": "Face routes are included, but they sit inside a broad feature and the nightly grouping is not described."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "yes",
+        "matched": [
+          "Sharing photos with others",
+          "Sending notifications and email"
+        ],
+        "why": "Albums, activities (likes and comments) and album-invite emails are covered, but across two features."
+      },
+      {
+        "key": "Shared links",
+        "found": "partly",
+        "matched": [
+          "Sharing photos with others"
+        ],
+        "why": "Links are mentioned in a broad sharing feature with no expiry, password or no-account view."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "partly",
+        "matched": [
+          "Sharing photos with others"
+        ],
+        "why": "Partners are mentioned in one phrase only."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "partly",
+        "matched": [
+          "Uploading and browsing photos and videos",
+          "Cleaning up duplicates and large files"
+        ],
+        "why": "Favourite, lock and archive sit in the upload feature, and duplicates in another; tags and stacks are only concepts."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "no",
+        "matched": [],
+        "why": "No output feature covers trash, restore or the 30-day purge, though delete routes appear in an entry list."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "no",
+        "matched": [],
+        "why": "Libraries are only a concept, with no scan feature."
+      },
+      {
+        "key": "Memories",
+        "found": "no",
+        "matched": [],
+        "why": "Memories are named in a feature title but no nightly generation process is described."
+      },
+      {
+        "key": "Workflows",
+        "found": "yes",
+        "matched": [
+          "Running workflows and plugins"
+        ],
+        "why": "Same process: plugins and workflows automate actions on photos."
+      },
+      {
+        "key": "Signing in",
+        "found": "yes",
+        "matched": [
+          "Managing accounts and signing in"
+        ],
+        "why": "Sign-in, sessions and API keys are covered."
+      },
+      {
+        "key": "Managing users",
+        "found": "partly",
+        "matched": [
+          "Administering users and the server"
+        ],
+        "why": "Admin user routes are covered but folded into a general admin feature, with no quota or delete-and-restore detail."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "yes",
+        "matched": [
+          "Administering users and the server",
+          "Keeping the library intact with backups and integrity checks"
+        ],
+        "why": "Settings, backups, integrity checks and maintenance mode are covered across two features."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Running administrative commands on the server",
+        "kind": "plumbing",
+        "why": "The key lists the server shell recovery commands (grant admin, list users, toggle sign-in, maintenance mode) as not a feature."
+      },
+      {
+        "output": "Processing uploads in the background",
+        "kind": "layout",
+        "why": "This is the second half of the upload feature, grouped by job queues and duplicate routes, not a separate thing a person does."
+      },
+      {
+        "output": "Sending notifications and email",
+        "kind": "real",
+        "why": "Real behaviour, but the key folds it into albums, user creation and admin alerts rather than listing it separately."
+      },
+      {
+        "output": "Cleaning up duplicates and large files",
+        "kind": "duplicate",
+        "why": "Duplicates and fixing places belong to the key's Organising photos feature, so this covers part of that, not a separate process."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Tagging assets",
+        "feature": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "concrete": 4,
+        "accurate": 5
+      },
+      {
+        "output": "Signing in with OAuth",
+        "feature": "Signing in",
+        "concrete": 4,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 2,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Running administrative commands on the server (a feature)",
+        "why": "The key says the shell recovery commands are not a feature."
+      },
+      {
+        "claim": "Deleting a user without force only soft-deletes... unclear when the user's data is actually removed",
+        "why": "The key says a deleted account can be restored for 7 days, then is removed with all its files by a nightly check."
+      }
+    ],
+    "summary": "The output covers the broad areas (upload, sync, sharing, sign-in, workflows, admin and backups) and its two scenarios are accurate and detailed. But it misses trash and deletion, external libraries and memories as features, folds shared links and partners into a thin sharing feature, and lists a shell-command feature the key calls not a feature. None of the key's stories are told, and the feature descriptions are one generic line each."
+  }
+}

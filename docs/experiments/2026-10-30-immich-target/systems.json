@@ -1,0 +1,757 @@
+{
+ "_coverage": {
+  "covered": {
+   "command": 17,
+   "job": 66,
+   "page": 55,
+   "http": 295
+  },
+  "total": {
+   "command": 17,
+   "job": 66,
+   "page": 55,
+   "http": 304
+  },
+  "left": {
+   "http": [
+    "GET /",
+    "GET /ping",
+    "POST /predict",
+    "GET /api/.well-known/immich",
+    "GET /api/config",
+    "GET /api/config/defaults",
+    "GET /api/custom.css",
+    "GET /api/public/config",
+    "GET /api/public/config/defaults"
+   ]
+  }
+ },
+ "Upload and processing": {
+  "comps": [
+   "album",
+   "asset",
+   "crypto",
+   "database",
+   "duplicate",
+   "job",
+   "logging",
+   "map",
+   "media",
+   "metadata",
+   "notification",
+   "ocr",
+   "person",
+   "shared-link",
+   "storage",
+   "tag",
+   "trash",
+   "user",
+   "websocket",
+   "workflow"
+  ],
+  "concepts": [
+   "Albums",
+   "Assets",
+   "People",
+   "Search",
+   "Sharing",
+   "Tags",
+   "Users",
+   "cte",
+   "duplicates"
+  ],
+  "tables": [
+   "album",
+   "album_asset",
+   "album_user",
+   "asset",
+   "asset_audio",
+   "asset_exif",
+   "asset_face",
+   "asset_file",
+   "asset_job_status",
+   "asset_keyframe",
+   "asset_metadata",
+   "asset_ocr",
+   "asset_video",
+   "cte",
+   "duplicates",
+   "geodata_places",
+   "naturalearth_countries",
+   "ocr_search",
+   "person",
+   "shared_link_asset",
+   "tag",
+   "tag_asset",
+   "user"
+  ],
+  "entries": {
+   "command": 1,
+   "job": 12,
+   "page": 1,
+   "http": 6
+  },
+  "queued": [
+   "AssetDetectDuplicates",
+   "AssetEditThumbnailGeneration",
+   "AssetEmptyTrash",
+   "AssetEncodeVideo",
+   "AssetExtractMetadata",
+   "AssetGenerateThumbnails",
+   "FileDelete",
+   "NotifyAlbumUpdate",
+   "PersonGenerateThumbnail",
+   "SidecarCheck",
+   "SidecarWrite"
+  ]
+ },
+ "Browsing and editing": {
+  "comps": [
+   "album",
+   "asset",
+   "crypto",
+   "database",
+   "download",
+   "hls",
+   "job",
+   "logging",
+   "map",
+   "media",
+   "notification",
+   "ocr",
+   "person",
+   "repositories",
+   "shared-link",
+   "stack",
+   "storage",
+   "timeline",
+   "transcoding",
+   "user",
+   "video-stream",
+   "view",
+   "websocket"
+  ],
+  "concepts": [
+   "Albums",
+   "Assets",
+   "People",
+   "Search",
+   "Sharing",
+   "Tags",
+   "Users",
+   "Video",
+   "agg",
+   "cte"
+  ],
+  "tables": [
+   "agg",
+   "album",
+   "album_asset",
+   "album_user",
+   "asset",
+   "asset_audio",
+   "asset_edit",
+   "asset_exif",
+   "asset_face",
+   "asset_file",
+   "asset_keyframe",
+   "asset_metadata",
+   "asset_ocr",
+   "asset_video",
+   "cte",
+   "geodata_places",
+   "naturalearth_countries",
+   "ocr_search",
+   "person",
+   "shared_link",
+   "shared_link_asset",
+   "stack",
+   "tag",
+   "tag_closure",
+   "user_metadata",
+   "video_stream_session"
+  ],
+  "entries": {
+   "job": 2,
+   "page": 12,
+   "http": 44
+  },
+  "queued": [
+   "AssetEditThumbnailGeneration",
+   "AssetExtractMetadata",
+   "FileDelete",
+   "SidecarWrite"
+  ]
+ },
+ "Search": {
+  "comps": [
+   "asset",
+   "database",
+   "job",
+   "machine-learning",
+   "ocr",
+   "person",
+   "search",
+   "smart-info"
+  ],
+  "concepts": [
+   "Albums",
+   "Assets",
+   "People",
+   "Search",
+   "Tags",
+   "cte"
+  ],
+  "tables": [
+   "album_asset",
+   "asset",
+   "asset_exif",
+   "asset_face",
+   "asset_file",
+   "asset_job_status",
+   "asset_ocr",
+   "cte",
+   "geodata_places",
+   "ocr_search",
+   "person",
+   "smart_search",
+   "tag_asset"
+  ],
+  "entries": {
+   "job": 4,
+   "page": 3,
+   "http": 10
+  },
+  "queued": [
+   "Ocr",
+   "SmartSearch"
+  ]
+ },
+ "People and faces": {
+  "comps": [
+   "asset",
+   "cluster-group",
+   "crypto",
+   "database",
+   "face",
+   "job",
+   "machine-learning",
+   "media",
+   "notification",
+   "person",
+   "search",
+   "storage",
+   "system-metadata",
+   "user",
+   "websocket"
+  ],
+  "concepts": [
+   "Albums",
+   "Assets",
+   "People",
+   "System",
+   "Users",
+   "cte",
+   "mapping",
+   "shared"
+  ],
+  "tables": [
+   "album_asset",
+   "asset",
+   "asset_face",
+   "asset_file",
+   "asset_job_status",
+   "cluster_group",
+   "cluster_group_request",
+   "cte",
+   "face_search",
+   "mapping",
+   "notification",
+   "person",
+   "person_group",
+   "shared",
+   "system_metadata",
+   "user"
+  ],
+  "entries": {
+   "job": 6,
+   "page": 3,
+   "http": 23
+  },
+  "queued": [
+   "AssetDetectFaces",
+   "FacialRecognition",
+   "FacialRecognitionQueueAll",
+   "PersonCleanup",
+   "PersonGenerateThumbnail"
+  ]
+ },
+ "Albums and sharing": {
+  "comps": [
+   "activity",
+   "album",
+   "asset",
+   "crypto",
+   "email",
+   "job",
+   "map",
+   "notification",
+   "partner",
+   "shared-link",
+   "user",
+   "websocket"
+  ],
+  "concepts": [
+   "Albums",
+   "Assets",
+   "Sharing",
+   "Users"
+  ],
+  "tables": [
+   "activity",
+   "album",
+   "album_asset",
+   "album_user",
+   "asset",
+   "asset_file",
+   "notification",
+   "partner",
+   "shared_link",
+   "shared_link_asset",
+   "user",
+   "user_metadata"
+  ],
+  "entries": {
+   "job": 2,
+   "page": 8,
+   "http": 31
+  },
+  "queued": [
+   "NotifyAlbumInvite",
+   "NotifyAlbumUpdate",
+   "SendMail"
+  ]
+ },
+ "Tags and memories": {
+  "comps": [
+   "asset",
+   "database",
+   "job",
+   "memory",
+   "metadata",
+   "system-metadata",
+   "tag",
+   "user",
+   "workflow"
+  ],
+  "concepts": [
+   "Assets",
+   "Memories",
+   "People",
+   "System",
+   "Tags",
+   "Users",
+   "res",
+   "today"
+  ],
+  "tables": [
+   "asset",
+   "asset_audio",
+   "asset_exif",
+   "asset_face",
+   "asset_file",
+   "asset_keyframe",
+   "asset_video",
+   "memory",
+   "memory_asset",
+   "res",
+   "system_metadata",
+   "tag",
+   "tag_asset",
+   "today",
+   "user"
+  ],
+  "entries": {
+   "job": 3,
+   "page": 2,
+   "http": 19
+  },
+  "queued": [
+   "SidecarWrite",
+   "WorkflowAssetTrigger"
+  ]
+ },
+ "Trash and deletion": {
+  "comps": [
+   "asset",
+   "job",
+   "move",
+   "notification",
+   "stack",
+   "storage",
+   "trash",
+   "user",
+   "websocket"
+  ],
+  "concepts": [
+   "Assets",
+   "Tags",
+   "Users"
+  ],
+  "tables": [
+   "asset",
+   "asset_exif",
+   "move_history",
+   "stack",
+   "tag",
+   "user"
+  ],
+  "entries": {
+   "job": 4,
+   "page": 1,
+   "http": 4
+  },
+  "queued": [
+   "AssetDelete",
+   "AssetEmptyTrash",
+   "FileDelete"
+  ]
+ },
+ "External libraries": {
+  "comps": [
+   "asset",
+   "crypto",
+   "job",
+   "library",
+   "storage",
+   "user",
+   "workflow"
+  ],
+  "concepts": [
+   "Assets",
+   "Libraries",
+   "Users"
+  ],
+  "tables": [
+   "asset",
+   "library",
+   "user"
+  ],
+  "entries": {
+   "job": 8,
+   "page": 4,
+   "http": 9
+  },
+  "queued": [
+   "AssetDelete",
+   "LibraryDelete",
+   "LibraryDeleteCheck",
+   "LibraryScanAssetsQueueAll",
+   "LibrarySyncAssets",
+   "LibrarySyncFiles",
+   "LibrarySyncFilesQueueAll",
+   "SidecarCheck",
+   "WorkflowAssetTrigger"
+  ]
+ },
+ "Workflows and plugins": {
+  "comps": [
+   "crypto",
+   "plugin",
+   "workflow"
+  ],
+  "concepts": [
+   "Assets",
+   "Workflows"
+  ],
+  "tables": [
+   "asset",
+   "asset_exif",
+   "plugin",
+   "plugin_method",
+   "workflow",
+   "workflow_log",
+   "workflow_step"
+  ],
+  "entries": {
+   "job": 1,
+   "page": 2,
+   "http": 13
+  },
+  "queued": []
+ },
+ "Sign-in and access": {
+  "comps": [
+   "api-key",
+   "auth",
+   "cluster-group",
+   "crypto",
+   "job",
+   "notification",
+   "oauth",
+   "session",
+   "telemetry",
+   "user",
+   "websocket"
+  ],
+  "concepts": [
+   "People",
+   "Users"
+  ],
+  "tables": [
+   "api_key",
+   "cluster_group",
+   "session",
+   "user"
+  ],
+  "entries": {
+   "command": 6,
+   "job": 1,
+   "page": 6,
+   "http": 32
+  },
+  "queued": [
+   "FileDelete"
+  ]
+ },
+ "Your account": {
+  "comps": [
+   "config",
+   "crypto",
+   "job",
+   "user"
+  ],
+  "concepts": [
+   "Assets",
+   "Users"
+  ],
+  "tables": [
+   "asset",
+   "user",
+   "user_metadata"
+  ],
+  "entries": {
+   "job": 1,
+   "page": 2,
+   "http": 18
+  },
+  "queued": [
+   "FileDelete"
+  ]
+ },
+ "Notifications and email": {
+  "comps": [
+   "email",
+   "job",
+   "notification",
+   "user"
+  ],
+  "concepts": [
+   "Users"
+  ],
+  "tables": [
+   "notification",
+   "user"
+  ],
+  "entries": {
+   "job": 3,
+   "http": 9
+  },
+  "queued": [
+   "SendMail"
+  ]
+ },
+ "Administration": {
+  "comps": [
+   "album",
+   "app",
+   "asset",
+   "auth",
+   "cluster-group",
+   "config",
+   "cron",
+   "crypto",
+   "database",
+   "duplicate",
+   "email",
+   "integrity",
+   "job",
+   "library",
+   "maintenance",
+   "media",
+   "metadata",
+   "notification",
+   "ocr",
+   "person",
+   "queue",
+   "server",
+   "session",
+   "smart-info",
+   "storage",
+   "system-config",
+   "system-metadata",
+   "telemetry",
+   "user",
+   "version",
+   "websocket"
+  ],
+  "concepts": [
+   "Albums",
+   "Assets",
+   "Libraries",
+   "People",
+   "Search",
+   "System",
+   "Users"
+  ],
+  "tables": [
+   "album",
+   "album_user",
+   "asset",
+   "asset_face",
+   "asset_file",
+   "asset_job_status",
+   "cluster_group",
+   "integrity_report",
+   "library",
+   "notification",
+   "person",
+   "person_group",
+   "session",
+   "smart_search",
+   "system_metadata",
+   "user",
+   "user_metadata",
+   "version_history"
+  ],
+  "entries": {
+   "command": 5,
+   "job": 17,
+   "page": 15,
+   "http": 76
+  },
+  "queued": [
+   "AssetDetectDuplicates",
+   "AssetDetectDuplicatesQueueAll",
+   "AssetDetectFaces",
+   "AssetDetectFacesQueueAll",
+   "AssetEditThumbnailGeneration",
+   "AssetEncodeVideo",
+   "AssetEncodeVideoQueueAll",
+   "AssetExtractMetadata",
+   "AssetExtractMetadataQueueAll",
+   "AssetFileMigration",
+   "AssetGenerateThumbnails",
+   "AssetGenerateThumbnailsQueueAll",
+   "DatabaseBackup",
+   "FacialRecognition",
+   "FacialRecognitionQueueAll",
+   "FileMigrationQueueAll",
+   "IntegrityChecksumFiles",
+   "IntegrityDeleteReportType",
+   "IntegrityMissingFiles",
+   "IntegrityMissingFilesQueueAll",
+   "IntegrityMissingFilesRefresh",
+   "IntegrityUntrackedFiles",
+   "IntegrityUntrackedFilesQueueAll",
+   "IntegrityUntrackedRefresh",
+   "LibraryDeleteCheck",
+   "LibraryScanAssetsQueueAll",
+   "LibraryScanQueueAll",
+   "LibrarySyncAssets",
+   "LibrarySyncFiles",
+   "LibrarySyncFilesQueueAll",
+   "MemoryCleanup",
+   "MemoryGenerate",
+   "NotifyUserSignup",
+   "Ocr",
+   "OcrQueueAll",
+   "PersonCleanup",
+   "PersonFileMigration",
+   "PersonGenerateThumbnail",
+   "SidecarCheck",
+   "SidecarQueueAll",
+   "SmartSearch",
+   "SmartSearchQueueAll",
+   "StorageTemplateMigration",
+   "TagCleanup",
+   "UserDelete",
+   "UserDeleteCheck"
+  ]
+ },
+ "Server upkeep": {
+  "comps": [
+   "album",
+   "app",
+   "asset",
+   "config",
+   "database",
+   "integrity",
+   "job",
+   "maintenance",
+   "media",
+   "move",
+   "notification",
+   "person",
+   "process",
+   "server",
+   "storage",
+   "system-metadata",
+   "user",
+   "version",
+   "websocket"
+  ],
+  "concepts": [
+   "Albums",
+   "Assets",
+   "People",
+   "System",
+   "Users"
+  ],
+  "tables": [
+   "album",
+   "album_user",
+   "asset",
+   "asset_file",
+   "integrity_report",
+   "move_history",
+   "person",
+   "system_metadata",
+   "user"
+  ],
+  "entries": {
+   "command": 5,
+   "job": 17,
+   "page": 3,
+   "http": 17
+  },
+  "queued": [
+   "AssetFileMigration",
+   "IntegrityChecksumFilesRefresh",
+   "IntegrityDeleteReports",
+   "IntegrityMissingFiles",
+   "IntegrityMissingFilesRefresh",
+   "IntegrityUntrackedFiles",
+   "IntegrityUntrackedRefresh",
+   "PersonFileMigration"
+  ]
+ },
+ "Mobile sync": {
+  "comps": [
+   "middleware",
+   "session",
+   "sync"
+  ],
+  "concepts": [
+   "Users"
+  ],
+  "tables": [
+   "session",
+   "session_sync_checkpoint"
+  ],
+  "entries": {
+   "http": 4
+  },
+  "queued": []
+ }
+}

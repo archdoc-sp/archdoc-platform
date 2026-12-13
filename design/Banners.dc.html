@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>archdoc · Banners</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  html, body { margin: 0; background: #E3E6E5; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #A31F62; outline-offset: 2px; }
+</style>
+</helmet>
+<div style="--sf:{{ T.sf }}; --pn:{{ T.pn }}; --st:{{ T.st }}; --ln:{{ T.ln }}; --ln2:{{ T.ln2 }}; --ink:{{ T.ink }}; --mu:{{ T.mu }}; --fa:{{ T.fa }}; --ac:{{ T.ac }}; --ip:{{ T.ip }}; --ipl:{{ T.ipl }}; --inv:{{ T.inv }}; --invf:{{ T.invf }}; --cv:{{ T.cv }}; --oc:{{ T.oc }}; --och:{{ T.och }}; --hat:{{ T.hat }}; font-family:'Public Sans',sans-serif; color:var(--ink); background:#E3E6E5; height:100vh; min-height:640px; display:flex; flex-direction:column; overflow:hidden">
+
+  <!-- Review bar: for looking at the design, not part of it -->
+  <div style="flex:0 0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:7px 14px; background:#E3E6E5; border-bottom:1px solid #C8CFCD; font-size:12px; color:#15201E">
+    <span style="font-weight:600; letter-spacing:.12em; font-size:10.5px; margin-right:8px">REVIEW · BANNERS</span>
+    <sc-for list="{{ rv }}" as="g" hint-placeholder-count="4">
+      <span style="display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; margin-right:10px"><span style="color:#46514F">{{ g.l }}</span><sc-for list="{{ g.c }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="padding:3px 9px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}">{{ c.label }}</button></sc-for></span>
+    </sc-for>
+    <span style="margin-left:auto; display:flex; gap:14px"><a href="Nav F - Sections.dc.html" style="color:#46514F; font-size:11.5px">Nav F →</a><a href="Enhance with AI.dc.html" style="color:#46514F; font-size:11.5px">Enhance with AI →</a></span>
+  </div>
+
+  <div style="flex:1 1 auto; min-height:0; overflow:auto; display:flex; justify-content:center; padding:{{ stage.pad }}">
+  <div style="width:{{ stage.w }}; flex:0 0 auto; background:var(--sf); border:{{ stage.bd }}; align-self:flex-start; min-height:{{ stage.mh }}; position:relative">
+
+    <!-- ============ THE THREE KINDS ============ -->
+    <sc-if value="{{ isKinds }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:{{ pad }}; display:grid; gap:40px; max-width:1100px">
+      <div style="display:grid; gap:10px; max-width:760px">
+        <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Banners · three kinds, one look each</div>
+        <h1 style="margin:0; font-family:'Spectral',serif; font-weight:500; font-size:{{ h1 }}; line-height:1.2; text-wrap:balance">A banner says what kind it is by where it sits and how much weight it carries — never by magenta.</h1>
+        <p style="margin:0; font-size:14px; line-height:1.6; color:var(--mu)">{{ intro }}</p>
+      </div>
+
+      <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3">
+        <div style="display:grid; grid-template-columns:{{ cols }}; gap:18px 32px; padding-top:22px; border-top:1px solid var(--ln)">
+          <div style="display:grid; gap:10px; align-content:start; min-width:0">
+            <div style="display:flex; align-items:baseline; gap:10px"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--mu)">{{ k.n }}</span><h2 style="margin:0; font-size:18px; font-weight:600">{{ k.name }}</h2></div>
+            <div style="font-size:13.5px; line-height:1.55">{{ k.what }}</div>
+            <div style="display:grid">
+              <sc-for list="{{ k.rules }}" as="r" hint-placeholder-count="4"><div style="display:grid; grid-template-columns:86px minmax(0,1fr); gap:10px; padding:6px 0; border-top:1px solid var(--ln2); font-size:12.5px; line-height:1.5"><span style="color:var(--mu)">{{ r.k }}</span><span>{{ r.v }}</span></div></sc-for>
+            </div>
+          </div>
+          <div style="display:grid; gap:14px; align-content:start; min-width:0">
+            <sc-for list="{{ k.samples }}" as="x" hint-placeholder-count="2">
+              <div style="display:grid; gap:6px; min-width:0">
+                <div style="font-size:11px; color:var(--mu)">{{ x.cap }}</div>
+                <!-- a slice of a page: the bar's edge, then the sample -->
+                <div style="border:1px solid var(--ln); background:var(--sf); overflow:hidden">
+                  <sc-if value="{{ x.isStrip }}" hint-placeholder-val="{{ true }}">
+                    <div aria-hidden="true" style="height:12px; background:var(--sf); border-bottom:1px solid var(--ln)"></div>
+                    <div style="display:flex; flex-wrap:wrap; align-items:flex-start; gap:4px 10px; padding:9px 14px; background:{{ x.bg }}; box-shadow:inset {{ x.rw }} 0 0 {{ x.rc }}; border-bottom:1px solid var(--ln); font-size:13px; line-height:1.5">
+                      <sc-if value="{{ x.iWarn }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--och)" stroke-width="1.5" style="flex:0 0 auto; margin-top:2px"><path d="M7 1.5l6 11H1z"></path><path d="M7 5.6v3.2M7 10.4v.6"></path></svg></sc-if>
+                      <sc-if value="{{ x.iClock }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--och)" stroke-width="1.5" style="flex:0 0 auto; margin-top:2px"><circle cx="7" cy="7" r="5.6"></circle><path d="M7 3.8V7l2.2 1.4"></path></svg></sc-if>
+                      <sc-if value="{{ x.iBox }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:0 0 auto; width:9px; height:9px; margin-top:4px; border:1.3px solid var(--mu)"></span></sc-if>
+                      <sc-if value="{{ x.iDia }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:0 0 auto; width:6px; height:6px; margin:6px 2px 0; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span></sc-if>
+                      <sc-if value="{{ x.iTag }}" hint-placeholder-val="{{ false }}"><span style="flex:0 0 auto; font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:0 7px; border:1px solid var(--ink)">release</span></sc-if>
+                      <span style="min-width:0; flex:1 1 260px"><span style="font-weight:{{ x.lw }}">{{ x.lead }}</span> <span style="color:var(--mu)">{{ x.rest }}</span></span>
+                      <sc-if value="{{ x.hasLink }}" hint-placeholder-val="{{ false }}"><button style="flex:0 0 auto; font-size:12.5px; color:var(--ac)">{{ x.link }}</button></sc-if>
+                    </div>
+                    <div aria-hidden="true" style="height:30px; display:grid; align-content:center; gap:5px; padding:0 14px"><span style="height:5px; width:58%; background:var(--ln2)"></span><span style="height:5px; width:40%; background:var(--ln2)"></span></div>
+                  </sc-if>
+                  <sc-if value="{{ x.isNote }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:14px">
+                      <div style="display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 12px; padding:{{ x.np }}; border:{{ x.nb }}; border-left:{{ x.nl }}; background:{{ x.bg }}">
+                        <span aria-hidden="true" style="grid-row:span 3; width:7px; height:7px; margin:6px 2px 0; border:1.3px solid {{ x.ic }}; transform:{{ x.rot }}"></span>
+                        <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px"><span style="font-size:{{ x.ls }}; font-weight:{{ x.lw }}; line-height:1.5">{{ x.lead }}</span><sc-if value="{{ x.got }}" hint-placeholder-val="{{ false }}"><button style="margin-left:auto; padding:3px 10px; border:1px solid var(--ln); font-size:12px">Got it</button></sc-if></div>
+                        <sc-if value="{{ x.hasBody }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px; line-height:1.55; color:var(--mu)">{{ x.body }}</div></sc-if>
+                        <sc-if value="{{ x.hasMarks }}" hint-placeholder-val="{{ false }}"><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px 20px; margin-top:4px">
+                          <sc-for list="{{ marks }}" as="m" hint-placeholder-count="3"><div style="display:grid; grid-template-columns:16px minmax(0,1fr); gap:2px 8px; align-items:start; align-content:start"><span aria-hidden="true" style="width:{{ m.w }}; height:{{ m.w }}; box-sizing:border-box; margin-top:6px; background:{{ m.bg }}; border:{{ m.bd }}; border-radius:{{ m.r }}; transform:{{ m.rot }}"></span><span style="font-size:13px; font-weight:600; color:{{ m.c }}">{{ m.l }}</span><span></span><span style="font-size:12.5px; line-height:1.45; color:var(--mu)">{{ m.s }}</span></div></sc-for>
+                        </div></sc-if>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ x.isToast }}" hint-placeholder-val="{{ false }}">
+                    <div style="height:86px; position:relative; background:var(--sf)"><div style="position:absolute; left:50%; bottom:14px; transform:translateX(-50%); padding:8px 14px; background:var(--inv); color:var(--invf); font-size:12.5px; white-space:nowrap">{{ x.lead }}</div></div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <!-- ============ IN PLACE: Nav F's Home, a first visit ============ -->
+    <sc-if value="{{ isPlace }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex; flex-direction:column; min-height:{{ stage.mh }}">
+      <div style="flex:0 0 auto; display:flex; align-items:center; gap:14px; height:50px; padding:0 14px; border-bottom:1px solid var(--ln); background:var(--sf)">
+        <div aria-label="archdoc" style="position:relative; flex:0 0 auto; display:inline-flex; flex-direction:column; padding-bottom:5px"><div style="font-family:'JetBrains Mono',monospace; font-weight:500; font-size:17px; line-height:1; color:var(--ink)">archdoc</div><div style="height:1px; margin-top:5px; background:var(--ink); opacity:.85"></div><div style="position:absolute; bottom:0; left:calc((100% - 1.5px) * 5 / 7); width:1.5px; height:11px; background:var(--ac)"></div></div>
+        <div style="width:1px; height:20px; background:var(--ln)"></div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0">immich-app/immich</div>
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><span style="padding:2px 7px; border:1px solid var(--ln); font-family:'JetBrains Mono',monospace; font-size:11.5px">release ▾</span>
+        <div style="flex:1 1 auto; max-width:400px; margin:0 auto; height:32px; display:flex; align-items:center; padding:0 12px; border:1px solid var(--ln); background:var(--cv); color:var(--mu); font-size:13px">Search, or ask about the code</div>
+        <span style="padding:6px 12px; border:1px solid var(--ln); font-size:12.5px">Copy link</span><span style="padding:6px 12px; border:1px solid var(--ln); font-size:12.5px">Share</span></sc-if>
+        <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto; width:30px; height:30px; border:1px solid var(--ln); display:flex; align-items:center; justify-content:center"><svg aria-hidden="true" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1.5h12M1 6h12M1 10.5h12"></path></svg></span></sc-if>
+      </div>
+
+      <sc-for list="{{ strips }}" as="x" hint-placeholder-count="2">
+        <div role="status" style="display:flex; flex-wrap:wrap; align-items:flex-start; gap:4px 10px; padding:9px 14px; background:{{ x.bg }}; box-shadow:inset {{ x.rw }} 0 0 {{ x.rc }}; border-bottom:1px solid var(--ln); font-size:13px; line-height:1.5">
+          <sc-if value="{{ x.iClock }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--och)" stroke-width="1.5" style="flex:0 0 auto; margin-top:2px"><circle cx="7" cy="7" r="5.6"></circle><path d="M7 3.8V7l2.2 1.4"></path></svg></sc-if>
+          <sc-if value="{{ x.iTag }}" hint-placeholder-val="{{ false }}"><span style="flex:0 0 auto; font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:0 7px; border:1px solid var(--ink)">release</span></sc-if>
+          <span style="min-width:0; flex:1 1 240px"><span style="font-weight:{{ x.lw }}">{{ x.lead }}</span> <span style="color:var(--mu)">{{ x.rest }}</span></span>
+          <sc-if value="{{ x.hasLink }}" hint-placeholder-val="{{ true }}"><button style="flex:0 0 auto; font-size:12.5px; color:var(--ac)">{{ x.link }}</button></sc-if>
+        </div>
+      </sc-for>
+
+      <!-- Before: the marks hint as a strip under the bar -->
+      <sc-if value="{{ oldHint }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:9px 16px; background:var(--pn); border-bottom:1px solid var(--ln); font-size:12.5px">
+          <span>Three marks run through these docs. Select any of them to see what it means.</span>
+          <div style="display:flex; gap:12px; flex-wrap:wrap"><sc-for list="{{ marks }}" as="m" hint-placeholder-count="3"><div style="display:flex; gap:7px; align-items:center; color:{{ m.c }}"><span style="width:{{ m.w }}; height:{{ m.w }}; box-sizing:border-box; background:{{ m.bg }}; border:{{ m.bd }}; border-radius:{{ m.r }}; transform:{{ m.rot }}"></span><span style="font-weight:600">{{ m.l }}</span></div></sc-for></div>
+          <button style="margin-left:auto; padding:3px 10px; border:1px solid var(--ln); font-size:12px">Got it</button>
+        </div>
+      </sc-if>
+
+      <div style="display:flex; flex:1 1 auto">
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><div style="flex:0 0 196px; background:var(--pn); border-right:1px solid var(--ln); padding:14px 0; display:grid; align-content:start; font-size:13.5px"><sc-for list="{{ menu }}" as="it" hint-placeholder-count="9"><div style="padding:8px 18px; color:{{ it.fg }}; font-weight:{{ it.w }}; border-left:2px solid {{ it.bar }}; background:{{ it.bg }}">{{ it.l }}</div></sc-for></div></sc-if>
+        <div style="flex:1 1 auto; min-width:0; padding:{{ pad }}; display:grid; gap:30px; align-content:start; max-width:900px">
+          <!-- After: the marks hint as a notice, first on the page -->
+          <sc-if value="{{ newHint }}" hint-placeholder-val="{{ true }}">
+            <div role="note" style="display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:14px 16px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); max-width:820px">
+              <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px"><span style="font-size:14px; font-weight:600">Three marks run through these docs.</span><button style="margin-left:auto; padding:3px 10px; border:1px solid var(--ln); font-size:12px">Got it</button></div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px 22px">
+                <sc-for list="{{ marks }}" as="m" hint-placeholder-count="3"><div style="display:grid; grid-template-columns:16px minmax(0,1fr); gap:2px 8px; align-items:start; align-content:start"><span aria-hidden="true" style="width:{{ m.w }}; height:{{ m.w }}; box-sizing:border-box; margin-top:6px; background:{{ m.bg }}; border:{{ m.bd }}; border-radius:{{ m.r }}; transform:{{ m.rot }}"></span><span style="font-size:13px; font-weight:600; color:{{ m.c }}">{{ m.l }}</span><span></span><span style="font-size:12.5px; line-height:1.45; color:var(--mu)">{{ m.s }}</span></div></sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <div style="display:grid; gap:14px">
+            <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">1 · What is it?</div>
+            <div style="font-family:'Spectral',serif; font-size:{{ th }}; line-height:1.55; max-width:820px">Immich is a self-hosted photo and video platform built around one NestJS server (immich-server) that web, mobile and CLI clients all call over an API. The server keeps state in PostgreSQL and Redis and delegates image understanding to a separate Python machine-learning service.</div>
+            <div style="display:flex; align-items:center; gap:9px"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span><span style="font-size:12px; color:var(--ip)">Written by AI from the facts · every sentence opens onto its lines</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+  </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { view: 'kinds', cmp: 'after', theme: 'light', width: 'desktop', strips: 'both' };
+  renderVals() {
+    const s = this.state, set = o => this.setState(o), dark = s.theme === 'dark', phone = s.width === 'phone', after = s.cmp === 'after';
+    const T = dark
+      ? { sf: '#15201E', pn: '#1E2927', st: '#26312F', ln: '#3A4643', ln2: '#2A3533', ink: '#E3E6E5', mu: '#98A2A0', fa: '#7D8A87', ac: '#C4739B', ip: '#9FBAD3', ipl: '#7FA6C9', inv: '#E3E6E5', invf: '#15201E', cv: '#111A18', oc: '#D9B36A', och: '#D9A441', hat: '#29261A' }
+      : { sf: '#FBFCFC', pn: '#F5F7F6', st: '#ECEFEE', ln: '#C8CFCD', ln2: '#E3E6E5', ink: '#15201E', mu: '#46514F', fa: '#7E8886', ac: '#A31F62', ip: '#2C4658', ipl: '#3F5B72', inv: '#15201E', invf: '#FBFCFC', cv: '#FFFFFF', oc: '#6E500C', och: '#8A6512', hat: '#FBF4E2' };
+    const ch = (on, label, pick) => ({ on, label, pick, bd: on ? '#15201E' : '#C8CFCD', bg: on ? '#15201E' : '#FBFCFC', fg: on ? '#FBFCFC' : '#15201E' });
+    const rv = [
+      { l: 'Show', c: [ch(s.view === 'kinds', 'The three kinds', () => set({ view: 'kinds' })), ch(s.view === 'place', 'In place · Home, a first visit', () => set({ view: 'place' }))] },
+      { l: 'Compare', c: [ch(!after, 'Before', () => set({ cmp: 'before' })), ch(after, 'After', () => set({ cmp: 'after' }))] },
+      { l: 'Theme', c: [ch(!dark, 'Light', () => set({ theme: 'light' })), ch(dark, 'Dark', () => set({ theme: 'dark' }))] },
+      { l: 'Width', c: [ch(!phone, 'Desktop', () => set({ width: 'desktop' })), ch(phone, 'Phone', () => set({ width: 'phone' }))] }
+    ];
+
+    // ---- the looks, before and after ----
+    const STATUS = after ? { bg: 'var(--st)', rw: '3px', rc: 'var(--ink)', lw: 600 } : { bg: 'var(--pn)', rw: '0px', rc: 'transparent', lw: 600 };
+    const WARN = after ? { bg: 'var(--hat)', rw: '3px', rc: 'var(--och)', lw: 600 } : { bg: 'var(--hat)', rw: '0px', rc: 'transparent', lw: 600 };
+    const NOTE = { np: '14px 16px', nb: '1px solid var(--ln)', nl: '3px solid var(--ink)', bg: 'var(--pn)', ls: '14px', lw: 600 };
+    const NOTE0 = { np: '10px 12px', nb: '1px solid var(--ln)', nl: '1px solid var(--ln)', bg: 'var(--pn)', ls: '13px', lw: 400 };
+    const strip = (look, o) => ({ isStrip: true, isNote: false, isToast: false, iWarn: false, iClock: false, iBox: false, iDia: false, iTag: false, hasLink: !!o.link, link: o.link || '', ...look, ...o });
+    const note = (look, o) => ({ isStrip: false, isNote: true, isToast: false, got: false, hasMarks: false, hasBody: !!o.body, body: o.body || '', ic: 'var(--ipl)', rot: 'rotate(45deg)', ...look, ...o });
+
+    const marks = [
+      { l: 'Proven', s: 'Read from the code, with the file and line that says so.', w: '8px', bg: 'var(--ink)', bd: '0', r: '0', rot: 'none', c: 'var(--ink)' },
+      { l: 'Written by AI', s: 'Written by the model from proven facts only. The wording is the model’s.', w: '7px', bg: 'transparent', bd: '1.3px solid var(--ipl)', r: '0', rot: 'rotate(45deg)', c: 'var(--ip)' },
+      { l: 'Couldn’t be resolved', s: 'Something is there — a call, an address — that is only known when the app runs. Never guessed.', w: '9px', bg: 'transparent', bd: '1.3px dotted var(--och)', r: '50%', rot: 'none', c: 'var(--oc)' }
+    ];
+
+    const kinds = [
+      {
+        n: '1', name: 'Notice', what: 'Something to know once, or something to do. It sits in the page, first in the reading path, where the eye already is — not under the bar, where people learn to look past.',
+        rules: [
+          { k: 'Where', v: 'The top of the page’s content, above the first heading. On the phone, the same.' },
+          { k: 'Look', v: 'A pale panel, a 3-pixel ink rule on its left, a bold first sentence, then the rest in grey. An icon only when it names a mark.' },
+          { k: 'How many', v: 'One at a time on a page. Something to do comes before something to learn.' },
+          { k: 'Goes', v: 'When it is done — the notice that asks for an action leaves once the action is taken — or with Got it, for one that teaches. Never on a timer.' },
+          { k: 'Examples', v: 'These docs come from the code alone · Three marks run through these docs · No description, on a part.' }
+        ],
+        samples: [
+          note(after ? NOTE : NOTE0, { cap: after ? 'Something to do · Home, until the first enhancement' : 'Before · already this look: it stays', lead: 'These docs come from the code alone.', body: 'AI adds what the code can’t say — what the system is for, its features, key scenarios and a review — with Enhance with AI, at the top.', ...(after ? {} : NOTE) }),
+          note(after ? NOTE : NOTE0, { cap: after ? 'Something to learn · Home, the first visit · Got it' : 'Before · the marks hint was a strip under the bar', lead: 'Three marks run through these docs.' + (after ? '' : ' Select any of them to see what it means.'), got: true, hasMarks: true, ic: 'transparent' }),
+          note(after ? NOTE : NOTE0, { cap: after ? 'Something to do · a part’s page' : 'Before · a box like any other', lead: 'No description.', body: 'Nothing in the code states one. Enhance with AI, at the top, writes it.', ic: 'var(--mu)', rot: 'none' })
+        ]
+      },
+      {
+        n: '2', name: 'Status strip', what: 'The state of the whole page: which version or branch you are reading, or work going on behind it. It sits under the bar, across the width, and stays as long as the state does.',
+        rules: [
+          { k: 'Where', v: 'Under the top bar, full width. Below a warning when both show.' },
+          { k: 'Look', v: 'A neutral ground clearly darker than the page, a 3-pixel ink rule at its left edge, a bold first phrase, the rest in grey, one link at the right.' },
+          { k: 'How many', v: 'Two at most under the bar, a warning and a status. More is a sign the page is wrong.' },
+          { k: 'Goes', v: 'When the state changes. It has no Got it and no close: it is a fact about the page.' },
+          { k: 'Examples', v: 'You’re reading release · This version isn’t enhanced · Enhancing with AI · Not explained yet.' }
+        ],
+        samples: [
+          strip(STATUS, { cap: (after ? '' : 'Before · ') + 'Another branch', iTag: true, lead: 'You’re reading release, as of 3 days ago.', rest: 'Every view shows this branch; the default is main.', link: 'Back to main' }),
+          strip(STATUS, { cap: (after ? '' : 'Before · ') + 'A version without AI', iBox: true, lead: 'This version isn’t enhanced.', rest: 'Everything here is proven from the code; what AI writes is absent. Enhance with AI, at the top, writes it.' }),
+          strip(STATUS, { cap: (after ? '' : 'Before · ') + 'Work going on', iDia: true, lead: 'Enhancing with AI on this machine.', rest: 'Writing what each part does · 12 of 40 · 2 min 10 s so far', link: 'Details' })
+        ]
+      },
+      {
+        n: '3', name: 'Warning strip', what: 'Something is wrong, or about to be lost. The same place as a status strip, and the loudest of the three: the pale ochre ground and the triangle are kept for it.',
+        rules: [
+          { k: 'Where', v: 'Under the top bar, full width, above any status strip.' },
+          { k: 'Look', v: 'The pale ochre ground it has now, an ochre triangle or clock, and a 3-pixel ochre rule at its left edge.' },
+          { k: 'Goes', v: 'When the cause is gone. No close.' },
+          { k: 'Examples', v: 'No update in 40 days · immich was deleted · Enhancing failed, on every page.' }
+        ],
+        samples: [
+          strip(WARN, { cap: (after ? '' : 'Before · ') + 'Not updated', iClock: true, lead: 'No update in 40 days.', rest: 'This is immich’s main as of 9 Oct, at 2d7f9a1. The code may have changed since; its CI may have stopped publishing.', link: 'Check its setup →' }),
+          strip(WARN, { cap: (after ? '' : 'Before · ') + 'Deleted', iWarn: true, lead: 'immich was deleted by Ana Ruiz on 18 Nov.', rest: 'This documentation is read-only until 18 Dec, when it and its 14 versions are deleted.' })
+        ]
+      },
+      {
+        n: '·', name: 'Not a banner: the toast', what: 'A confirmation of what you just did, at the bottom, for a few seconds. Nothing that must be read goes in a toast.',
+        rules: [
+          { k: 'Look', v: 'Inverse — ink ground, light text — the only inverse surface in the app.' },
+          { k: 'Goes', v: 'By itself, after about three seconds.' },
+          { k: 'Examples', v: 'Link copied · Copied · Stopped. What was written so far is kept.' }
+        ],
+        samples: [{ isStrip: false, isNote: false, isToast: true, cap: 'A toast', lead: 'Link copied · main' }]
+      }
+    ];
+
+    const menu = ['Home', 'Architecture', 'Data', 'Features', 'Scenarios', 'Usage', 'Changes', 'Plan', 'Reference'].map((l, i) => ({ l, fg: i ? 'var(--mu)' : 'var(--ink)', w: i ? 400 : 600, bar: i ? 'transparent' : 'var(--ac)', bg: i ? 'transparent' : 'var(--sf)' }));
+    const strips = [
+      { ...WARN, iClock: true, iTag: false, lead: 'No update in 40 days.', rest: 'This is immich’s release as of 9 Oct, at 2d7f9a1. The code may have changed since.', hasLink: true, link: 'Check its setup →' },
+      { ...STATUS, iClock: false, iTag: true, lead: 'You’re reading release, as of 3 days ago.', rest: 'Every view shows this branch; the default is main.', hasLink: true, link: 'Back to main' }
+    ];
+
+    return {
+      T, rv, wide: !phone, phone, isKinds: s.view === 'kinds', isPlace: s.view === 'place',
+      stage: phone ? { pad: '18px 16px 40px', w: '390px', bd: '1px solid #C8CFCD', mh: '760px' } : { pad: '0', w: '100%', bd: '0', mh: '100%' },
+      pad: phone ? '22px 18px 40px' : '30px 36px 60px', h1: phone ? '23px' : '28px', th: phone ? '17px' : '21px', cols: phone ? 'minmax(0,1fr)' : 'minmax(0,5fr) minmax(0,7fr)',
+      intro: 'Today most banners share one pale ground (#F5F7F6 on a #FBFCFC page), so a strip under the bar reads as part of the bar and is skipped. The one that works — “These docs come from the code alone” — sits in the page and carries weight. These rules give every banner one of three looks.',
+      kinds, marks, menu, strips, oldHint: !after, newHint: after
+    };
+  }
+}
+</script>
+</body>
+</html>

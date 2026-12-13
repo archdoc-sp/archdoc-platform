@@ -1,0 +1,115 @@
+{
+ "thesis": {
+  "text": "small-script is a single Python application that a user runs directly, and it fetches its exchange rates from the external service api.exchangerate.host. The system has one container and one outside dependency, with no database or scheduled jobs recorded. Its main path is one command, report.py, which produces the currency exchange rate report.",
+  "cites": [
+   "actor:user",
+   "app:small-script",
+   "ext:api.exchangerate.host",
+   "actor:user\u003eapp:small-script",
+   "app:small-script\u003eext:api.exchangerate.host"
+  ],
+  "mark": "written-by-ai"
+ },
+ "features": [
+  {
+   "name": "Exchange rate reporting",
+   "says": "Produces a report of currency exchange rates by running the report.py command, which draws its rates from api.exchangerate.host.",
+   "members": [
+    "command:small-script python report.py"
+   ],
+   "parts": [
+    "cmp:small-script/report"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "concepts": null,
+ "scenarios": null,
+ "review": [
+  {
+   "text": "The whole report depends on one external rate service, reached on each run of report.py. Nothing in the recorded facts shows a local cache or fallback, so an outage or changed API would stop the report.",
+   "kind": "observation",
+   "cites": [
+    "ext:api.exchangerate.host",
+    "command:small-script python report.py"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Is the script's only entry point the report.py command? The facts show one command and no other entry points, but they cannot rule out other ways to run the code.",
+   "kind": "question",
+   "cites": [
+    "app:small-script",
+    "command:small-script python report.py"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "How is the script's internal logic organised? The component view has one box and no arrows, so the facts cannot show whether the code is one module or several.",
+   "kind": "question",
+   "cites": [
+    "app:small-script"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The flows reach no tables or jobs, so the system has no persistent state or scheduled work recorded. Outputs appear to exist only for the duration of a run.",
+   "kind": "observation",
+   "cites": [
+    "app:small-script"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "notes": [
+  {
+   "diagram": "context",
+   "text": "Read it as a two-hop chain: the user runs small-script, and small-script calls api.exchangerate.host. The external service is the only outbound dependency, so it is the first thing to check when rates look wrong.",
+   "cites": [
+    "actor:user\u003eapp:small-script",
+    "app:small-script\u003eext:api.exchangerate.host"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "diagram": "container",
+   "text": "With only one application container, the diagram adds little beyond the context view. Its main value is confirming that nothing else, such as a database or queue, sits between the script and the rate service.",
+   "cites": [
+    "app:small-script",
+    "ext:api.exchangerate.host"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "diagram": "component:app:small-script",
+   "text": "It shows a single box and no arrows, so it does not reveal how the script is internally divided. Do not read it as evidence of a simple design; the internal structure is simply not captured here.",
+   "cites": [
+    "app:small-script"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "calls": [
+  {
+   "stage": "group",
+   "model": "claude-haiku-5-5",
+   "stop": "end_turn",
+   "input_tokens": 1202,
+   "output_tokens": 260,
+   "cost": 0.0002502,
+   "cost_known": true
+  },
+  {
+   "stage": "write",
+   "model": "claude-haiku-5-5",
+   "stop": "end_turn",
+   "input_tokens": 1744,
+   "output_tokens": 1414,
+   "cost": 0.0008814,
+   "cost_known": true
+  }
+ ],
+ "fingerprint": "de40bb29269dd2ab5c047c6e5567f7640ba1c7349368939ea2fd4718dc13a0f3",
+ "cost": 0.0011316,
+ "cost_known": true
+}

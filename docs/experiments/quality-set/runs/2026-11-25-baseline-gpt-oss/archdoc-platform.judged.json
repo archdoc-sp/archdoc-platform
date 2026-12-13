@@ -1,0 +1,258 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.5416666666666666,
+    "features_layout": 0.5833333333333334,
+    "stories_found": 0,
+    "scenarios_concrete": 3.3333333333333335,
+    "scenarios_accurate": 3,
+    "specificity_thesis": 2,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 6,
+    "output_features": 12,
+    "output_scenarios": 3
+  },
+  "usage": {
+    "input": 8871,
+    "output": 2201
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "yes",
+        "matched": [
+          "Auth System"
+        ],
+        "why": "Covers provider and email sign-in routes, callbacks and signout, though the description is thin."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "yes",
+        "matched": [
+          "User Profile System",
+          "Auth System"
+        ],
+        "why": "The /me routes cover emails, removing ways in, and deletion; signout-everywhere is under Auth."
+      },
+      {
+        "key": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "found": "partly",
+        "matched": [
+          "Organization System",
+          "Invite System"
+        ],
+        "why": "Organisations, people, audit and invites are present but mixed into route lists with no roles or process."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "partly",
+        "matched": [
+          "Organization System"
+        ],
+        "why": "Project and export routes appear inside the Organization System, with no project lifecycle described."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "partly",
+        "matched": [
+          "Publish System"
+        ],
+        "why": "A POST /publish trigger is named, but there are no tokens, sealing or refusals, and the description is vague."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "partly",
+        "matched": [
+          "Run System",
+          "Repository System"
+        ],
+        "why": "POST /runs and the repo lookups cover this flow, but it is framed as CI/CD pipeline runs."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "partly",
+        "matched": [
+          "Organization System",
+          "Run System"
+        ],
+        "why": "The data/{file} routes exist for private and public reading but are not described as a feature."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "partly",
+        "matched": [
+          "Worker System"
+        ],
+        "why": "The explain and generate jobs and AI routes are listed, but the allowance and spend limits are not described."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "partly",
+        "matched": [
+          "Worker System"
+        ],
+        "why": "The catch_up job is listed inside the Worker System with no schedule or purpose."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "no",
+        "matched": [],
+        "why": "Only the /me/emails routes appear under User Profile; email sending is not covered as a feature."
+      },
+      {
+        "key": "Retention",
+        "found": "partly",
+        "matched": [
+          "Retention System"
+        ],
+        "why": "A retention job is present but with no description of what it removes."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "partly",
+        "matched": [
+          "Worker System"
+        ],
+        "why": "The recheck job is listed in the Worker System but not described."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Organization System",
+        "kind": "layout",
+        "why": "A catch-all named after a route prefix (/orgs); it mixes people, projects, audit, AI and private reading rather than one process."
+      },
+      {
+        "output": "Auth System",
+        "kind": "layout",
+        "why": "Named after the /auth routes. It does cover signing in, but as a code area."
+      },
+      {
+        "output": "User Profile System",
+        "kind": "layout",
+        "why": "Named after /me routes; it covers the account feature, but as a code area."
+      },
+      {
+        "output": "Run System",
+        "kind": "wrong",
+        "why": "Describes CI/CD pipeline runs created by POST /runs. This is really the public-repo documenting flow, described wrongly as running pipelines."
+      },
+      {
+        "output": "Worker System",
+        "kind": "layout",
+        "why": "A container-shaped bundle of jobs (build, catch_up, explain, generate, recheck), not one thing a person does."
+      },
+      {
+        "output": "Repository System",
+        "kind": "layout",
+        "why": "Named after /repos routes; it is a lookup helper for the public-repo flow."
+      },
+      {
+        "output": "OIDC Provider System",
+        "kind": "plumbing",
+        "why": "fakeci is listed in the key as not a feature."
+      },
+      {
+        "output": "Invite System",
+        "kind": "layout",
+        "why": "Invites are part of Organisations and people in the key; this is only the accept/peek routes."
+      },
+      {
+        "output": "Branch System",
+        "kind": "layout",
+        "why": "A single GET /branches route; the key folds it into project setup or public documenting."
+      },
+      {
+        "output": "Health Check System",
+        "kind": "plumbing",
+        "why": "The key lists /healthz as not a feature."
+      },
+      {
+        "output": "Publish System",
+        "kind": "duplicate",
+        "why": "Described only as triggering publication, which matches the key's CI publishing feature; mapped there as a partial match."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Email link confirmation and account creation",
+        "feature": "Signing in",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Submitting a CI/CD run",
+        "feature": "Documenting a public repository",
+        "concrete": 3,
+        "accurate": 2
+      },
+      {
+        "output": "Deleting a user account",
+        "feature": "Your account — ways in, signing out everywhere, deleting it",
+        "concrete": 4,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 2,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "a full‑stack CI/CD platform that lets users ... run pipelines with optional AI‑powered steps",
+        "why": "The platform documents repositories' architecture, with CI only publishing a record; it does not run pipelines."
+      },
+      {
+        "claim": "Run — An execution of CI/CD pipelines for a commit",
+        "why": "A run is a documented version of a repository, not a pipeline execution."
+      },
+      {
+        "claim": "Guest — Users invited to a project without a full account",
+        "why": "The key says a Guest is a signed-in person with access to one project."
+      },
+      {
+        "claim": "Submitting a CI/CD run ... ensuring it exists and is public",
+        "why": "This is the public repo documenting flow, not a CI run."
+      },
+      {
+        "claim": "Authentication uses email links but never revokes tokens once used",
+        "why": "The key says used links are single-use and later purged by retention."
+      },
+      {
+        "claim": "internal/retention hosts a worker that deletes completed job data",
+        "why": "Retention removes sessions, links, audit entries, and deleted projects, not job data."
+      }
+    ],
+    "summary": "The output lists many of the key's areas, mostly as route-prefix buckets, and has solid scenarios for email sign-in and account deletion. It misunderstands the platform as a generic CI/CD pipeline runner, never describes the tokened CI publish, and covers the allowance, emails, catch-up and recheck only by name. It also pads the list with fakeci and healthz, which the key excludes."
+  }
+}

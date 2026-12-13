@@ -1,0 +1,219 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.6,
+    "features_layout": 0.16666666666666666,
+    "stories_found": 0.1,
+    "scenarios_concrete": 3,
+    "scenarios_accurate": 4,
+    "specificity_thesis": 4,
+    "specificity_features": 3,
+    "specificity_parts": 3,
+    "wrong_claims": 2,
+    "output_features": 12,
+    "output_scenarios": 2
+  },
+  "usage": {
+    "input": 10198,
+    "output": 1943
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "yes",
+        "matched": [
+          "Document a repository"
+        ],
+        "why": "Only the `generate` command is covered. The no-argument `archdoc .` run, the opening of the app, and the rules.yaml and versions outcomes are missing."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "partly",
+        "matched": [
+          "Manage the list of documented projects"
+        ],
+        "why": "Add, open, forget and reveal are covered, but the changed-since-opened and new-commits signals are not."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "partly",
+        "matched": [
+          "Explore the architecture in the web app"
+        ],
+        "why": "Browsing the model, diagrams and coverage is covered. Features, Scenarios, file-and-line links and what stops if a part is down are not."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "partly",
+        "matched": [
+          "Compare the architecture between two commits",
+          "Enhance the documentation with AI"
+        ],
+        "why": "`archdoc diff` is covered. The free offline Update and the Changes view are not described, and /api/update appears only under the AI feature."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "yes",
+        "matched": [
+          "Enhance the documentation with AI"
+        ],
+        "why": "Choosing the provider, previewing cost and sending, and stopping a run are covered."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "yes",
+        "matched": [
+          "Ask questions about the architecture"
+        ],
+        "why": "Questions are answered from facts, and the answer says when nothing matches. It is merged with the MCP agent feature."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "yes",
+        "matched": [
+          "Check documentation and plans against the code"
+        ],
+        "why": "The plan check against the code is covered, though merged with status."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "yes",
+        "matched": [
+          "Correct the documentation with rules"
+        ],
+        "why": "Viewing rules and unmatched rules is covered."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "yes",
+        "matched": [
+          "Arrange and save views",
+          "Export the documentation or a view"
+        ],
+        "why": "Layout and saved views are covered in one feature and downloading in another."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "no",
+        "matched": [],
+        "why": "The GitHub Action and PR comment are not in the features."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "partly",
+        "matched": [
+          "Export the documentation or a view"
+        ],
+        "why": "Export as a site is mentioned within a broader export feature."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "The output has nothing about sharing with a team or the platform."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "partly",
+        "matched": [
+          "Manage the list of documented projects"
+        ],
+        "why": "The projects feature mentions systems made of several repositories, but not the manifest-proven links."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "no",
+        "matched": [],
+        "why": "The PDF is mentioned only in passing under the team chapters feature, not as a process."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "partly",
+        "matched": [
+          "Ask questions about the architecture"
+        ],
+        "why": "MCP is merged into the ask feature, which names only the question path and not the facts it returns."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Explore the architecture in the web app",
+        "kind": "layout",
+        "why": "A bundle of read-only /api GET routes (model, scene, svg, breaks, versions, coverage); it matches the key's Reading the documentation only partly and is shaped by the route surface."
+      },
+      {
+        "output": "Run the web app for one repository",
+        "kind": "plumbing",
+        "why": "Built around serve, restart and the machine/stop, machine/busy and session routes, which the key lists as not a feature."
+      },
+      {
+        "output": "Write and review the team's own chapters",
+        "kind": "layout",
+        "why": "Shaped by the completeness, questions and yours GET routes. The key only mentions the team's chapters in the PDF."
+      },
+      {
+        "output": "Check documentation and plans against the code",
+        "kind": "real",
+        "why": "The plan check is real, but status is folded in with unrelated ask, runs and summary routes."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "partly",
+        "matched": "Maya's plan-check scenario walks the same plan check feature, but with a person's docs and no per-requirement built or missing result."
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Maya checks whether her docs still match the code before a release",
+        "feature": "Did it build what I asked?",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Jonas opens the projects list in the web app and adds a folder",
+        "feature": "The projects on this machine",
+        "concrete": 3,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 4,
+      "features": 3,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Run the web app for one repository: serve or restart as a feature",
+        "why": "The key lists `archdoc serve` and `archdoc restart` and the machine/session routes as not a feature."
+      },
+      {
+        "claim": "The Document feature ends with the generated documents written into the repository",
+        "why": "The key says `archdoc .` writes docs/architecture only if archdoc wrote there before; `archdoc generate` always does."
+      }
+    ],
+    "summary": "The output captures the main engine features (documenting, diff, AI enhance, ask, rules, plan check, layout, export) and a good thesis. But it organizes features around the API routes. It misses the CI pull request check, sharing with the team, the PDF and the update-and-Changes flow, and it lists the key's non-features (serve, restart, session and machine routes) as a feature. Its two scenarios cover only the plan check and the projects list, so none of the key's main stories are told."
+  }
+}

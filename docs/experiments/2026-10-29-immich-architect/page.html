@@ -1,0 +1,482 @@
+<title>Immich, Read Like an Architect</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Spectral:ital,wght@0,500;1,400;1,500&display=swap">
+<style>
+/* Layout: one reading column, figures break wider; a margin of evidence marks beside every claim. */
+:root {
+  --paper: #f5f6f4;
+  --card: #ffffff;
+  --ink: #1b2229;
+  --muted: #5d6772;
+  --line: #d3d8dc;
+  --spine: #0d6b73;      /* the main path, and the one thing a figure argues */
+  --later: #a25a00;      /* the background, async */
+  --proven: #2c7a4b;
+  --derived: #2c7a4b;
+  --code: #2d5ea8;
+  --inferred: #7b4aa8;
+  --band-now: rgba(13, 107, 115, 0.06);
+  --band-later: rgba(162, 90, 0, 0.06);
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121619; --card: #1a2024; --ink: #e4e8eb; --muted: #9aa5ae; --line: #2d353b;
+    --spine: #4cb7bf; --later: #e09a45; --proven: #63c38a; --derived: #63c38a; --code: #7fa7ee; --inferred: #b48ce6;
+    --band-now: rgba(76, 183, 191, 0.07); --band-later: rgba(224, 154, 69, 0.07);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121619; --card: #1a2024; --ink: #e4e8eb; --muted: #9aa5ae; --line: #2d353b;
+  --spine: #4cb7bf; --later: #e09a45; --proven: #63c38a; --derived: #63c38a; --code: #7fa7ee; --inferred: #b48ce6;
+  --band-now: rgba(76, 183, 191, 0.07); --band-later: rgba(224, 154, 69, 0.07);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+}
+main { max-width: 1060px; margin: 0 auto; display: grid; gap: 64px; }
+.col { max-width: 68ch; }
+h1, h2 { font-family: var(--display); font-weight: 500; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.08; }
+h2 { font-size: 1.65rem; line-height: 1.2; }
+h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin: 0; }
+p { margin: 0; }
+section { display: grid; gap: 20px; }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); letter-spacing: 0.02em; }
+.lede { font-size: 1.06rem; color: var(--muted); max-width: 68ch; }
+code, .cite { font-family: var(--mono); font-size: 0.8em; }
+.cite { color: var(--muted); white-space: nowrap; }
+
+header { display: grid; gap: 18px; }
+
+.thesis {
+  font-family: var(--display); font-size: clamp(1.25rem, 2.6vw, 1.6rem); line-height: 1.45;
+  border-left: 3px solid var(--spine); padding: 4px 0 4px 24px; max-width: 62ch;
+}
+.thesis em { font-style: italic; color: var(--spine); }
+
+/* evidence marks */
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 0.86rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.mk {
+  display: inline-block; font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.02em;
+  padding: 1px 7px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; line-height: 1.6;
+}
+.mk.p { color: var(--proven); }
+.mk.d { color: var(--derived); border-style: dashed; }
+.mk.c { color: var(--code); }
+.mk.i { color: var(--inferred); border-style: dotted; }
+
+.claims { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-width: 78ch; }
+.claims li { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: baseline; }
+.claims li > div { min-width: 0; }
+.claims .mk { justify-self: start; }
+
+/* figures */
+figure { margin: 0; display: grid; gap: 12px; }
+.frame { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; overflow-x: auto; }
+.diagram { display: block; width: 100%; height: auto; min-width: 760px; font-family: var(--body); }
+figcaption { font-size: 0.9rem; color: var(--muted); max-width: 78ch; }
+
+.diagram text { fill: var(--ink); font-size: 12.5px; }
+.diagram .t { font-weight: 600; font-size: 13.5px; text-anchor: middle; }
+.diagram .s { fill: var(--muted); font-size: 11.5px; text-anchor: middle; }
+.diagram .lbl { fill: var(--muted); font-size: 11.5px; text-anchor: middle; }
+.diagram .lane { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.diagram .box { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
+.diagram .box.spine { stroke: var(--spine); stroke-width: 2; }
+.diagram .box.later { stroke: var(--later); stroke-width: 1.6; }
+.diagram .box.quiet { stroke: var(--line); stroke-width: 1.2; }
+.diagram .boundary { fill: none; stroke: var(--muted); stroke-dasharray: 5 4; stroke-width: 1; }
+.diagram .band-now { fill: var(--band-now); }
+.diagram .band-later { fill: var(--band-later); }
+.diagram .ar { stroke: var(--ink); stroke-width: 1.4; fill: none; }
+.diagram .ar.spine { stroke: var(--spine); stroke-width: 2.2; }
+.diagram .ar.later { stroke: var(--later); stroke-width: 1.6; }
+.diagram .ar.event { stroke: var(--later); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.diagram .ar.done { stroke: var(--spine); stroke-width: 2; stroke-dasharray: 2 3; }
+.diagram .ar.wait { stroke: var(--inferred); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.diagram .lbl.wait { fill: var(--inferred); font-weight: 500; }
+.diagram .arrowhead { fill: var(--ink); }
+.diagram .arrowhead.spine { fill: var(--spine); }
+.diagram .arrowhead.later { fill: var(--later); }
+.diagram .arrowhead.wait { fill: var(--inferred); }
+.diagram .start { fill: var(--ink); }
+.diagram .note { fill: var(--muted); font-size: 11.5px; font-style: italic; }
+
+/* domain diagram, generated */
+.diagram .fk line { stroke: var(--muted); }
+.diagram .fk circle { fill: var(--card); stroke: var(--line); }
+.diagram .fk text { font-family: var(--mono); font-size: 10px; text-anchor: middle; fill: var(--muted); }
+.diagram .fk:hover line { stroke: var(--spine); }
+.diagram .hub circle { fill: var(--card); stroke: var(--spine); stroke-width: 2.2; }
+.diagram .hub-name { font-family: var(--display); font-size: 19px; font-weight: 500; text-anchor: middle; }
+.diagram .hub-sub, .diagram .c-sub { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.diagram .concept rect { fill: var(--card); stroke: var(--ink); stroke-width: 1.1; }
+.diagram .c-name { font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+.diagram #d3arrow path { fill: var(--muted); }
+
+/* forces table */
+.forces { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 720px; }
+.forces th { text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; padding: 0 14px 10px 0; border-bottom: 1px solid var(--line); }
+.forces td { padding: 14px 14px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.forces td:first-child { font-family: var(--display); font-size: 1.04rem; width: 30%; }
+.forces td .mk { margin-right: 6px; }
+.tablewrap { overflow-x: auto; }
+
+.compare { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 680px; }
+.compare th { text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; padding: 0 14px 10px 0; border-bottom: 1px solid var(--line); }
+.compare td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.compare td:first-child { color: var(--muted); width: 18%; }
+.tag { font-family: var(--mono); font-size: 0.7rem; padding: 1px 6px; border-radius: 3px; background: var(--paper); border: 1px solid var(--line); white-space: nowrap; }
+
+.leftout { display: flex; flex-wrap: wrap; gap: 8px; }
+.leftout span { font-size: 0.86rem; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+
+.ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.ledger div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; }
+.ledger b { font-family: var(--display); font-size: 2rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.ledger small { color: var(--muted); font-size: 0.84rem; }
+.work { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 78ch; }
+
+footer { font-size: 0.85rem; color: var(--muted); max-width: 78ch; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 8px; }
+
+@media (max-width: 560px) {
+  .claims li { grid-template-columns: 1fr; gap: 4px; }
+  main { gap: 48px; }
+}
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">archdoc experiment · Immich at commit cbf5d83 · written 29 Oct 2026</div>
+    <h1>Immich, read like an architect</h1>
+    <p class="lede">What a software architect would tell a newcomer about Immich, after reading its code: the shape, the main path, the concepts, one lifecycle, and why it is built this way. Written by Claude in a Claude Code session, from the code. No archdoc model call was made. Immich's own architecture page was read only afterwards, as an answer key.</p>
+    <p class="lede">Every claim carries a mark saying how far it can be checked today.</p>
+    <div class="legend">
+      <span><span class="mk p">archdoc proves</span>already in archdoc's facts, cited at its line</span>
+      <span><span class="mk d">derived</span>computed from archdoc's facts by a rule</span>
+      <span><span class="mk c">in the code</span>true at the cited line; archdoc does not extract it</span>
+      <span><span class="mk i">inferred</span>my reading; no single line says it</span>
+    </div>
+  </header>
+
+  <section>
+    <h3>The thesis</h3>
+    <p class="thesis">Immich is <em>an ingestion pipeline with a gallery on top.</em> An upload is accepted fast and cheaply: checked, recorded, queued. Everything that makes a photo useful happens later, in a fixed order of background jobs, and the heavy part is handed to a separate machine-learning service. Two concepts carry the weight, <em>Asset</em> and <em>User</em>; nearly everything else points at one of them. And the phone keeps its own copy of your library, which is why every table it syncs has an audit twin that remembers deletions.</p>
+  </section>
+
+  <section>
+    <h2>1 · The shape: accept now, understand later</h2>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 960 460" class="diagram" role="img" aria-label="Clients upload to the API worker, which records the asset and queues work in Valkey. The microservices worker takes jobs from Valkey, calls the machine-learning service, and writes metadata, embeddings, faces and previews. The only call from the request path to machine learning is the smart-search query.">
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+            <marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead spine"/></marker>
+            <marker id="a1l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead later"/></marker>
+            <marker id="a1w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead wait"/></marker>
+          </defs>
+          <rect x="0" y="0" width="725" height="236" class="band-now"/>
+          <rect x="0" y="236" width="725" height="224" class="band-later"/>
+          <text x="16" y="24" class="lane">NOW · INSIDE THE REQUEST</text>
+          <text x="16" y="262" class="lane">LATER · IN THE BACKGROUND, IN ORDER</text>
+
+          <rect x="20" y="58" width="150" height="128" rx="6" class="box"/>
+          <text x="95" y="80" class="t">Clients</text>
+          <text x="95" y="102" class="s">Web · SvelteKit</text>
+          <text x="95" y="120" class="s">Mobile · Flutter</text>
+          <text x="95" y="136" class="s" font-style="italic">with a local replica</text>
+          <text x="95" y="156" class="s">CLI</text>
+
+          <rect x="250" y="72" width="190" height="72" rx="6" class="box spine"/>
+          <text x="345" y="100" class="t">API worker</text>
+          <text x="345" y="120" class="s">REST · websocket · sync</text>
+
+          <rect x="265" y="206" width="160" height="52" rx="6" class="box"/>
+          <text x="345" y="228" class="t">Valkey</text>
+          <text x="345" y="246" class="s">job queues · events</text>
+
+          <rect x="250" y="322" width="190" height="72" rx="6" class="box later"/>
+          <text x="345" y="350" class="t">Microservices worker</text>
+          <text x="345" y="370" class="s">19 queues · BullMQ</text>
+
+          <rect x="520" y="206" width="170" height="58" rx="6" class="box"/>
+          <text x="605" y="230" class="t">Machine learning</text>
+          <text x="605" y="248" class="s">FastAPI · ONNX models</text>
+
+          <rect x="740" y="40" width="200" height="396" rx="10" class="boundary"/>
+          <text x="840" y="64" class="lane" text-anchor="middle">STATE</text>
+          <rect x="760" y="86" width="160" height="90" rx="6" class="box"/>
+          <text x="840" y="114" class="t">Postgres</text>
+          <text x="840" y="134" class="s">rows and vectors</text>
+          <text x="840" y="152" class="s">VectorChord</text>
+          <rect x="760" y="300" width="160" height="90" rx="6" class="box"/>
+          <text x="840" y="328" class="t">Files · /data</text>
+          <text x="840" y="348" class="s">originals,</text>
+          <text x="840" y="366" class="s">previews, video</text>
+
+          <line x1="170" y1="108" x2="246" y2="108" class="ar spine" marker-end="url(#a1s)"/>
+          <text x="209" y="100" class="lbl">upload</text>
+          <line x1="440" y1="96" x2="736" y2="96" class="ar spine" marker-end="url(#a1s)"/>
+          <text x="590" y="88" class="lbl">records the asset, keeps the original</text>
+          <line x1="345" y1="144" x2="345" y2="202" class="ar spine" marker-end="url(#a1s)"/>
+          <text x="337" y="180" class="lbl" text-anchor="end">queues work</text>
+          <line x1="345" y1="258" x2="345" y2="318" class="ar later" marker-end="url(#a1l)"/>
+          <text x="353" y="294" class="lbl" text-anchor="start">delivers jobs</text>
+          <polyline points="440,128 605,128 605,202" class="ar wait" marker-end="url(#a1w)"/>
+          <text x="598" y="166" class="lbl wait" text-anchor="end">search text, while you wait</text>
+          <polyline points="440,344 605,344 605,268" class="ar later" marker-end="url(#a1l)"/>
+          <text x="613" y="304" class="lbl" text-anchor="start">POST /predict</text>
+          <text x="613" y="320" class="lbl" text-anchor="start">CLIP · faces · OCR</text>
+          <line x1="440" y1="378" x2="736" y2="378" class="ar later" marker-end="url(#a1l)"/>
+          <text x="590" y="400" class="lbl">metadata, vectors, faces, previews</text>
+        </svg>
+      </div>
+      <figcaption>One server image, two workers. The request path (top) only checks, records and queues. The background path (bottom) does the expensive work. The one dashed purple arrow is the exception: a smart search waits for machine learning to turn the query into a vector.</figcaption>
+    </figure>
+    <ul class="claims">
+      <li><span class="mk p">archdoc proves</span><div>Four running pieces: the server, machine learning, Postgres and Valkey. <span class="cite">docker/docker-compose.yml:13, 34, 50, 57</span></div></li>
+      <li><span class="mk c">in the code</span><div>One server image runs as two workers, API and microservices, chosen by <code>IMMICH_WORKERS_INCLUDE</code>; by default both run in the same container. <span class="cite">server/src/repositories/config.repository.ts:185</span> <span class="cite">server/src/workers/api.ts</span> <span class="cite">server/src/workers/microservices.ts</span></div></li>
+      <li><span class="mk p">archdoc proves</span><div>Jobs go through BullMQ on Valkey: the package is declared and imported. <span class="cite">server/src/repositories/job.repository.ts:4</span></div></li>
+      <li><span class="mk c">in the code</span><div>Events also cross between the two workers through Valkey, using socket.io's Redis adapter. archdoc sees the import but not what it is for. <span class="cite">server/src/repositories/app.repository.ts:34</span> <span class="cite">server/src/repositories/websocket.repository.ts:114</span></div></li>
+      <li><span class="mk c">in the code</span><div>Search vectors live inside Postgres (VectorChord), not in a separate search engine. <span class="cite">docker/docker-compose.yml:59 (image tag)</span> <span class="cite">server/src/repositories/search.repository.ts:317-321</span></div></li>
+      <li><span class="mk p">archdoc proves</span><div>The server calls machine learning over HTTP. <span class="cite">server/src/dtos/config.dto.ts:624</span> <span class="cite">machine-learning/immich_ml/main.py:166</span></div></li>
+      <li><span class="mk p">archdoc proves</span><div>A smart search encodes the query text through machine learning during the request. <span class="cite">server/src/services/search.service.ts:165</span></div></li>
+      <li><span class="mk i">inferred</span><div>So when machine learning is down, uploads still succeed and the pipeline waits, but smart search fails while you wait.</div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2 · The spine: what an upload sets off</h2>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 1110 340" class="diagram" role="img" aria-label="An upload queues metadata extraction. An event then queues the storage template move. When that finishes, JobService.onDone queues thumbnails; when thumbnails finish it queues smart search, face detection, OCR and, for videos, encoding. Smart search leads to duplicate detection; face detection leads to grouping faces into people.">
+          <defs>
+            <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+            <marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead spine"/></marker>
+            <marker id="a2l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead later"/></marker>
+          </defs>
+          <rect x="20" y="125" width="130" height="60" rx="6" class="box spine"/>
+          <text x="85" y="150" class="t">Upload request</text>
+          <text x="85" y="169" class="s">6 steps, you wait</text>
+          <rect x="200" y="125" width="130" height="60" rx="6" class="box later"/>
+          <text x="265" y="150" class="t">Extract metadata</text>
+          <text x="265" y="169" class="s">EXIF, date, place</text>
+          <rect x="380" y="125" width="130" height="60" rx="6" class="box later"/>
+          <text x="445" y="150" class="t">Storage template</text>
+          <text x="445" y="169" class="s">moves the file</text>
+          <rect x="560" y="125" width="130" height="60" rx="6" class="box later"/>
+          <text x="625" y="150" class="t">Thumbnails</text>
+          <text x="625" y="169" class="s">previews, thumbhash</text>
+
+          <line x1="150" y1="155" x2="196" y2="155" class="ar" marker-end="url(#a2)"/>
+          <line x1="330" y1="155" x2="376" y2="155" class="ar event" marker-end="url(#a2l)"/>
+          <line x1="510" y1="155" x2="556" y2="155" class="ar done" marker-end="url(#a2s)"/>
+
+          <rect x="760" y="27" width="150" height="46" rx="6" class="box later"/>
+          <text x="835" y="47" class="t">Smart search</text>
+          <text x="835" y="63" class="s">a CLIP vector</text>
+          <rect x="760" y="97" width="150" height="46" rx="6" class="box later"/>
+          <text x="835" y="117" class="t">Detect faces</text>
+          <text x="835" y="133" class="s">boxes and vectors</text>
+          <rect x="760" y="167" width="150" height="46" rx="6" class="box later"/>
+          <text x="835" y="187" class="t">OCR</text>
+          <text x="835" y="203" class="s">text in the photo</text>
+          <rect x="760" y="237" width="150" height="46" rx="6" class="box quiet"/>
+          <text x="835" y="257" class="t">Encode video</text>
+          <text x="835" y="273" class="s">videos only</text>
+
+          <line x1="690" y1="155" x2="756" y2="52" class="ar done" marker-end="url(#a2s)"/>
+          <line x1="690" y1="155" x2="756" y2="121" class="ar done" marker-end="url(#a2s)"/>
+          <line x1="690" y1="155" x2="756" y2="189" class="ar done" marker-end="url(#a2s)"/>
+          <line x1="690" y1="155" x2="756" y2="257" class="ar done" marker-end="url(#a2s)"/>
+
+          <rect x="950" y="27" width="140" height="46" rx="6" class="box later"/>
+          <text x="1020" y="47" class="t">Find duplicates</text>
+          <text x="1020" y="63" class="s">nearest vectors</text>
+          <rect x="950" y="97" width="140" height="46" rx="6" class="box later"/>
+          <text x="1020" y="117" class="t">Group into people</text>
+          <text x="1020" y="133" class="s">nearest faces</text>
+          <line x1="910" y1="50" x2="946" y2="50" class="ar done" marker-end="url(#a2s)"/>
+          <line x1="910" y1="120" x2="946" y2="120" class="ar" marker-end="url(#a2)"/>
+
+          <text x="20" y="212" class="note">the request ends here</text>
+          <text x="560" y="212" class="note">then tells phone and browser</text>
+          <text x="560" y="228" class="note">the photo is ready</text>
+
+          <line x1="20" y1="314" x2="58" y2="314" class="ar"/>
+          <text x="66" y="318" text-anchor="start">queued by the step itself</text>
+          <line x1="300" y1="314" x2="338" y2="314" class="ar event"/>
+          <text x="346" y="318" text-anchor="start">a domain event; a listener queues the next</text>
+          <line x1="660" y1="314" x2="698" y2="314" class="ar done"/>
+          <text x="706" y="318" text-anchor="start">JobService.onDone, a switch on the finished job</text>
+        </svg>
+      </div>
+      <figcaption>The heart of Immich. Each box is a background job; the photo shows up in the timeline only after thumbnails. Each job's progress is stamped on the asset in <code>asset_job_status</code>. The three line styles are the finding: the order of the pipeline is written in three different ways.</figcaption>
+    </figure>
+    <ul class="claims">
+      <li><span class="mk p">archdoc proves</span><div>The upload request queues metadata extraction. <span class="cite">server/src/services/asset-media.service.ts:187</span></div></li>
+      <li><span class="mk c">in the code</span><div>Extraction emits <code>AssetMetadataExtracted</code>; the storage-template service listens and queues the move. <span class="cite">server/src/services/metadata.service.ts:406</span> <span class="cite">server/src/services/storage-template.service.ts:136-138</span></div></li>
+      <li><span class="mk c">in the code</span><div>When the move finishes, <code>JobService.onDone</code> queues thumbnails, for uploads and copies only. <span class="cite">server/src/services/job.service.ts:119</span></div></li>
+      <li><span class="mk c">in the code</span><div>When thumbnails finish, it queues smart search, face detection, OCR and, for a video, encoding. Then it tells the owner's clients over the websocket. <span class="cite">server/src/services/job.service.ts:167-190</span></div></li>
+      <li><span class="mk c">in the code</span><div>When smart search finishes on an upload, duplicate detection follows. <span class="cite">server/src/services/job.service.ts:251</span></div></li>
+      <li><span class="mk p">archdoc proves</span><div>Face detection queues facial recognition, which groups faces into people. <span class="cite">server/src/services/person.service.ts:388</span></div></li>
+      <li><span class="mk p">archdoc proves</span><div><code>asset_job_status</code> has a timestamp per stage: metadata extracted, faces recognised, duplicates detected, OCR. <span class="cite">server/src/schema/tables/asset-job-status.table.ts:10-19</span></div></li>
+      <li><span class="mk i">inferred</span><div>No single file says what happens to a photo. <code>job.service.ts:104</code> is the closest thing to a pipeline definition, and it holds only part of the order. Adding a step means first finding out which of the three mechanisms its neighbours use.</div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3 · The concepts: two centres of gravity</h2>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 980 505" role="img" class="diagram" aria-label="Twelve concepts of Immich's data. Assets and Users are the two hubs; nineteen arrows, each counted from the foreign keys between the concepts."><defs><marker id="d3arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><g class="fk"><title>Albums → Assets: 2 foreign keys — album.albumThumbnailAssetId → asset; album_asset.assetId → asset</title><line x1="503" y1="65" x2="634" y2="181" stroke-width="2.2" marker-end="url(#d3arrow)"/><circle cx="569" cy="123" r="8"/><text x="569" y="127">2</text></g><g class="fk"><title>Albums → Users and sessions: 1 foreign key — album_user.userId → user</title><line x1="457" y1="65" x2="321" y2="185" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="389" cy="125" r="8"/><text x="389" y="129">1</text></g><g class="fk"><title>Assets → Libraries: 1 foreign key — asset.libraryId → library</title><line x1="624" y1="252" x2="193" y2="399" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="408" cy="326" r="8"/><text x="408" y="329">1</text></g><g class="fk"><title>Assets → Users and sessions: 2 foreign keys — asset.ownerId → user; stack.ownerId → user</title><line x1="620" y1="230" x2="338" y2="230" stroke-width="2.2" marker-end="url(#d3arrow)"/><circle cx="479" cy="230" r="8"/><text x="479" y="234">2</text></g><g class="fk"><title>Libraries → Users and sessions: 1 foreign key — library.ownerId → user</title><line x1="145" y1="400" x2="230" y2="285" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="187" cy="342" r="8"/><text x="187" y="346">1</text></g><g class="fk"><title>Memories → Assets: 1 foreign key — memory_asset.assetId → asset</title><line x1="511" y1="345" x2="628" y2="270" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="569" cy="308" r="8"/><text x="569" y="311">1</text></g><g class="fk"><title>Memories → Users and sessions: 1 foreign key — memory.ownerId → user</title><line x1="449" y1="345" x2="327" y2="267" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="388" cy="306" r="8"/><text x="388" y="309">1</text></g><g class="fk"><title>People and faces → Assets: 1 foreign key — asset_face.assetId → asset</title><line x1="240" y1="120" x2="618" y2="212" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="429" cy="166" r="8"/><text x="429" y="169">1</text></g><g class="fk"><title>People and faces → Users and sessions: 2 foreign keys — cluster_group_request.userId → user; person.ownerId → user</title><line x1="172" y1="125" x2="221" y2="183" stroke-width="2.2" marker-end="url(#d3arrow)"/><circle cx="196" cy="154" r="8"/><text x="196" y="157">2</text></g><g class="fk"><title>Search → Assets: 3 foreign keys — asset_ocr.assetId → asset; ocr_search.assetId → asset; smart_search.assetId → asset</title><line x1="834" y1="150" x2="755" y2="194" stroke-width="2.9" marker-end="url(#d3arrow)"/><circle cx="794" cy="172" r="8"/><text x="794" y="176">3</text></g><g class="fk"><title>Sharing → Albums: 2 foreign keys — activity.albumId → album; shared_link.albumId → album</title><line x1="480" y1="110" x2="480" y2="69" stroke-width="2.2" marker-end="url(#d3arrow)"/><circle cx="480" cy="90" r="8"/><text x="480" y="93">2</text></g><g class="fk"><title>Sharing → Assets: 2 foreign keys — activity.assetId → asset; shared_link_asset.assetId → asset</title><line x1="522" y1="150" x2="623" y2="198" stroke-width="2.2" marker-end="url(#d3arrow)"/><circle cx="573" cy="174" r="8"/><text x="573" y="178">2</text></g><g class="fk"><title>Sharing → Users and sessions: 4 foreign keys — activity.userId → user; partner.sharedById → user; partner.sharedWithId → user; shared_link.userId → user</title><line x1="438" y1="150" x2="331" y2="201" stroke-width="3.6" marker-end="url(#d3arrow)"/><circle cx="385" cy="175" r="8"/><text x="385" y="179">4</text></g><g class="fk"><title>System → Assets: 2 foreign keys — integrity_report.assetId → asset; integrity_report.fileAssetId → asset_file</title><line x1="820" y1="242" x2="764" y2="237" stroke-width="2.2" marker-end="url(#d3arrow)"/><circle cx="792" cy="240" r="8"/><text x="792" y="243">2</text></g><g class="fk"><title>Tags → Assets: 1 foreign key — tag_asset.assetId → asset</title><line x1="498" y1="450" x2="641" y2="286" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="569" cy="368" r="8"/><text x="569" y="371">1</text></g><g class="fk"><title>Tags → Users and sessions: 1 foreign key — tag.userId → user</title><line x1="462" y1="450" x2="315" y2="281" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="389" cy="366" r="8"/><text x="389" y="369">1</text></g><g class="fk"><title>Users and sessions → People and faces: 1 foreign key — user.clusterGroupId → cluster_group</title><line x1="234" y1="177" x2="185" y2="119" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="209" cy="148" r="8"/><text x="209" y="151">1</text></g><g class="fk"><title>Video streaming → Assets: 1 foreign key — video_stream_session.assetId → asset</title><line x1="836" y1="350" x2="747" y2="277" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="791" cy="314" r="8"/><text x="791" y="317">1</text></g><g class="fk"><title>Workflows and plugins → Users and sessions: 1 foreign key — workflow.ownerId → user</title><line x1="175" y1="230" x2="202" y2="230" stroke-width="1.5" marker-end="url(#d3arrow)"/><circle cx="188" cy="230" r="8"/><text x="188" y="234">1</text></g><g class="hub"><circle cx="270" cy="230" r="64"/><text x="270" y="228" class="hub-name">Users</text><text x="270" y="245" class="hub-sub">6 tables</text></g><g class="hub"><circle cx="690" cy="230" r="70"/><text x="690" y="228" class="hub-name">Assets</text><text x="690" y="245" class="hub-sub">11 tables</text></g><g class="concept"><rect x="415" y="25" width="130" height="40" rx="6"/><text x="480" y="44" class="c-name">Albums</text><text x="480" y="58" class="c-sub">3 tables</text></g><g class="concept"><rect x="415" y="110" width="130" height="40" rx="6"/><text x="480" y="129" class="c-name">Sharing</text><text x="480" y="143" class="c-sub">4 tables</text></g><g class="concept"><rect x="415" y="345" width="130" height="40" rx="6"/><text x="480" y="364" class="c-name">Memories</text><text x="480" y="378" class="c-sub">2 tables</text></g><g class="concept"><rect x="415" y="450" width="130" height="40" rx="6"/><text x="480" y="469" class="c-name">Tags</text><text x="480" y="483" class="c-sub">3 tables</text></g><g class="concept"><rect x="80" y="80" width="160" height="40" rx="6"/><text x="160" y="99" class="c-name">People and faces</text><text x="160" y="113" class="c-sub">6 tables</text></g><g class="concept"><rect x="15" y="210" width="160" height="40" rx="6"/><text x="95" y="229" class="c-name">Workflows and plugins</text><text x="95" y="243" class="c-sub">5 tables</text></g><g class="concept"><rect x="50" y="400" width="160" height="40" rx="6"/><text x="130" y="419" class="c-name">Libraries</text><text x="130" y="433" class="c-sub">1 table</text></g><g class="concept"><rect x="790" y="110" width="160" height="40" rx="6"/><text x="870" y="129" class="c-name">Search</text><text x="870" y="143" class="c-sub">5 tables</text></g><g class="concept"><rect x="820" y="230" width="160" height="40" rx="6"/><text x="900" y="249" class="c-name">System</text><text x="900" y="263" class="c-sub">3 tables</text></g><g class="concept"><rect x="780" y="350" width="160" height="40" rx="6"/><text x="860" y="369" class="c-name">Video streaming</text><text x="860" y="383" class="c-sub">3 tables</text></g></svg>
+      </div>
+      <figcaption>Twelve concepts. Each arrow means "points at", and its number is how many foreign keys stand behind it; hover an arrow to see them. The 16 <code>_audit</code> tables are left out of the picture and explained below. The grouping is mine; the arrows are not.</figcaption>
+    </figure>
+    <ul class="claims">
+      <li><span class="mk p">archdoc proves</span><div>68 tables, their columns, and the foreign keys between them. <span class="cite">server/src/schema/tables/*.table.ts</span></div></li>
+      <li><span class="mk i">inferred</span><div>52 of them form twelve concepts. Grouping by name prefix alone gives 27 groups and puts <code>asset_face</code> with assets rather than with people.</div></li>
+      <li><span class="mk d">derived</span><div>30 foreign keys cross between concepts and make 19 arrows. Asset and User receive almost all of them, which makes them the centres of gravity.</div></li>
+      <li><span class="mk c">in the code</span><div>The 16 <code>_audit</code> tables are filled by database triggers when a row is deleted. <span class="cite">server/src/schema/functions.ts:84-111</span> <span class="cite">server/src/schema/tables/asset.table.ts:25</span></div></li>
+      <li><span class="mk c">in the code</span><div>The phone keeps a local SQLite replica (drift) of remote assets, albums, people and memories, and pulls changes since a checkpoint saved per session. <span class="cite">mobile/pubspec.yaml:22</span> <span class="cite">mobile/lib/infrastructure/entities/</span> <span class="cite">server/src/services/sync.service.ts:138</span></div></li>
+      <li><span class="mk i">inferred</span><div>So the audit twins exist for the phone. A deleted row is gone, but the replica must still be told it was deleted.</div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4 · An asset's life</h2>
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 980 300" class="diagram" role="img" aria-label="An asset starts active. Delete moves it to trashed; restore brings it back. Emptying the trash marks it deleted; a forced delete goes there directly. A deletion job then removes the row and its files, and trashed assets older than the trash period are removed by a daily check. A trigger records the removal so phones drop their copy.">
+          <defs>
+            <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+            <marker id="a4l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead later"/></marker>
+          </defs>
+          <circle cx="40" cy="147" r="7" class="start"/>
+          <line x1="47" y1="147" x2="116" y2="147" class="ar" marker-end="url(#a4)"/>
+          <text x="82" y="139" class="lbl">upload</text>
+
+          <rect x="120" y="120" width="150" height="54" rx="27" class="box spine"/>
+          <text x="195" y="143" class="t">Active</text>
+          <text x="195" y="161" class="s">the default</text>
+          <rect x="420" y="120" width="150" height="54" rx="27" class="box"/>
+          <text x="495" y="143" class="t">Trashed</text>
+          <text x="495" y="161" class="s">undoable</text>
+          <rect x="720" y="40" width="150" height="54" rx="27" class="box"/>
+          <text x="795" y="63" class="t">Deleted</text>
+          <text x="795" y="81" class="s">waiting for the job</text>
+          <rect x="720" y="200" width="150" height="54" rx="27" class="box later"/>
+          <text x="795" y="223" class="t">Gone</text>
+          <text x="795" y="241" class="s">row and files removed</text>
+
+          <line x1="270" y1="138" x2="416" y2="138" class="ar" marker-end="url(#a4)"/>
+          <text x="344" y="130" class="lbl">delete</text>
+          <line x1="420" y1="158" x2="274" y2="158" class="ar" marker-end="url(#a4)"/>
+          <text x="344" y="176" class="lbl">restore</text>
+          <line x1="570" y1="128" x2="716" y2="78" class="ar" marker-end="url(#a4)"/>
+          <text x="610" y="98" class="lbl" text-anchor="end">empty trash</text>
+          <polyline points="195,120 195,67 716,67" class="ar" marker-end="url(#a4)"/>
+          <text x="440" y="59" class="lbl">delete with force</text>
+          <line x1="570" y1="166" x2="716" y2="218" class="ar later" marker-end="url(#a4l)"/>
+          <text x="626" y="212" class="lbl" text-anchor="end">daily, after trash.days</text>
+          <line x1="795" y1="94" x2="795" y2="196" class="ar later" marker-end="url(#a4l)"/>
+          <text x="805" y="150" class="lbl" text-anchor="start">deletion job</text>
+          <text x="795" y="284" class="note" text-anchor="middle">a trigger writes asset_audit · phones drop their copy at the next sync</text>
+        </svg>
+      </div>
+      <figcaption>Deletion happens in three stages, so a mistake can be undone until the trash is emptied or ages out, and the last stage reaches every phone. Processing is not a state here: it runs alongside, stamped in <code>asset_job_status</code>. Visibility (timeline, archive, hidden, locked) is a second, independent axis.</figcaption>
+    </figure>
+    <ul class="claims">
+      <li><span class="mk p">archdoc proves</span><div><code>asset.status</code> is a column of type <code>AssetStatus</code>. <span class="cite">server/src/schema/tables/asset.table.ts:131</span></div></li>
+      <li><span class="mk c">in the code</span><div>Its values are active, trashed and deleted; the default is active. <span class="cite">server/src/enum.ts:409</span> <span class="cite">server/src/schema/tables/asset.table.ts:131</span></div></li>
+      <li><span class="mk c">in the code</span><div>Each transition is an assignment: delete or delete with force <span class="cite">asset.service.ts:366</span>, restore <span class="cite">trash.repository.ts:20</span>, empty trash <span class="cite">trash.repository.ts:32</span>, the deletion job <span class="cite">asset.service.ts:290</span>, the daily check <span class="cite">asset.service.ts:273</span>.</div></li>
+      <li><span class="mk i">inferred</span><div>Three stages: undoable, then committed, then propagated.</div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5 · Why it is built this way</h2>
+    <p class="col">The forces are my reading; the decisions are in the code. Code shows what was decided much more often than it says why.</p>
+    <div class="tablewrap">
+      <table class="forces">
+        <thead><tr><th>The force</th><th>The decision</th><th>Where it shows</th></tr></thead>
+        <tbody>
+          <tr><td>An upload must feel instant, and understanding a photo is slow.</td><td>Record now, queue the rest: 19 queues, one worker for jobs.</td><td><span class="mk p">archdoc proves</span><span class="cite">asset-media.service.ts:187</span> <span class="mk c">in the code</span><span class="cite">enum.ts:811</span></td></tr>
+          <tr><td>Machine learning wants Python and its own hardware.</td><td>A separate, stateless service over HTTP, with models cached in a volume. It can run on another machine or be switched off.</td><td><span class="mk p">archdoc proves</span><span class="cite">config.dto.ts:624</span> <span class="cite">docker-compose.yml:34</span></td></tr>
+          <tr><td>Self-hosted on one box, with few moving parts.</td><td>Vectors in Postgres, not a search engine. One image for the API and the jobs.</td><td><span class="mk c">in the code</span><span class="cite">search.repository.ts:317</span> <span class="cite">config.repository.ts:185</span></td></tr>
+          <tr><td>Phones browse large libraries offline.</td><td>A local replica on the phone, a sync stream with checkpoints, and audit twins for deletions.</td><td><span class="mk c">in the code</span><span class="cite">sync.service.ts:138</span> <span class="cite">functions.ts:84</span></td></tr>
+          <tr><td>Three clients in three languages must keep up with one API.</td><td>The clients are generated from one OpenAPI spec.</td><td><span class="mk c">in the code</span><span class="cite">open-api/immich-openapi-specs.json</span> <span class="cite">web/package.json:29</span></td></tr>
+          <tr><td>Users want to automate what happens to their photos.</td><td>Workflows run WebAssembly plugins (Extism) as queued jobs when an asset is created or tagged.</td><td><span class="mk p">archdoc proves</span><span class="cite">@extism/extism, imported</span> <span class="mk c">in the code</span><span class="cite">workflow-execution.service.ts:326</span></td></tr>
+          <tr><td>The logic should not depend on the technology.</td><td>Services hold the logic; repositories hold Postgres, Valkey, files and HTTP.</td><td><span class="mk p">archdoc proves</span><span class="cite">src/services/</span> <span class="cite">src/repositories/</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>6 · Left out on purpose</h2>
+    <p class="col">Each of these is real, and none of them changes the shape above. An architect's picture leaves them for the second conversation.</p>
+    <div class="leftout">
+      <span>Albums and sharing</span><span>Partners</span><span>Tags</span><span>Memories</span><span>External libraries and folder watching</span><span>Video streaming (HLS)</span><span>Integrity checks</span><span>Maintenance mode</span><span>Database backups</span><span>Notifications and email</span><span>OAuth, API keys, shared-link keys</span><span>168 permissions</span><span>The CLI</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>7 · Against Immich's own architecture page</h2>
+    <p class="col">Read only after the above, as an answer key: <code>docs/docs/developer/architecture.mdx</code>.</p>
+    <div class="tablewrap">
+      <table class="compare">
+        <thead><tr><th>Topic</th><th>Immich's page says</th><th>This reading says</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>The shape</td><td>"A traditional client-server design"</td><td>An ingestion pipeline with a gallery on top</td><td><span class="tag">different altitude</span></td></tr>
+          <tr><td>The server</td><td>Split into two containers, immich-server and immich-microservices</td><td>One image and two workers, in one container by default</td><td><span class="tag">page out of date</span></td></tr>
+          <tr><td>Phone database</td><td>Isar</td><td>drift on SQLite</td><td><span class="tag">page out of date</span></td></tr>
+          <tr><td>Machine learning</td><td>Separate because of Python and hardware; can run elsewhere or be disabled</td><td>The same</td><td><span class="tag">agrees</span></td></tr>
+          <tr><td>Background jobs</td><td>A list of eight; "some jobs trigger subsequent jobs"</td><td>The full order, and the three ways it is written</td><td><span class="tag">more</span></td></tr>
+          <tr><td>The code's layers</td><td>Loosely hexagonal: services and repositories</td><td>The same</td><td><span class="tag">agrees</span></td></tr>
+          <tr><td>Not on the page</td><td>—</td><td>Vectors in Postgres; the sync protocol and audit twins; an asset's lifecycle; workflows and plugins; the centres of gravity</td><td><span class="tag">missing there</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="col">The page written by the project's own people is also an inventory, and two of its facts no longer match the code.</p>
+  </section>
+
+  <section>
+    <h2>8 · The ledger</h2>
+    <div class="ledger">
+      <div><span class="mk p">archdoc proves</span><b>13</b><small>claims already in archdoc's facts</small></div>
+      <div><span class="mk d">derived</span><b>1</b><small>computed from them: the concept arrows</small></div>
+      <div><span class="mk c">in the code</span><b>16</b><small>true at a line archdoc does not read yet</small></div>
+      <div><span class="mk i">inferred</span><b>13</b><small>the thesis, the forces, the groupings, the consequences</small></div>
+    </div>
+    <p class="col">Fact work that would turn most "in the code" claims into proven ones:</p>
+    <ul class="work">
+      <li>Follow a queue chosen in a branch on a job's name, as <code>JobService.onDone</code> does.</li>
+      <li>Follow an event emitted deep in a flow, past the depth at which flows are cut today.</li>
+      <li>Read an enum's values, and where a member is assigned to a column.</li>
+      <li>Read database triggers and the functions they call.</li>
+      <li>Read what a worker split is chosen by: <code>IMMICH_WORKERS_INCLUDE</code>.</li>
+      <li>Read the mobile app's manifest and its local database entities.</li>
+      <li>Read a container image's tag as well as its product: Postgres with VectorChord.</li>
+    </ul>
+    <p class="col">The inferred claims are the architecture. Each one rests on claims above it that can be checked, and that is where archdoc's verification would apply.</p>
+  </section>
+
+  <footer>
+    <p>Made by Claude (Opus 5.5) in a Claude Code session on 29 Oct 2026. It read about forty files of Immich at commit <code>cbf5d83</code> (23 Aug 2026), the survey's pinned revision, and archdoc's <code>.archdoc/model.json</code> of 9 Oct to decide each mark. Every citation was opened before it was written down. The groupings and every sentence marked inferred are interpretation.</p>
+  </footer>
+</main>

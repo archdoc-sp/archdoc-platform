@@ -1,0 +1,962 @@
+{
+ "stage": 1,
+ "subject": "immich",
+ "run": "A",
+ "model": "claude-haiku-5-5",
+ "served_by": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 19611,
+  "output_tokens": 14211,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.00907,
+ "input_chars": 45130,
+ "answer": {
+  "concepts": [
+   {
+    "name": "Photos and videos",
+    "meaning": "The media files a user uploads, with their metadata, edits and processing state.",
+    "seeds": [
+     "asset",
+     "asset_audio",
+     "asset_edit",
+     "asset_exif",
+     "asset_file",
+     "asset_job_status",
+     "asset_keyframe",
+     "asset_metadata",
+     "asset_video"
+    ]
+   },
+   {
+    "name": "Albums",
+    "meaning": "Named collections of photos that users create and share with others.",
+    "seeds": [
+     "album",
+     "album_asset",
+     "album_user"
+    ]
+   },
+   {
+    "name": "Activity",
+    "meaning": "Comments and likes that people leave on shared albums.",
+    "seeds": [
+     "activity"
+    ]
+   },
+   {
+    "name": "Sharing links",
+    "meaning": "Public links that give people access to photos or albums without an account.",
+    "seeds": [
+     "shared_link",
+     "shared_link_asset"
+    ]
+   },
+   {
+    "name": "Partners",
+    "meaning": "Users who share their photo timeline with each other.",
+    "seeds": [
+     "partner"
+    ]
+   },
+   {
+    "name": "People",
+    "meaning": "Recognised people, their faces, and groups of similar faces.",
+    "seeds": [
+     "person",
+     "person_group",
+     "asset_face",
+     "face_search",
+     "cluster_group",
+     "cluster_group_request"
+    ]
+   },
+   {
+    "name": "Text and search index",
+    "meaning": "Recognised text, semantic embeddings and place data that make photos searchable.",
+    "seeds": [
+     "asset_ocr",
+     "ocr_search",
+     "smart_search",
+     "geodata_places",
+     "naturalearth_countries"
+    ]
+   },
+   {
+    "name": "Memories",
+    "meaning": "Automatically generated sets of photos from past dates, shown to the user.",
+    "seeds": [
+     "memory",
+     "memory_asset"
+    ]
+   },
+   {
+    "name": "Users and sessions",
+    "meaning": "Accounts, their settings, logins, sessions and API keys.",
+    "seeds": [
+     "user",
+     "user_metadata",
+     "session",
+     "session_sync_checkpoint",
+     "api_key"
+    ]
+   },
+   {
+    "name": "Notifications",
+    "meaning": "Messages sent to a user inside the app about events such as album invites.",
+    "seeds": [
+     "notification"
+    ]
+   },
+   {
+    "name": "Stacks and tags",
+    "meaning": "Groups of related photos and the labels that users attach to them.",
+    "seeds": [
+     "stack",
+     "tag",
+     "tag_asset",
+     "tag_closure"
+    ]
+   },
+   {
+    "name": "Libraries and integrity",
+    "meaning": "External folders imported into Immich, and records of files that are missing or untracked.",
+    "seeds": [
+     "library",
+     "integrity_report",
+     "move_history"
+    ]
+   },
+   {
+    "name": "Plugins and workflows",
+    "meaning": "Installed plugins and the automated workflows that run their steps on assets.",
+    "seeds": [
+     "plugin",
+     "plugin_method",
+     "workflow",
+     "workflow_log",
+     "workflow_step"
+    ]
+   },
+   {
+    "name": "Video streams",
+    "meaning": "Adaptive video playback sessions, variants and segments.",
+    "seeds": [
+     "video_stream_session",
+     "video_stream_variant",
+     "video_stream_segment"
+    ]
+   },
+   {
+    "name": "Server settings",
+    "meaning": "Instance-wide settings, metadata and version history.",
+    "seeds": [
+     "system_metadata",
+     "version_history"
+    ]
+   }
+  ],
+  "areas": [
+   {
+    "name": "Framework wiring and shared utilities",
+    "responsibility": "Application startup, module wiring, base services, and helpers shared across the server.",
+    "seeds": [
+     ".",
+     "api",
+     "app",
+     "base",
+     "bin",
+     "controllers",
+     "cron",
+     "dtos",
+     "process",
+     "repositories",
+     "services",
+     "utils",
+     "workers"
+    ]
+   },
+   {
+    "name": "Database schema and persistence",
+    "responsibility": "Table definitions, database access and file path moves.",
+    "seeds": [
+     "database",
+     "move",
+     "schema"
+    ]
+   },
+   {
+    "name": "Accounts and access control",
+    "responsibility": "Authentication, OAuth, sessions, API keys, users, access checks and request guards.",
+    "seeds": [
+     "access",
+     "auth",
+     "api-key",
+     "crypto",
+     "middleware",
+     "oauth",
+     "session",
+     "user"
+    ]
+   },
+   {
+    "name": "Asset ingestion and storage",
+    "responsibility": "Importing, storing, transcoding and streaming media files, and checking library integrity.",
+    "seeds": [
+     "asset",
+     "cores",
+     "hls",
+     "integrity",
+     "library",
+     "media",
+     "metadata",
+     "storage",
+     "transcoding",
+     "video-stream"
+    ]
+   },
+   {
+    "name": "Albums, sharing and activity",
+    "responsibility": "Shared albums, public links, partner sharing, comments and downloads.",
+    "seeds": [
+     "activity",
+     "album",
+     "download",
+     "partner",
+     "shared-link"
+    ]
+   },
+   {
+    "name": "People and face recognition",
+    "responsibility": "Detecting and grouping faces into people and managing those groups.",
+    "seeds": [
+     "cluster-group",
+     "face",
+     "machine-learning",
+     "person"
+    ]
+   },
+   {
+    "name": "Search, map and browsing",
+    "responsibility": "Searching photos, showing them on a map, timelines, memories and folder views.",
+    "seeds": [
+     "map",
+     "memory",
+     "ocr",
+     "search",
+     "smart-info",
+     "timeline",
+     "view"
+    ]
+   },
+   {
+    "name": "Organising photos",
+    "responsibility": "Finding duplicates, grouping stacks, tagging and the trash.",
+    "seeds": [
+     "duplicate",
+     "stack",
+     "tag",
+     "trash"
+    ]
+   },
+   {
+    "name": "Background jobs and realtime",
+    "responsibility": "Queued background work, event handling, live updates and mobile sync.",
+    "seeds": [
+     "event",
+     "job",
+     "queue",
+     "sync",
+     "websocket"
+    ]
+   },
+   {
+    "name": "Notifications and email",
+    "responsibility": "In-app notifications and the email templates and delivery behind them.",
+    "seeds": [
+     "email",
+     "emails",
+     "notification"
+    ]
+   },
+   {
+    "name": "Plugins and workflows",
+    "responsibility": "Loading plugins and running workflows that act on assets.",
+    "seeds": [
+     "plugin",
+     "workflow"
+    ]
+   },
+   {
+    "name": "Server administration and command line",
+    "responsibility": "Server configuration, licensing, logging, maintenance mode, version checks and CLI commands.",
+    "seeds": [
+     "cli",
+     "commands",
+     "config",
+     "license",
+     "logging",
+     "maintenance",
+     "server",
+     "system-config",
+     "system-metadata",
+     "telemetry",
+     "version"
+    ]
+   }
+  ],
+  "systems": [
+   {
+    "name": "Photo library",
+    "purpose": "Lets users upload, browse, organise and trash their photos and videos.",
+    "seeds": [
+     "e22",
+     "e27",
+     "e43",
+     "e47",
+     "e48",
+     "e49",
+     "e51",
+     "e61",
+     "e66",
+     "e69",
+     "e70",
+     "e71",
+     "e72",
+     "e74",
+     "e79"
+    ]
+   },
+   {
+    "name": "Accounts and sign-in",
+    "purpose": "Lets people sign in, manage sessions and API keys, and lets admins manage users.",
+    "seeds": [
+     "e6",
+     "e7",
+     "e8",
+     "e13",
+     "e19",
+     "e21",
+     "e23",
+     "e34",
+     "e41",
+     "e50",
+     "e78"
+    ]
+   },
+   {
+    "name": "Albums and sharing",
+    "purpose": "Lets users share albums, public links and partner libraries with others.",
+    "seeds": [
+     "e12",
+     "e20",
+     "e24",
+     "e26",
+     "e35",
+     "e42",
+     "e75",
+     "e76",
+     "e77"
+    ]
+   },
+   {
+    "name": "Search and places",
+    "purpose": "Lets users find photos by text, content, place and map location.",
+    "seeds": [
+     "e1",
+     "e31",
+     "e39",
+     "e55",
+     "e56",
+     "e68",
+     "e73"
+    ]
+   },
+   {
+    "name": "Face recognition",
+    "purpose": "Finds people in photos and lets users name and correct them.",
+    "seeds": [
+     "e1",
+     "e28",
+     "e36"
+    ]
+   },
+   {
+    "name": "Memories",
+    "purpose": "Shows users photos from past dates as generated memories.",
+    "seeds": [
+     "e32"
+    ]
+   },
+   {
+    "name": "Server administration",
+    "purpose": "Lets admins configure, monitor, maintain and license the server.",
+    "seeds": [
+     "e4",
+     "e10",
+     "e11",
+     "e14",
+     "e15",
+     "e17",
+     "e25",
+     "e29",
+     "e38",
+     "e40",
+     "e45",
+     "e46",
+     "e59",
+     "e62",
+     "e64",
+     "e65",
+     "e67"
+    ]
+   },
+   {
+    "name": "Server command-line tools",
+    "purpose": "Lets admins run maintenance and account tasks directly on the server.",
+    "seeds": [
+     "e2",
+     "e3",
+     "e4",
+     "e5",
+     "e6",
+     "e7",
+     "e8",
+     "e9",
+     "e10"
+    ]
+   },
+   {
+    "name": "Command-line uploads",
+    "purpose": "Lets users upload photos from a terminal using the command-line client.",
+    "seeds": [
+     "e60"
+    ]
+   },
+   {
+    "name": "Library imports and repair",
+    "purpose": "Imports external folders as libraries and repairs files that are missing or untracked.",
+    "seeds": [
+     "e5",
+     "e16",
+     "e30",
+     "e63"
+    ]
+   },
+   {
+    "name": "Media processing",
+    "purpose": "Generates thumbnails, metadata, text, faces and video encodings after upload.",
+    "seeds": [
+     "e53",
+     "e54",
+     "e55",
+     "e56",
+     "e57",
+     "e58"
+    ]
+   },
+   {
+    "name": "Notifications and email",
+    "purpose": "Tells users about album activity and sign-ups, by in-app message and email.",
+    "seeds": [
+     "e18",
+     "e33"
+    ]
+   },
+   {
+    "name": "Mobile sync",
+    "purpose": "Keeps the mobile app's local copy of the library up to date with the server.",
+    "seeds": [
+     "e44"
+    ]
+   },
+   {
+    "name": "Plugins and workflows",
+    "purpose": "Lets users automate actions on photos with installed plugins and workflows.",
+    "seeds": [
+     "e37",
+     "e52"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "concepts": [
+   {
+    "name": "Photos and videos",
+    "meaning": "The media files a user uploads, with their metadata, edits and processing state.",
+    "seeds": [
+     "asset",
+     "asset_audio",
+     "asset_edit",
+     "asset_exif",
+     "asset_file",
+     "asset_job_status",
+     "asset_keyframe",
+     "asset_metadata",
+     "asset_video"
+    ]
+   },
+   {
+    "name": "Albums",
+    "meaning": "Named collections of photos that users create and share with others.",
+    "seeds": [
+     "album",
+     "album_asset",
+     "album_user"
+    ]
+   },
+   {
+    "name": "Activity",
+    "meaning": "Comments and likes that people leave on shared albums.",
+    "seeds": [
+     "activity"
+    ]
+   },
+   {
+    "name": "Sharing links",
+    "meaning": "Public links that give people access to photos or albums without an account.",
+    "seeds": [
+     "shared_link",
+     "shared_link_asset"
+    ]
+   },
+   {
+    "name": "Partners",
+    "meaning": "Users who share their photo timeline with each other.",
+    "seeds": [
+     "partner"
+    ]
+   },
+   {
+    "name": "People",
+    "meaning": "Recognised people, their faces, and groups of similar faces.",
+    "seeds": [
+     "person",
+     "person_group",
+     "asset_face",
+     "face_search",
+     "cluster_group",
+     "cluster_group_request"
+    ]
+   },
+   {
+    "name": "Text and search index",
+    "meaning": "Recognised text, semantic embeddings and place data that make photos searchable.",
+    "seeds": [
+     "asset_ocr",
+     "ocr_search",
+     "smart_search",
+     "geodata_places",
+     "naturalearth_countries"
+    ]
+   },
+   {
+    "name": "Memories",
+    "meaning": "Automatically generated sets of photos from past dates, shown to the user.",
+    "seeds": [
+     "memory",
+     "memory_asset"
+    ]
+   },
+   {
+    "name": "Users and sessions",
+    "meaning": "Accounts, their settings, logins, sessions and API keys.",
+    "seeds": [
+     "user",
+     "user_metadata",
+     "session",
+     "session_sync_checkpoint",
+     "api_key"
+    ]
+   },
+   {
+    "name": "Notifications",
+    "meaning": "Messages sent to a user inside the app about events such as album invites.",
+    "seeds": [
+     "notification"
+    ]
+   },
+   {
+    "name": "Stacks and tags",
+    "meaning": "Groups of related photos and the labels that users attach to them.",
+    "seeds": [
+     "stack",
+     "tag",
+     "tag_asset",
+     "tag_closure"
+    ]
+   },
+   {
+    "name": "Libraries and integrity",
+    "meaning": "External folders imported into Immich, and records of files that are missing or untracked.",
+    "seeds": [
+     "library",
+     "integrity_report",
+     "move_history"
+    ]
+   },
+   {
+    "name": "Plugins and workflows",
+    "meaning": "Installed plugins and the automated workflows that run their steps on assets.",
+    "seeds": [
+     "plugin",
+     "plugin_method",
+     "workflow",
+     "workflow_log",
+     "workflow_step"
+    ]
+   },
+   {
+    "name": "Video streams",
+    "meaning": "Adaptive video playback sessions, variants and segments.",
+    "seeds": [
+     "video_stream_session",
+     "video_stream_variant",
+     "video_stream_segment"
+    ]
+   },
+   {
+    "name": "Server settings",
+    "meaning": "Instance-wide settings, metadata and version history.",
+    "seeds": [
+     "system_metadata",
+     "version_history"
+    ]
+   }
+  ],
+  "areas": [
+   {
+    "name": "Framework wiring and shared utilities",
+    "responsibility": "Application startup, module wiring, base services, and helpers shared across the server.",
+    "seeds": [
+     ".",
+     "api",
+     "app",
+     "base",
+     "bin",
+     "controllers",
+     "cron",
+     "dtos",
+     "process",
+     "repositories",
+     "services",
+     "utils",
+     "workers"
+    ]
+   },
+   {
+    "name": "Database schema and persistence",
+    "responsibility": "Table definitions, database access and file path moves.",
+    "seeds": [
+     "database",
+     "move",
+     "schema"
+    ]
+   },
+   {
+    "name": "Accounts and access control",
+    "responsibility": "Authentication, OAuth, sessions, API keys, users, access checks and request guards.",
+    "seeds": [
+     "access",
+     "auth",
+     "api-key",
+     "crypto",
+     "middleware",
+     "oauth",
+     "session",
+     "user"
+    ]
+   },
+   {
+    "name": "Asset ingestion and storage",
+    "responsibility": "Importing, storing, transcoding and streaming media files, and checking library integrity.",
+    "seeds": [
+     "asset",
+     "cores",
+     "hls",
+     "integrity",
+     "library",
+     "media",
+     "metadata",
+     "storage",
+     "transcoding",
+     "video-stream"
+    ]
+   },
+   {
+    "name": "Albums, sharing and activity",
+    "responsibility": "Shared albums, public links, partner sharing, comments and downloads.",
+    "seeds": [
+     "activity",
+     "album",
+     "download",
+     "partner",
+     "shared-link"
+    ]
+   },
+   {
+    "name": "People and face recognition",
+    "responsibility": "Detecting and grouping faces into people and managing those groups.",
+    "seeds": [
+     "cluster-group",
+     "face",
+     "machine-learning",
+     "person"
+    ]
+   },
+   {
+    "name": "Search, map and browsing",
+    "responsibility": "Searching photos, showing them on a map, timelines, memories and folder views.",
+    "seeds": [
+     "map",
+     "memory",
+     "ocr",
+     "search",
+     "smart-info",
+     "timeline",
+     "view"
+    ]
+   },
+   {
+    "name": "Organising photos",
+    "responsibility": "Finding duplicates, grouping stacks, tagging and the trash.",
+    "seeds": [
+     "duplicate",
+     "stack",
+     "tag",
+     "trash"
+    ]
+   },
+   {
+    "name": "Background jobs and realtime",
+    "responsibility": "Queued background work, event handling, live updates and mobile sync.",
+    "seeds": [
+     "event",
+     "job",
+     "queue",
+     "sync",
+     "websocket"
+    ]
+   },
+   {
+    "name": "Notifications and email",
+    "responsibility": "In-app notifications and the email templates and delivery behind them.",
+    "seeds": [
+     "email",
+     "emails",
+     "notification"
+    ]
+   },
+   {
+    "name": "Plugins and workflows",
+    "responsibility": "Loading plugins and running workflows that act on assets.",
+    "seeds": [
+     "plugin",
+     "workflow"
+    ]
+   },
+   {
+    "name": "Server administration and command line",
+    "responsibility": "Server configuration, licensing, logging, maintenance mode, version checks and CLI commands.",
+    "seeds": [
+     "cli",
+     "commands",
+     "config",
+     "license",
+     "logging",
+     "maintenance",
+     "server",
+     "system-config",
+     "system-metadata",
+     "telemetry",
+     "version"
+    ]
+   }
+  ],
+  "systems": [
+   {
+    "name": "Photo library",
+    "purpose": "Lets users upload, browse, organise and trash their photos and videos.",
+    "seeds": [
+     "e22",
+     "e27",
+     "e43",
+     "e47",
+     "e48",
+     "e49",
+     "e51",
+     "e61",
+     "e66",
+     "e69",
+     "e70",
+     "e71",
+     "e72",
+     "e74",
+     "e79"
+    ]
+   },
+   {
+    "name": "Accounts and sign-in",
+    "purpose": "Lets people sign in, manage sessions and API keys, and lets admins manage users.",
+    "seeds": [
+     "e6",
+     "e7",
+     "e8",
+     "e13",
+     "e19",
+     "e21",
+     "e23",
+     "e34",
+     "e41",
+     "e50",
+     "e78"
+    ]
+   },
+   {
+    "name": "Albums and sharing",
+    "purpose": "Lets users share albums, public links and partner libraries with others.",
+    "seeds": [
+     "e12",
+     "e20",
+     "e24",
+     "e26",
+     "e35",
+     "e42",
+     "e75",
+     "e76",
+     "e77"
+    ]
+   },
+   {
+    "name": "Search and places",
+    "purpose": "Lets users find photos by text, content, place and map location.",
+    "seeds": [
+     "e1",
+     "e31",
+     "e39",
+     "e55",
+     "e56",
+     "e68",
+     "e73"
+    ]
+   },
+   {
+    "name": "Face recognition",
+    "purpose": "Finds people in photos and lets users name and correct them.",
+    "seeds": [
+     "e1",
+     "e28",
+     "e36"
+    ]
+   },
+   {
+    "name": "Memories",
+    "purpose": "Shows users photos from past dates as generated memories.",
+    "seeds": [
+     "e32"
+    ]
+   },
+   {
+    "name": "Server administration",
+    "purpose": "Lets admins configure, monitor, maintain and license the server.",
+    "seeds": [
+     "e4",
+     "e10",
+     "e11",
+     "e14",
+     "e15",
+     "e17",
+     "e25",
+     "e29",
+     "e38",
+     "e40",
+     "e45",
+     "e46",
+     "e59",
+     "e62",
+     "e64",
+     "e65",
+     "e67"
+    ]
+   },
+   {
+    "name": "Server command-line tools",
+    "purpose": "Lets admins run maintenance and account tasks directly on the server.",
+    "seeds": [
+     "e2",
+     "e3",
+     "e4",
+     "e5",
+     "e6",
+     "e7",
+     "e8",
+     "e9",
+     "e10"
+    ]
+   },
+   {
+    "name": "Command-line uploads",
+    "purpose": "Lets users upload photos from a terminal using the command-line client.",
+    "seeds": [
+     "e60"
+    ]
+   },
+   {
+    "name": "Library imports and repair",
+    "purpose": "Imports external folders as libraries and repairs files that are missing or untracked.",
+    "seeds": [
+     "e5",
+     "e16",
+     "e30",
+     "e63"
+    ]
+   },
+   {
+    "name": "Media processing",
+    "purpose": "Generates thumbnails, metadata, text, faces and video encodings after upload.",
+    "seeds": [
+     "e53",
+     "e54",
+     "e55",
+     "e56",
+     "e57",
+     "e58"
+    ]
+   },
+   {
+    "name": "Notifications and email",
+    "purpose": "Tells users about album activity and sign-ups, by in-app message and email.",
+    "seeds": [
+     "e18",
+     "e33"
+    ]
+   },
+   {
+    "name": "Mobile sync",
+    "purpose": "Keeps the mobile app's local copy of the library up to date with the server.",
+    "seeds": [
+     "e44"
+    ]
+   },
+   {
+    "name": "Plugins and workflows",
+    "purpose": "Lets users automate actions on photos with installed plugins and workflows.",
+    "seeds": [
+     "e37",
+     "e52"
+    ]
+   }
+  ]
+ },
+ "fixes": {},
+ "entry_seed_coverage": "79/79",
+ "drawn_by": [
+  "Server command-line tools: 9 of 9 command seeds of immich-server"
+ ],
+ "drawn_by_first_check": [
+  "Server command-line tools: 9 of 9 command seeds of immich-server"
+ ]
+}

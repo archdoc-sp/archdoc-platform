@@ -1,0 +1,168 @@
+{
+ "stage": 1,
+ "subject": "spring-petclinic-microservices",
+ "run": "A",
+ "model": "claude-haiku-5-5",
+ "served_by": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 1855,
+  "output_tokens": 1112,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.00074,
+ "input_chars": 3225,
+ "answer": {
+  "concepts": [
+   {
+    "name": "Owner",
+    "meaning": "A pet owner who registers with the clinic and holds the contact details under which their pets are recorded.",
+    "seeds": [
+     "owners"
+    ]
+   },
+   {
+    "name": "Pet",
+    "meaning": "An animal belonging to an owner, with its name, birth date and species type.",
+    "seeds": [
+     "pets",
+     "types"
+    ]
+   },
+   {
+    "name": "Vet",
+    "meaning": "A veterinarian working at the clinic, along with the specialties they practise.",
+    "seeds": [
+     "vets",
+     "specialties"
+    ]
+   },
+   {
+    "name": "Visit",
+    "meaning": "A recorded clinic visit for a pet, with its date and a description of what happened.",
+    "seeds": [
+     "visits"
+    ]
+   }
+  ],
+  "areas": [],
+  "systems": [
+   {
+    "name": "Owner and pet records",
+    "purpose": "Lets staff register owners and their pets, update their details, and list the available pet types.",
+    "seeds": [
+     "e3",
+     "e4"
+    ]
+   },
+   {
+    "name": "Veterinarian directory",
+    "purpose": "Lets users browse the clinic's veterinarians and their specialties.",
+    "seeds": [
+     "e6"
+    ]
+   },
+   {
+    "name": "Visit history",
+    "purpose": "Lets staff record a pet's visits and review them, both per pet and across all pets.",
+    "seeds": [
+     "e7",
+     "e8"
+    ]
+   },
+   {
+    "name": "Clinic API gateway",
+    "purpose": "Gives external clients a single entry point that routes requests to the clinic services and provides a fallback response when they fail.",
+    "seeds": [
+     "e1",
+     "e2"
+    ]
+   },
+   {
+    "name": "Clinic AI assistant",
+    "purpose": "Lets users ask a generative AI chat assistant questions about the clinic.",
+    "seeds": [
+     "e5"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "concepts": [
+   {
+    "name": "Owner",
+    "meaning": "A pet owner who registers with the clinic and holds the contact details under which their pets are recorded.",
+    "seeds": [
+     "owners"
+    ]
+   },
+   {
+    "name": "Pet",
+    "meaning": "An animal belonging to an owner, with its name, birth date and species type.",
+    "seeds": [
+     "pets",
+     "types"
+    ]
+   },
+   {
+    "name": "Vet",
+    "meaning": "A veterinarian working at the clinic, along with the specialties they practise.",
+    "seeds": [
+     "vets",
+     "specialties"
+    ]
+   },
+   {
+    "name": "Visit",
+    "meaning": "A recorded clinic visit for a pet, with its date and a description of what happened.",
+    "seeds": [
+     "visits"
+    ]
+   }
+  ],
+  "areas": [],
+  "systems": [
+   {
+    "name": "Owner and pet records",
+    "purpose": "Lets staff register owners and their pets, update their details, and list the available pet types.",
+    "seeds": [
+     "e3",
+     "e4"
+    ]
+   },
+   {
+    "name": "Veterinarian directory",
+    "purpose": "Lets users browse the clinic's veterinarians and their specialties.",
+    "seeds": [
+     "e6"
+    ]
+   },
+   {
+    "name": "Visit history",
+    "purpose": "Lets staff record a pet's visits and review them, both per pet and across all pets.",
+    "seeds": [
+     "e7",
+     "e8"
+    ]
+   },
+   {
+    "name": "Clinic API gateway",
+    "purpose": "Gives external clients a single entry point that routes requests to the clinic services and provides a fallback response when they fail.",
+    "seeds": [
+     "e1",
+     "e2"
+    ]
+   },
+   {
+    "name": "Clinic AI assistant",
+    "purpose": "Lets users ask a generative AI chat assistant questions about the clinic.",
+    "seeds": [
+     "e5"
+    ]
+   }
+  ]
+ },
+ "fixes": {},
+ "entry_seed_coverage": "8/8"
+}

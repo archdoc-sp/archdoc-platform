@@ -1,0 +1,256 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.4666666666666667,
+    "features_layout": 0.13333333333333333,
+    "stories_found": 0.2,
+    "scenarios_concrete": 2.25,
+    "scenarios_accurate": 2.25,
+    "specificity_thesis": 3,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 4,
+    "output_features": 30,
+    "output_scenarios": 4
+  },
+  "usage": {
+    "input": 11104,
+    "output": 2341
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "yes",
+        "matched": [
+          "Generate documentation"
+        ],
+        "why": "`archdoc generate` writes .archdoc. It misses the offline, versioned, rules.yaml and Home details, and the `archdoc .` form."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "yes",
+        "matched": [
+          "Browse home repositories"
+        ],
+        "why": "Add, forget, open and reveal in the home list match. It misses the changed and new-commits status."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "partly",
+        "matched": [
+          "View documentation sections"
+        ],
+        "why": "Covers rendering of docs pages only. It does not cover the diagrams, the linked facts, or what stops if a part is down."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "yes",
+        "matched": [
+          "Update repository",
+          "Compare architecture between commits"
+        ],
+        "why": "Update with preview and stop, plus `archdoc diff`."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "partly",
+        "matched": [
+          "Request AI‑enhanced explanation"
+        ],
+        "why": "AI explanations and cost estimate are present. It misses choosing where AI runs, the ◇ marking, and the what-was-sent list."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "partly",
+        "matched": [
+          "Request AI‑enhanced explanation"
+        ],
+        "why": "/api/ask is folded into the AI feature. No cited sentences, follow-ups, or free no-match answers."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "partly",
+        "matched": [
+          "Check documentation status"
+        ],
+        "why": "/api/plan/check is lumped into a status feature. The plan-versus-code check is not described."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "no",
+        "matched": [],
+        "why": "Only a bare /api/rules route; no rule-writing process."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "partly",
+        "matched": [
+          "ANY /api/layout",
+          "ANY /api/layout/reset",
+          "ANY /api/views/save"
+        ],
+        "why": "Bare placeholder routes for layout, reset and save view. No process, and no download."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "no",
+        "matched": [],
+        "why": "No GitHub Action or PR comment feature."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "partly",
+        "matched": [
+          "Export documentation"
+        ],
+        "why": "Exports a static site; the description is thin but matches."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "Not found."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "no",
+        "matched": [],
+        "why": "Not found."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "no",
+        "matched": [],
+        "why": "Not found."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "yes",
+        "matched": [
+          "Interact with coding agent"
+        ],
+        "why": "`archdoc mcp` for an agent querying the model."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Show help",
+        "kind": "plumbing",
+        "why": "Key lists `archdoc help` as not a feature."
+      },
+      {
+        "output": "Show version",
+        "kind": "plumbing",
+        "why": "Key lists `archdoc version` as not a feature."
+      },
+      {
+        "output": "Restart server",
+        "kind": "plumbing",
+        "why": "Key lists `archdoc restart` as not a feature."
+      },
+      {
+        "output": "Run web interface",
+        "kind": "plumbing",
+        "why": "Key lists `archdoc serve` as development of archdoc itself, not a feature."
+      },
+      {
+        "output": "Check documentation status",
+        "kind": "layout",
+        "why": "Mixes `archdoc status`, /api/plan/check, /api/ask/send and /api/runs; it is a URL grouping, not one process. Partly the plan-check feature."
+      },
+      {
+        "output": "ANY / (and the other 17 bare route groups: /api/, /api/ai/where, /api/layout, /api/layout/reset, /api/machine/busy, /api/machine/stop, /api/plan/files, /api/views/save, /at/{id}/, /repos/{name}/api/, GET /api/questions, /api/rules, /api/scene, /api/session)",
+        "kind": "layout",
+        "why": "Each is a bare route with the placeholder description 'Left out by the model'. They are layout/URL groupings. Machine and session routes are plumbing."
+      },
+      {
+        "output": "View documentation sections",
+        "kind": "layout",
+        "why": "Built around /api/docs and /api/yours routes; it overlaps reading the documentation."
+      },
+      {
+        "output": "Browse home repositories",
+        "kind": "layout",
+        "why": "Built around /api/home routes; it overlaps the projects list. It is mapped to that key feature."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "partly",
+        "matched": "Ethan's `archdoc generate` scenario is the same feature but a thinner, lock-focused path. It has no routes, tables or app opening."
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "partly",
+        "matched": "Nina's plan-check scenario is the same feature, but it compares model versions and does not match a plan's requirements to code."
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Ethan runs archdoc generate",
+        "feature": "Documenting a repository",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Sofia asks AI to explain the authentication module",
+        "feature": "Asking about the code",
+        "concrete": 2,
+        "accurate": 2
+      },
+      {
+        "output": "Liam adds a new repository to the home list",
+        "feature": "The projects on this machine",
+        "concrete": 2,
+        "accurate": 2
+      },
+      {
+        "output": "Nina checks documentation status",
+        "feature": "Did it build what I asked?",
+        "concrete": 2,
+        "accurate": 2
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Check documentation status: 'archdoc status' or /api/plan/check verify whether docs match code",
+        "why": "The key's plan check compares a plan's requirements against the code. Docs-versus-code drift belongs to CI."
+      },
+      {
+        "claim": "Sofia ... on her phone ... clicking in the web UI triggers a GET /api/ask",
+        "why": "The key describes asking by typing a question in the search box, with a cited answer."
+      },
+      {
+        "claim": "Liam clicks 'Add repository', which issues a GET /api/home request",
+        "why": "The key says Add a project is an action that documents the repository and opens Home; a GET only lists."
+      },
+      {
+        "claim": "Generation run: 'If the repository has already been scanned, the lock is released and the run aborts'",
+        "why": "The key says a run that changes nothing simply makes no new version; it does not abort."
+      }
+    ],
+    "summary": "The output finds the core generate, update, diff, home list, export, AI and mcp features, and its thesis is plausible. It lists CLI plumbing (help, version, restart, serve) as features and pads the list with about 17 bare route stubs. It misses the CI pull request check, rules corrections, sharing, multi-repository systems, PDF and the plan check, and its scenarios are thin or confused."
+  }
+}

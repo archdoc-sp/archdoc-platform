@@ -1,0 +1,303 @@
+{
+  "subject": "archdoc-platform",
+  "commit": "d1ae16608d0c",
+  "where": "local",
+  "models": [
+    "gpt-oss:20b"
+  ],
+  "seconds": 585.301697958,
+  "cost_usd": 0,
+  "cost_known": true,
+  "thesis": "Archdoc‑platform is a container‑oriented microservice platform that hosts an API, a background worker that generates static documentation, and a React web front‑end. The API drives most of the user experience, exposing REST endpoints that the web client calls; the worker consumes River jobs to clone repositories, run the engine, store the generated site, and record usage costs. A single Postgres instance stores all domain data, while SeaweedFS holds the large static assets, and Mailpit captures all outgoing e‑mail for development. The platform is tightly coupled to GitHub, GitLab and Bitbucket via their APIs and to an OIDC‑based CI system for publish events.",
+  "features": [
+    {
+      "name": "Organisation Management System",
+      "says": "Manage organisations, projects, runs, AI usage, and audit data",
+      "entries": [
+        "route:cmd/api GET /orgs/{org}",
+        "route:cmd/api GET /orgs/{org}/ai",
+        "route:cmd/api GET /orgs/{org}/audit",
+        "route:cmd/api GET /orgs/{org}/people",
+        "route:cmd/api GET /orgs/{org}/projects/{project}",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/export",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/ai",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/data/{file...}",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/interpretation",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/setup",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/versions",
+        "route:cmd/api POST /orgs",
+        "route:cmd/api POST /orgs/{org}/delete",
+        "route:cmd/api POST /orgs/{org}/guests/{user}/remove",
+        "route:cmd/api POST /orgs/{org}/handover",
+        "route:cmd/api POST /orgs/{org}/invites",
+        "route:cmd/api POST /orgs/{org}/invites/{id}/resend",
+        "route:cmd/api POST /orgs/{org}/invites/{id}/revoke",
+        "route:cmd/api POST /orgs/{org}/leave",
+        "route:cmd/api POST /orgs/{org}/people/{user}/remove",
+        "route:cmd/api POST /orgs/{org}/people/{user}/role",
+        "route:cmd/api POST /orgs/{org}/projects",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/branches",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/delete",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/rename",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/runs/{id}/explain",
+        "route:cmd/api POST /orgs/{org}/rename"
+      ]
+    },
+    {
+      "name": "Authentication System",
+      "says": "Handle user sign‑in, email link confirmation, and session management",
+      "entries": [
+        "route:cmd/api GET /auth/ways",
+        "route:cmd/api GET /auth/{way}/callback",
+        "route:cmd/api GET /auth/{way}/start",
+        "route:cmd/api POST /auth/email",
+        "route:cmd/api POST /auth/email/confirm",
+        "route:cmd/api POST /auth/email/peek",
+        "route:cmd/api POST /auth/signout",
+        "route:cmd/api POST /auth/signout-everywhere"
+      ]
+    },
+    {
+      "name": "Account Management System",
+      "says": "Allow users to view and update their account details and preferences",
+      "entries": [
+        "route:cmd/api GET /me",
+        "route:cmd/api GET /me/emails",
+        "route:cmd/api POST /me/delete",
+        "route:cmd/api POST /me/emails",
+        "route:cmd/api POST /me/emails/projects/{project}",
+        "route:cmd/api POST /me/ways/{id}/remove"
+      ]
+    },
+    {
+      "name": "Run Management System",
+      "says": "Query, view, and interpret documentation runs",
+      "entries": [
+        "route:cmd/api GET /runs/{id}",
+        "route:cmd/api GET /runs/{id}/ai",
+        "route:cmd/api GET /runs/{id}/data/{file...}",
+        "route:cmd/api GET /runs/{id}/interpretation",
+        "route:cmd/api POST /runs"
+      ]
+    },
+    {
+      "name": "Background Jobs System",
+      "says": "Execute worker jobs for building, generating, and rechecking documentation",
+      "entries": [
+        "job:worker build",
+        "job:worker catch_up",
+        "job:worker explain",
+        "job:worker generate",
+        "job:worker recheck"
+      ]
+    },
+    {
+      "name": "Repository Details System",
+      "says": "Return repository metadata, diffs, and head information",
+      "entries": [
+        "route:cmd/api GET /repos/{owner}/{name}",
+        "route:cmd/api GET /repos/{owner}/{name}/diff",
+        "route:cmd/api GET /repos/{owner}/{name}/head"
+      ]
+    },
+    {
+      "name": "Fake CI System",
+      "says": "Provide OIDC and token endpoints for fake CI integration",
+      "entries": [
+        "route:cmd/fakeci GET /.well-known/jwks",
+        "route:cmd/fakeci GET /.well-known/openid-configuration",
+        "route:cmd/fakeci GET /mint"
+      ]
+    },
+    {
+      "name": "Invite Management System",
+      "says": "Create, accept, and view invites for organisations and projects",
+      "entries": [
+        "route:cmd/api POST /invites/accept",
+        "route:cmd/api POST /invites/peek"
+      ]
+    },
+    {
+      "name": "Repository Branches System",
+      "says": "Expose repository branches for a given repository",
+      "entries": [
+        "route:cmd/api GET /branches"
+      ]
+    },
+    {
+      "name": "Health Check System",
+      "says": "Provide a simple health endpoint for system monitoring",
+      "entries": [
+        "route:cmd/api GET /healthz"
+      ]
+    },
+    {
+      "name": "Publish System",
+      "says": "Trigger a new documentation publish from a CI event",
+      "entries": [
+        "route:cmd/api POST /publish"
+      ]
+    },
+    {
+      "name": "Retention System",
+      "says": "Clean up old data such as expired sessions and old runs",
+      "entries": [
+        "job:cmd/api retention"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Transferring ownership of an organisation",
+      "flow": "route:cmd/api POST /orgs/{org}/handover",
+      "steps": [
+        "The request arrives with the organisation slug; the API extracts the org via accounts.Service.orgOf.",
+        "The user’s session is validated; accounts.Service.Who retrieves the current user from the session cookie.",
+        "The API looks up the session and user rows in Postgres to confirm the user is logged in.",
+        "It then checks that the current user owns the organisation by querying the organisation_addresses and organisations tables and ensuring the role is Owner.",
+        "The requested user’s role is updated in the memberships table and an audit record is written."
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Repository AI Memory",
+      "says": "Storage of AI-generated context for a specific repository"
+    },
+    {
+      "name": "AI Spend",
+      "says": "Record of AI usage cost per run and organisation"
+    },
+    {
+      "name": "Audit Log",
+      "says": "Audit trail of system actions performed by users and services"
+    },
+    {
+      "name": "Email Link",
+      "says": "Sign‑in or invite email link containing a token"
+    },
+    {
+      "name": "Email Muted",
+      "says": "Per‑project email notification mute setting for a user"
+    },
+    {
+      "name": "Email Settings",
+      "says": "User‑level email notification preferences"
+    },
+    {
+      "name": "Guest",
+      "says": "External user invited to a project"
+    },
+    {
+      "name": "Identity",
+      "says": "External identity provider mapping for a user"
+    },
+    {
+      "name": "Invite",
+      "says": "Pending invitation to an organisation or project"
+    },
+    {
+      "name": "Membership",
+      "says": "Record of a user’s membership role within an organisation"
+    },
+    {
+      "name": "Organisation Address",
+      "says": "Human‑readable address (slug) for an organisation"
+    },
+    {
+      "name": "Organisation",
+      "says": "User group that owns projects and repositories"
+    },
+    {
+      "name": "Project",
+      "says": "Repository under an organisation that can be documented"
+    },
+    {
+      "name": "Publish",
+      "says": "Record of a documentation publish event"
+    },
+    {
+      "name": "Repository",
+      "says": "Source code repository from a public or private host"
+    },
+    {
+      "name": "River Job",
+      "says": "Background job record scheduled by the River job queue"
+    },
+    {
+      "name": "River Leader",
+      "says": "Leader election record for River cluster"
+    },
+    {
+      "name": "River Notification",
+      "says": "Event notification emitted by the River system"
+    },
+    {
+      "name": "River Queue",
+      "says": "Name of a job queue in the River system"
+    },
+    {
+      "name": "Run",
+      "says": "Instance of generating documentation for a repository commit"
+    },
+    {
+      "name": "Seen Token",
+      "says": "Token that has been used to prevent reuse of email links"
+    },
+    {
+      "name": "Session",
+      "says": "Authenticated user session cookie"
+    },
+    {
+      "name": "User",
+      "says": "Individual user of the archdoc platform"
+    }
+  ],
+  "review": [
+    "The worker and API both write directly to Postgres, creating a tight coupling that could cause transaction contention under heavy load.",
+    "The retention job uses a single table sweep that touches many tables each run; this could become a bottleneck when data volumes grow.",
+    "All CI publish events rely on a hard‑coded secret for the seal key; if the key rotation policy is not enforced the system could lose its ability to validate publishes.",
+    "The rate‑limit logic lives in the API layer and is shared across all POST /runs and POST /auth/email; this single point of failure could be mitigated by a dedicated middleware.",
+    "The email link confirmation flow updates email_links before creating identities, but does not enforce a time‑to‑live on the token, risking stale links if the database is compromised.",
+    "The API uses the same queries package for both read‑only and write operations, which can hide permission errors until after the SQL execution."
+  ],
+  "notes": [
+    "The component view of the API exposes 16 logical units; the heavy‑lifting logic for user sessions, organisation handling, and run orchestration is spread across the accounts, queries, and store sub‑packages.",
+    "The worker component diagram shows 14 modules; the generate, build, explain and catch_up jobs are all implemented in worker/internal/… packages, and all interact with the same queries and store packages used by the API.",
+    "The data diagram lists 23 tables, including the key domain tables (users, organisations, projects, runs) and audit‑related tables; the diagram emphasizes that the worker can delete rows from several tables, while the API mostly performs reads and updates."
+  ],
+  "described": {
+    "User": "Interacts with the platform via its web interface.",
+    "api": "Provides REST API endpoints for the archdoc platform.",
+    "api.bitbucket.org": "The Bitbucket REST API for repository operations.",
+    "api.github.com": "The GitHub REST API for repository and workflow interactions.",
+    "bitbucket.org": "Bitbucket web service for hosting source code.",
+    "fakeci": "Simulates CI integration for local development and testing.",
+    "github.com": "GitHub web service for hosting source code.",
+    "gitlab.com": "GitLab web service for hosting source code.",
+    "mailpit": "An SMTP testing tool that captures outgoing emails for inspection.",
+    "postgres": "PostgreSQL database storing application data.",
+    "proxy": "HTTP proxy used to route outbound requests from services.",
+    "seaweedfs": "Object storage service for storing file uploads.",
+    "seed": "Populates the database with initial data for development and testing.",
+    "token.actions.githubusercontent.com": "GitHub Actions token service for authentication.",
+    "worker": "Background worker that processes CI jobs and communicates with external services."
+  },
+  "parts": {
+    "accounts": "Accounts component provides account-related UI elements, API functions, and authentication pages, as indicated by its files Accounts.tsx, api.ts, emails.tsx, org.tsx, project.tsx, signin.tsx, trust.tsx, and ui.tsx. It resides at web/src/accounts and is the accounts module of the platform web. It imports the top-level src component eight times and is imported once by it.",
+    "cmd/api": "The cmd/api command launches an HTTP server that handles health checks, branch queries, repository info, diffs, commits, run status, AI results, data retrieval, interpretations, and run creation. It imports and delegates to internal modules for accounts, allowance, configuration, GitHub access, job management, rate limiting, mail, private data, publishing, querying, retention, site handling, storage, and vault secrets.",
+    "cmd/fakeci": "The cmd/fakeci component runs a simple HTTP server exposing a GET /mint endpoint. It is a single 64‑line program in cmd/fakeci/main.go that imports the internal/oidctest package.",
+    "internal/accounts": "internal/accounts implements a REST API for authentication, user profile, organization and project administration, exposing endpoints like GET /auth/ways, GET /me, POST /orgs, and POST /orgs/{org}/projects. It relies on internal/limit for rate control, internal/mail for sending invitations and confirmations, and internal/queries for data retrieval, while being invoked by cmd/api and internal/private. The service handles invitation workflows (POST /invites/accept, POST /orgs/{org}/invites), member management (POST /orgs/{org}/people/{user}/remove, POST /orgs/{org}/people/{user}/role), and email preferences (POST /me/emails, POST /me/emails/projects/{project}).",
+    "internal/build": "The internal/build component defines the worker logic for processing job types, with its main code in internal/build/build.go. It imports internal/allowance, internal/jobs, internal/queries, internal/seal, and internal/vault to perform job execution, database querying, sealing, and vault access. Its functions build.Worker.Work, build.CatchUpWorker.Work, and build.ExplainWorker.Work handle the JOB build, catch_up, and explain types respectively, and the component is used by cmd/worker.",
+    "internal/generate": "The internal/generate component processes JOB generate in the worker, as defined in generate.Worker.Work (F12). It depends on internal/allowance, internal/github, internal/jobs, internal/queries, internal/sites, and internal/store, importing them via F5–F10. Its logic is split across enhance.go, explain.go, and generate.go (F2–F4), covering enhancement, explanation, and generation. The component is invoked by the cmd/worker entrypoint, tying it to the worker runtime (F11).",
+    "internal/oidctest": "internal/oidctest implements OIDC discovery endpoints for the fakeci container. It handles GET /.well-known/jwks and GET /.well-known/openid-configuration via oidctest.Issuer.Handler.func. The component is imported by cmd/fakeci to expose these routes. It resides in a single file (oidctest.go) containing 125 lines.",
+    "internal/private": "It implements private API routes such as GET /orgs/{org}/ai, GET /orgs/{org}/projects/{project}/export, GET …/runs/{id}/ai, GET …/runs/{id}/data/{file}, GET …/runs/{id}/interpretation, GET …/setup, GET …/versions, POST …/branches, POST …/runs/{id}/explain. It depends on internal/accounts, internal/allowance, internal/queries, internal/seal, internal/sites, and internal/vault for authentication, permissions, querying, sealing, site handling, and vault access. The component is imported by cmd/api, providing the core functionality for the API server.",
+    "internal/publish": "It handles POST /​publish to enqueue publishing jobs. Its logic pulls from internal/jobs, rate limits via internal/limit, sends notifications with internal/mail, queries data through internal/queries, and secures tokens with internal/vault. The cmd/api component imports this module to expose the endpoint. This component resides in internal/publish inside the api container.",
+    "internal/queries": "The internal/queries component hosts all SQL query definitions and data models for the API's persistence layer. These query files implement access patterns for accounts, AI memory, publishing, repositories, retention, and runs, exposing a unified database API to other modules. Multiple components rely on this central query layer—cmd/api, internal/accounts, allowance, private, publish, retention, store, and vault—importing its functions to perform database operations.",
+    "internal/queries (cmp:cmd/seed/internal/queries)": "The internal/queries package holds the database query definitions used by the seed container, consisting of 8 files and over 4,400 lines. It contains SQL helper files such as accounts, ai_memory, publish, repositories, retention, runs, and a database model layer. The db.go file provides the query execution context and imports necessary packages. internal/queries is imported by internal/store, which relies on its query functions for persistence operations.",
+    "internal/queries (cmp:worker/internal/queries)": "The internal/queries package collects SQL query definitions (accounts, AI memory, publish, repositories, retention, runs) and model types for the worker container. Its db.go file configures database connections, supporting the query execution used by build, allowance, generate, store, and vault components. These components import internal/queries to perform data persistence and retrieval, linking worker tasks with database operations.",
+    "internal/recheck": "internal/recheck implements logic for rechecking jobs in the worker container. It imports github, jobs, sites, and store components for API calls, job handling, site data, and persistence. The cmd/worker command imports this component to execute recheck logic during worker runtime.",
+    "internal/retention": "internal/retention provides a worker that processes job retention. Its Worker.Work method uses the jobs, mail, and queries components to perform its logic. The component is imported by cmd/api to run retention tasks during application startup. It consists of a single file, 196 lines, located at internal/retention/retention.go inside the api container.",
+    "src (top level)": "The src directory contains two files, hosted.ts and main.tsx, located under web/src. It imports the accounts component, integrating account management into the web app. The accounts component imports from src, establishing a bidirectional dependency."
+  }
+}

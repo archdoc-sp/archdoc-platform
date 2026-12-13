@@ -1,0 +1,185 @@
+name: CI
+
+# platform-plan step 8: what `task test`, `task gen-check` and `task web-check` run locally, plus the
+# images — on every push and pull request.
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Formatting, vet and the tests — the migrations up, down and up again among them — against a real
+  # Postgres; and the generated queries, which must be what the SQL generates.
+  go:
+    name: Go
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: archdoc
+          POSTGRES_PASSWORD: archdoc
+          POSTGRES_DB: archdoc
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U archdoc" --health-interval 2s --health-timeout 5s --health-retries 15
+    env:
+      DATABASE_URL: postgres://archdoc:archdoc@localhost:5432/archdoc?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Verify gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt'd:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      # The tests run against the engine go.mod pins — and with its web app built, because building a
+      # site needs it and the module Go downloads carries none. The worker image does the same
+      # (Dockerfile, the engine stage). `_engine` is outside ./..., so vet and the tests skip it.
+      - name: The engine go.mod pins, with its web app
+        run: |
+          version=$(awk '$1 == "github.com/cruzambrociogl/archdoc" { print $2 }' go.mod)
+          test -n "$version"
+          git clone --quiet https://github.com/cruzambrociogl/archdoc _engine
+          git -C _engine checkout --quiet "${version##*-}"
+          echo "go.mod pins the engine at $version"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: _engine/web/package-lock.json
+
+      - name: Build the engine's web app
+        working-directory: _engine/web
+        run: npm ci --no-audit --no-fund && npm run build
+
+      - name: Test
+        run: |
+          go work init . ./_engine
+          go test -race -count=1 ./...
+
+      - name: Generated queries match the SQL
+        run: |
+          go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
+          sqlc generate
+          if ! git diff --exit-code -- internal/queries || [ -n "$(git status --porcelain -- internal/queries)" ]; then
+            echo "internal/queries is not what db/queries generates — run task gen and commit it."
+            exit 1
+          fi
+
+  # The web app, built against the engine at the commit go.mod pins — one engine version for the Go
+  # side and the web side (platform-plan §2).
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: archdoc-platform
+
+      - name: The engine go.mod pins
+        id: engine
+        run: |
+          version=$(awk '$1 == "github.com/cruzambrociogl/archdoc" { print $2 }' archdoc-platform/go.mod)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "ref=${version##*-}" >> "$GITHUB_OUTPUT"
+          echo "go.mod pins the engine at $version"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: cruzambrociogl/archdoc
+          path: archdoc
+          fetch-depth: 0
+
+      - name: The app comes from that engine
+        run: |
+          git -C archdoc checkout --quiet "${{ steps.engine.outputs.ref }}"
+          link=$(node -p 'require("./archdoc-platform/web/package.json").dependencies["@archdoc/app"]')
+          if [ "$link" != "file:../../archdoc/web/app" ]; then
+            echo "web/package.json takes @archdoc/app from $link, not from the engine go.mod pins."
+            exit 1
+          fi
+          echo "Go and the web app both use the engine at ${{ steps.engine.outputs.version }}."
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: archdoc-platform/web/package-lock.json
+
+      - name: Install
+        working-directory: archdoc-platform/web
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck and build
+        working-directory: archdoc-platform/web
+        run: npm run build
+
+      # §8.8 #3: the page renders other people's text; its Content-Security-Policy is the second line.
+      - name: The built page carries its Content-Security-Policy
+        working-directory: archdoc-platform/web
+        run: grep -q 'http-equiv="Content-Security-Policy"' dist/index.html
+
+  # §8.8 #14, a dependency gone bad: known vulnerabilities in what the code calls, the standard library
+  # included, and secrets anywhere in the history.
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - name: Secrets in the history
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --config /repo/.gitleaks.toml
+
+  # The workspace every developer opens, and the images that would be deployed — the worker's with
+  # the engine's web app built in.
+  images:
+    name: Images
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: workspace, context: .devcontainer, target: "" }
+          - { name: api, context: ., target: api }
+          - { name: worker, context: ., target: worker }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

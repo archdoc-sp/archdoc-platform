@@ -1,0 +1,327 @@
+{
+ "stage": 2,
+ "subject": "immich",
+ "run": "S",
+ "mode": "facts",
+ "model": "claude-sonnet-5-5",
+ "served_by": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 15001,
+  "output_tokens": 1971,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.04971,
+ "input_chars": 34956,
+ "code": [],
+ "code_rule": null,
+ "answer": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server (immich-server) that web, mobile and CLI clients all call over an API. The server keeps state in PostgreSQL and Redis and delegates image understanding to a separate Python machine-learning service. Requests do the quick work and hand the rest to chains of background jobs, such as metadata, thumbnails, faces, OCR, smart search and duplicates. Nearly every feature area also depends on one large shared-platform area.",
+   "cites": [
+    "svc:immich-server",
+    "svc:immich-machine-learning",
+    "svc:database",
+    "svc:redis",
+    "app:web>svc:immich-server",
+    "app:mobile>svc:immich-server",
+    "app:packages/cli>svc:immich-server",
+    "svc:immich-server>svc:immich-machine-learning"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading a photo",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload controller passes the file to AssetMediaService, which writes the asset row, its metadata, file records and EXIF data (audio, video and keyframe details too).",
+      "from": 1
+     },
+     {
+      "text": "It queues an AssetExtractMetadata job, then, if the upload targets a shared link or album, adds the asset there and triggers an album-update notification.",
+      "from": 14
+     },
+     {
+      "text": "It also updates the user's storage usage and checks for workflows that should run on new assets, queuing WorkflowAssetTrigger if any match.",
+      "from": 29
+     },
+     {
+      "text": "In the background, metadata extraction leads to storage-template migration, then thumbnail generation.",
+      "from": 41
+     },
+     {
+      "text": "Thumbnail generation fans out into face detection (then facial recognition and person thumbnails), video encoding, OCR and smart search, which in turn queues duplicate detection.",
+      "from": 43
+     },
+     {
+      "text": "The album-update notification queues a SendMail job to email the people involved.",
+      "from": 50
+     }
+    ]
+   },
+   {
+    "title": "Signing in with OAuth",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The callback goes to AuthService, which gets the user's profile from the identity provider and looks the user up by OAuth id, then by email.",
+      "from": 1
+     },
+     {
+      "text": "If no user exists, it creates one: it hashes a password, creates a cluster group, writes the user and reports it to telemetry.",
+      "from": 8
+     },
+     {
+      "text": "It syncs the profile picture by fetching it from the provider and updating the user. The old picture is removed through a queued FileDelete job.",
+      "from": 18
+     },
+     {
+      "text": "It creates the login response by generating a token, hashing it and storing a session row.",
+      "from": 25
+     }
+    ]
+   },
+   {
+    "title": "Admin deletes a user",
+    "flow": "route:immich-server DELETE /api/admin/users/:id",
+    "steps": [
+     {
+      "text": "UserAdminService loads the user, soft-deletes all albums the user owns and updates the user record.",
+      "from": 1
+     },
+     {
+      "text": "It reports the trashing to telemetry and queues a UserDelete job, so the actual removal happens in the background.",
+      "from": 11
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "Almost every area imports the shared platform, which is by far the heaviest dependency (262 imports from Photo library alone). Shared platform also imports back into Photo library, Settings and Accounts, so the layering is not one-way.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base"
+    ]
+   },
+   {
+    "text": "Upload is a wide synchronous flow. One request writes many tables, handles shared links and albums, sends notifications, updates usage and triggers workflows. Failures partway through could leave partial state, and the facts do not show how this is handled.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "table:asset_metadata",
+     "table:shared_link_asset"
+    ]
+   },
+   {
+    "text": "The processing pipeline is a deep chain of queued jobs, up to about eight levels from library sync to person thumbnails. It is flexible, but the end-to-end behaviour, retries and failure handling are hard to follow from any one place.",
+    "kind": "observation",
+    "cites": [
+     "job:immich-server AssetExtractMetadata",
+     "job:immich-server StorageTemplateMigrationSingle",
+     "job:immich-server AssetGenerateThumbnails",
+     "job:immich-server FacialRecognition"
+    ]
+   },
+   {
+    "text": "Thumbnail generation is queued after storage-template migration, which itself follows metadata extraction. That ties thumbnails and everything after them to the storage-template step.",
+    "kind": "observation",
+    "cites": [
+     "job:immich-server StorageTemplateMigrationSingle",
+     "job:immich-server AssetGenerateThumbnails"
+    ]
+   },
+   {
+    "text": "The auth service handles OAuth login, user creation, profile-picture fetching, and session creation in one flow. It reaches an address computed at run time to fetch the profile picture, so the outbound target is not fixed in configuration.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/oauth/callback"
+    ]
+   },
+   {
+    "text": "The same routes appear under several systems, such as the admin user routes under both the Administration console and Server administration commands. Entry-point counts therefore overlap and shouldn't be summed.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server DELETE /api/admin/users/:id",
+     "route:immich-server POST /api/admin/users"
+    ]
+   },
+   {
+    "text": "Deleting a user soft-deletes the albums and queues UserDelete. The facts do not show what UserDelete removes, such as assets or files.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server DELETE /api/admin/users/:id",
+     "job:immich-server UserDelete"
+    ]
+   },
+   {
+    "text": "The server is configured to reach several immich.cloud hosts for tiles and version checks. This is outbound traffic that self-hosters may want to know about.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-server>ext:tiles.immich.cloud",
+     "svc:immich-server>ext:version.immich.cloud",
+     "svc:immich-server>ext:version.dev.immich.cloud"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server (immich-server) that web, mobile and CLI clients all call over an API. The server keeps state in PostgreSQL and Redis and delegates image understanding to a separate Python machine-learning service. Requests do the quick work and hand the rest to chains of background jobs, such as metadata, thumbnails, faces, OCR, smart search and duplicates. Nearly every feature area also depends on one large shared-platform area.",
+   "cites": [
+    "svc:immich-server",
+    "svc:immich-machine-learning",
+    "svc:database",
+    "svc:redis",
+    "app:web>svc:immich-server",
+    "app:mobile>svc:immich-server",
+    "app:packages/cli>svc:immich-server",
+    "svc:immich-server>svc:immich-machine-learning"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading a photo",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload controller passes the file to AssetMediaService, which writes the asset row, its metadata, file records and EXIF data (audio, video and keyframe details too).",
+      "from": 1
+     },
+     {
+      "text": "It queues an AssetExtractMetadata job, then, if the upload targets a shared link or album, adds the asset there and triggers an album-update notification.",
+      "from": 14
+     },
+     {
+      "text": "It also updates the user's storage usage and checks for workflows that should run on new assets, queuing WorkflowAssetTrigger if any match.",
+      "from": 29
+     },
+     {
+      "text": "In the background, metadata extraction leads to storage-template migration, then thumbnail generation.",
+      "from": 41
+     },
+     {
+      "text": "Thumbnail generation fans out into face detection (then facial recognition and person thumbnails), video encoding, OCR and smart search, which in turn queues duplicate detection.",
+      "from": 43
+     },
+     {
+      "text": "The album-update notification queues a SendMail job to email the people involved.",
+      "from": 50
+     }
+    ]
+   },
+   {
+    "title": "Signing in with OAuth",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The callback goes to AuthService, which gets the user's profile from the identity provider and looks the user up by OAuth id, then by email.",
+      "from": 1
+     },
+     {
+      "text": "If no user exists, it creates one: it hashes a password, creates a cluster group, writes the user and reports it to telemetry.",
+      "from": 8
+     },
+     {
+      "text": "It syncs the profile picture by fetching it from the provider and updating the user. The old picture is removed through a queued FileDelete job.",
+      "from": 18
+     },
+     {
+      "text": "It creates the login response by generating a token, hashing it and storing a session row.",
+      "from": 25
+     }
+    ]
+   },
+   {
+    "title": "Admin deletes a user",
+    "flow": "route:immich-server DELETE /api/admin/users/:id",
+    "steps": [
+     {
+      "text": "UserAdminService loads the user, soft-deletes all albums the user owns and updates the user record.",
+      "from": 1
+     },
+     {
+      "text": "It reports the trashing to telemetry and queues a UserDelete job, so the actual removal happens in the background.",
+      "from": 11
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "Almost every area imports the shared platform, which is by far the heaviest dependency (262 imports from Photo library alone). Shared platform also imports back into Photo library, Settings and Accounts, so the layering is not one-way.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base"
+    ]
+   },
+   {
+    "text": "Upload is a wide synchronous flow. One request writes many tables, handles shared links and albums, sends notifications, updates usage and triggers workflows. Failures partway through could leave partial state, and the facts do not show how this is handled.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "table:asset_metadata",
+     "table:shared_link_asset"
+    ]
+   },
+   {
+    "text": "The processing pipeline is a deep chain of queued jobs, up to about eight levels from library sync to person thumbnails. It is flexible, but the end-to-end behaviour, retries and failure handling are hard to follow from any one place.",
+    "kind": "observation",
+    "cites": [
+     "job:immich-server AssetExtractMetadata",
+     "job:immich-server StorageTemplateMigrationSingle",
+     "job:immich-server AssetGenerateThumbnails",
+     "job:immich-server FacialRecognition"
+    ]
+   },
+   {
+    "text": "Thumbnail generation is queued after storage-template migration, which itself follows metadata extraction. That ties thumbnails and everything after them to the storage-template step.",
+    "kind": "observation",
+    "cites": [
+     "job:immich-server StorageTemplateMigrationSingle",
+     "job:immich-server AssetGenerateThumbnails"
+    ]
+   },
+   {
+    "text": "The auth service handles OAuth login, user creation, profile-picture fetching, and session creation in one flow. It reaches an address computed at run time to fetch the profile picture, so the outbound target is not fixed in configuration.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/oauth/callback"
+    ]
+   },
+   {
+    "text": "The same routes appear under several systems, such as the admin user routes under both the Administration console and Server administration commands. Entry-point counts therefore overlap and shouldn't be summed.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server DELETE /api/admin/users/:id",
+     "route:immich-server POST /api/admin/users"
+    ]
+   },
+   {
+    "text": "Deleting a user soft-deletes the albums and queues UserDelete. The facts do not show what UserDelete removes, such as assets or files.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server DELETE /api/admin/users/:id",
+     "job:immich-server UserDelete"
+    ]
+   },
+   {
+    "text": "The server is configured to reach several immich.cloud hosts for tiles and version checks. This is outbound traffic that self-hosters may want to know about.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-server>ext:tiles.immich.cloud",
+     "svc:immich-server>ext:version.immich.cloud",
+     "svc:immich-server>ext:version.dev.immich.cloud"
+    ]
+   }
+  ]
+ },
+ "fixes": {},
+ "usable": true
+}

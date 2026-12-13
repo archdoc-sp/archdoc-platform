@@ -1,0 +1,136 @@
+# The few commands anyone needs (platform-plan step 4). Run inside the Dev Container's workspace.
+version: '3'
+
+# Your own development secrets — GitHub's OAuth app, an Anthropic key — named in .env.example, kept in
+# .env, never committed. What the environment already sets wins.
+dotenv: ['.env']
+
+tasks:
+  setup:
+    desc: First start — modules, the engine's app, the schema, the storage bucket, the seed runs, then the Go workspace. Run by the Dev Container.
+    cmds:
+      - task: wait
+      - go mod download
+      - cd ../archdoc && go mod download
+      - task: engine-app
+      - task: web-install
+      - task: migrate
+      - task: bucket
+      # Last: the worker waits for go.work, so it builds only once everything above is in place.
+      - test -f go.work || go work init . ../archdoc
+      - task: seed
+      - echo "ready — 'task api' starts the API; the worker documents the seed repositories in the background"
+
+  wait:
+    desc: Wait until Postgres answers.
+    cmds:
+      - until pg_isready -q -d "$DATABASE_URL"; do sleep 1; done
+
+  engine-app:
+    desc: Build the engine's web app, which the worker embeds in every site. Again after changing ../archdoc/web.
+    dir: ../archdoc/web
+    cmds:
+      - npm ci --no-audit --no-fund
+      - npm run build
+
+  web-install:
+    desc: Install the web app's packages (web/), into the container's own node_modules.
+    dir: web
+    cmds:
+      - npm ci --no-audit --no-fund
+
+  web:
+    desc: The web app on :5173, with the API behind /api — run task api beside it.
+    dir: web
+    cmds:
+      - npm run dev
+
+  web-check:
+    desc: Typecheck and build the web app, and check its page carries its Content-Security-Policy — CI runs it (step 8).
+    dir: web
+    cmds:
+      - npm run build
+      - grep -q 'http-equiv="Content-Security-Policy"' dist/index.html
+
+  seed:
+    desc: Queue the gallery's repositories, skipping any documented or on the way.
+    cmds:
+      - go run ./cmd/seed
+
+  run:
+    desc: Ask the running API to document a repository — task run -- https://github.com/owner/name
+    silent: true
+    cmds:
+      - |
+        reply=$(curl -fsS -X POST localhost:8080/runs -H "Content-Type: application/json" -d "{\"url\": \"{{.CLI_ARGS}}\"}") || exit 1
+        echo "$reply"
+        echo "follow it: task status -- $(echo "$reply" | jq .id)   (or just: task status, for the latest)"
+
+  status:
+    desc: A run, as the API reports it — task status -- 15; with no number, the latest
+    silent: true
+    cmds:
+      - |
+        id="{{.CLI_ARGS}}"
+        [ -n "$id" ] || id=$(psql "$DATABASE_URL" -Atc "SELECT max(id) FROM runs")
+        curl -fsS "localhost:8080/runs/$id" | jq .
+
+  migrate:
+    desc: Apply every migration not yet applied (goose, db/migrations).
+    cmds:
+      - goose -dir db/migrations postgres "$DATABASE_URL" up
+
+  migrate-down:
+    desc: Undo the latest migration.
+    cmds:
+      - goose -dir db/migrations postgres "$DATABASE_URL" down
+
+  gen:
+    desc: Generate internal/queries from db/queries (sqlc).
+    cmds:
+      - sqlc generate
+
+  gen-check:
+    desc: Fail if internal/queries differs from what the SQL generates — CI runs it (step 8).
+    cmds:
+      - sqlc generate
+      - git diff --exit-code -- internal/queries
+      - test -z "$(git status --porcelain -- internal/queries)"
+
+  bucket:
+    desc: Create the buckets generated sites go into, public and private (SeaweedFS, S3-compatible).
+    cmds:
+      # 409: it exists already, which is as good.
+      - 'code=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT "$S3_ENDPOINT/${S3_BUCKET:-sites}"); case $code in 200|409) ;; *) echo "creating the bucket: HTTP $code"; exit 1 ;; esac'
+      # And the private bucket: private projects' sites, sealed, served only through the API.
+      - 'code=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT "$S3_ENDPOINT/${PRIVATE_BUCKET:-private}"); case $code in 200|409) ;; *) echo "creating the private bucket: HTTP $code"; exit 1 ;; esac'
+
+  api:
+    desc: Run the API on :8080, in this terminal — breakpoints work.
+    cmds:
+      # The Dev Container sets both; a container made before accounts did not, so they are given here too.
+      - APP_URL="${APP_URL:-http://localhost:5173}" MAIL_SMTP="${MAIL_SMTP:-mailpit:1025}" MASTER_KEY="${MASTER_KEY:-eDkFya96LXtQqIFGsaamQ1BFSDlXIbD2PijeoNtNSnI=}" go run ./cmd/api
+
+  health:
+    desc: Ask the running API whether it is up and reaches its database.
+    cmds:
+      - curl -fsS localhost:8080/healthz && echo
+
+  test:
+    desc: gofmt, vet and the tests.
+    cmds:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
+      - go test -race -count=1 ./...
+
+  security:
+    desc: The security checks CI runs (platform-plan §8.8 #14) — known vulnerabilities, and secrets in the history.
+    cmds:
+      - go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - echo "the secret scan runs from the Mac — docker run --rm -v \"$PWD:/repo:ro\" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --config /repo/.gitleaks.toml"
+
+  psql:
+    desc: A Postgres prompt.
+    interactive: true
+    cmds:
+      - psql "$DATABASE_URL"

@@ -1,0 +1,276 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.6,
+    "features_layout": 0.08955223880597014,
+    "stories_found": 0,
+    "scenarios_concrete": 0,
+    "scenarios_accurate": 0,
+    "specificity_thesis": 2,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 3,
+    "output_features": 67,
+    "output_scenarios": 0
+  },
+  "usage": {
+    "input": 15266,
+    "output": 2492
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "yes",
+        "matched": [
+          "Upload Asset",
+          "upload"
+        ],
+        "why": "Upload Asset covers upload with thumbnails, metadata, search; omits phone backup, dedup by checksum, quota detail."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "no",
+        "matched": [],
+        "why": "Only POST /api/sync/stream appears as an entry point under Login; no sync feature."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "partly",
+        "matched": [
+          "Search Assets",
+          "/search page",
+          "/map page"
+        ],
+        "why": "Search covers smart/metadata search; timeline and map are unnamed page groups."
+      },
+      {
+        "key": "Recognising people",
+        "found": "partly",
+        "matched": [
+          "Merge People",
+          "PUT /api/cluster-groups/:id/requests, and 3 routes"
+        ],
+        "why": "Only merging people; no face detection, nightly grouping, naming."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "partly",
+        "matched": [
+          "Create/Delete Album",
+          "POST /api/activities, and 3 routes"
+        ],
+        "why": "Album create/delete and activities present; sharing with roles and email notification batching not described."
+      },
+      {
+        "key": "Shared links",
+        "found": "yes",
+        "matched": [
+          "Create Shared Link"
+        ],
+        "why": "Shared link feature with login and expiry endpoints; description thin but same process."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "yes",
+        "matched": [
+          "Create Partner"
+        ],
+        "why": "Partner relationship creation to share libraries."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "partly",
+        "matched": [
+          "Tag Assets",
+          "Resolve Duplicate Assets",
+          "Edit Asset"
+        ],
+        "why": "Tags, duplicates, edits present as separate features; favourites, archive, stacks, locked folder are only pages."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "yes",
+        "matched": [
+          "Delete Asset and Trash"
+        ],
+        "why": "Covers deleting, emptying trash, restore, permanent removal."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "yes",
+        "matched": [
+          "Manage Library"
+        ],
+        "why": "Library scan and delete import assets."
+      },
+      {
+        "key": "Memories",
+        "found": "partly",
+        "matched": [
+          "Create Memory"
+        ],
+        "why": "Includes MemoryGenerate job but describes user-created memories, not nightly 'on this day'."
+      },
+      {
+        "key": "Workflows",
+        "found": "partly",
+        "matched": [
+          "PATCH /api/workflows/:id, and 4 routes and 2 pages",
+          "GET /api/workflows/:id/logs, and 1 job"
+        ],
+        "why": "Workflow routes and logs exist as unnamed groups with no description of trigger/filters/actions."
+      },
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Login"
+        ],
+        "why": "Password/OAuth login and session; PIN, API keys, first admin setup not described."
+      },
+      {
+        "key": "Managing users",
+        "found": "no",
+        "matched": [],
+        "why": "No user administration feature; only user delete appears as an entry point under albums."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "partly",
+        "matched": [
+          "Backup and Restore Database",
+          "Manage Jobs and Queues",
+          "Integrity Checks",
+          "PUT /api/admin/config"
+        ],
+        "why": "Backups, queues, integrity present as separate features; settings only route groups."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Manage Jobs and Queues",
+        "kind": "layout",
+        "why": "Covers part of 'Running the server' (queues) but mixed with tag routes; a jobs API grouping, not a person's process."
+      },
+      {
+        "output": "Integrity Checks",
+        "kind": "real",
+        "why": "Part of key's 'Running the server' (report of missing/altered files); real but folded into that feature."
+      },
+      {
+        "output": "Create/Delete Album",
+        "kind": "real",
+        "why": "Matches Albums feature, though without sharing/likes/comments; real."
+      },
+      {
+        "output": "Create Memory",
+        "kind": "real",
+        "why": "Real memories feature, though describes user-created rather than nightly generated."
+      },
+      {
+        "output": "POST /api/activities, and 3 routes",
+        "kind": "real",
+        "why": "Likes/comments real; it is part of albums in key, left as unnamed route group."
+      },
+      {
+        "output": "PUT /api/cluster-groups/:id/requests, and 3 routes",
+        "kind": "real",
+        "why": "Cluster groups are real but key mentions only in recognition of people; unnamed route group."
+      },
+      {
+        "output": "POST /api/api-keys/:id/rotate, and 7 routes",
+        "kind": "real",
+        "why": "API keys are real (signing in), but an unnamed route group."
+      },
+      {
+        "output": "login / logout / upload (CLI)",
+        "kind": "plumbing",
+        "why": "Key lists CLI login/logout as not a feature; upload is part of backup feature, split off."
+      },
+      {
+        "output": "/archive, /favorites, /folders, /map, /memory, /photos, /recently-added, /trash, /search, /utilities ... page groups",
+        "kind": "layout",
+        "why": "Named after web page URLs, not processes; each left unnamed."
+      },
+      {
+        "output": "GET /, GET /ping, GET /api/config, /api/custom.css, /api/system-config etc.",
+        "kind": "plumbing",
+        "why": "Key lists ping, config, custom CSS as not features."
+      },
+      {
+        "output": "GET /api/plugins*, /api/workflows/:id* groups",
+        "kind": "layout",
+        "why": "Route-shaped splits of Workflows feature."
+      },
+      {
+        "output": "SendMail",
+        "kind": "layout",
+        "why": "A job step inside albums/users emails, not a feature."
+      },
+      {
+        "output": "/buy",
+        "kind": "layout",
+        "why": "Page route with no described process."
+      },
+      {
+        "output": "/s/[slug], /share/[key], /shared-links, /sharing pages",
+        "kind": "layout",
+        "why": "URL-shaped duplicates of shared links/albums/partner."
+      },
+      {
+        "output": "GET /api/assets/:id/video/stream/..., HlsSessionCleanup",
+        "kind": "real",
+        "why": "Real video streaming process not listed in key."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [],
+    "specificity": {
+      "thesis": 2,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Create Memory: User creates a memory via UI or API",
+        "why": "Key says memories are generated on a nightly schedule as 'On this day'."
+      },
+      {
+        "claim": "command:packages/cli server-info — Endpoint for admin CLI to mark onboarding completion",
+        "why": "Key says server-info is CLI setup for immich upload, not onboarding completion."
+      },
+      {
+        "claim": "Redis question and 'separate FastAPI ... background media processing' framing, job queue as NestJS service",
+        "why": "Thesis implies ML container does background media processing; key says ML is asked for search/faces within server pipelines."
+      }
+    ],
+    "summary": "The output names a good share of real Immich processes (upload, search, trash, libraries, shared links, partners, backups) but descriptions are one-line and entry points are muddled, with many features bundled with unrelated routes. It lacks phone sync, user management, and the nightly people/memories behaviour, and ~45 features are unnamed route or page groups plus plumbing like ping and config. It produced no scenarios at all."
+  }
+}

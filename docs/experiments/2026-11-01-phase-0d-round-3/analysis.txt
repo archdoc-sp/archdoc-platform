@@ -1,0 +1,30 @@
+The seeds alone, no model: count, purity against the hand-made systems, and the seeds as systems against them
+  round 2: 79 entry seeds (27 joined across kinds or segments), purity 0.942, as systems 0.35
+  round 3: 75 entry seeds (29 joined across kinds or segments), purity 0.942, as systems 0.36
+
+Each stage-1 call
+  run A: $0.0083  in 19788 out 12591  17 systems  fixes none  flagged none
+  run B: $0.0068  in 19788 out 9632  12 systems  fixes none  flagged none
+  run C: $0.0070  in 19788 out 10098  20 systems  fixes {'systems: left out, placed by the rule': 1}  flagged none
+  round 2: two of three runs drew the server's commands as one system
+
+Stage 1, the same model run three times (round 2: systems 0.54–0.73, concepts 0.62–0.81, areas 0.33–0.43)
+  A and B: systems 0.7  concepts 0.72 over 68 tables  areas 0.53 over 75 components
+  A and C: systems 0.62  concepts 0.68 over 68 tables  areas 0.73 over 75 components
+  B and C: systems 0.53  concepts 0.6 over 68 tables  areas 0.45 over 75 components
+
+Stage 1 against the hand-made answers
+  run A: systems 0.58  concepts 0.77  areas 0.56
+  run B: systems 0.61  concepts 0.66  areas 0.41
+  run C: systems 0.58  concepts 0.59  areas 0.51
+  round 2: systems 0.55–0.57, concepts 0.52–0.72, areas 0.29–0.41
+
+Areas: 60 seeds from 75 components; the plumbing seed holds 14, 12 of them plumbing in the hand-made answer
+  run A: the model's, from seeds: 0.56 against the hand-made (11 areas); projected from systems: 0.37 (18 areas; 94% of parts with entry points have a majority system)
+  run B: the model's, from seeds: 0.41 against the hand-made (12 areas); projected from systems: 0.34 (13 areas; 94% of parts with entry points have a majority system)
+  run C: the model's, from seeds: 0.51 against the hand-made (10 areas); projected from systems: 0.36 (18 areas; 96% of parts with entry points have a majority system)
+  A and B: the model's 0.53, projected 0.71
+  A and C: the model's 0.73, projected 0.77
+  B and C: the model's 0.45, projected 0.68
+
+Spent in round 3: $0.022

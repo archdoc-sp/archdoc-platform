@@ -1,0 +1,215 @@
+{
+  "subject": "archdoc",
+  "commit": "287c4342b7e4",
+  "where": "online",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "seconds": 67.947621292,
+  "cost_usd": 0.0101044,
+  "cost_known": true,
+  "estimate_usd": 0.009953199999999999,
+  "thesis": "archdoc is a Go command-line tool (cmd/archdoc) that reads a repository's configuration and code, builds a validated model of its parts, flows and relationships, and stores each run as a version in a local store. The same binary serves a React web app (web/host) that browses those versions, so the main path runs from extraction through the model to stored history and then to the diagrams and answers. Its distinguishing rule is that the model, not the diagram or a language model, is the source of truth, and every fact cites the file and line that proves it.",
+  "features": [
+    {
+      "name": "Keeping the documentation current",
+      "says": "Regenerate the architecture documents from the code, and show whether they still match it and which parts are covered.",
+      "entries": [
+        "command:cmd/archdoc diff",
+        "command:cmd/archdoc export",
+        "command:cmd/archdoc generate",
+        "command:cmd/archdoc help",
+        "command:cmd/archdoc mcp",
+        "command:cmd/archdoc restart",
+        "command:cmd/archdoc serve",
+        "command:cmd/archdoc status",
+        "command:cmd/archdoc version",
+        "route:cmd/archdoc GET /api/completeness",
+        "route:cmd/archdoc GET /api/coverage",
+        "route:cmd/archdoc ANY /api/machine/busy",
+        "route:cmd/archdoc ANY /api/machine/stop",
+        "route:cmd/archdoc GET /api/rules",
+        "route:cmd/archdoc GET /api/runs",
+        "route:cmd/archdoc GET /api/runs/{id}",
+        "route:cmd/archdoc ANY /api/update",
+        "route:cmd/archdoc ANY /api/update/preview",
+        "route:cmd/archdoc ANY /api/update/stop",
+        "route:cmd/archdoc GET /api/updating"
+      ]
+    },
+    {
+      "name": "Browsing the architecture",
+      "says": "Open the diagrams and model of a repository and see its current state and the files behind each view.",
+      "entries": [
+        "route:cmd/archdoc ANY /",
+        "route:cmd/archdoc ANY / serve.frontend",
+        "route:cmd/archdoc ANY /api/",
+        "route:cmd/archdoc ANY /api/ serve.newServer.func",
+        "route:cmd/archdoc ANY /api/ serve.systemMux.func",
+        "route:cmd/archdoc ANY /at/{id}/",
+        "route:cmd/archdoc GET /api/export",
+        "route:cmd/archdoc GET /api/model",
+        "route:cmd/archdoc GET /api/scene",
+        "route:cmd/archdoc GET /api/session",
+        "route:cmd/archdoc GET /api/session serve.Server.session",
+        "route:cmd/archdoc GET /api/summary",
+        "route:cmd/archdoc GET /api/svg"
+      ]
+    },
+    {
+      "name": "Reviewing what a change did to the architecture",
+      "says": "Compare the architecture between two commits or versions to see what a change added, removed or altered.",
+      "entries": [
+        "command:cmd/archdoc diff",
+        "command:cmd/archdoc export",
+        "command:cmd/archdoc generate",
+        "command:cmd/archdoc help",
+        "command:cmd/archdoc mcp",
+        "command:cmd/archdoc restart",
+        "command:cmd/archdoc serve",
+        "command:cmd/archdoc status",
+        "command:cmd/archdoc version",
+        "route:cmd/archdoc GET /api/diff",
+        "route:cmd/archdoc GET /api/versions"
+      ]
+    },
+    {
+      "name": "Letting a coding agent ask about the architecture",
+      "says": "Give a coding agent answers about the architecture while it works in a repository.",
+      "entries": [
+        "command:cmd/archdoc diff",
+        "command:cmd/archdoc export",
+        "command:cmd/archdoc generate",
+        "command:cmd/archdoc help",
+        "command:cmd/archdoc mcp",
+        "command:cmd/archdoc restart",
+        "command:cmd/archdoc serve",
+        "command:cmd/archdoc status",
+        "command:cmd/archdoc version",
+        "route:cmd/archdoc ANY /api/ask/send",
+        "route:cmd/archdoc GET /api/ask"
+      ]
+    },
+    {
+      "name": "Choosing the projects to document",
+      "says": "Pick which repositories and folders archdoc reads, and return to them from a list of projects.",
+      "entries": [
+        "route:cmd/archdoc ANY /at/{id}/",
+        "route:cmd/archdoc ANY /api/home/add",
+        "route:cmd/archdoc ANY /api/home/folders",
+        "route:cmd/archdoc ANY /api/home/forget",
+        "route:cmd/archdoc ANY /api/home/open",
+        "route:cmd/archdoc ANY /api/home/reveal",
+        "route:cmd/archdoc GET /api/home",
+        "route:cmd/archdoc ANY /repos/{name}/api/",
+        "route:cmd/archdoc GET /api/system"
+      ]
+    },
+    {
+      "name": "Asking questions about the architecture",
+      "says": "Ask in plain language what a part does, what it depends on, and what breaks when it fails, with AI explanations where enabled.",
+      "entries": [
+        "route:cmd/archdoc ANY /api/ai/where",
+        "route:cmd/archdoc GET /api/ai",
+        "route:cmd/archdoc GET /api/ai/enhanced",
+        "route:cmd/archdoc ANY /api/ask/send",
+        "route:cmd/archdoc GET /api/ask",
+        "route:cmd/archdoc GET /api/breaks",
+        "route:cmd/archdoc GET /api/interpretation"
+      ]
+    },
+    {
+      "name": "Writing and sharing the documentation",
+      "says": "Write the team's own chapters, correct the generated facts, and export the documentation as a PDF or text.",
+      "entries": [
+        "route:cmd/archdoc GET /api/completeness",
+        "route:cmd/archdoc GET /api/docs",
+        "route:cmd/archdoc GET /api/docs/{name}",
+        "route:cmd/archdoc GET /api/export",
+        "route:cmd/archdoc GET /api/questions",
+        "route:cmd/archdoc GET /api/rules",
+        "route:cmd/archdoc GET /api/yours/{name}"
+      ]
+    },
+    {
+      "name": "Arranging the diagrams",
+      "says": "Move diagram elements into a layout a person prefers, save named views, and export the drawn picture.",
+      "entries": [
+        "route:cmd/archdoc GET /api/export",
+        "route:cmd/archdoc ANY /api/layout",
+        "route:cmd/archdoc ANY /api/layout/reset",
+        "route:cmd/archdoc GET /api/scene",
+        "route:cmd/archdoc GET /api/svg",
+        "route:cmd/archdoc ANY /api/views/save",
+        "route:cmd/archdoc GET /api/views"
+      ]
+    },
+    {
+      "name": "Checking a plan against the code",
+      "says": "Read a written plan and check whether the code already covers each of its requirements.",
+      "entries": [
+        "route:cmd/archdoc ANY /api/plan/check",
+        "route:cmd/archdoc ANY /api/plan/files",
+        "route:cmd/archdoc GET /api/plan"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Browsing the summary page",
+      "flow": "route:cmd/archdoc GET /api/summary",
+      "steps": [
+        "The server opens the store and reads the latest recorded version along with its list of versions and runs.",
+        "If no version has been recorded yet, the request fails with a message saying so.",
+        "It works out the current commit so the page can show how far the documentation lags behind the code.",
+        "It decides whether the repository is small enough for a single-page story and, if so, builds that story from the model.",
+        "It reports whether data-flow and deployment views exist before answering."
+      ]
+    },
+    {
+      "title": "Asking a question from the browser",
+      "flow": "route:cmd/archdoc ANY /api/ask/send",
+      "steps": [
+        "The server reads the question from the request and rejects an empty one.",
+        "It loads the latest model from the store, which opens and closes the database around the read.",
+        "It picks the facts that share words with the question, and answers from them without asking a model if none match.",
+        "When facts are found, it asks the configured AI for an answer and checks it against a schema.",
+        "It logs the exchange and saves the run to the store so it appears in history."
+      ]
+    }
+  ],
+  "concepts": null,
+  "review": [
+    "The system spans many entry points that all share the store and the internal model packages, so a change to the model or the store reaches almost every system the tool offers.",
+    "The status and serve flows fail in the same way on bad flag usage, but the summary flow fails with a plain message when no version exists; the difference in how a fresh repository is reported is worth checking.",
+    "The AI answer path is optional and can fall back to returning only facts, but when a model is configured it sends repository facts to an external service; whether the user always sees that before it leaves is not settled by the facts shown.",
+    "Asking a question writes a run into the store, which means a read-looking action mutates history; the design of reads that write is worth stating explicitly.",
+    "Validation of rules runs on every read of the model, so a bad rule file surfaces as a warning at read time rather than at the moment it was written.",
+    "The web app is compiled into the binary and falls back to a dev proxy only in a special build, so the shipped page and the source can drift apart unless the build is run."
+  ],
+  "notes": [
+    "It shows only one box for archdoc and the user, so it says little about the internal structure; read it as the boundary, and look at the container diagram for the split between the command and the web app.",
+    "The two containers, the Go command and the React host, are the first thing to look at, since the host is compiled into the binary and the arrow shows the user reaching it.",
+    "It has 43 arrows among 17 boxes, so the dense web is the point: look for the store and the internal model packages, which most arrows converge on, rather than tracing each line."
+  ],
+  "described": {
+    "User": "A developer or stakeholder who runs the archdoc CLI and browses the resulting architecture documentation.",
+    "archdoc": "Command-line tool that reads repository configuration and produces the architecture model, documentation site, and local preview server."
+  },
+  "parts": {
+    "adapters": "The adapters component sits inside the @archdoc/host container at web/host/src/adapters and consists of three files totalling 129 lines. It is made up of local.ts, published.ts and read.ts, which together hold the host's adapter code. The top-level src component imports from it, so adapters is a dependency used by the host's entry code.",
+    "archdoc": "The archdoc component is the root Go package of the archdoc tool, holding 16 files that include archdoc.go, compare.go, enhance.go, find.go, and generate.go. It draws most heavily on internal/core, internal/render, internal/semantic, and internal/store, which it imports for its core logic, rendering, semantic analysis, and storage. The cmd/archdoc command and the server component both depend on this package, so it serves as the shared entry point for them. It also uses internal/arrange, internal/extract, internal/model, internal/rules, internal/serve, and internal/validate.",
+    "cmd/archdoc": "The cmd/archdoc component is the command-line entry point of the archdoc container, spanning 11 files and 2385 lines with main.go as its startup file. Its cli.go dispatches the subcommands: generate writes architecture documentation, diff reports changes between commits, export builds the published site, status checks whether docs are up to date, serve runs the app for one repository, mcp lets a coding agent query the architecture, and version prints the version. It relies heavily on the archdoc component with 30 imports and on the server component with 2 imports, so it wires the core logic and serving into the command line.",
+    "internal/arrange": "The internal/arrange component is a small package of two files, arrange.go and files.go, totalling 395 lines of code within the archdoc container. It depends on the internal/core component, importing it in two places. It is used by the archdoc component, which imports it three times, and by the internal/serve component, which imports it four times.",
+    "internal/code": "The internal/code component holds the source-code parsing layer of archdoc, spanning 13 files and about 6185 lines, with parse.go and per-language files such as golang.go handling Go source. Separate files cover C#, Dart, Java, Prisma, and Python, so the component reads sources written in several languages rather than only Go. It depends on internal/core, importing it 12 times. The internal/extract component uses it, importing it 2 times.",
+    "internal/core": "The internal/core component is the archdoc package of 6 files and 1899 lines, covering encoding, layout, model, operations, types and version. It is imported widely across the codebase, most heavily by internal/render (42 imports) and internal/model (27 imports), followed by internal/semantic, internal/extract, internal/code and the archdoc root. Smaller consumers include internal/arrange, internal/rules, internal/serve, internal/store, internal/system and internal/validate, which depend on it for shared functionality.",
+    "internal/extract": "The internal/extract component holds 13 files and about 3370 lines that read the project's source and deployment artifacts, with files for discovery, endpoints, Docker Compose, env files, gateways and per-language parsing such as Go and .NET. It builds on internal/code and internal/core, importing internal/core most heavily with 14 imports. The archdoc container uses it directly, and internal/serve also depends on it, so its output feeds both the main program and the serving layer.",
+    "internal/model": "The internal/model component is a set of 13 files totaling about 4938 lines, located in the archdoc container at internal/model. Its files are named by subject, such as access, api, catalog, code, components, data, dependencies, derive, diff, and flows, which suggests it holds the data model for the system's parts, though the facts do not show what each file defines. It depends on internal/core, with 27 imports, and is used by the archdoc component with 4 imports and by internal/serve with 3 imports.",
+    "internal/render": "The internal/render component holds 25 files of about 6,617 lines that turn the analysed architecture into documents, with files for arc42 output, C4 text, boundaries, data flow and deployment. It depends on internal/core, which it imports 42 times. It is used by the archdoc container, internal/serve and internal/semantic, with 20, 26 and 1 imports respectively.",
+    "internal/semantic": "The internal/semantic component holds 14 files and about 5,000 lines of code, including ask.go, claude.go and egress.go, which together suggest it handles semantic interpretation of questions and communication with an external model. Files such as explain.go, intent.go and interpret.go indicate that the component explains results, determines intent and interprets input. It depends on internal/core, which it imports 18 times, along with internal/render and internal/validate. It is used by the archdoc container's main component and by internal/serve, which imports it 12 times.",
+    "internal/serve": "The internal/serve component is the HTTP layer of archdoc, about 3300 lines across 12 files, with serve.go among its files as the entry point. Among its routes are the home page and its machine endpoints, the frontend at /, and the /at/{id}/ and /api/ handlers that serve the application's pages and data. The GET routes expose the model, breaks, coverage, generated docs, rules and export, while update routes start, preview and stop an update that may use AI. It builds on internal/core, internal/render (26 imports) and internal/semantic, uses internal/store and internal/arrange, and is used by the archdoc and server components.",
+    "internal/store": "The internal/store component holds 8 files and 829 lines, with store.go as the main file for the store's persistence layer. Its files cover answers, locking, runs, and tree handling, which indicates it manages stored answers, run state, and the document tree. Platform-specific files for Unix and Windows suggest it checks whether a process is alive differently on each operating system. It depends on internal/core and is used by the archdoc, internal/serve, and internal/system components.",
+    "internal/validate": "The internal/validate component is a small package of two files, apply.go and validate.go, totaling about 597 lines inside the archdoc container. It depends on internal/core, which it imports six times. It is used by the archdoc component, internal/rules, and internal/semantic, which import it seven, one, and two times respectively.",
+    "web": "The web component is a small directory of two files, embed.go and embed_dev.go, totalling 42 lines, and it appears to hold the static web assets that the tool serves. It is imported by the archdoc component (two imports) and by internal/serve (one import), so it supplies content to both the main program and the serving code."
+  }
+}

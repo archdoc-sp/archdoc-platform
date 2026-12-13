@@ -1,0 +1,19 @@
+{
+ "answer": {
+  "areas": [],
+  "concepts": [],
+  "systems": [
+   {
+    "name": "Exchange rate reporting",
+    "purpose": "Produces a report of currency exchange rates, fetched from api.exchangerate.host, when the report command is run.",
+    "seeds": [
+     "e1"
+    ]
+   }
+  ]
+ },
+ "cost": 0.0002542,
+ "fixes": {},
+ "input_tokens": 1202,
+ "output_tokens": 268
+}

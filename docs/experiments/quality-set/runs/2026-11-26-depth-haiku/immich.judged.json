@@ -1,0 +1,280 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.7333333333333333,
+    "features_layout": 0.26666666666666666,
+    "stories_found": 0.2,
+    "scenarios_concrete": 3.625,
+    "scenarios_accurate": 3.625,
+    "specificity_thesis": 3,
+    "specificity_features": 4,
+    "specificity_parts": 4,
+    "wrong_claims": 3,
+    "output_features": 15,
+    "output_scenarios": 8
+  },
+  "usage": {
+    "input": 20457,
+    "output": 2851
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "yes",
+        "matched": [
+          "Uploading and processing photos and videos"
+        ],
+        "why": "Covers upload from web, mobile and CLI, quota check, duplicate checksum, metadata extraction, thumbnails, faces, OCR, smart search, duplicate detection, workflows."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "partly",
+        "matched": [
+          "Signing in and managing your account"
+        ],
+        "why": "The sync stream is walked but filed under sign-in, with checkpoints and partner assets; the full phone-matching process is not described as a feature."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "partly",
+        "matched": [
+          "Searching for photos and people",
+          "Browsing and viewing your photos"
+        ],
+        "why": "Search and browsing are split in two; smart search via machine learning is covered, but download, the map and the timeline details are thin."
+      },
+      {
+        "key": "Recognising people",
+        "found": "yes",
+        "matched": [
+          "Recognising people in photos"
+        ],
+        "why": "Covers grouping faces, naming, merging, hiding and cluster groups."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "partly",
+        "matched": [
+          "Creating and sharing albums"
+        ],
+        "why": "Covers creation, invites and email; likes and comments are mentioned in the description, but the five-minute email batching and the viewer/editor roles are missing."
+      },
+      {
+        "key": "Shared links",
+        "found": "partly",
+        "matched": [
+          "Sharing with links and partners"
+        ],
+        "why": "Links are covered, but merged with partners and walked through removing assets only; expiry, password and no-account viewing are not described."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "partly",
+        "matched": [
+          "Sharing with links and partners"
+        ],
+        "why": "Only a mention of partners inside the combined feature."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "yes",
+        "matched": [
+          "Organising photos: stacks, tags, edits and duplicates"
+        ],
+        "why": "Covers stacks, tags, edits and duplicates; favourites, archive and the locked folder are not listed."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "yes",
+        "matched": [
+          "Deleting and restoring photos"
+        ],
+        "why": "Covers delete, restore, empty trash and file removal on schedule."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "yes",
+        "matched": [
+          "Adding and checking libraries"
+        ],
+        "why": "Admins add external folders and scan them; the files appear as assets."
+      },
+      {
+        "key": "Memories",
+        "found": "partly",
+        "matched": [
+          "Browsing and viewing your photos"
+        ],
+        "why": "Memories are folded into browsing and walked only as manual creation; the nightly 'on this day' generation is not described, though the MemoryGenerate job appears among the entry points."
+      },
+      {
+        "key": "Workflows",
+        "found": "yes",
+        "matched": [
+          "Automating with workflows and plugins"
+        ],
+        "why": "Trigger, plugin steps, run on photo events, with a log."
+      },
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Signing in and managing your account"
+        ],
+        "why": "Password, OAuth, PIN, sessions and API keys are named, but the walkthrough is the sync stream; first-admin setup is missing."
+      },
+      {
+        "key": "Managing users",
+        "found": "yes",
+        "matched": [
+          "Managing users as an administrator"
+        ],
+        "why": "Admins create, edit and delete users."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "partly",
+        "matched": [
+          "Running maintenance and backups",
+          "Adding and checking libraries"
+        ],
+        "why": "Backups, restore, maintenance mode, settings and jobs appear; the integrity report sits in the libraries feature; the nightly backup and the 14 retained backups are not detailed."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Watching videos",
+        "kind": "real",
+        "why": "HLS video streaming is a real process in the code, but the key does not list it separately (it falls under finding and viewing photos)."
+      },
+      {
+        "output": "Getting notified",
+        "kind": "real",
+        "why": "Real notifications and email, but the key folds these into albums and users rather than listing them as a feature."
+      },
+      {
+        "output": "Adding and checking libraries",
+        "kind": "real",
+        "why": "The library import part matches the key's external libraries, but the integrity report part is a real process the key puts under server running."
+      },
+      {
+        "output": "Signing in and managing your account",
+        "kind": "layout",
+        "why": "Mixes sign-in with sessions, API keys and the phone sync stream, so it is shaped by a route grouping rather than one process."
+      },
+      {
+        "output": "Browsing and viewing your photos",
+        "kind": "layout",
+        "why": "Bundles memories, timeline, map and asset routes into one feature; it is a grouping by component."
+      },
+      {
+        "output": "Running maintenance and backups",
+        "kind": "layout",
+        "why": "A large bundle of server routes (server config, about, license, commands) around admin settings, with the walked flow being the restore."
+      },
+      {
+        "output": "Sharing with links and partners",
+        "kind": "layout",
+        "why": "Merges two separate key features, shared links and partner sharing, into one."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "partly",
+        "matched": "The upload feature's told flow covers the same process (quota, metadata, thumbnails, faces, smart search), but no scenario walks an upload."
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": "The duplicate checksum appears only in the upload feature's text, not in a scenario."
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "partly",
+        "matched": "Omar creates a shared album and invites others covers creation, the invite and the email job, but not comments or the batched add-photo email."
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": "No scenario for the library scan; the integrity-report scenario is a different flow."
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": "No shared-link scenario in the output."
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Maya restores her Immich library from a database backup.",
+        "feature": "Running the server — settings, job queues, maintenance",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Tom syncs his photo library to his devices through the sync stream.",
+        "feature": "Keeping the phone in step",
+        "concrete": 4,
+        "accurate": 3
+      },
+      {
+        "output": "Priya tags her photos so she can find them later.",
+        "feature": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Lucas merges duplicate face groups into one named person in his photo library.",
+        "feature": "Recognising people",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Amara checks her library's files and clears problem reports",
+        "feature": "Running the server — settings, job queues, maintenance",
+        "concrete": 4,
+        "accurate": 3
+      },
+      {
+        "output": "Kenji edits a user's account and storage settings as an admin.",
+        "feature": "Managing users",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Sofia browses her photos and opens a memory to view it full size.",
+        "feature": "Memories",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Omar creates a shared album and invites others to see it.",
+        "feature": "Albums — create, share with people, like and comment",
+        "concrete": 4,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 4,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Signing in and managing your account ... Starts: A person opens the web app, mobile app or CLI",
+        "why": "The key says `immich login` is just setup for `immich upload`, not sign-in; the key also treats the sync stream as its own feature, not part of sign-in."
+      },
+      {
+        "claim": "command:immich-server version and server-info as supporting entry points, and reset-admin-password listed under account features",
+        "why": "The key lists the recovery commands and `server-info` as not features; reset-admin-password is a shell recovery command, not a sign-in process."
+      },
+      {
+        "claim": "The trash flow: 'The check fails with an error that joins its messages when the result is unsuccessful and a config file is involved'",
+        "why": "Implausible for the trash process; the key says photos are deleted from disk and usage lowered, with no such failure."
+      }
+    ],
+    "summary": "The output finds most of the key's main features (upload, people, albums, trash, libraries, workflows, users, organising) with names from the code and accurate step-by-step flows. It merges shared links and partners, files the phone sync under sign-in, folds memories into browsing, and walks mostly narrow admin or CRUD routes. Its scenarios miss the key's central stories (duplicate upload, NAS scan, shared link for guests), and it lists many supporting endpoints that the key calls not features."
+  }
+}

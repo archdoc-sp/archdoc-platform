@@ -1,0 +1,263 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.4666666666666667,
+    "features_layout": 0.2,
+    "stories_found": 0.3,
+    "scenarios_concrete": 2.5714285714285716,
+    "scenarios_accurate": 3.2857142857142856,
+    "specificity_thesis": 4,
+    "specificity_features": 3,
+    "specificity_parts": 3,
+    "wrong_claims": 3,
+    "output_features": 10,
+    "output_scenarios": 7
+  },
+  "usage": {
+    "input": 16209,
+    "output": 2378
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "partly",
+        "matched": [
+          "Generate and update the documentation"
+        ],
+        "why": "The generate pipeline is covered, but the story is thin on offline reading, versions, rules.yaml and the failure when nothing can be read."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "partly",
+        "matched": [
+          "Open and switch between repositories"
+        ],
+        "why": "It mentions the projects list of what has been documented. It leaves out changes since last opened, new commits, and the open, update, show or remove actions."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "partly",
+        "matched": [
+          "Explore the architecture and its breaking points"
+        ],
+        "why": "Covers model, system, coverage, rules and what breaks. It lacks Features, Scenarios and Usage, Reference and the links to file and line."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "partly",
+        "matched": [
+          "Generate and update the documentation",
+          "Compare the architecture across versions"
+        ],
+        "why": "Update is folded into generate and diff is a separate feature. There is nothing on new-commit detection or the Changes view with its count."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "partly",
+        "matched": [
+          "Generate and update the documentation"
+        ],
+        "why": "AI is an option within generate, with the where-AI-runs routes and preview. It lacks the local model and cost consent, the ◇ marking, and what was sent."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "partly",
+        "matched": [
+          "Ask questions about the architecture"
+        ],
+        "why": "Asking is covered, but the told flow is mostly MCP startup. It lacks citations, answered-for-nothing and memory."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "partly",
+        "matched": [
+          "Check the documentation still matches the code"
+        ],
+        "why": "The plan check is described, but folded into a docs-drift status feature. It lacks the built, missing and couldn't-check outcomes."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "no",
+        "matched": [],
+        "why": "rules.yaml corrections are not a feature in the output."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "yes",
+        "matched": [
+          "Arrange and save architecture views",
+          "Publish the documentation"
+        ],
+        "why": "Layout and views are covered. Download of Mermaid and SVG appears under Publish."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "no",
+        "matched": [],
+        "why": "No GitHub Action or pull request comment feature."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "yes",
+        "matched": [
+          "Publish the documentation"
+        ],
+        "why": "archdoc export builds the static site."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "Not present."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "partly",
+        "matched": [
+          "Open and switch between repositories"
+        ],
+        "why": "A folder of repositories is mentioned, but not the manifest-proven links or pinned drift."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "partly",
+        "matched": [
+          "Write the chapters the team owns"
+        ],
+        "why": "The PDF is mentioned only in the ending of the chapters feature, and the output itself says its routes do not produce it."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "partly",
+        "matched": [
+          "Ask questions about the architecture"
+        ],
+        "why": "The mcp command is in the entry points, but the output combines it with in-app asking and gives no cited facts."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Explore the architecture and its breaking points",
+        "kind": "layout",
+        "why": "Built around /api/breaks, /api/model and similar GET routes; the key's reading feature is broader and this is only the read side of it."
+      },
+      {
+        "output": "Write the chapters the team owns",
+        "kind": "real",
+        "why": "Human sections and completeness are real, but the key has no feature for them beyond PDF mention."
+      },
+      {
+        "output": "Restart or stop archdoc on this machine",
+        "kind": "plumbing",
+        "why": "The key lists archdoc restart and the machine stop and busy routes as not a feature."
+      },
+      {
+        "output": "supporting: help and version",
+        "kind": "plumbing",
+        "why": "The key lists version and help as not features, so setting them apart is correct."
+      },
+      {
+        "output": "Open and switch between repositories",
+        "kind": "layout",
+        "why": "Entry points are serve and a long list of /api routes. It also folds in the projects list and the start of documenting."
+      },
+      {
+        "output": "Check the documentation still matches the code",
+        "kind": "duplicate",
+        "why": "Mixes archdoc status with the plan check, which the key covers separately; the status half has no key counterpart."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "partly",
+        "matched": "Maya opens archdoc on her repository; it is the same entry but covers only serve, not the generate and explore walk"
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "partly",
+        "matched": "Tom's AI update shares the feature, but with no local-model or no-key path"
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "partly",
+        "matched": "Priya's plan check is the same plan check but framed as docs-versus-code status, with no built or missing outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Maya opens archdoc and checks what it has documented",
+        "feature": "The projects on this machine",
+        "concrete": 2,
+        "accurate": 3
+      },
+      {
+        "output": "Tom updates docs with AI",
+        "feature": "Enhance with AI",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Priya checks docs match the code",
+        "feature": "Did it build what I asked?",
+        "concrete": 2,
+        "accurate": 3
+      },
+      {
+        "output": "Lucas checks which parts would break",
+        "feature": "Reading the documentation",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Amara rearranges diagrams",
+        "feature": "Arranging and downloading the diagrams",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Kenji publishes docs as a site",
+        "feature": "Publishing the docs as a website",
+        "concrete": 3,
+        "accurate": 4
+      },
+      {
+        "output": "Omar fills in human sections",
+        "feature": "",
+        "concrete": 2,
+        "accurate": 2
+      }
+    ],
+    "specificity": {
+      "thesis": 4,
+      "features": 3,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Restart or stop archdoc on this machine is presented as a user feature",
+        "why": "The key lists archdoc restart and the machine stop and busy routes as not a feature."
+      },
+      {
+        "claim": "Check the documentation still matches the code runs through archdoc status or a plan file check",
+        "why": "The key puts the plan check under Did it build what I asked? with its own outcomes, and puts docs-versus-code checking in CI."
+      },
+      {
+        "claim": "Open and switch between repositories: serve fails when pointed at a repository with no history, telling the person to run archdoc first",
+        "why": "The key says plain archdoc opens the projects list and documents the repository itself, so this fails-first framing contradicts it."
+      }
+    ],
+    "summary": "The output finds the core generate, diff, export, layout and ask processes, and its thesis is specific. It misses the CI pull request check, rules corrections, team sharing and cited answers. It also invents features from routes and plumbing, such as restart and stop, and several flows are mechanical code walks."
+  }
+}

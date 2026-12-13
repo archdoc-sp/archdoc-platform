@@ -1,0 +1,66 @@
+{
+ "answer": {
+  "areas": [],
+  "concepts": [
+   {
+    "meaning": "The people who bring pets to the clinic, the pets they own, and the pet types those pets belong to.",
+    "name": "Pet owners and pets",
+    "seeds": []
+   },
+   {
+    "meaning": "The clinic's veterinarians and the specialties they practise.",
+    "name": "Veterinarians",
+    "seeds": []
+   },
+   {
+    "meaning": "A recorded visit of a pet to the clinic, with its date and description.",
+    "name": "Visits",
+    "seeds": []
+   }
+  ],
+  "systems": [
+   {
+    "name": "Owner and pet records",
+    "purpose": "Lets staff register owners and their pets, and look up and update those records.",
+    "seeds": [
+     "e1",
+     "e2"
+    ]
+   },
+   {
+    "name": "Veterinarian directory",
+    "purpose": "Lets users browse the clinic's veterinarians and their specialties.",
+    "seeds": [
+     "e4"
+    ]
+   },
+   {
+    "name": "Pet visit history",
+    "purpose": "Lets staff record a pet's visits and review its visit history.",
+    "seeds": [
+     "e5"
+    ]
+   },
+   {
+    "name": "AI pet-care chat",
+    "purpose": "Lets users ask an AI assistant questions about pet care.",
+    "seeds": [
+     "e3"
+    ]
+   },
+   {
+    "name": "Gateway request routing",
+    "purpose": "Forwards client requests to the services behind it and answers when a service is unavailable.",
+    "seeds": [
+     "e1"
+    ]
+   }
+  ]
+ },
+ "cost": 0.001053,
+ "fixes": {
+  "concepts: left out, placed by the rule": 6
+ },
+ "input_tokens": 1900,
+ "output_tokens": 1726
+}

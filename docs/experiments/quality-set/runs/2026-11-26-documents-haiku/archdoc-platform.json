@@ -1,0 +1,472 @@
+{
+  "subject": "archdoc-platform",
+  "commit": "d1ae16608d0c",
+  "where": "online",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "seconds": 115.311673542,
+  "cost_usd": 0.027784800000000002,
+  "cost_known": true,
+  "estimate_usd": 0.027144699999999997,
+  "thesis": "archdoc-platform is the hosted side of archdoc: a Go API that serves the web app, a Go worker that generates documentation for a repository from a queue, and a React web app that uses the shared engine's app package. The main path is that a person pastes a GitHub link into the web app, the API records a run and queues a generate job in Postgres, and the worker clones that exact commit, runs the engine, uploads the site to SeaweedFS and deletes the clone. Private projects add sealed storage, per-organisation keys and an AI allowance on the same worker.",
+  "features": [
+    {
+      "name": "Sign in and out",
+      "says": "A person signs in by email link or by a provider, and later signs out.",
+      "starts": "A person on the sign-in page of the web app",
+      "ends": "The person is signed in and sent to their space, or their session is over",
+      "entries": [
+        "route:cmd/api GET /auth/{way}/callback",
+        "route:cmd/api GET /me",
+        "route:cmd/api POST /me/ways/{id}/remove",
+        "route:cmd/api POST /orgs/{org}/people/{user}/remove",
+        "route:cmd/api POST /orgs/{org}/people/{user}/role",
+        "route:cmd/api POST /auth/email/confirm",
+        "job:cmd/api retention",
+        "route:cmd/api POST /auth/email",
+        "route:cmd/api POST /auth/email/peek",
+        "route:cmd/api GET /auth/ways",
+        "route:cmd/api GET /auth/{way}/start",
+        "route:cmd/api POST /auth/signout",
+        "route:cmd/api POST /auth/signout-everywhere"
+      ],
+      "told": {
+        "overview": "A person signs in by email link or by a provider, and the process ends with them signed in and sent to their space, or with their session over. It is built from the auth routes, the accounts service, and the queries layer over the users, sessions, identities, memberships and organisations tables; it keeps a session row and, for a new person, creates the user, identity and first organisation.",
+        "steps": [
+          "The provider callback first checks that the request carries a valid state and no error, and that the provider is available. If the person is adding a way to an account they are already signed in to, the service reads their current session to find who they are, and touches its last-seen time when it is stale.",
+          "It then looks up the identity by the provider's subject; if that identity already belongs to a different person while adding, the flow sends them back to the account page with a taken problem.",
+          "When adding, an existing identity is refreshed and a new one is created if none exists; the flow then reports the way as added, and sends a notice only when the address is known.",
+          "When signing in, a known identity starts a new session for its user and the person is routed to their landing place.",
+          "The landing place is chosen from the person's organisations, memberships, guest access and projects; a person with none goes to the account page.",
+          "An unknown identity whose email is verified is matched to an existing user; otherwise a new user, identity, organisation, address and membership are created in one transaction.",
+          "Once the account exists, the flow starts a session and routes the new person on to their space."
+        ],
+        "fails": "The callback ends early with an unavailable, failed or cancelled problem when the provider is missing, the state does not match, the provider reports an error, or a lookup fails; a taken identity sends the person back to the account page.",
+        "background": "A retention job applies its rules once per sweep, and sessions and email links are kept in tables that later requests read and expire."
+      }
+    },
+    {
+      "name": "Generate a site for a public repository",
+      "says": "Someone pastes a GitHub link, the site generates the documentation, and they read it at the repository's address.",
+      "starts": "A person pasting a public GitHub link in the web app",
+      "ends": "The repository's site and its versions are visible at its address",
+      "entries": [
+        "route:cmd/api POST /runs",
+        "job:worker generate",
+        "route:cmd/api GET /branches",
+        "route:cmd/api GET /repos/{owner}/{name}",
+        "route:cmd/api GET /repos/{owner}/{name}/diff",
+        "route:cmd/api GET /repos/{owner}/{name}/head",
+        "route:cmd/api GET /runs/{id}",
+        "route:cmd/api GET /runs/{id}/ai",
+        "route:cmd/api GET /runs/{id}/data/{file...}",
+        "route:cmd/api GET /runs/{id}/interpretation"
+      ],
+      "told": {
+        "overview": "A person pastes a public GitHub link into the web app; the API checks the link, looks up the repository's default branch and commit on GitHub, records a run and queues a worker job that generates the documentation, so the repository's site and its versions appear at its address. The flow crosses the API, its rate limiter, its store and queries, the GitHub client, the repositories and runs tables, and the worker's generate job.",
+        "steps": [
+          "The API first asks the per-address limiter whether this caller may proceed, and refuses with too many requests if not.",
+          "It then checks the store for how many runs are already waiting, and refuses with service unavailable when the queue is too full.",
+          "The pasted link is parsed as a GitHub repository address, and anything that is not a plain owner and repository on github.com is rejected with a bad request.",
+          "The API asks GitHub for the repository's size, and if it is known and the repository is missing or unreadable it stops early.",
+          "When the size is unknown it asks GitHub for the head commit, and when the link names a commit it checks that the commit is whole.",
+          "It asks GitHub for the line of refs, then in one transaction records the repository as public and inserts a new run.",
+          "Finally it queues the run as a generate job for the worker to pick up."
+        ],
+        "fails": "A rate-limited caller, a full queue, a link that is not a whole GitHub repository, or a repository GitHub does not show as public is turned away before any run is kept.",
+        "background": "The worker's generate job takes the queued run, builds the documentation and versions, and writes them so the repository's site appears at its address."
+      }
+    },
+    {
+      "name": "Create and run an organisation",
+      "says": "A person creates an organisation, manages its name, owner and AI month, and reads its audit log.",
+      "starts": "A signed-in person in the web app",
+      "ends": "The organisation exists, renamed, handed over or deleted, with its change in the audit log",
+      "entries": [
+        "route:cmd/api POST /orgs",
+        "route:cmd/api GET /orgs/{org}",
+        "route:cmd/api GET /orgs/{org}/ai",
+        "route:cmd/api GET /orgs/{org}/people",
+        "route:cmd/api POST /orgs/{org}/delete",
+        "route:cmd/api POST /orgs/{org}/handover",
+        "route:cmd/api POST /orgs/{org}/rename",
+        "route:cmd/api GET /orgs/{org}/audit"
+      ],
+      "told": {
+        "overview": "A signed-in person creates an organisation by posting a name; the service checks their session, reserves a free address, and writes the organisation, its address, the creator as a member and an audit entry in one transaction, so the organisation exists and its change is logged.",
+        "steps": [
+          "The request is checked first: the session cookie must map to a known person, or the request is refused as not signed in, and the session is refreshed only when it has gone stale.",
+          "The name is read from the request and refused if it is empty or longer than 80 characters.",
+          "Everything that follows runs in one transaction, which picks a free address for the new organisation.",
+          "The organisation row is written, its address is recorded, and the creator is added as a member.",
+          "The creation is written to the audit log."
+        ],
+        "fails": "A request with no valid session is refused as not signed in, an unreadable body or a missing or over-long name is refused with a bad request, and nothing is written in those cases."
+      }
+    },
+    {
+      "name": "Manage my account and emails",
+      "says": "A person chooses which emails they get, mutes projects, leaves an organisation or deletes their account.",
+      "starts": "A signed-in person on their account page",
+      "ends": "The email switches are set, or the account or membership is gone",
+      "entries": [
+        "route:cmd/api POST /me/delete",
+        "route:cmd/api POST /orgs/{org}/guests/{user}/remove",
+        "route:cmd/api POST /orgs/{org}/leave",
+        "route:cmd/api POST /me/emails",
+        "route:cmd/api GET /me/emails",
+        "route:cmd/api POST /me/emails/projects/{project}"
+      ],
+      "told": {
+        "overview": "A signed-in person manages their email choices, mutes projects, leaves an organisation or deletes their account, and the process ends with the switches set or the account or membership gone. It is built as HTTP routes in cmd/api that call the accounts service, which reads and writes through the queries layer across users, sessions, memberships, organisations, guests, projects and the audit log.",
+        "steps": [
+          "Every request first finds the signed-in person from the session cookie, touching the session's last-seen time only when it is stale, and refuses the request if no one is signed in.",
+          "For account deletion, the service loads the organisations the person belongs to, with their guests and projects, and locks each organisation so the check and the change run without interference.",
+          "It then looks for organisations where the person is the only Owner, and writes an audit entry recording the deletion.",
+          "It collects the person's personal organisations and the projects inside the organisations being removed, so their runs and repositories are accounted for.",
+          "Finally it deletes the personal organisations and the user record, which takes the account and its ways in with it."
+        ],
+        "fails": "A request from someone not signed in is refused with an unauthorised reply. Deleting an account is refused with a conflict when the person is the only Owner of an organisation, so ownership must be passed on first."
+      }
+    },
+    {
+      "name": "Create and manage a project",
+      "says": "An Admin or Owner creates a private project for a repository, renames, branches, exports or deletes it.",
+      "starts": "An Admin or Owner in an organisation in the web app",
+      "ends": "The project is created, changed, exported, or read-only then deleted",
+      "entries": [
+        "route:cmd/api GET /orgs/{org}/projects/{project}",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/export",
+        "route:cmd/api POST /orgs/{org}/projects",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/branches",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/delete",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/rename"
+      ],
+      "told": {
+        "overview": "An Admin or Owner creates a private project for a repository, then renames, branches, exports or deletes it; the project is created, changed, exported, or read-only then deleted. The request passes through the web app's accounts service, which checks the session and the person's role, and reads and writes the projects, repositories, runs and sessions tables through the queries layer.",
+        "steps": [
+          "Each request first works out which project it is about and whether its person may read it: the session cookie is looked up, the user is loaded, and the session is refreshed only when its last-seen time is old enough.",
+          "Access is then decided from the person's organisation, role and any guest grants, and the project is loaded only if that check passes.",
+          "The project is then looked up among the organisation's projects, together with its repositories and runs, so the answer carries what the caller may see.",
+          "If any of these checks fails, the request stops there and the caller gets a not-found or empty answer rather than the project."
+        ],
+        "fails": "A request ends early when the session is missing or invalid, when the session cannot be found, or when the caller has no access to the project; the project is then not returned. Creating, renaming or deleting a project is refused with a 403 for anyone who is not an Admin or Owner, and with a 400 when the name or provider is missing or invalid."
+      }
+    },
+    {
+      "name": "Invite people to an organisation",
+      "says": "An Admin invites someone by email, and the invitee accepts, or the invite is resent or revoked.",
+      "starts": "An Admin or Owner of an organisation in the web app",
+      "ends": "The invitee is a member of the organisation, or the invite no longer works",
+      "entries": [
+        "route:cmd/api POST /invites/accept",
+        "route:cmd/api POST /invites/peek",
+        "route:cmd/api POST /orgs/{org}/invites",
+        "route:cmd/api POST /orgs/{org}/invites/{id}/resend",
+        "route:cmd/api POST /orgs/{org}/invites/{id}/revoke"
+      ],
+      "told": {
+        "overview": "An Admin invites someone by email, and the invitee accepts through the accept route, while the invite can also be resent or revoked; the process ends with the invitee as a member of the organisation or with the invite no longer working [feature:6]. It is built as a run of accounts service calls over queries that read and write the invites, memberships, guests, sessions and audit tables [cmp:cmd/api/internal/accounts] [cmp:cmd/api/internal/queries] [table:invites] [table:memberships] [table:guests] [table:sessions] [table:audit].",
+        "steps": [
+          "The accept request first finds the signed-in person from their session cookie, refreshing the session's last-seen time when it has grown stale, and refuses the request if nobody is signed in.",
+          "It reads the request body and then looks up the invite by its token, along with its organisation, inviter and project details, refusing the request if the token is unknown or the invite is no longer usable.",
+          "It loads the person's identities and opens a transaction, locking the organisation so that concurrent accepts cannot race each other.",
+          "It marks the invite as accepted and checks whether the person already belongs to the organisation and in what role.",
+          "A guest invite adds the person as a guest, while a member invite either adds them as a member or promotes an existing guest to member, and in the default case it adds a membership and removes any guest row.",
+          "Finally it writes an audit entry recording the acceptance."
+        ],
+        "fails": "A request with no valid session is refused as unauthorised, an unreadable body is refused as bad, an unknown token returns not found, and an invite that is no longer usable returns gone with its current state."
+      }
+    },
+    {
+      "name": "Publish a project from CI",
+      "says": "The project's CI workflow publishes a version, which is built and listed among the project's versions.",
+      "starts": "A push to the project's branch in its CI, after the Admin copies the setup page's workflow",
+      "ends": "A new version appears on the project's versions page, or the publish is refused with a reason",
+      "entries": [
+        "route:cmd/api POST /publish",
+        "job:worker build",
+        "job:worker explain",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/versions",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/setup"
+      ],
+      "told": {
+        "overview": "A project's CI workflow publishes a new version by posting to the publish route; the version is built and then listed, newest first, on the project's versions page, or the publish is refused with a reason. The publish route's code in the publish component checks the request's token and project, spends the token so it cannot be replayed, takes the organisation's key from the vault to seal the uploaded source, and records the publish and its audit in the database before queueing the worker's build [feature:7] [route:cmd/api POST /publish] [cmp:cmd/api/internal/publish] [cmp:cmd/api/internal/vault] [cmp:cmd/api/internal/seal] [table:publishes] [table:seen_tokens] [svc:worker] [route:cmd/api GET /orgs/{org}/projects/{project}/versions] [code:36]",
+        "steps": [
+          "The publisher first reads the project's last publish and records the new one, keeping any earlier refusal visible on the project's page.",
+          "When this is the project's first publish and mail is configured, it reads the members, their mail settings and mutes to tell them about the project.",
+          "It finds the project and its organisation by public id, and refuses the publish if no such project exists.",
+          "It applies per-address and per-project rate limits, and refuses if the publish comes from another repository or the project is already bound to a different one.",
+          "It checks the token's expiry, spends the token so it cannot be replayed, and refuses a deleted project or a ref that is not a branch.",
+          "It finds the private repository for the project so the source can be stored there.",
+          "It takes the organisation's key from the vault, creating and storing one if none exists, and seals the zipped source with it.",
+          "In one transaction it binds an unbound project to its repository, records the audit, and ensures the repository and a run exist.",
+          "It queues the build job on the worker for the new version."
+        ],
+        "fails": "A publish is refused with a reason when its token is missing or invalid, its upload is too large, the project is unknown, the rate limit is hit, the repository or token does not match, the token was already used or has expired, the project is deleted, or the ref is not a branch; refusals are shown on the project's page [route:cmd/api POST /publish] [code:90].",
+        "background": "The queued build job builds the published version [job:worker build] [code:2], and the explain job then writes its AI descriptions and parts [job:worker explain] [code:5]."
+      }
+    },
+    {
+      "name": "Explain a private version with AI",
+      "says": "An Admin or Owner reads a version's AI explanation and its files, or asks for it to be explained now.",
+      "starts": "An Admin or Owner opening a version of a project, or the explanation catching up when the allowance refills",
+      "ends": "The explanation is shown and its spend recorded, or the allowance says why it waited",
+      "entries": [
+        "job:worker catch_up",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/ai",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/data/{file...}",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/interpretation",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/runs/{id}/explain"
+      ],
+      "told": {
+        "overview": "An Admin or Owner reads a version's AI explanation and its files, or asks for it to be explained now; the explanation also catches up in the background when the allowance refills. It starts from opening a version or the allowance refilling, and ends with the explanation shown and its spend recorded, or the allowance saying why it waited. The flow crosses the worker's build, queries, allowance, vault and seal parts and the API's private and allowance parts, and keeps the run's record, its sealed site and the AI spend rows.",
+        "steps": [
+          "The catch-up job hands each stale version to the builder, which stops at once if no explainer is configured.",
+          "Before explaining, the builder checks the allowance against the platform day limit and the organisation's month limit, and if either is spent it stops and says when the work can resume.",
+          "With the allowance clear, the builder loads the version's run, repository, project and organisation, then opens the organisation's sealed key from the vault.",
+          "It opens the stored record of the version and, if the organisation kept AI memory, opens that memory too and charges the allowance for the explanation.",
+          "The explanation's sealed site is produced and stored, and any kept labels or parts are sealed and saved back to the record.",
+          "Finally the builder records the explanation as done, charges its cost to the allowance when it was not free, and stamps the time it was sealed.",
+          "The read endpoints open the same explanation and its files for an Admin or Owner, while explain-now runs the same work on demand."
+        ],
+        "fails": "If the organisation has no key yet, opening the key fails and nothing is explained. When the platform day or the organisation's month is spent, the allowance returns a pause with the next day or month to retry, and the explain-now request is refused with a conflict or forbidden reply for a user without the right role.",
+        "background": "When the allowance refills, catch-up picks up each line's newest version that was stopped, so explanations that waited are completed without anyone asking."
+      }
+    },
+    {
+      "name": "Keep public repositories current",
+      "says": "A daily check drops public repositories GitHub stops showing, and deletes their files after a day.",
+      "starts": "A schedule, a daily check run by the worker",
+      "ends": "Repositories GitHub stopped showing are hidden and later deleted; those it shows again are kept",
+      "entries": [
+        "job:worker recheck"
+      ],
+      "told": {
+        "overview": "Each day the worker's recheck job finds public repositories it has not asked about for the longest time and checks with GitHub whether it still shows them. Repositories GitHub stops showing are hidden and, after a day, deleted along with their files; those it shows again are kept.",
+        "steps": [
+          "The recheck job starts by asking the store for public repositories that have not been checked for the longest time.",
+          "If GitHub's rate limit is reached, the run stops early and the remaining repositories wait for the next round.",
+          "Each repository is then marked as seen or unseen according to what GitHub reported about it.",
+          "Repositories GitHub no longer shows have their runs looked up and their stored files removed from the site storage.",
+          "Hidden repositories are then deleted from the repository and run tables."
+        ],
+        "fails": "The run stops early when GitHub's rate limit is reached, and a failure while removing a repository's files returns that error and ends the run."
+      }
+    }
+  ],
+  "supporting": [
+    {
+      "name": "route:cmd/api GET /healthz",
+      "says": "GET /healthz: a health check that says the API is up.. Monitoring and the local containers"
+    },
+    {
+      "name": "route:cmd/fakeci GET /.well-known/jwks",
+      "says": "GET /.well-known/jwks: the public keys the API uses to check tokens.. Sign-in and token checking by the API itself and CI"
+    },
+    {
+      "name": "route:cmd/fakeci GET /.well-known/openid-configuration",
+      "says": "GET /.well-known/openid-configuration: the description of the API's token issuer.. Token-checking tools that find the issuer's keys"
+    },
+    {
+      "name": "route:cmd/fakeci GET /mint",
+      "says": "GET /mint: the fake CI that issues a test publish token for a repository and branch.. Developers testing publishes locally"
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Tom pastes a GitHub link to publish his repository's documentation site",
+      "moment": "Tuesday evening, at his desk with the archdoc web app open",
+      "feature": "Generate a site for a public repository",
+      "flow": "route:cmd/api POST /runs",
+      "steps": [
+        "Tom pastes his public GitHub repository link into the web app, and the API first checks that his address has not sent too many requests.",
+        "The API confirms the link is a whole GitHub repository and asks the store how many runs are already waiting.",
+        "GitHub is asked for the repository's size and its default branch and latest commit, so the run can be recorded against that exact state.",
+        "The API records the repository and a new run in the store, all in one transaction.",
+        "A worker job is queued to generate the documentation for that run."
+      ]
+    },
+    {
+      "title": "Priya creates a new organisation for her team",
+      "moment": "Monday morning, at her desk in the web app",
+      "feature": "Create and run an organisation",
+      "flow": "route:cmd/api POST /orgs",
+      "steps": [
+        "Priya is signed in, so her session is checked and she is recognised.",
+        "Her name for the organisation is read, and a request with a missing or too-long name is turned back.",
+        "A free web address is found for the organisation, skipping any already taken.",
+        "The organisation, its address, and Priya as its first member are written together.",
+        "An entry recording the creation is added to the audit log."
+      ]
+    },
+    {
+      "title": "Lucas deletes his account after handing over ownership",
+      "moment": "Sunday evening, at his account page on his laptop",
+      "feature": "Manage my account and emails",
+      "flow": "route:cmd/api POST /me/delete",
+      "steps": [
+        "Lucas clicks delete on his account page, and the app first checks that he is still signed in.",
+        "His session is looked up and, if it has gone stale, it is quietly refreshed so he stays signed in.",
+        "The app gathers every organisation he belongs to, along with the projects tied to each one.",
+        "It locks the organisations he is in so no one changes them while the deletion runs.",
+        "It checks whether he is the only Owner of any organisation, and if so the deletion stops there.",
+        "An entry is written to the audit log recording that the account is being removed.",
+        "His personal organisation and his user record are removed, and his account is gone."
+      ]
+    },
+    {
+      "title": "Amara opens a project in her organisation to check its details",
+      "moment": "Tuesday morning, at her desk with the web app open in a browser tab",
+      "feature": "Create and manage a project",
+      "flow": "route:cmd/api GET /orgs/{org}/projects/{project}",
+      "steps": [
+        "She opens the project page, and the app first confirms that her session is still valid.",
+        "Her session is found and linked to her user account, so the app knows who she is.",
+        "If her session has not been seen for a while, the app refreshes its last-seen time.",
+        "The app then checks that she belongs to the organisation and may see this project.",
+        "With access confirmed, the app loads the project and its details from the database.",
+        "Finally, the project is returned to her page, along with the other projects in the organisation."
+      ]
+    },
+    {
+      "title": "Kenji accepts an invite to join his team's organisation",
+      "moment": "Monday evening, on his phone, opening the link from an email",
+      "feature": "Invite people to an organisation",
+      "flow": "route:cmd/api POST /invites/accept",
+      "steps": [
+        "Kenji's browser sends his accept request, and the server checks that he is signed in.",
+        "The server looks up his session and refreshes it if it has been idle a while.",
+        "The invite is found by its token and checked to make sure it is still usable.",
+        "The server locks the organisation so that two acceptances cannot clash.",
+        "The invite is marked as accepted in his name.",
+        "He is added as a member, or his guest entry is swapped for a membership.",
+        "The change is written to the audit log."
+      ]
+    },
+    {
+      "title": "Omar lets the explanation catch up after the allowance refills",
+      "moment": "Early morning, on the team's build server, after the monthly allowance resets",
+      "feature": "Explain a private version with AI",
+      "flow": "job:worker catch_up",
+      "steps": [
+        "The catch-up worker starts and asks the builder to look for versions still waiting for an explanation.",
+        "The builder checks the allowance, and the platform's daily spend is still under its limit.",
+        "The organisation's monthly spend is also under its limit, so the allowance lets the work go ahead.",
+        "The builder loads the version's private job details, including its run, repository, project and organisation.",
+        "The builder opens the organisation's key from the vault so the private files can be read.",
+        "The explanation is written, and the site it produces is sealed and stored.",
+        "The spend is recorded against the allowance and the version is marked as explained."
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Account",
+      "says": "A person who signs in, with their sign-in ways, sessions and email sign-in links."
+    },
+    {
+      "name": "Email preferences",
+      "says": "The email switches a person sets and the projects they have muted."
+    },
+    {
+      "name": "Membership",
+      "says": "Who belongs to an organisation, who is invited, and who is a Guest on one project."
+    },
+    {
+      "name": "Organisation",
+      "says": "A team's shared space, with its name and its addresses."
+    },
+    {
+      "name": "Audit log",
+      "says": "The record of who changed what in an organisation, newest first."
+    },
+    {
+      "name": "Project",
+      "says": "A private project bound to one repository, with its publishes."
+    },
+    {
+      "name": "Public repository",
+      "says": "A public GitHub repository that someone has asked the site about."
+    },
+    {
+      "name": "Version",
+      "says": "One generated documentation version of a repository or project."
+    },
+    {
+      "name": "AI explanation",
+      "says": "The AI's written explanation of a version, its memory and what it spent."
+    },
+    {
+      "name": "Background work",
+      "says": "The queue that holds jobs such as building and explaining versions."
+    }
+  ],
+  "review": [
+    "The container list has no svc:proxy entry, yet the worker sends all its outside calls through it and the dev environment starts it. The container view therefore leaves out a component that sits on every outbound path of the worker.",
+    "The worker holds the Anthropic key and also clones from GitHub, while the engine runs as a child process. The safety of that split rests on the child not receiving the worker's credentials, which a test names but which is not visible in the container view.",
+    "Both cmd/api and the worker import the engine module, and the web app imports the shared app package. The README says the build works only through a go.work file that task setup writes and that is not committed, and that the engine fetched as a module has no web app. A clean checker that does not run task setup cannot build the worker.",
+    "Rate limits are in-process counters keyed by address. The README says that behind the development server every request comes from one address, so the limit there is global. Whether the same limits hold per caller in production is not shown by these facts.",
+    "Sites and files are deleted in two places: the API's daily retention sweep removes expired files and deleted projects, and the worker's recheck job removes files of repositories GitHub stopped showing. The two rules and their timings are not in one place, and a failure in the recheck job ends its run partway.",
+    "Email goes to Mailpit in the development setup, and the README says every email is caught there and never delivered. The facts do not show how the production API sends mail.",
+    "Publishing from a real CI has not been tried. The README says it is the user's call, and the private publish path that feeds the project's versions is only tested through unit-level tests named in the suite.",
+    "Several platform documents are still placeholders that say to correct them before marking them Checked, including the one that says it is the least certain of the three."
+  ],
+  "notes": [
+    "Look first at the arrows that leave the worker: it reaches GitHub, Anthropic and the storage, while the user only ever reaches the web app. Read the worker as the place where outside calls and money are spent.",
+    "Two containers reach GitHub, the API for repository lookup and the worker for cloning and reading. The proxy that the worker uses for its outside calls is missing from this view.",
+    "This is the densest diagram of the set, with 16 boxes and 37 arrows.",
+    "Two jobs enter the worker, generate for public repositories and recheck on a daily schedule; the private build, explain and catch-up jobs sit alongside them. Look at the generate path, which holds the clone limits and the Anthropic call.",
+    "The Postgres view mixes the application tables with the queue tables that River creates. The queue tables are the background work concept and are shared with the API, so a change to the queue affects both.",
+    "This is the development environment, not a production layout: reopening the repository in its container starts Postgres, SeaweedFS, the proxy and the worker together on an internal network with no route to the internet."
+  ],
+  "drafts": {
+    "01-introduction-and-goals": "# Draft — 1. Introduction and Goals\n\n\n\n\n*◇ Written by AI (claude-haiku-5-5) on top of the facts archdoc proved — each sentence names the facts it rests on. Regenerated when someone enhances again.*\n\n## What it is\n\narchdoc-platform is the hosted side of archdoc: a Go API that serves the web app, a Go worker that generates documentation for a repository from a queue, and a React web app that uses the shared engine's app package. The main path is that a person pastes a GitHub link into the web app, the API records a run and queues a generate job in Postgres, and the worker clones that exact commit, runs the engine, uploads the site to SeaweedFS and deletes the clone. Private projects add sealed storage, per-organisation keys and an AI allowance on the same worker. — *rests on* `readme:1`, `app:web`, `app:web\u003eapp:cmd/api`, `app:cmd/api\u003esvc:postgres`, `svc:worker`, `svc:worker\u003esvc:seaweedfs` and 4 more\n\n## What people do with it\n\n- **Sign in and out** — A person signs in by email link or by a provider, and later signs out. Starts: A person on the sign-in page of the web app.\n- **Generate a site for a public repository** — Someone pastes a GitHub link, the site generates the documentation, and they read it at the repository's address. Starts: A person pasting a public GitHub link in the web app.\n- **Create and run an organisation** — A person creates an organisation, manages its name, owner and AI month, and reads its audit log. Starts: A signed-in person in the web app.\n- **Manage my account and emails** — A person chooses which emails they get, mutes projects, leaves an organisation or deletes their account. Starts: A signed-in person on their account page.\n- **Create and manage a project** — An Admin or Owner creates a private project for a repository, renames, branches, exports or deletes it. Starts: An Admin or Owner in an organisation in the web app.\n- **Invite people to an organisation** — An Admin invites someone by email, and the invitee accepts, or the invite is resent or revoked. Starts: An Admin or Owner of an organisation in the web app.\n- **Publish a project from CI** — The project's CI workflow publishes a version, which is built and listed among the project's versions. Starts: A push to the project's branch in its CI, after the Admin copies the setup page's workflow.\n- **Explain a private version with AI** — An Admin or Owner reads a version's AI explanation and its files, or asks for it to be explained now. Starts: An Admin or Owner opening a version of a project, or the explanation catching up when the allowance refills.\n- **Keep public repositories current** — A daily check drops public repositories GitHub stops showing, and deletes their files after a day. Starts: A schedule, a daily check run by the worker.\n\n## Quality goals\n\nYours to say: the code shows what was built, not what it must be good at.",
+    "08-cross-cutting-concepts": "# Draft — 8. Cross-cutting Concepts\n\n\n\n\n*◇ Written by AI (claude-haiku-5-5) on top of the facts archdoc proved — each sentence names the facts it rests on. Regenerated when someone enhances again.*\n\n## The domain's concepts\n\n- **Account** — A person who signs in, with their sign-in ways, sessions and email sign-in links.\n- **Email preferences** — The email switches a person sets and the projects they have muted.\n- **Membership** — Who belongs to an organisation, who is invited, and who is a Guest on one project.\n- **Organisation** — A team's shared space, with its name and its addresses.\n- **Audit log** — The record of who changed what in an organisation, newest first.\n- **Project** — A private project bound to one repository, with its publishes.\n- **Public repository** — A public GitHub repository that someone has asked the site about.\n- **Version** — One generated documentation version of a repository or project.\n- **AI explanation** — The AI's written explanation of a version, its memory and what it spent.\n- **Background work** — The queue that holds jobs such as building and explaining versions.",
+    "11-risks-and-technical-debt": "# Draft — 11. Risks and Technical Debt\n\n\n\n\n*◇ Written by AI (claude-haiku-5-5) on top of the facts archdoc proved — each sentence names the facts it rests on. Regenerated when someone enhances again.*\n\n## What the code shows\n\n- The container list has no svc:proxy entry, yet the worker sends all its outside calls through it and the dev environment starts it. The container view therefore leaves out a component that sits on every outbound path of the worker. — *rests on* `svc:worker\u003esvc:proxy`, `readme:9`, `readme:25`\n- The worker holds the Anthropic key and also clones from GitHub, while the engine runs as a child process. The safety of that split rests on the child not receiving the worker's credentials, which a test names but which is not visible in the container view. — *rests on* `svc:worker\u003eext:anthropic-api`, `readme:16`, `test:18`\n- Both cmd/api and the worker import the engine module, and the web app imports the shared app package. The README says the build works only through a go.work file that task setup writes and that is not committed, and that the engine fetched as a module has no web app. A clean checker that does not run task setup cannot build the worker. — *rests on* `app:cmd/api`, `svc:worker`, `readme:23`, `readme:24`\n- Sites and files are deleted in two places: the API's daily retention sweep removes expired files and deleted projects, and the worker's recheck job removes files of repositories GitHub stopped showing. The two rules and their timings are not in one place, and a failure in the recheck job ends its run partway. — *rests on* `job:cmd/api retention`, `feature:9`, `test:44`, `test:40`\n- Publishing from a real CI has not been tried. The README says it is the user's call, and the private publish path that feeds the project's versions is only tested through unit-level tests named in the suite. — *rests on* `readme:19`, `feature:7`, `test:36`\n- Several platform documents are still placeholders that say to correct them before marking them Checked, including the one that says it is the least certain of the three. — *rests on* `doc:39`, `doc:40`, `doc:41`\n\n## What it cannot settle\n\n- Rate limits are in-process counters keyed by address. The README says that behind the development server every request comes from one address, so the limit there is global. Whether the same limits hold per caller in production is not shown by these facts. — *rests on* `readme:22`, `feature:2`, `test:28`\n- Email goes to Mailpit in the development setup, and the README says every email is caught there and never delivered. The facts do not show how the production API sends mail. — *rests on* `app:cmd/api\u003esvc:mailpit`, `readme:17`\n\nWhich of these are risks the team accepts, and what debt it knows of that the code does not show, are yours to say."
+  },
+  "fixes": {
+    "areas: unknown id dropped": 8,
+    "check: rewritten": 2,
+    "features: a step out of order or beyond the flow dropped": 1,
+    "features: steps starting at the same flow step merged": 2,
+    "features: unresolved citation dropped": 1,
+    "scenarios: dropped, its step numbers do not rise from 1 within the flow": 2
+  },
+  "described": {
+    "Anthropic API": "Anthropic's hosted model API, which the worker calls for model completions.",
+    "User": "A person who uses the platform through its web app.",
+    "api": "Backend HTTP API that serves the web app, stores platform data, and reads from source hosts and mail.",
+    "api.bitbucket.org": "Bitbucket's REST API, used to read repository data.",
+    "api.github.com": "GitHub's REST API, used to read repository data.",
+    "bitbucket.org": "Bitbucket's web host, from which source repositories are fetched.",
+    "fakeci": "Stand-in for a CI system, used to exercise the platform without real CI.",
+    "github.com": "GitHub's web host, from which source repositories are fetched.",
+    "gitlab.com": "GitLab's hosted service, from which source repositories are fetched.",
+    "mailpit": "Local mail catcher that receives outgoing email from the platform.",
+    "postgres": "PostgreSQL database holding the platform's application and job data.",
+    "proxy": "Outbound proxy through which services reach external hosts.",
+    "seaweedfs": "Object store holding the platform's files.",
+    "seed": "Command that loads seed data into the platform's database.",
+    "token.actions.githubusercontent.com": "GitHub Actions' token issuer, used to verify workflow identity tokens.",
+    "worker": "Background job processor that runs asynchronous tasks such as model calls and repository fetches."
+  },
+  "parts": {
+    "accounts": "The accounts component lives in web/src/accounts within the platform-web container and spans 8 files totalling 2295 lines. Its files cover the main accounts view, an api module, email, organisation, project, sign-in, trust and shared UI pieces. It depends on the top-level src component, which it imports from eight times. The top-level src component uses it, importing from it once.",
+    "cmd/api": "The cmd/api component is the API service's single entry point, a one-file main package of 716 lines in cmd/api/main.go that wires the service together. It registers the HTTP routes in its run function, covering branches, health checks, repository lookups, diffs and heads, and creating and fetching runs with their AI and interpretation data and files. It depends on fourteen internal components, including accounts, publish, queries, store, config, jobs, mail, and vault, which supply the logic behind those handlers.",
+    "cmd/fakeci": "The cmd/fakeci component is a single 64-line main.go file that serves as the entry point of the fakeci container. It exposes a GET /mint route, handled inside main.main.func, which issues tokens. It depends on the internal/oidctest component, which it imports to support its minting behaviour.",
+    "internal/accounts": "The internal/accounts component is a 2450-line package of five files that covers sign-in, email, the signed-in user's profile, and organisations. It serves the /auth routes: listing sign-in ways, starting and completing provider sign-in, requesting and confirming email sign-in links, and signing out one session or all of them. It also handles /me and /orgs routes for profiles, organisation membership, invites, and account deletion, and it depends on internal/queries, internal/mail and internal/limit while cmd/api and internal/private use it.",
+    "internal/build": "The internal/build component is a single 514-line file that handles three background job types: build, catch_up, and explain, through the Work methods of its Worker, CatchUpWorker, and ExplainWorker types. It depends on internal/queries for six database access calls, and also uses internal/jobs, internal/allowance, internal/seal, and internal/vault to coordinate work and handle its dependencies. The cmd/worker component uses it, so it is started from the worker command as the entry point for these jobs.",
+    "internal/generate": "The internal/generate component is the generate job handler in the worker container, with its Work method handling the generate job, and it is used by cmd/worker. It depends on internal/allowance, internal/github, internal/jobs, internal/queries, internal/sites and internal/store to carry out its generation work. Its code is split across enhance.go, explain.go and generate.go, totalling about 641 lines.",
+    "internal/oidctest": "The internal/oidctest component is a single 125-line file, oidctest.go, within the fakeci container. Its Issuer handler serves GET /.well-known/jwks and GET /.well-known/openid-configuration, the standard OpenID Connect discovery and key endpoints. It is imported by the cmd/fakeci component, which uses it as a fake OIDC issuer.",
+    "internal/private": "The private component in the api container holds 3 files and is used by cmd/api, which is where its routes are wired in. It serves the private Reader routes for organisations and projects: monthly AI spend for Admins and Owners, the project export, the AI explanation for a run, per-file site data, the interpretation, setup status, versions, branch listing, and Explain now. It depends on accounts, allowance, queries, seal, sites and vault, using queries most heavily with 4 imports.",
+    "internal/publish": "The internal/publish component, holding three files and 740 lines in the api container, is imported by cmd/api, which makes it part of the API's wiring. It handles POST /publish through the publish.Publisher.publish method. It depends on internal/queries for database access, internal/jobs, internal/limit, internal/mail, and internal/vault for its work. Its logic is split across publish.go, refusals.go, and token.go, with refusals.go and token.go covering the rejection and token handling.",
+    "internal/queries": "The internal/queries component is the api container's generated data-access layer, spanning 8 files and 4424 lines covering accounts, AI memory, publishing, repositories, retention, and runs, plus shared database and model definitions. It is imported by cmd/api and by internal/accounts, internal/allowance, internal/private, internal/publish, internal/retention, internal/store, and internal/vault, making it a shared dependency for those components. The heaviest consumers are internal/accounts with 11 imports, internal/publish with 5, and internal/store with 5, so changes to these queries affect those areas most directly.",
+    "internal/queries (cmp:cmd/seed/internal/queries)": "The internal/queries component is a 4424-line Go package in the seed container that holds generated database access code, with db.go and models.go defining the shared query handle and data types. Its files are grouped by domain: accounts, AI memory, publishing, repositories, retention, and runs, each with its own SQL query file. The internal/store component imports it, making it the query layer that store builds on.",
+    "internal/queries (cmp:worker/internal/queries)": "The internal/queries component in the worker container is a set of 8 generated-style Go files totalling about 4,424 lines, covering accounts, AI memory, publishing, repositories, retention and runs, plus shared database and model definitions. It is imported by cmd/worker, internal/allowance, internal/build, internal/generate, internal/store and internal/vault, with internal/build making the most use of it at six imports. The db.go and models.go files hold the shared database access and model types that the query files in this package build on.",
+    "internal/recheck": "The internal/recheck component is a single 102-line file, recheck.go, in the worker container. It handles the recheck job type through recheck.Worker.Work and draws on internal/jobs for job handling. It depends on internal/github, internal/sites, and internal/store to carry out the recheck. The cmd/worker component imports it, so it is wired into the worker binary's startup.",
+    "internal/retention": "The internal/retention component, a single 196-line file in the api container, handles job retention through the Worker.Work method. It depends on internal/jobs, internal/mail, and internal/queries, using the job system, mail delivery, and database queries from those components. The cmd/api component imports it, so the API entry point is what wires this retention worker into the running service.",
+    "src (top level)": "The top-level src directory of the platform-web container holds two files, hosted.ts and main.tsx, totalling 322 lines. It uses the accounts component for its imports. The accounts component imports from this directory eight times, so it is depended on by accounts."
+  }
+}

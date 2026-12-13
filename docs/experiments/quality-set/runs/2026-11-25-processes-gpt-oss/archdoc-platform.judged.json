@@ -1,0 +1,241 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.5,
+    "features_layout": 0.45454545454545453,
+    "stories_found": 0.2,
+    "scenarios_concrete": 3.6,
+    "scenarios_accurate": 3,
+    "specificity_thesis": 2,
+    "specificity_features": 3,
+    "specificity_parts": 3,
+    "wrong_claims": 5,
+    "output_features": 11,
+    "output_scenarios": 5
+  },
+  "usage": {
+    "input": 10829,
+    "output": 2418
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Sign In \u0026 Sign Out"
+        ],
+        "why": "Sign in with email or provider and session creation are present, but the account-creation with personal space and the email-link address-binding are not."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "partly",
+        "matched": [
+          "Delete Account",
+          "Sign In \u0026 Sign Out"
+        ],
+        "why": "Deletion and removing a way in are present, split across features; no adding ways, sign-out-everywhere or the only-Owner refusal."
+      },
+      {
+        "key": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "found": "yes",
+        "matched": [
+          "Manage Organizations",
+          "Invite Users \u0026 Accept Invitations"
+        ],
+        "why": "Create, rename, delete, roles, handover, audit log, invites with accept, resend and revoke are covered."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "yes",
+        "matched": [
+          "Manage Projects",
+          "GET /orgs/{org}/projects/{project}/export"
+        ],
+        "why": "Create, rename, delete, branches and export are present; the setup page and CI workflow are not described."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "partly",
+        "matched": [
+          "Publish Documentation"
+        ],
+        "why": "Describes a button on a project page triggering a build; misses CI, the provider token, the first-publish tie and the refusals."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "no",
+        "matched": [],
+        "why": "Public repo documentation is not a feature; viewing a public repo is only mentioned in a scenario and one view feature."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "partly",
+        "matched": [
+          "View Documentation \u0026 Runs"
+        ],
+        "why": "Viewing generated docs is covered, but with run-oriented framing and no access handling or key-sealed files."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "no",
+        "matched": [],
+        "why": "No feature for AI explanation or the allowance; only scattered entry points."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "partly",
+        "matched": [
+          "job:worker catch_up"
+        ],
+        "why": "Listed only as a supporting job, described as reconciling allowance usage."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "partly",
+        "matched": [
+          "Manage Email Preferences"
+        ],
+        "why": "Only the preferences part is covered."
+      },
+      {
+        "key": "Retention",
+        "found": "partly",
+        "matched": [],
+        "why": "Retention appears only inside the Sign In feature's entry points and a scenario; there is no feature of its own."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "partly",
+        "matched": [
+          "job:worker recheck"
+        ],
+        "why": "Listed only as a supporting job, described as refreshing visibility of hidden repositories; no hide-then-delete flow."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Sign In \u0026 Sign Out",
+        "kind": "layout",
+        "why": "Matches signing in but its entry points are mixed: role changes, people removal and retention are lumped in; shaped by routes."
+      },
+      {
+        "output": "View Documentation \u0026 Runs",
+        "kind": "layout",
+        "why": "Mixes reading private versions with public repository viewing, organised by URL prefix (/repos, /runs)."
+      },
+      {
+        "output": "GET /branches",
+        "kind": "layout",
+        "why": "A single route turned into a feature, with no description of what a person does."
+      },
+      {
+        "output": "GET /orgs/{org}/projects/{project}",
+        "kind": "layout",
+        "why": "A single route turned into a feature; it is the project setup page, nothing standalone."
+      },
+      {
+        "output": "GET /orgs/{org}/projects/{project}/export",
+        "kind": "layout",
+        "why": "A single route turned into a feature; part of the Projects feature (export) in the key."
+      },
+      {
+        "output": "Invite Users \u0026 Accept Invitations",
+        "kind": "duplicate",
+        "why": "Part of the key's Organisations and people feature; split off."
+      },
+      {
+        "output": "Manage Email Preferences",
+        "kind": "duplicate",
+        "why": "Covers only the preferences part of the key's Emails feature."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "partly",
+        "matched": "Alice's publish scenario touches the publish feature, but as a button click without CI, token or repository tie."
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "partly",
+        "matched": "Bob accepts an invitation covers the accept side, with guest or member roles, but not the email or GitLab sign-in."
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "no",
+        "matched": "No refusal scenario."
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "no",
+        "matched": "No AI allowance scenario."
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": "No recheck scenario."
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Alice publishes a new documentation version for her project",
+        "feature": "Publishing a private project's docs from CI",
+        "concrete": 3,
+        "accurate": 2
+      },
+      {
+        "output": "Bob accepts an invitation to join a team",
+        "feature": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Carol views the documentation of a public repo",
+        "feature": "Reading the docs",
+        "concrete": 3,
+        "accurate": 3
+      },
+      {
+        "output": "Dave hands over ownership of an organisation",
+        "feature": "Organisations and people — create, rename, invite, change roles, hand over, remove, leave, delete",
+        "concrete": 4,
+        "accurate": 3
+      },
+      {
+        "output": "Eve runs the daily retention sweep",
+        "feature": "Retention",
+        "concrete": 4,
+        "accurate": 3
+      }
+    ],
+    "specificity": {
+      "thesis": 2,
+      "features": 3,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Publish: \"User clicks publish on a project page\" / \"Alice clicks the 'Publish' button ... POST /publish\"",
+        "why": "The key says publishing is done by the team's CI on a push, using a provider token, not a button."
+      },
+      {
+        "claim": "seen_tokens — \"Seen tokens for OAuth state validation\"",
+        "why": "The key says spent token ids are CI tokens whose reuse is refused, not OAuth state."
+      },
+      {
+        "claim": "Eve runs retention (\"on the CI server\") listed as an example of Sign In \u0026 Sign Out",
+        "why": "Retention is its own scheduled feature in the key and is unrelated to signing in."
+      },
+      {
+        "claim": "\"Email one-time links are revoked only after they are consumed\"",
+        "why": "The key says email links expire or are used, and retention removes used or expired links."
+      },
+      {
+        "claim": "Recheck job \"refreshes visibility of hidden repositories\"; catch-up \"reconciles AI allowance usage\"",
+        "why": "The key says recheck hides, then deletes, repos made private or deleted; catch-up explains versions the allowance stopped."
+      }
+    ],
+    "summary": "The output covers the account, organisation, invite, project and email-preference mechanics and gives some concrete flows such as handover and invite acceptance. It misses documenting public repos, AI enhancement within the allowance, and the recheck and catch-up flows as features, and it frames publishing as a button click instead of CI-token publishing. Several features are route-shaped fragments, and the thesis mentions React, Go and SeaweedFS rather than the user processes."
+  }
+}

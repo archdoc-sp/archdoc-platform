@@ -1,0 +1,245 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.43333333333333335,
+    "features_layout": 0.29411764705882354,
+    "stories_found": 0.1,
+    "scenarios_concrete": 3,
+    "scenarios_accurate": 2,
+    "specificity_thesis": 3,
+    "specificity_features": 2,
+    "specificity_parts": 3,
+    "wrong_claims": 4,
+    "output_features": 17,
+    "output_scenarios": 1
+  },
+  "usage": {
+    "input": 9975,
+    "output": 1944
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Documenting a repository",
+        "found": "yes",
+        "matched": [
+          "Generate architecture documentation"
+        ],
+        "why": "archdoc generate is covered, but the main `archdoc .` flow, the app and rules.yaml are missing."
+      },
+      {
+        "key": "The projects on this machine",
+        "found": "no",
+        "matched": [],
+        "why": "Only home API routes, listed as supporting; no feature for the projects list."
+      },
+      {
+        "key": "Reading the documentation",
+        "found": "partly",
+        "matched": [
+          "Navigate documentation"
+        ],
+        "why": "Opening docs and diagrams is covered thinly, without the C4, Features, Reference and linking detail."
+      },
+      {
+        "key": "Keeping up with the code",
+        "found": "yes",
+        "matched": [
+          "Update management",
+          "Diff architecture"
+        ],
+        "why": "Update and diff are both covered."
+      },
+      {
+        "key": "Enhance with AI",
+        "found": "partly",
+        "matched": [
+          "AI enhancement",
+          "Update management"
+        ],
+        "why": "Generic AI prose request; no choice of where AI runs, cost agreement or what was sent."
+      },
+      {
+        "key": "Asking about the code",
+        "found": "partly",
+        "matched": [
+          "Ask AI"
+        ],
+        "why": "A question gets an answer preview and cost estimate; no citations or follow-ups."
+      },
+      {
+        "key": "Did it build what I asked?",
+        "found": "partly",
+        "matched": [
+          "Check documentation status"
+        ],
+        "why": "The plan check route is there but described as checking docs currency, not plan vs. code."
+      },
+      {
+        "key": "Correcting what archdoc got wrong",
+        "found": "no",
+        "matched": [],
+        "why": "The rules.yaml corrections are not a feature; only a View analysis rules endpoint."
+      },
+      {
+        "key": "Arranging and downloading the diagrams",
+        "found": "yes",
+        "matched": [
+          "Manage views/layouts"
+        ],
+        "why": "Layout and views are covered; downloading is not mentioned."
+      },
+      {
+        "key": "Checking a pull request in CI",
+        "found": "no",
+        "matched": [],
+        "why": "Not present."
+      },
+      {
+        "key": "Publishing the docs as a website",
+        "found": "partly",
+        "matched": [
+          "Export documentation"
+        ],
+        "why": "Export is a portable text view, not the static site."
+      },
+      {
+        "key": "Sharing with the team",
+        "found": "no",
+        "matched": [],
+        "why": "Not present."
+      },
+      {
+        "key": "Several repositories as one system",
+        "found": "no",
+        "matched": [],
+        "why": "Not present."
+      },
+      {
+        "key": "Downloading the documentation as a PDF",
+        "found": "no",
+        "matched": [],
+        "why": "Not present."
+      },
+      {
+        "key": "A coding agent asking archdoc",
+        "found": "yes",
+        "matched": [
+          "MCP agent"
+        ],
+        "why": "Agent via archdoc mcp is covered."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Check documentation status",
+        "kind": "plumbing",
+        "why": "Mixes /api/plan/check (the plan check, part of 'Did it build what I asked?') with status and ask/runs routes; it is described as checking docs currency, which the key does not claim."
+      },
+      {
+        "output": "Navigate documentation",
+        "kind": "layout",
+        "why": "Shaped by /api/home, /api/docs, /api/scene routes rather than a person's process; overlaps reading and the projects list."
+      },
+      {
+        "output": "View analysis",
+        "kind": "layout",
+        "why": "Grouped by API endpoints (completeness, coverage, rules, interpretation), not a user process."
+      },
+      {
+        "output": "CLI info",
+        "kind": "plumbing",
+        "why": "help and version are listed in the key as not a feature."
+      },
+      {
+        "output": "Serve documentation web app",
+        "kind": "plumbing",
+        "why": "archdoc serve is listed as not a feature (for developing archdoc)."
+      },
+      {
+        "output": "View model",
+        "kind": "layout",
+        "why": "Single /api/model endpoint, not a person's process."
+      },
+      {
+        "output": "Restart server",
+        "kind": "plumbing",
+        "why": "archdoc restart is listed in the key as not a feature."
+      },
+      {
+        "output": "GET /api/export",
+        "kind": "layout",
+        "why": "Leftover route named after a URL, not a process."
+      },
+      {
+        "output": "GET /api/questions",
+        "kind": "layout",
+        "why": "Leftover route named after a URL, not a process."
+      },
+      {
+        "output": "Update management",
+        "kind": "duplicate",
+        "why": "Covers Keeping up with the code, but also the AI option; folded into the matches."
+      }
+    ],
+    "stories": [
+      {
+        "key": "A new developer meets a repository",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A teammate's change lands",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Enhancing without a key",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The docs fall behind in CI",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "An agent's work checked against its plan",
+        "found": "partly",
+        "matched": "Julia's plan check scenario walks /api/plan/check but frames it as docs being current, not a plan vs. code check."
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Julia checks if the Immich docs are up to date",
+        "feature": "Did it build what I asked?",
+        "concrete": 3,
+        "accurate": 2
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 2,
+      "parts": 3
+    },
+    "wrong": [
+      {
+        "claim": "Check documentation status: checks if the documentation is up to date via /api/plan/check",
+        "why": "The key says the plan check compares a spec or plan against the code; CI checks docs currency."
+      },
+      {
+        "claim": "Export documentation: generates a portable text view written to a file",
+        "why": "The key says export --site builds the app as a read-only static site."
+      },
+      {
+        "claim": "Generate: files written to the repository's .archdoc/ directory",
+        "why": "Partly right, but the key says archdoc generate also writes docs/architecture/."
+      },
+      {
+        "claim": "Julia scenario: compares current and previous model versions to say whether docs are current",
+        "why": "The key describes the plan check as requirements looks built/missing against code."
+      }
+    ],
+    "summary": "The output finds the generate command, diff and update, layouts, MCP, and in thin form asking and AI enhancement. It lacks the projects list, CI pull-request check, site publishing, sharing, multi-repository, PDF and corrections, and fills its feature list with API-route groupings and non-features (help, version, serve, restart). It has one scenario, which misreads the plan check as a docs-currency check."
+  }
+}

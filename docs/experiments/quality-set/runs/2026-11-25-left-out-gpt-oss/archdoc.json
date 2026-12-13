@@ -1,0 +1,326 @@
+{
+  "subject": "archdoc",
+  "commit": "287c4342b7e4",
+  "where": "local",
+  "models": [
+    "gpt-oss:20b"
+  ],
+  "seconds": 608.692232625,
+  "cost_usd": 0,
+  "cost_known": true,
+  "thesis": "ArchDoc is a repository‑centric architecture documentation generator written in Go with a React web host. It extracts a fully traceable model by parsing configuration files and source code in many languages, and the model is the sole source of truth – AI is only used for labeling and prose, not for fact extraction.",
+  "features": [
+    {
+      "name": "Check documentation status",
+      "says": "Check if the documentation is up to date with the code.",
+      "starts": "A user calls the API /api/plan/check or runs the plan check command",
+      "ends": "The response indicates if docs are current and any open issues",
+      "entries": [
+        "route:cmd/archdoc ANY /api/plan/check",
+        "command:cmd/archdoc status",
+        "route:cmd/archdoc ANY /api/ask/send",
+        "route:cmd/archdoc GET /api/runs",
+        "route:cmd/archdoc GET /api/runs/{id}",
+        "route:cmd/archdoc GET /api/summary",
+        "route:cmd/archdoc GET /api/plan"
+      ]
+    },
+    {
+      "name": "Navigate documentation",
+      "says": "View the list of repositories, open a repository's docs, and explore its diagrams.",
+      "starts": "A user uses the UI to view /home, selects a repository, then navigates docs or diagrams",
+      "ends": "The selected documentation or diagram is displayed",
+      "entries": [
+        "route:cmd/archdoc GET /api/home",
+        "route:cmd/archdoc GET /api/docs",
+        "route:cmd/archdoc GET /api/docs/{name}",
+        "route:cmd/archdoc GET /api/scene",
+        "route:cmd/archdoc GET /api/svg"
+      ]
+    },
+    {
+      "name": "View analysis",
+      "says": "Inspect completeness, coverage, rules, and interpretations of the documentation.",
+      "starts": "A user accesses the respective endpoints or UI sections",
+      "ends": "The analysis data is displayed",
+      "entries": [
+        "route:cmd/archdoc GET /api/completeness",
+        "route:cmd/archdoc GET /api/coverage",
+        "route:cmd/archdoc GET /api/rules",
+        "route:cmd/archdoc GET /api/interpretation",
+        "route:cmd/archdoc GET /api/yours/{name}"
+      ]
+    },
+    {
+      "name": "Manage views/layouts",
+      "says": "Arrange, save, reset, or list diagram views.",
+      "starts": "A user interacts with the layout or views endpoints",
+      "ends": "The layout is updated, saved, or listed",
+      "entries": [
+        "route:cmd/archdoc ANY /api/layout",
+        "route:cmd/archdoc ANY /api/layout/reset",
+        "route:cmd/archdoc ANY /api/views/save",
+        "route:cmd/archdoc GET /api/views"
+      ]
+    },
+    {
+      "name": "Update management",
+      "says": "Start, preview, or stop a documentation update, optionally with AI.",
+      "starts": "A user triggers an update via the API or UI",
+      "ends": "The update is performed, stopped, or previewed accordingly",
+      "entries": [
+        "route:cmd/archdoc ANY /api/update",
+        "route:cmd/archdoc ANY /api/update/preview",
+        "route:cmd/archdoc ANY /api/update/stop"
+      ]
+    },
+    {
+      "name": "CLI info",
+      "says": "Obtain help or the current version of archdoc.",
+      "starts": "A user runs 'archdoc help' or 'archdoc version'",
+      "ends": "Help text or version number is displayed",
+      "entries": [
+        "command:cmd/archdoc help",
+        "command:cmd/archdoc version"
+      ]
+    },
+    {
+      "name": "Generate architecture documentation",
+      "says": "Run archdoc generate to read the repository and produce documentation files.",
+      "starts": "A user runs the 'archdoc generate' command in a repository folder",
+      "ends": "The generated documentation files are written to the repository's .archdoc/ directory",
+      "entries": [
+        "command:cmd/archdoc generate"
+      ]
+    },
+    {
+      "name": "Serve documentation web app",
+      "says": "Run archdoc serve to start the web server.",
+      "starts": "A user runs the 'archdoc serve' command",
+      "ends": "The web server is listening on the configured port, serving the UI",
+      "entries": [
+        "command:cmd/archdoc serve"
+      ]
+    },
+    {
+      "name": "Export documentation",
+      "says": "Run archdoc export to generate a portable text view of the documentation.",
+      "starts": "A user runs 'archdoc export'",
+      "ends": "The exported view is written to a file",
+      "entries": [
+        "command:cmd/archdoc export"
+      ]
+    },
+    {
+      "name": "Diff architecture",
+      "says": "Compare two commits to see what changed in the architecture.",
+      "starts": "A user runs 'archdoc diff' with two commit refs",
+      "ends": "A diff summary is produced",
+      "entries": [
+        "command:cmd/archdoc diff"
+      ]
+    },
+    {
+      "name": "AI enhancement",
+      "says": "Enhance documentation with AI-generated prose.",
+      "starts": "A user requests AI enhancement via the API or UI",
+      "ends": "Enhanced documentation is produced",
+      "entries": [
+        "route:cmd/archdoc GET /api/ai/enhanced"
+      ]
+    },
+    {
+      "name": "Ask AI",
+      "says": "Ask a question and receive an AI answer.",
+      "starts": "A user submits a question via /api/ask",
+      "ends": "An answer preview and cost estimation are returned",
+      "entries": [
+        "route:cmd/archdoc GET /api/ask"
+      ]
+    },
+    {
+      "name": "View model",
+      "says": "Look at the extracted architecture model components.",
+      "starts": "A user calls /api/model or accesses the UI",
+      "ends": "The model components are shown",
+      "entries": [
+        "route:cmd/archdoc GET /api/model"
+      ]
+    },
+    {
+      "name": "Restart server",
+      "says": "Restart the archdoc process from the current terminal.",
+      "starts": "A user runs 'archdoc restart'",
+      "ends": "The server restarts and is ready",
+      "entries": [
+        "command:cmd/archdoc restart"
+      ]
+    },
+    {
+      "name": "MCP agent",
+      "says": "Provide architecture information to a coding agent.",
+      "starts": "A coding agent connects via the MCP interface",
+      "ends": "The agent receives architecture data",
+      "entries": [
+        "command:cmd/archdoc mcp"
+      ]
+    },
+    {
+      "name": "GET /api/export",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:cmd/archdoc GET /api/export"
+      ]
+    },
+    {
+      "name": "GET /api/questions",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:cmd/archdoc GET /api/questions"
+      ]
+    }
+  ],
+  "supporting": [
+    {
+      "name": "route:cmd/archdoc ANY /",
+      "says": "Internal health check of plan status endpoint. System health checks"
+    },
+    {
+      "name": "route:cmd/archdoc ANY / serve.frontend",
+      "says": "Duplicate health check of plan status endpoint. System health checks"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/",
+      "says": "Generic API router used internally. System routing"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/ serve.newServer.func",
+      "says": "Additional API router used internally. System routing"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/ serve.systemMux.func",
+      "says": "Further API router used internally. System routing"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/ai/where",
+      "says": "AI location configuration endpoint. Internal AI engine"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/home/add",
+      "says": "Home list API for repositories. System health checks"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/home/folders",
+      "says": "Home folders API. System health checks"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/home/forget",
+      "says": "Home forget API. System health checks"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/home/open",
+      "says": "Home open API. System health checks"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/home/reveal",
+      "says": "Home reveal API. System health checks"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/machine/busy",
+      "says": "Machine busy status endpoint. System monitoring"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/machine/stop",
+      "says": "Machine stop endpoint. System monitoring"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /api/plan/files",
+      "says": "Plan files configuration endpoint. Extraction engine"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /at/{id}/",
+      "says": "Session token retrieval endpoint. Authentication subsystem"
+    },
+    {
+      "name": "route:cmd/archdoc ANY /repos/{name}/api/",
+      "says": "Repository API listing endpoint. Internal management"
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/ai",
+      "says": "AI location query endpoint. Internal AI engine"
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/breaks",
+      "says": "Breaks status endpoint. System monitoring"
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/diff",
+      "says": "Duplicate diff API endpoint. System monitoring"
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/session",
+      "says": "Session creation endpoint. Authentication subsystem"
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/session serve.Server.session",
+      "says": "Session retrieval endpoint. Authentication subsystem"
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/system",
+      "says": "System status endpoint. System monitoring"
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/updating",
+      "says": "Updating status endpoint. System monitoring"
+    },
+    {
+      "name": "route:cmd/archdoc GET /api/versions",
+      "says": "Versions listing endpoint. System monitoring"
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Julia checks if the Immich docs are up to date",
+      "moment": "Monday morning, on her laptop, at home",
+      "feature": "Check documentation status",
+      "flow": "route:cmd/archdoc ANY /api/plan/check",
+      "steps": [
+        "The server opens its repository store to read the stored plan and its versions.",
+        "It reads the plan file, verifying that it is a Markdown or text file and inside the repository.",
+        "The current and previous model versions are compared to detect additions and deletions.",
+        "The server returns a JSON payload indicating whether the documentation is current and any open issues."
+      ]
+    }
+  ],
+  "concepts": null,
+  "review": [
+    "The serve.Server module calls many downstream packages in a linear chain; with high concurrency this could become a performance bottleneck.",
+    "Plan extraction performs several early‑return checks for path safety, file type, and size; if a plan file is misnamed the whole check silently fails, possibly confusing users.",
+    "The AI enhancement endpoint (GET /api/ai/enhanced) does not verify that the requested view exists before generating AI prose, which could cause nil reference errors when a view is missing.",
+    "Layout saving in /api/layout checks that the element ID is part of the requested view but does not confirm that the element actually exists in the model, potentially allowing broken layouts to be persisted.",
+    "Once a run is recorded, there is no exposed mechanism to roll back the model to a previous version; a manual deletion of the run file would be required to revert changes.",
+    "Component view rendering relies on string prefixes (e.g., ComponentPrefix) to locate elements; renaming components without updating the prefix could break the view resolution logic."
+  ],
+  "notes": null,
+  "described": {
+    "@archdoc/host": "Frontend web application for viewing generated architecture documentation",
+    "User": "Human user interacting with the archdoc tools",
+    "archdoc": "Command-line tool for generating architecture documentation"
+  },
+  "parts": {
+    "adapters": "The adapters component in the host contains three files totaling 129 lines, implementing adapter functionality. It comprises local.ts, published.ts, and read.ts, each defining a specific adapter strategy. Two imports from adapters are used in the top‑level src, integrating these adapters into the core application.",
+    "archdoc": "archdoc is the main library providing document comparison, enhancement, and generation features, composed of 16 source files totaling 3087 lines. It imports a wide array of internal packages—arrange, core, extract, model, recent, render, rules, semantic, serve, store, system, and validate—to parse, validate, arrange, and render documentation data. The library is consumed by the cmd/archdoc CLI and the server application, linking it into the broader system.",
+    "cmd/archdoc": "The cmd/archdoc package implements the archdoc command line tool, linking the core archdoc logic and server functionality. Its CLI exposes commands such as diff, export, generate, help, mcp, restart, serve, status, and version, each defined in cli.go. The implementation spans multiple source files (diff.go, export.go, generate.go, serve.go, etc.), and relies on the archdoc and server components for data handling and web serving.",
+    "internal/arrange": "internal/arrange contains two files totaling 395 lines, including arrange.go and files.go, forming the arrange module. It imports internal/core twice, indicating it relies on core functionality. archdoc and internal/serve import internal/arrange, showing it provides arrangement services used by the main archdoc command and the server.",
+    "internal/code": "The internal/code component contains 13 source files totaling 6185 lines, implementing language‑specific helpers such as code.go, csharp.go, dart.go, golang.go, golang_flow.go, java.go, parse.go, prisma.go, python.go, resolve.go, and three other files. It uses internal/core for core utilities, as indicated by its 12 imports. The internal/extract module imports it twice, indicating that internal/code provides shared parsing and resolution logic.",
+    "internal/core": "internal/core holds core data types, encoding utilities, layout logic, operation definitions, and version info. It supplies foundational structures and functions to components, enabling encoding, rendering, and validation. internal/core is imported by arrange, code, extract, render, and validate modules, highlighting its central role.",
+    "internal/extract": "It aggregates extraction logic for applications, dotnet projects, Go modules, endpoints, and deployment descriptors across 13 files totaling 3370 lines. It depends on internal/code for code parsing and internal/core for shared utilities, importing them twice and fourteen times respectively. The archdoc and internal/serve packages import this component, using it to extract data for documentation and serving, with three and two imports respectively.",
+    "internal/model": "The internal/model package contains the domain model, comprising 13 files like access.go, api.go, catalog.go, etc. It exposes model types and logic such as access patterns, APIs, catalog, code, components, data, dependencies, derivation, diffing, and flows. This package is used by the archdoc and internal/serve components and relies on internal/core for core functionality.",
+    "internal/render": "The internal/render component produces architectural documentation by rendering templates for arc42, C4, deployment, coverage, and completeness. It aggregates model data from internal/core and produces output used by the archdoc CLI, internal/semantic and internal/serve. The component contains 25 files and 6617 lines, defining rendering logic for boundaries, breaks, data flow, and deployment stories. All rendering functions are organized in separate files for each documentation section, allowing fine-grained maintenance.",
+    "internal/semantic": "internal/semantic processes semantic requests such as asking, interpreting, and explaining content using internal core, render, and validate components. It supplies interpreted data to egress handlers and local utilities, enabling services to route results to clients. Other modules like archdoc and internal/serve import this component to leverage its semantic functions within the overall system.",
+    "internal/serve": "internal/serve implements the HTTP server for archdoc, handling routes like /, /api/ai, /api/home, /api/plan, /api/update, and /api/docs, and serving exported view files. It delegates functionality to components such as internal/arrange, internal/core, internal/extract, internal/model, internal/recent, internal/render, internal/rules, internal/semantic, internal/store, internal/system, and web. archdoc and server import internal/serve to provide the web interface, making it a core part of the system.",
+    "internal/store": "internal/store aggregates storage utilities such as ahead, alive, answers, lock, runs, tree, and core store functions. It imports internal/core for core operations. internal/store is used by archdoc, serve, and system components, enabling shared persistence.",
+    "internal/validate": "The internal/validate component (F1) contains two files, apply.go (F2) and validate.go (F3), which house the validation logic. It pulls in shared utilities from internal/core (F4) to perform its checks. archdoc (F5), internal/rules (F6), and internal/semantic (F7) depend on it to validate data throughout the system.",
+    "web": "The web component provides embedded static assets for the archdoc application, defined in embed.go and embed_dev.go, totaling 42 lines. It is imported by the main archdoc package to expose these assets. The internal/serve package also imports web to serve the assets over HTTP."
+  }
+}

@@ -1,0 +1,8 @@
+# Not the image's: the local Go workspace points at a checkout the image does not have, and
+# node_modules are each place's own.
+.git
+go.work
+go.work.sum
+web/node_modules
+web/dist
+tmp

@@ -1,0 +1,292 @@
+{
+  "subject": "archdoc-platform",
+  "commit": "d1ae16608d0c",
+  "where": "local",
+  "models": [
+    "gpt-oss:20b"
+  ],
+  "seconds": 615.074604458,
+  "cost_usd": 0,
+  "cost_known": true,
+  "thesis": "The archdoc platform is a cloud‑native stack that accepts a Git repository, runs an AI engine to generate architectural documentation, stores the artefacts in SeaweedFS, and exposes a RESTful API and a React UI for interactive use and CI integration.  Its shape is a set of Docker‑based containers—API, worker, fake CI, seed, web client, SeaweedFS, Postgres, and a proxy—with the API as the entry point that forwards authenticated requests to the worker, which performs cloning, engine execution, and storage.  The platform distinguishes itself by coupling the CI trigger, AI explanation, and retention logic into a single, auditable workflow, while keeping external services (GitHub, GitLab, Bitbucket, OAuth, Mailpit) isolated behind the proxy.",
+  "features": [
+    {
+      "name": "Authentication \u0026 Account",
+      "says": "Sign in via email or OAuth, manage session, delete account, and mute email notifications",
+      "starts": "a user interacting with sign‑in or account settings",
+      "ends": "user authenticated, session created or destroyed, and notification preferences updated",
+      "entries": [
+        "route:cmd/api GET /auth/{way}/callback",
+        "route:cmd/api GET /me",
+        "route:cmd/api POST /me/ways/{id}/remove",
+        "route:cmd/api POST /orgs/{org}/people/{user}/remove",
+        "route:cmd/api POST /orgs/{org}/people/{user}/role",
+        "route:cmd/api POST /auth/email/confirm",
+        "job:cmd/api retention",
+        "route:cmd/api POST /auth/email",
+        "route:cmd/api POST /auth/email/peek",
+        "route:cmd/api GET /auth/ways",
+        "route:cmd/api GET /auth/{way}/start",
+        "route:cmd/api POST /auth/signout",
+        "route:cmd/api POST /auth/signout-everywhere",
+        "route:cmd/api POST /me/emails/projects/{project}",
+        "route:cmd/api POST /me/delete",
+        "route:cmd/api POST /orgs/{org}/guests/{user}/remove",
+        "route:cmd/api POST /orgs/{org}/leave"
+      ]
+    },
+    {
+      "name": "Organisation Management",
+      "says": "Create, rename, delete organisations and manage members and invites",
+      "starts": "a user through the web app or API",
+      "ends": "organisation and membership data updated, audit log recorded",
+      "entries": [
+        "route:cmd/api POST /orgs",
+        "route:cmd/api GET /orgs/{org}",
+        "route:cmd/api GET /orgs/{org}/ai",
+        "route:cmd/api GET /orgs/{org}/people",
+        "route:cmd/api POST /orgs/{org}/delete",
+        "route:cmd/api POST /orgs/{org}/handover",
+        "route:cmd/api POST /orgs/{org}/rename",
+        "route:cmd/api POST /invites/accept",
+        "route:cmd/api POST /invites/peek",
+        "route:cmd/api POST /orgs/{org}/invites",
+        "route:cmd/api POST /orgs/{org}/invites/{id}/resend",
+        "route:cmd/api POST /orgs/{org}/invites/{id}/revoke"
+      ]
+    },
+    {
+      "name": "Run Lifecycle",
+      "says": "Create a run, view run details, AI explanation, interpretation and raw data files",
+      "starts": "a user initiating a run or viewing a run page",
+      "ends": "run record created, site built, AI explanation stored, and data files available",
+      "entries": [
+        "route:cmd/api POST /runs",
+        "job:worker generate",
+        "route:cmd/api GET /runs/{id}",
+        "route:cmd/api GET /runs/{id}/ai",
+        "route:cmd/api GET /runs/{id}/data/{file...}",
+        "route:cmd/api GET /runs/{id}/interpretation",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/runs/{id}/explain"
+      ]
+    },
+    {
+      "name": "Project Management",
+      "says": "Create projects, configure branches, rename or delete projects, and export project data",
+      "starts": "a user through the web app or API",
+      "ends": "project records and files updated, audit log recorded",
+      "entries": [
+        "route:cmd/api POST /orgs/{org}/projects",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/branches",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/delete",
+        "route:cmd/api POST /orgs/{org}/projects/{project}/rename",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/setup",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/export"
+      ]
+    },
+    {
+      "name": "Publish Artefacts",
+      "says": "Publish a new version of a project and list published versions",
+      "starts": "a user or CI triggering a publish endpoint",
+      "ends": "published record created and audit log updated",
+      "entries": [
+        "route:cmd/api POST /publish",
+        "job:worker build",
+        "job:worker explain",
+        "route:cmd/api GET /orgs/{org}/projects/{project}/versions"
+      ]
+    },
+    {
+      "name": "Repository Browsing",
+      "says": "View public repository metadata, head commit, and diffs",
+      "starts": "a user requesting repository information",
+      "ends": "repository details presented to the user",
+      "entries": [
+        "route:cmd/api GET /repos/{owner}/{name}",
+        "route:cmd/api GET /repos/{owner}/{name}/diff",
+        "route:cmd/api GET /repos/{owner}/{name}/head"
+      ]
+    },
+    {
+      "name": "Email Settings",
+      "says": "Configure global email preferences for the user account",
+      "starts": "a user updating email settings",
+      "ends": "email settings stored and effective for future communications",
+      "entries": [
+        "route:cmd/api POST /me/emails",
+        "route:cmd/api GET /me/emails"
+      ]
+    },
+    {
+      "name": "Audit Log Viewer",
+      "says": "Retrieve organisational audit logs",
+      "starts": "an admin or owner requesting audit data",
+      "ends": "audit entries returned to the user",
+      "entries": [
+        "route:cmd/api GET /orgs/{org}/audit"
+      ]
+    },
+    {
+      "name": "GET /orgs/{org}/projects/{project}",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:cmd/api GET /orgs/{org}/projects/{project}"
+      ]
+    },
+    {
+      "name": "GET /orgs/{org}/projects/{project}/runs/{id}/ai",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/ai"
+      ]
+    },
+    {
+      "name": "GET /orgs/{org}/projects/{project}/runs/{id}/data/{file...}",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/data/{file...}"
+      ]
+    },
+    {
+      "name": "GET /orgs/{org}/projects/{project}/runs/{id}/interpretation",
+      "says": "Left out by the model; a group of its own by the rule.",
+      "entries": [
+        "route:cmd/api GET /orgs/{org}/projects/{project}/runs/{id}/interpretation"
+      ]
+    }
+  ],
+  "supporting": [
+    {
+      "name": "job:worker catch_up",
+      "says": "Background job that updates AI allowance usage records. Background Worker"
+    },
+    {
+      "name": "job:worker recheck",
+      "says": "Background job that checks repository visibility and cleans up stale data. Background Worker"
+    },
+    {
+      "name": "route:cmd/api GET /branches",
+      "says": "Endpoint that lists branches of a repository for run creation. User via the web app"
+    },
+    {
+      "name": "route:cmd/api GET /healthz",
+      "says": "Health check endpoint used by monitoring systems. System monitoring"
+    },
+    {
+      "name": "route:cmd/fakeci GET /.well-known/jwks",
+      "says": "OIDC JWKS endpoint exposing public keys. Public API consumers"
+    },
+    {
+      "name": "route:cmd/fakeci GET /.well-known/openid-configuration",
+      "says": "OIDC discovery configuration endpoint. Public API consumers"
+    },
+    {
+      "name": "route:cmd/fakeci GET /mint",
+      "says": "Test endpoint that mints a GitHub Actions token for CI. FakeCI service"
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Nina triggers a publish from GitHub Actions",
+      "moment": "Wednesday night, from her home office, watching the CI pipeline run",
+      "feature": "Publish Artefacts",
+      "flow": "route:cmd/api POST /publish",
+      "steps": [
+        "The GitHub Actions workflow pushes a commit to the default branch and posts a publish request to the platform with a signed token.",
+        "The API verifies the token, checks that the repository is bound to the project, and rejects duplicate or stale requests.",
+        "If needed, the system binds the repo to the project and creates a sealed ZIP of the current run’s artefacts.",
+        "The worker seals the ZIP, records the publish in the database, and triggers an email to owners via Mailpit.",
+        "The API updates the project’s publish list and notifies the CI of success."
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "name": "User",
+      "says": "Accounts, identities, and session management for platform users"
+    },
+    {
+      "name": "Organisation",
+      "says": "Groups of users that own projects and manage permissions"
+    },
+    {
+      "name": "Project",
+      "says": "Repository‑based artefacts that are versioned and published"
+    },
+    {
+      "name": "AI",
+      "says": "AI‑generated explanations and cost tracking"
+    },
+    {
+      "name": "Email",
+      "says": "Link handling, notification preferences and muting settings"
+    },
+    {
+      "name": "River",
+      "says": "Background job queue, leader election and notifications"
+    },
+    {
+      "name": "Audit",
+      "says": "History of organisational and user actions"
+    },
+    {
+      "name": "Token",
+      "says": "Single‑use tokens for email links and rate‑limit control"
+    }
+  ],
+  "review": [
+    "The retention job sweeps many tables (sessions, email links, invites, audit, projects) in a single worker; if any table grows large, the sweep could become a bottleneck or hold locks longer than intended.",
+    "The worker performs cloning, engine execution, and SeaweedFS writes in one long process; the 10‑minute hard limit in readme:21 and the forced termination in the engine child suggest a potential for incomplete runs if the external clone stalls.",
+    "AI spend is recorded per organisation and per run; the allowance logic in feature:3 checks both platform‑wide and organisation‑wide limits, but the code does not persist a daily reset, which could allow a burst to exceed the intended quota.",
+    "The publish flow binds a repository only once; however, test:36 indicates that subsequent publishes with the same repo must not re‑bind, yet the code paths for bound versus unbound are distinct and may diverge over time, risking orphaned bindings.",
+    "All external calls (GitHub, GitLab, Bitbucket) go through the internal proxy; if the proxy configuration changes or a service requires authentication, the API may return 502 or 403 without clear error propagation to the client."
+  ],
+  "notes": [
+    "The API component diagram details 16 packages and 37 internal interactions, making clear the heavy use of River for job orchestration and the separation between query logic and service handlers.",
+    "The web component shows only two packages, indicating that the front‑end is largely a thin React client consuming the API, which simplifies change propagation.",
+    "The worker diagram exposes 14 packages and 33 calls, revealing that the worker is the core of the platform, tying together cloning, engine execution, and SeaweedFS storage, and exposing jobs via River.",
+    "The Postgres diagram shows 23 tables and 26 relationships, underlining the normalized design for accounts, projects, runs, and AI spend, and hinting at potential join‑heavy queries during run processing."
+  ],
+  "fixes": {
+    "areas: unknown id dropped": 10,
+    "notes: a shortened ID made whole": 4,
+    "notes: dropped, nothing it cites resolves": 3,
+    "notes: unresolved citation dropped": 3,
+    "processes: left out, placed by the rule": 4,
+    "scenarios: dropped, its flow was not given": 4
+  },
+  "described": {
+    "@archdoc/platform-web": "The platform's web app: the shared app, given the website's Source (platform-plan step 7).",
+    "User": "End users who interact with the system via the web interface.",
+    "api": "API service exposing endpoints for external integration.",
+    "api.bitbucket.org": "Bitbucket REST API for repository access.",
+    "api.github.com": "GitHub REST API for repository access.",
+    "bitbucket.org": "Bitbucket web portal for code hosting.",
+    "fakeci": "Simulated continuous integration server used for local development.",
+    "github.com": "GitHub web portal for code hosting.",
+    "gitlab.com": "GitLab web portal for code hosting.",
+    "mailpit": "Mock SMTP server used for local email testing.",
+    "proxy": "HTTP reverse proxy routing traffic to backend services.",
+    "seaweedfs": "Distributed object storage for large files.",
+    "seed": "Data seeding service that populates the database with initial data.",
+    "token.actions.githubusercontent.com": "GitHub Actions token service for authentication.",
+    "worker": "Background worker processing tasks from the queue."
+  },
+  "parts": {
+    "accounts": "The accounts component provides the UI for account management, including sign‑in, organization, project, email, and trust settings. It centralizes API calls related to accounts via web/src/accounts/api.ts. The component imports 8 modules from the top‑level src module and is itself imported once by src.",
+    "cmd/api": "cmd/api runs an HTTP server exposing routes such as /branches, /healthz, /repos/{owner}/{name}, /runs/{id}/ai, and /runs/{id}/data/{file...} defined in main.run.func. It pulls together business logic from internal modules including accounts, allowance, config, github, jobs, limit, mail, private, publish, queries, retention, sites, store, and vault. The server’s routing and component wiring are set up in cmd/api/main.go.",
+    "cmd/fakeci": "cmd/fakeci serves as a minimal HTTP server exposing a /mint endpoint for testing OIDC flows. Its single source file, main.go, imports internal/oidctest and contains 64 lines of code.",
+    "internal/accounts": "internal/accounts provides REST endpoints for authentication, user profile, and organisation management. It uses internal/limit, mail, and queries components and is required by the API command and private subsystem. Its routes span from GET /auth/ways to POST /orgs/{org}/projects/{project}/rename, managing all user and organisation CRUD operations.",
+    "internal/build": "The internal/build component runs in the worker container and processes build, catch-up, and explain jobs. It depends on internal/allowance, internal/jobs, internal/queries, internal/seal, and internal/vault for job handling. cmd/worker imports this component, making it the core worker logic. Its implementation resides in internal/build/build.go, a single 514-line file.",
+    "internal/generate": "It is a worker module that processes JOB generate jobs, orchestrating code generation steps. It uses internal/allowance to enforce limits, internal/github to fetch repo data, internal/jobs for job state, internal/queries for DB queries, internal/sites for site configs, and internal/store for persistence. Its implementation spans three source files: enhance.go, explain.go, generate.go, all under internal/generate. The component is invoked by cmd/worker and forms part of the worker container.",
+    "internal/oidctest": "The internal/oidctest component provides an OIDC issuer for the fake CI server, exposing its HTTP handler. It implements two discovery endpoints: GET /.well-known/jwks and GET /.well-known/openid-configuration, serving the JWKS and configuration. The cmd/fakeci component imports this issuer to expose the OIDC endpoints as part of its test environment.",
+    "internal/private": "The internal/private package implements the API endpoints for organization AI data, project exports, and run analyses, handling routes such as GET /orgs/{org}/ai, GET /orgs/{org}/projects/{project}/export, and several others. Each handler uses internal components like accounts, allowance, queries, seal, sites, and vault to retrieve and process data, ensuring proper access control and data integrity. The package is imported by the cmd/api entry point, forming the core of the API server's private API surface. internal/private comprises export.go, private.go, and workflows.go, where the export logic and workflow state handling reside.",
+    "internal/publish": "The internal/publish component exposes a POST /publish endpoint that creates new publishing jobs. It builds jobs via internal/jobs and records limits with internal/limit, and uses vault for secrets. It logs and manages refusals, and triggers mail notifications through internal/mail. It depends on query helpers from internal/queries and is invoked by the cmd/api server.",
+    "internal/queries": "The internal/queries package houses SQL query files for accounts, AI memory, publish, repositories, retention, and runs, plus model definitions. It is imported by the API command and internal modules such as accounts, allowance, private, publish, retention, store, and vault.",
+    "internal/queries (cmp:cmd/seed/internal/queries)": "The internal/queries component bundles SQL query files for database operations, such as accounts, ai_memory, publish, repositories, retention, and runs. It also provides the database initialization and model definitions via db.go and models.go. The component is consumed by internal/store, enabling the data layer to execute these queries.",
+    "internal/queries (cmp:worker/internal/queries)": "internal/queries houses database query implementations spread across eight .sql.go files, including accounts, ai_memory, and runs, and a central db.go for connection handling. These query functions are imported by cmd/worker, internal/allowance, internal/build, internal/generate, internal/store, and internal/vault, enabling them to persist and retrieve data. With 4424 lines of code, the component serves as the primary data access layer for the worker container.",
+    "internal/recheck": "internal/recheck rechecks queued jobs in the worker container by executing recheck.Worker.Work, which processes JOB recheck. It imports internal/github, internal/jobs, internal/sites, and internal/store to access job data, site configuration, and store updates. The cmd/worker component imports internal/recheck to run its recheck logic during worker execution.",
+    "internal/retention": "The retention component processes job retention logic within the API container. It implements its functionality in retention.go, the sole file of this component. The worker relies on the jobs, mail, and queries packages for job scheduling, email notifications, and database queries. cmd/api imports the retention package to expose its worker through the API server.",
+    "src (top level)": "The src component contains the main entry files hosted.ts and main.tsx, totaling 322 lines across two files (F1, F2, F3). It imports the accounts module, providing authentication and user data support (F4). The accounts component also imports from src, creating a bidirectional dependency (F5)."
+  }
+}

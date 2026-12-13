@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>archdoc · Features as processes</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="nav-data.js"></script>
+<script src="process-data.js"></script>
+<style>
+  html, body { margin: 0; background: #E3E6E5; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #A31F62; outline-offset: 2px; }
+  .fp-run { stroke-dasharray: 6 4; animation: fp-march .7s linear infinite; }
+  @keyframes fp-march { to { stroke-dashoffset: -10; } }
+  @media (prefers-reduced-motion: reduce) { .fp-run { animation: none; } }
+</style>
+</helmet>
+<div style="--sf:{{ T.sf }}; --pn:{{ T.pn }}; --st:{{ T.st }}; --ln:{{ T.ln }}; --ln2:{{ T.ln2 }}; --ink:{{ T.ink }}; --mu:{{ T.mu }}; --fa:{{ T.fa }}; --ac:{{ T.ac }}; --ip:{{ T.ip }}; --ipl:{{ T.ipl }}; --inv:{{ T.inv }}; --invf:{{ T.invf }}; --sel:{{ T.sel }}; --cv:{{ T.cv }}; --ok:{{ T.ok }}; --och:{{ T.och }}; --hat:{{ T.hat }}; --nrh:{{ T.nrh }}; --dot:{{ T.dot }}; font-family:'Public Sans',sans-serif; color:var(--ink); background:#E3E6E5; height:100vh; min-height:640px; display:flex; flex-direction:column; overflow:hidden">
+
+  <!-- Review bar: for looking at the design, not part of it -->
+  <div style="flex:0 0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:7px 14px; background:#E3E6E5; border-bottom:1px solid #C8CFCD; font-size:12px; color:#15201E">
+    <span style="font-weight:600; letter-spacing:.12em; font-size:10.5px; margin-right:8px">REVIEW · FEATURES AS PROCESSES</span>
+    <sc-for list="{{ rv }}" as="g" hint-placeholder-count="6">
+      <span style="display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; margin-right:10px"><span style="color:#46514F">{{ g.l }}</span><sc-for list="{{ g.c }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="padding:3px 9px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}">{{ c.label }}</button></sc-for></span>
+    </sc-for>
+    <a href="Nav F - Sections.dc.html" style="margin-left:auto; color:#46514F; font-size:11.5px">Nav F →</a>
+  </div>
+
+  <!-- Stage -->
+  <div style="flex:1 1 auto; min-height:0; display:flex; justify-content:center; align-items:{{ stage.al }}; padding:{{ stage.pad }}; overflow:auto">
+  <div style="position:relative; width:{{ stage.w }}; height:{{ stage.h }}; flex:0 0 auto; display:flex; flex-direction:column; overflow:hidden; background:var(--sf); border:{{ stage.bd }}; box-shadow:{{ stage.sh }}">
+
+    <!-- Top bar, desktop -->
+    <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+    <div style="flex:0 0 auto; display:flex; align-items:center; gap:16px; height:50px; padding:0 14px; border-bottom:1px solid var(--ln); background:var(--sf)">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0">
+        <div aria-label="archdoc" style="position:relative; flex:0 0 auto; display:inline-flex; flex-direction:column; padding-bottom:5px"><div style="font-family:'JetBrains Mono',monospace; font-weight:500; font-size:17px; line-height:1; color:var(--ink)">archdoc</div><div style="height:1px; margin-top:5px; background:var(--ink); opacity:.85"></div><div style="position:absolute; bottom:0; left:calc((100% - 1.5px) * 5 / 7); width:1.5px; height:11px; background:var(--ac)"></div></div>
+        <div style="width:1px; height:20px; background:var(--ln)"></div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:12px; white-space:nowrap; flex:0 0 auto">{{ repo }}</div>
+        <span style="display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; padding:2px 7px; border:1px solid var(--ln); font-family:'JetBrains Mono',monospace; font-size:11.5px"><svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="3" cy="2.5" r="1.5"></circle><circle cx="3" cy="9.5" r="1.5"></circle><circle cx="8.5" cy="4" r="1.5"></circle><path d="M3 4v4M8.5 5.5c0 2-2 2.4-4.6 3.2"></path></svg>main</span>
+        <span style="display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; padding:2px 8px; border:1px solid var(--ln); border-radius:11px; font-size:11.5px; color:var(--mu); white-space:nowrap">From 9c3e7d1 · 24 Nov <span aria-hidden="true" style="font-size:9px">▾</span></span>
+      </div>
+      <div style="flex:1 1 auto; min-width:0; max-width:400px; margin:0 auto; display:flex; align-items:center; gap:10px; height:32px; padding:0 12px; box-sizing:border-box; border:1px solid var(--ln); background:var(--cv); color:var(--mu); font-size:13px">
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="5.5" r="4"></circle><path d="M8.6 8.6L12 12"></path></svg>
+        <span style="flex:1 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">Search, or ask about the code</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:1px 5px; border:1px solid var(--ln)">⌘K</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex:0 0 auto">
+        <button onClick="{{ copyLink }}" style="display:flex; align-items:center; gap:7px; padding:6px 12px; border:1px solid var(--ln); font-size:12.5px; white-space:nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 8a2.8 2.8 0 004 0l2.2-2.2a2.8 2.8 0 00-4-4L7.4 2.6M8 6a2.8 2.8 0 00-4 0L1.8 8.2a2.8 2.8 0 004 4l.8-.8"></path></svg>Copy link</button>
+        <sc-if value="{{ plat }}" hint-placeholder-val="{{ false }}"><button style="padding:6px 12px; border:1px solid var(--ln); font-size:12.5px">Share</button></sc-if>
+        <div style="width:1px; height:20px; background:var(--ln2)"></div>
+        <button onClick="{{ enhTap }}" aria-label="{{ btn.aria }}" style="display:flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid {{ btn.bd }}; background:{{ btn.bg }}; color:{{ btn.fg }}; font-size:12.5px; font-weight:{{ btn.w }}; white-space:nowrap">
+          <sc-if value="{{ btn.dia }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg); flex:0 0 auto"></span></sc-if>
+          <sc-if value="{{ btn.spk }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" style="flex:0 0 auto"><path d="M7 1.8c.4 3.3 1.5 4.4 4.8 4.8-3.3.4-4.4 1.5-4.8 4.8-.4-3.3-1.5-4.4-4.8-4.8 3.3-.4 4.4-1.5 4.8-4.8z"></path><path d="M12.8 10.6v3.6M11 12.4h3.6"></path></svg></sc-if>
+          <sc-if value="{{ btn.sq }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:8px; height:8px; border:1.3px solid var(--mu); flex:0 0 auto"></span></sc-if>
+          <span>{{ btn.l }}</span>
+        </button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- Top bar, phone -->
+    <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+    <div style="flex:0 0 auto; display:flex; align-items:center; gap:10px; height:50px; padding:0 12px; border-bottom:1px solid var(--ln); background:var(--sf)">
+      <button onClick="{{ toggleDrawer }}" aria-label="Menu" aria-expanded="{{ drawer }}" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:1px solid var(--ln)"><svg aria-hidden="true" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1.5h12M1 6h12M1 10.5h12"></path></svg></button>
+      <div aria-label="archdoc" style="position:relative; flex:0 0 auto; display:inline-flex; flex-direction:column; padding-bottom:5px"><div style="font-family:'JetBrains Mono',monospace; font-weight:500; font-size:17px; line-height:1; color:var(--ink)">archdoc</div><div style="height:1px; margin-top:5px; background:var(--ink); opacity:.85"></div><div style="position:absolute; bottom:0; left:calc((100% - 1.5px) * 5 / 7); width:1.5px; height:11px; background:var(--ac)"></div></div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--mu); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ repo }}</div>
+      <button aria-label="Search, or ask about the code" style="margin-left:auto; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:1px solid var(--ln); flex:0 0 auto"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="5.5" r="4"></circle><path d="M8.6 8.6L12 12"></path></svg></button>
+    </div>
+    </sc-if>
+
+    <!-- A version without AI: the banners' status strip -->
+    <sc-if value="{{ vn.on }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="flex:0 0 auto; display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px 10px; padding:9px 14px; background:var(--st); box-shadow:inset 3px 0 0 var(--ink); border-bottom:1px solid var(--ln); font-size:13px">
+        <span aria-hidden="true" style="flex:0 0 auto; width:9px; height:9px; margin-top:4px; border:1.3px solid var(--mu)"></span>
+        <div style="min-width:0; flex:1 1 240px; display:grid; gap:2px"><span style="font-weight:600">{{ vn.t }}</span><span style="color:var(--mu)">{{ vn.s }}</span></div>
+      </div>
+    </sc-if>
+
+    <div style="flex:1 1 auto; min-height:0; display:flex">
+      <!-- Side menu -->
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:0 0 176px; background:var(--pn); border-right:1px solid var(--ln); display:flex; flex-direction:column; padding:10px 0; box-sizing:border-box; overflow:hidden auto">
+        <sc-for list="{{ menu }}" as="it" hint-placeholder-count="12">
+          <sc-if value="{{ it.head }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px 5px; font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu); white-space:nowrap">{{ it.l }}</div></sc-if>
+          <sc-if value="{{ it.item }}" hint-placeholder-val="{{ true }}"><button onClick="{{ it.pick }}" style="display:flex; align-items:center; gap:11px; width:100%; box-sizing:border-box; height:34px; padding:0 16px; background:{{ it.bg }}; color:{{ it.fg }}; border-left:2px solid {{ it.bar }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:0 0 auto"><path d="{{ it.icon }}"></path></svg><span style="font-size:13.5px; font-weight:{{ it.w }}; white-space:nowrap">{{ it.l }}</span></button></sc-if>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <div id="fp-page" style="flex:1 1 auto; min-width:0; overflow:auto">
+
+      <!-- FEATURES, the list -->
+      <sc-if value="{{ isFL }}" hint-placeholder-val="{{ true }}">
+        <div style="max-width:1080px; margin:0 auto; padding:{{ pagePad }}; display:grid; gap:20px">
+          <div style="display:grid; gap:10px">
+            <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">What is it for?</div>
+            <div style="font-family:'Spectral',serif; font-size:{{ headSize }}; line-height:1.45; max-width:820px; text-wrap:pretty">{{ fl.head }}</div>
+            <div style="display:flex; align-items:center; gap:9px"><sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg); flex:0 0 auto"></span></sc-if><span style="font-size:12px; color:var(--ip)">{{ fl.mark }}</span></div>
+          </div>
+
+          <div style="display:grid">
+            <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+              <div style="display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 140px; gap:16px; padding:0 14px 8px; font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)"><span>The process</span><span>What starts it</span><span>{{ fl.endsH }}</span><span>Its steps</span></div>
+            </sc-if>
+            <sc-for list="{{ fl.rows }}" as="f" hint-placeholder-count="8">
+              <button onClick="{{ f.open }}" style="display:grid; grid-template-columns:{{ fl.cols }}; gap:8px 16px; align-items:start; padding:13px 14px; border-top:1px solid var(--ln2); background:transparent" style-hover="background:var(--pn)">
+                <span style="display:grid; gap:3px; min-width:0">
+                  <span style="font-size:14px; font-weight:600; font-family:{{ f.lf }}; overflow-wrap:anywhere">{{ f.l }}</span>
+                  <sc-if value="{{ f.hasS }}" hint-placeholder-val="{{ true }}"><span style="font-size:12.5px; color:var(--mu); line-height:1.45">{{ f.s }}</span></sc-if>
+                </span>
+                <span style="display:grid; gap:4px; min-width:0">
+                  <sc-for list="{{ f.starts }}" as="x" hint-placeholder-count="2"><span style="display:flex; align-items:flex-start; gap:7px; font-size:12.5px; line-height:1.4"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--mu)" stroke-width="1.3" style="flex:0 0 auto; margin-top:1px"><path d="{{ x.d1 }}" stroke-dasharray="{{ x.da }}"></path><path d="{{ x.d2 }}"></path></svg><span>{{ x.t }}</span></span></sc-for>
+                  <sc-if value="{{ f.partial }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex; align-items:center; gap:6px; justify-self:start; padding:1px 7px 1px 4px; border:1px solid var(--ln); font-size:11px; color:var(--mu)"><span aria-hidden="true" style="width:14px; height:9px; background:repeating-linear-gradient(135deg, var(--nrh) 0 3px, var(--sf) 3px 6px); border:1px solid var(--mu)"></span>Starts outside what archdoc read</span></sc-if>
+                </span>
+                <span style="font-size:12.5px; line-height:1.45; min-width:0; font-family:{{ f.ef }}; color:{{ f.ec }}"><sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><span style="color:var(--mu)">{{ fl.endsP }} </span></sc-if>{{ f.endsT }}</span>
+                <span style="display:grid; gap:2px; font-size:12px; color:var(--mu); line-height:1.4"><span><span style="color:var(--ink); font-weight:600">{{ f.n }}</span> {{ f.stepsW }}</span><sc-if value="{{ f.hasBg }}" hint-placeholder-val="{{ true }}"><span>{{ f.bg }} in the background</span></sc-if><sc-if value="{{ f.hasEx }}" hint-placeholder-val="{{ false }}"><span style="color:var(--ac)">{{ f.ex }}</span></sc-if></span>
+              </button>
+            </sc-for>
+            <div style="border-top:1px solid var(--ln2)"></div>
+          </div>
+
+          <sc-if value="{{ noAi }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px; line-height:1.55; color:var(--mu); max-width:720px">Six of the twenty reach nothing else: a health check, its version, metrics, the API’s description and two development tools. That they are no process of the people who use immich — that they are <span style="color:var(--ink)">supporting</span> — is AI’s to say, with the names.</div></sc-if>
+          <sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid; gap:10px; margin-top:8px; max-width:880px">
+            <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px"><span style="font-size:15px; font-weight:600">Supporting</span><span style="font-size:12.5px; color:var(--mu)">6 entry points that are no process of the people who use immich</span></div>
+            <div style="font-size:13px; line-height:1.55; max-width:720px">{{ fl.supLine }}</div>
+            <div style="display:grid; border-top:1px solid var(--ln2)">
+              <sc-for list="{{ sup }}" as="x" hint-placeholder-count="6"><div style="display:grid; grid-template-columns:{{ supCols }}; gap:2px 16px; padding:7px 0; border-bottom:1px solid var(--ln2); font-size:12.5px; align-items:baseline"><span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; overflow-wrap:anywhere">{{ x.e }}</span><span>{{ x.l }}</span><span style="color:var(--mu)">{{ x.s }}</span></div></sc-for>
+            </div>
+            <button onClick="{{ toRef }}" style="justify-self:start; font-size:12.5px; color:var(--ac)">Every entry point, in Reference →</button>
+          </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ONE FEATURE -->
+      <sc-if value="{{ isF }}" hint-placeholder-val="{{ false }}">
+        <div style="max-width:1080px; margin:0 auto; padding:{{ pagePad }}; display:grid; gap:18px">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px"><button onClick="{{ goFL }}" style="color:var(--ac)">Features</button><span aria-hidden="true" style="color:var(--mu); font-size:12px">›</span><span style="font-weight:600">{{ fp.crumb }}</span></div>
+
+          <div style="display:grid; gap:6px; padding:14px 16px; background:var(--sf); border:1px solid var(--ln); border-left:3px solid var(--ink)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ fp.kind }}</div>
+            <div style="font-family:{{ fp.tf }}; font-size:{{ fp.ts }}; line-height:1.3; text-wrap:pretty; overflow-wrap:anywhere">{{ fp.title }}</div>
+            <div style="font-size:13.5px; line-height:1.5; max-width:760px; text-wrap:pretty">{{ fp.line }}</div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:2px"><sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg); flex:0 0 auto"></span></sc-if><span style="font-size:12px; color:var(--ip)">{{ fp.mark }}</span></div>
+          </div>
+
+          <sc-if value="{{ fp.partial }}" hint-placeholder-val="{{ false }}">
+            <div role="note" style="display:flex; align-items:flex-start; gap:12px; padding:12px 16px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); font-size:13px; line-height:1.55">
+              <span aria-hidden="true" style="flex:0 0 auto; width:18px; height:12px; margin-top:3px; background:repeating-linear-gradient(135deg, var(--nrh) 0 3px, var(--sf) 3px 6px); border:1px solid var(--mu)"></span>
+              <span><span style="font-weight:600">Partial: it starts outside what archdoc read.</span> <span style="color:var(--mu)">Whatever puts the files in the folder — a NAS, Syncthing, a camera’s upload — isn’t in this repository. archdoc follows the process from where immich-server sees the files.</span></span>
+            </div>
+          </sc-if>
+
+          <div style="display:grid; grid-template-columns:{{ fp.factCols }}; border:1px solid var(--ln); background:var(--sf)">
+            <div style="display:grid; gap:7px; align-content:start; padding:12px 14px; border-right:{{ fp.cellBd }}; border-bottom:{{ fp.cellBb }}">
+              <div style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">What starts it</div>
+              <sc-for list="{{ fp.starts }}" as="x" hint-placeholder-count="3"><span style="display:flex; align-items:flex-start; gap:7px; font-size:13px; line-height:1.4"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--mu)" stroke-width="1.3" style="flex:0 0 auto; margin-top:1px"><path d="{{ x.d1 }}" stroke-dasharray="{{ x.da }}"></path><path d="{{ x.d2 }}"></path></svg><span>{{ x.t }}</span></span></sc-for>
+            </div>
+            <div style="display:grid; gap:7px; align-content:start; padding:12px 14px; border-right:{{ fp.cellBd2 }}; border-bottom:{{ fp.cellBb }}">
+              <div style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ fp.endsH }}</div>
+              <span style="font-size:13px; line-height:1.45; font-family:{{ fp.ef }}">{{ fp.ends }}</span>
+            </div>
+            <div style="display:grid; gap:7px; align-content:start; padding:12px 14px; border-right:{{ fp.cellBd }}">
+              <div style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">How it fails</div>
+              <sc-for list="{{ fp.fails }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.go }}" style="display:flex; align-items:center; gap:7px; font-size:13px; line-height:1.4"><span aria-hidden="true" style="flex:0 0 auto; width:13px; height:13px; border-radius:50%; border:1.2px solid var(--mu); color:var(--mu); font-size:9px; line-height:11px; text-align:center">✕</span><span>{{ x.l }}</span></button></sc-for>
+            </div>
+            <div style="display:grid; gap:3px; align-content:start; padding:12px 14px">
+              <div style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Its steps</div>
+              <span style="font-family:'Spectral',serif; font-size:24px; line-height:1.1">{{ fp.n }}</span>
+              <span style="font-size:12px; color:var(--mu); line-height:1.45">{{ fp.nWait }} while you wait · {{ fp.nBg }} in the background</span>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:{{ fp.cols }}; gap:26px; align-items:start">
+            <!-- the process, standing still -->
+            <div style="display:grid; gap:12px; min-width:0">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px">
+                <span style="font-size:15px; font-weight:600">The process</span>
+                <span style="font-size:12px; color:var(--mu)">every branch, standing still</span>
+                <sc-if value="{{ fp.hasShow }}" hint-placeholder-val="{{ true }}">
+                  <div role="group" aria-label="Show" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-left:{{ fp.showMl }}"><span style="font-size:12px; color:var(--mu)">Show</span><sc-for list="{{ fp.show }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.pick }}" aria-pressed="{{ x.on }}" style="padding:4px 11px; font-size:12px; border-radius:14px; border:1px solid {{ x.bd }}; background:{{ x.bg }}; color:{{ x.fg }}; white-space:nowrap">{{ x.l }}</button></sc-for></div>
+                </sc-if>
+              </div>
+
+              <sc-if value="{{ fp.ov.on }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:9px 12px; border:1px solid var(--ac); background:var(--sel); font-size:13px; line-height:1.5">
+                  <span style="min-width:0; flex:1 1 300px"><span style="font-weight:600">Lit: the path {{ fp.ov.l }} takes</span> <span style="color:var(--mu)">— {{ fp.ov.s }}</span></span>
+                  <button onClick="{{ fp.ov.play }}" style="display:flex; align-items:center; gap:7px; padding:5px 11px; background:var(--inv); color:var(--invf); font-size:12px"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5l9.5 5.5L3 12.5z"></path></svg>Play this example</button>
+                  <button onClick="{{ fp.ov.off }}" style="font-size:12px; color:var(--mu)">Every branch</button>
+                </div>
+              </sc-if>
+
+              <div style="display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; font-size:11px; color:var(--mu)">
+                <span style="display:flex; gap:6px; align-items:center"><span aria-hidden="true" style="width:14px; height:14px; border-radius:50%; border:1.3px solid var(--ink); box-sizing:border-box"></span>A step, while you wait</span>
+                <span style="display:flex; gap:6px; align-items:center"><span aria-hidden="true" style="width:14px; height:14px; border-radius:50%; border:1.3px dashed var(--ink); box-sizing:border-box"></span>In the background</span>
+                <span style="display:flex; gap:6px; align-items:center"><span aria-hidden="true" style="width:8px; height:8px; border:1.3px solid var(--ink); transform:rotate(45deg); margin:0 2px"></span>A fork</span>
+                <span style="display:flex; gap:6px; align-items:center"><span aria-hidden="true" style="width:13px; height:13px; border-radius:50%; border:1.2px solid var(--mu); font-size:9px; line-height:11px; text-align:center; box-sizing:border-box">✕</span>Where it ends early</span>
+                <span>Select a step for its code</span>
+              </div>
+
+              <div style="display:grid; padding:6px 0 0">
+                <sc-for list="{{ fp.rows }}" as="r" hint-placeholder-count="8">
+                  <div id="{{ r.anchor }}" style="display:grid; grid-template-columns:30px minmax(0,1fr); column-gap:10px; opacity:{{ r.op }}; transition:opacity .25s">
+                    <div style="position:relative">
+                      <span aria-hidden="true" style="position:absolute; left:14px; top:{{ r.lt }}; bottom:{{ r.lb }}; border-left:1.5px {{ r.ls }} {{ r.lc }}"></span>
+                      <sc-if value="{{ r.gStep }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute; left:4px; top:9px; width:22px; height:22px; box-sizing:border-box; border-radius:50%; border:1.3px {{ r.gs }} {{ r.gbd }}; background:{{ r.gbg }}; color:{{ r.gfg }}; font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center">{{ r.num }}</span></sc-if>
+                      <sc-if value="{{ r.gFork }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:9px; top:13px; width:11px; height:11px; box-sizing:border-box; border:1.4px solid {{ r.gbd }}; background:{{ r.gbg }}; transform:rotate(45deg)"></span></sc-if>
+                      <sc-if value="{{ r.gStart }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:8px; top:11px; width:13px; height:13px; box-sizing:border-box; border:1.4px solid {{ r.gbd }}; background:{{ r.gbg }}"></span></sc-if>
+                      <sc-if value="{{ r.gEnd }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:6px; top:10px; width:18px; height:18px; box-sizing:border-box; border-radius:50%; border:1.5px solid {{ r.gbd }}; display:flex; align-items:center; justify-content:center"><span style="width:8px; height:8px; border-radius:50%; background:{{ r.gbd }}"></span></span></sc-if>
+                      <sc-if value="{{ r.gNote }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute; left:7px; top:12px; width:15px; height:15px; box-sizing:border-box; border-radius:50%; border:1.2px solid var(--mu); color:var(--mu); font-size:9.5px; line-height:13px; text-align:center; background:var(--sf)">✕</span></sc-if>
+                    </div>
+                    <div style="min-width:0; padding:{{ r.pad }}">
+
+                      <sc-if value="{{ r.isStart }}" hint-placeholder-val="{{ true }}">
+                        <div style="display:grid; gap:6px">
+                          <div style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">It starts in {{ r.nStarts }}</div>
+                          <div style="display:grid; grid-template-columns:{{ r.startCols }}; gap:8px">
+                            <sc-for list="{{ r.starts }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.pick }}" aria-pressed="{{ x.open }}" style="display:grid; gap:4px; align-content:start; padding:9px 11px; border:1px {{ x.bs }} {{ x.bd }}; background:{{ x.bg }}; opacity:{{ x.op }}; transition:opacity .25s"><span style="display:flex; align-items:flex-start; gap:7px; font-size:13px; line-height:1.4"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--mu)" stroke-width="1.3" style="flex:0 0 auto; margin-top:1px"><path d="{{ x.d1 }}" stroke-dasharray="{{ x.da }}"></path><path d="{{ x.d2 }}"></path></svg><span>{{ x.t }}</span></span><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu)">{{ x.part }}</span><sc-if value="{{ x.open }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ac); overflow-wrap:anywhere">{{ x.cite }}</span></sc-if></button></sc-for>
+                          </div>
+                        </div>
+                      </sc-if>
+
+                      <sc-if value="{{ r.isStep }}" hint-placeholder-val="{{ true }}">
+                        <button onClick="{{ r.pick }}" aria-expanded="{{ r.open }}" style="display:grid; gap:4px; width:100%; padding:6px 8px; margin-left:-8px; box-sizing:content-box; background:{{ r.bg }}" style-hover="background:var(--pn)">
+                          <sc-if value="{{ r.hasCond }}" hint-placeholder-val="{{ false }}"><span style="justify-self:start; font-size:10.5px; padding:0 6px; border:1px solid var(--ln); color:var(--mu)">{{ r.cond }}</span></sc-if>
+                          <span style="font-size:{{ r.tfs }}; line-height:1.45; font-family:{{ r.tf }}; overflow-wrap:anywhere">{{ r.t }}</span>
+                          <span style="display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px"><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:0 5px; border:1px solid var(--ln); color:var(--ink)">{{ r.part }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu); overflow-wrap:anywhere">{{ r.data }}</span></span>
+                          <sc-if value="{{ r.hasLink }}" hint-placeholder-val="{{ false }}"><span role="link" onClick="{{ r.linkGo }}" style="justify-self:start; font-size:12.5px; color:var(--ac)">{{ r.linkL }}</span></sc-if>
+                        </button>
+                        <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                          <div style="display:grid; gap:4px; margin:4px 0 6px; padding:9px 12px; border-left:2px solid var(--ac); background:var(--pn); font-size:12px">
+                            <div style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Proven from the code</div>
+                            <div style="display:grid; grid-template-columns:64px minmax(0,1fr); gap:3px 10px"><span style="color:var(--mu)">Calls</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; overflow-wrap:anywhere">{{ r.raw }}</span><span style="color:var(--mu)">Cited</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ac); overflow-wrap:anywhere">{{ r.cite }}</span></div>
+                            <sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}"><div style="display:flex; align-items:center; gap:7px; margin-top:2px; color:var(--ip)"><span aria-hidden="true" style="width:5px; height:5px; border:1.2px solid var(--ipl); transform:rotate(45deg)"></span>The sentence above is written by AI from these facts.</div></sc-if>
+                          </div>
+                        </sc-if>
+                      </sc-if>
+
+                      <sc-if value="{{ r.isFork }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:grid; gap:7px">
+                          <button onClick="{{ r.pick }}" aria-expanded="{{ r.open }}" style="display:grid; gap:2px; padding:5px 8px; margin-left:-8px; background:{{ r.bg }}" style-hover="background:var(--pn)"><span style="font-size:13.5px; font-weight:600; font-family:{{ r.tf }}; overflow-wrap:anywhere">{{ r.q }}</span><sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}"><span style="font-size:12px; color:var(--mu)">{{ r.how }}</span></sc-if></button>
+                          <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}"><div style="display:grid; grid-template-columns:64px minmax(0,1fr); gap:3px 10px; padding:8px 12px; border-left:2px solid var(--ac); background:var(--pn); font-size:12px"><span style="color:var(--mu)">Checks</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; overflow-wrap:anywhere">{{ r.raw }}</span><span style="color:var(--mu)">Cited</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ac); overflow-wrap:anywhere">{{ r.cite }}</span></div></sc-if>
+                          <sc-for list="{{ r.exits }}" as="x" hint-placeholder-count="1">
+                            <div style="display:grid; grid-template-columns:{{ r.exCols }}; gap:6px 10px; align-items:start; opacity:{{ x.op }}; transition:opacity .25s">
+                              <span style="display:flex; align-items:center; gap:5px; padding-top:8px; font-size:12px; font-weight:600; color:{{ x.lc }}"><span aria-hidden="true" style="width:12px; height:9px; border-left:1.3px solid {{ x.lc }}; border-bottom:1.3px solid {{ x.lc }}; margin-top:-6px"></span>{{ x.l }}</span>
+                              <button onClick="{{ x.pick }}" aria-expanded="{{ x.open }}" style="display:grid; gap:4px; padding:8px 11px; border:1px {{ x.bs }} {{ x.bd }}; background:{{ x.bg }}">
+                                <span style="display:flex; align-items:flex-start; gap:8px">
+                                  <sc-if value="{{ x.fail }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex:0 0 auto; margin-top:2px; width:15px; height:15px; box-sizing:border-box; border-radius:50%; border:1.2px solid var(--mu); color:var(--mu); font-size:9.5px; line-height:13px; text-align:center">✕</span></sc-if>
+                                  <sc-if value="{{ x.num }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:0 0 auto; width:20px; height:20px; box-sizing:border-box; border-radius:50%; border:1.3px solid {{ x.gbd }}; background:{{ x.gbg }}; color:{{ x.gfg }}; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center">{{ x.n }}</span></sc-if>
+                                  <span style="font-size:{{ x.tfs }}; line-height:1.45; font-family:{{ x.tf }}; overflow-wrap:anywhere">{{ x.t }}</span>
+                                </span>
+                                <sc-if value="{{ x.hasData }}" hint-placeholder-val="{{ true }}"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mu); overflow-wrap:anywhere">{{ x.data }}</span></sc-if>
+                                <sc-if value="{{ x.hasNext }}" hint-placeholder-val="{{ true }}"><span style="font-size:11.5px; color:var(--mu)">{{ x.next }}</span></sc-if>
+                                <sc-if value="{{ x.hasLink }}" hint-placeholder-val="{{ false }}"><span role="link" onClick="{{ x.linkGo }}" style="font-size:12.5px; color:var(--ac)">{{ x.linkL }}</span></sc-if>
+                                <sc-if value="{{ x.open }}" hint-placeholder-val="{{ false }}"><span style="display:grid; grid-template-columns:52px minmax(0,1fr); gap:3px 10px; margin-top:4px; padding-top:6px; border-top:1px solid var(--ln2); font-size:12px"><span style="color:var(--mu)">Calls</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; overflow-wrap:anywhere">{{ x.raw }}</span><span style="color:var(--mu)">Cited</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ac); overflow-wrap:anywhere">{{ x.cite }}</span></span></sc-if>
+                              </button>
+                            </div>
+                          </sc-for>
+                          <span style="font-size:12px; font-weight:600; color:var(--mu); padding-left:2px">{{ r.go }} <span aria-hidden="true">↓</span></span>
+                        </div>
+                      </sc-if>
+
+                      <sc-if value="{{ r.isDiv }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:grid; gap:4px; padding:10px 0 6px; border-top:1.5px dashed var(--ln)">
+                          <span style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">In the background</span>
+                          <span style="font-size:12.5px; color:var(--mu); line-height:1.5; max-width:620px">{{ r.t }}</span>
+                        </div>
+                      </sc-if>
+
+                      <sc-if value="{{ r.isPar }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:grid; gap:8px">
+                          <span style="font-size:12.5px; font-weight:600">{{ r.t }}</span>
+                          <div style="display:grid; grid-template-columns:{{ r.laneCols }}; gap:10px">
+                            <sc-for list="{{ r.lanes }}" as="ln" hint-placeholder-count="4">
+                              <div style="display:grid; gap:6px; align-content:start; padding:8px 9px 10px; border:1px dashed var(--ln); background:var(--sf); opacity:{{ ln.op }}; transition:opacity .25s">
+                                <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px"><span style="font-weight:600; font-size:10px; letter-spacing:.1em; text-transform:uppercase">{{ ln.l }}</span><sc-if value="{{ ln.hasCond }}" hint-placeholder-val="{{ false }}"><span style="font-size:10.5px; color:var(--mu)">{{ ln.cond }}</span></sc-if></div>
+                                <sc-for list="{{ ln.items }}" as="x" hint-placeholder-count="2">
+                                  <button onClick="{{ x.pick }}" aria-expanded="{{ x.open }}" style="display:grid; grid-template-columns:20px minmax(0,1fr); gap:3px 8px; padding:4px; margin:0 -4px; background:{{ x.bg }}; opacity:{{ x.op }}" style-hover="background:var(--pn)">
+                                    <span aria-hidden="true" style="width:20px; height:20px; box-sizing:border-box; border-radius:50%; border:1.3px dashed {{ x.gbd }}; background:{{ x.gbg }}; color:{{ x.gfg }}; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center">{{ x.n }}</span>
+                                    <span style="display:grid; gap:3px; min-width:0"><span style="font-size:{{ x.tfs }}; line-height:1.4; font-family:{{ x.tf }}; overflow-wrap:anywhere">{{ x.t }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--mu); overflow-wrap:anywhere">{{ x.data }}</span>
+                                    <sc-if value="{{ x.open }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ac); overflow-wrap:anywhere">{{ x.cite }}</span></sc-if></span>
+                                  </button>
+                                </sc-for>
+                              </div>
+                            </sc-for>
+                          </div>
+                        </div>
+                      </sc-if>
+
+                      <sc-if value="{{ r.isNote }}" hint-placeholder-val="{{ false }}">
+                        <button onClick="{{ r.pick }}" style="display:grid; gap:3px; padding:6px 8px; margin-left:-8px; background:{{ r.bg }}" style-hover="background:var(--pn)"><span style="font-size:12.5px; line-height:1.5; color:var(--mu); font-family:{{ r.tf }}">{{ r.t }}</span><sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ac)">{{ r.cite }}</span></sc-if></button>
+                      </sc-if>
+
+                      <sc-if value="{{ r.isEnd }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:grid; gap:3px; padding-top:2px"><span style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">It ends</span><span style="font-family:{{ r.ef }}; font-size:{{ r.efs }}; line-height:1.4">{{ r.t }}</span></div>
+                      </sc-if>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- beside it: the parts, the data, what it sets off, its examples -->
+            <div style="display:grid; gap:22px; min-width:0; align-self:stretch; align-content:start">
+              <div style="display:grid; gap:8px; position:{{ fp.pin }}; top:0; z-index:3; background:var(--sf); padding:6px 0 10px; margin-top:-6px; box-shadow:0 10px 10px -10px rgba(21,32,30,.18)">
+                <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px"><span style="font-size:14px; font-weight:600">Its parts</span><span style="font-size:11.5px; color:var(--mu)">{{ fp.mapS }}</span></div>
+                <div style="border:1px solid var(--ln2); background:var(--cv); padding:8px">
+                  <div role="img" aria-label="{{ fp.map.al }}" style="position:relative; width:100%; aspect-ratio:2/1; container-type:inline-size">
+                  <svg viewBox="0 0 400 200" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%; display:block">
+                    <defs><pattern id="fp-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" style="fill:var(--nrh)"></rect></pattern></defs>
+                    <sc-for list="{{ fp.map.edges }}" as="e" hint-placeholder-count="8"><path d="{{ e.d }}" fill="none" class="{{ e.cls }}" style="stroke:{{ e.c }}; stroke-width:{{ e.w }}; opacity:{{ e.op }}; transition:opacity .3s" stroke-dasharray="{{ e.da }}"></path></sc-for>
+                    <sc-for list="{{ fp.map.nodes }}" as="n" hint-placeholder-count="8"><rect x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="{{ n.r }}" style="fill:{{ n.fill }}; stroke:{{ n.st }}; stroke-width:{{ n.sw }}; opacity:{{ n.op }}; transition:opacity .3s"></rect><rect x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="{{ n.r }}" style="fill:{{ n.hatch }}; opacity:{{ n.op }}"></rect></sc-for>
+                  </svg>
+                  <sc-for list="{{ fp.map.nodes }}" as="n" hint-placeholder-count="8"><span aria-hidden="true" style="position:absolute; left:{{ n.lx }}; top:{{ n.ly }}; transform:translate(-50%,-50%); font-family:{{ n.ff }}; font-size:2.5cqw; font-weight:{{ n.fw }}; color:{{ n.tc }}; opacity:{{ n.op }}; white-space:nowrap; transition:opacity .3s">{{ n.l }}</span></sc-for>
+                </div>
+                </div>
+                <span style="font-size:11.5px; color:var(--mu); line-height:1.45">{{ fp.map.cap }}</span>
+              </div>
+
+              <div style="display:grid; gap:8px">
+                <span style="font-size:14px; font-weight:600">Data in and out</span>
+                <div style="display:grid; border-top:1px solid var(--ln2)">
+                  <sc-for list="{{ fp.data }}" as="d" hint-placeholder-count="4"><div style="display:grid; grid-template-columns:72px minmax(0,1fr); gap:10px; padding:7px 0; border-bottom:1px solid var(--ln2); font-size:12.5px; align-items:baseline"><span style="color:var(--mu)">{{ d.k }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.6; overflow-wrap:anywhere">{{ d.v }}</span></div></sc-for>
+                </div>
+              </div>
+
+              <div style="display:grid; gap:8px">
+                <span style="font-size:14px; font-weight:600">What it sets off in the background</span>
+                <div style="display:grid; border-top:1px solid var(--ln2)">
+                  <sc-for list="{{ fp.sets }}" as="d" hint-placeholder-count="4"><div style="display:grid; gap:1px; padding:6px 0; border-bottom:1px solid var(--ln2)"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; overflow-wrap:anywhere">{{ d.j }}</span><sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}"><span style="font-size:12px; color:var(--mu)">{{ d.s }}</span></sc-if></div></sc-for>
+                </div>
+              </div>
+
+              <div style="display:grid; gap:8px">
+                <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px"><span style="font-size:14px; font-weight:600">Examples</span><span style="font-size:11.5px; color:var(--mu)">{{ fp.exS }}</span></div>
+                <sc-for list="{{ fp.ex }}" as="x" hint-placeholder-count="2">
+                  <div style="display:grid; gap:6px; padding:11px 12px; border:1px solid {{ x.bd }}; background:{{ x.bg }}">
+                    <span style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Scenario · one path</span>
+                    <span style="font-family:'Spectral',serif; font-size:16px; line-height:1.3">{{ x.l }}</span>
+                    <span style="font-size:12px; color:var(--mu); line-height:1.45">{{ x.takes }}</span>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:2px">
+                      <button onClick="{{ x.show }}" aria-pressed="{{ x.on }}" style="padding:5px 10px; border:1px solid var(--ln); font-size:12px; background:var(--sf)">{{ x.showL }}</button>
+                      <button onClick="{{ x.play }}" style="display:flex; align-items:center; gap:7px; padding:5px 10px; background:var(--inv); color:var(--invf); font-size:12px"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5l9.5 5.5L3 12.5z"></path></svg>Play it</button>
+                    </div>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ fp.noEx }}" hint-placeholder-val="{{ false }}"><div style="padding:11px 12px; border:1px solid var(--ln2); font-size:12.5px; line-height:1.5; color:var(--mu)">{{ fp.noExT }}</div></sc-if>
+              </div>
+
+              <div style="display:grid; gap:6px">
+                <span style="font-size:14px; font-weight:600">One step away</span>
+                <sc-for list="{{ fp.away }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.go }}" style="display:grid; gap:1px; padding:7px 0; border-top:1px solid var(--ln2)"><span style="font-size:12.5px; color:var(--ac)">{{ x.l }} →</span><span style="font-size:11.5px; color:var(--mu)">{{ x.s }}</span></button></sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- SCENARIOS, the list -->
+      <sc-if value="{{ isSL }}" hint-placeholder-val="{{ false }}">
+        <div style="max-width:1080px; margin:0 auto; padding:{{ pagePad }}; display:grid; gap:22px">
+          <div style="display:grid; gap:10px">
+            <div style="font-weight:600; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">What happens when…?</div>
+            <div style="font-family:'Spectral',serif; font-size:{{ headSize }}; line-height:1.45; max-width:820px; text-wrap:pretty">{{ sl.head }}</div>
+            <sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}"><div style="display:flex; align-items:center; gap:9px"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span><span style="font-size:12px; color:var(--ip)">{{ sl.mark }}</span></div></sc-if>
+          </div>
+          <sc-if value="{{ ai }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid; gap:26px">
+              <sc-for list="{{ sl.groups }}" as="g" hint-placeholder-count="3">
+                <div style="display:grid; grid-template-columns:{{ sl.cols }}; gap:12px 24px; padding-top:14px; border-top:1px solid var(--ln)">
+                  <div style="display:grid; gap:4px; align-content:start">
+                    <span style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Examples of</span>
+                    <button onClick="{{ g.open }}" style="font-size:15px; font-weight:600; color:var(--ink); text-align:left" style-hover="color:var(--ac)">{{ g.l }} <span style="color:var(--ac)">→</span></button>
+                    <span style="font-size:12px; color:var(--mu); line-height:1.45">{{ g.s }}</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:{{ sl.cardCols }}; gap:12px">
+                    <sc-for list="{{ g.items }}" as="x" hint-placeholder-count="2">
+                      <div style="display:grid; gap:9px; align-content:start; padding:14px 15px; border:1px solid var(--ln); background:var(--cv)">
+                        <span style="font-family:'Spectral',serif; font-size:18px; line-height:1.3; text-wrap:pretty">{{ x.l }}</span>
+                        <span style="font-size:12.5px; color:var(--mu); line-height:1.5">{{ x.moment }}</span>
+                        <sc-if value="{{ x.hasStrip }}" hint-placeholder-val="{{ true }}">
+                          <div style="display:grid; gap:5px">
+                            <div aria-hidden="true" style="display:flex; flex-wrap:wrap; align-items:center; gap:3px"><sc-for list="{{ x.strip }}" as="d" hint-placeholder-count="12"><span style="width:{{ d.w }}; height:{{ d.h }}; box-sizing:border-box; border-radius:{{ d.r }}; border:1.2px {{ d.bs }} {{ d.bd }}; background:{{ d.bg }}; transform:{{ d.tf }}; color:var(--mu); font-size:8px; line-height:8px; text-align:center">{{ d.x }}</span></sc-for></div>
+                            <span style="font-size:11.5px; color:var(--mu)">{{ x.takes }}</span>
+                          </div>
+                        </sc-if>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px">
+                          <button onClick="{{ x.play }}" style="display:flex; align-items:center; gap:7px; padding:7px 12px; background:var(--inv); color:var(--invf); font-size:12.5px"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5l9.5 5.5L3 12.5z"></path></svg>Play it</button>
+                          <sc-if value="{{ x.hasPath }}" hint-placeholder-val="{{ true }}"><button onClick="{{ x.path }}" style="padding:7px 12px; border:1px solid var(--ln); font-size:12.5px">Its path in the feature</button></sc-if>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+              <div style="padding-top:14px; border-top:1px solid var(--ln); font-size:13px; line-height:1.55; color:var(--mu); max-width:720px">{{ sl.foot }}</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noAi }}" hint-placeholder-val="{{ false }}">
+            <div role="note" style="display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); font-size:13.5px; line-height:1.55; max-width:720px">
+              <span aria-hidden="true" style="flex:0 0 auto; width:9px; height:9px; margin-top:5px; border:1.3px solid var(--mu)"></span>
+              <span><span style="font-weight:600">Examples come with Enhance with AI.</span> <span style="color:var(--mu)">Each is one walk through a feature, told with a person and a moment. The features’ processes are in Features already, proven from the code.</span></span>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ONE SCENARIO -->
+      <sc-if value="{{ isS }}" hint-placeholder-val="{{ false }}">
+        <div style="max-width:1080px; margin:0 auto; padding:{{ pagePad }}; display:grid; gap:16px">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px"><button onClick="{{ goSL }}" style="color:var(--ac)">Scenarios</button><span aria-hidden="true" style="color:var(--mu); font-size:12px">›</span><span style="font-weight:600">{{ sp.l }}</span></div>
+
+          <div style="display:grid; gap:6px; padding:14px 16px; background:var(--sf); border:1px solid var(--ln); border-left:3px solid var(--ink)">
+            <div style="font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">Scenario · one example of a feature</div>
+            <div style="font-family:'Spectral',serif; font-size:{{ sp.ts }}; line-height:1.3; text-wrap:pretty">{{ sp.l }}</div>
+            <div style="font-size:13.5px; line-height:1.5; max-width:760px; text-wrap:pretty">{{ sp.moment }}</div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:2px"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg); flex:0 0 auto"></span><span style="font-size:12px; color:var(--ip)">{{ sp.mark }}</span></div>
+          </div>
+
+          <!-- its feature: where this walk goes in the whole -->
+          <div style="display:grid; gap:9px; padding:12px 14px; border:1px solid var(--ln); background:var(--pn)">
+            <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px">
+              <span style="font-size:12.5px; color:var(--mu)">One path through</span>
+              <button onClick="{{ sp.openF }}" style="font-size:14px; font-weight:600" style-hover="color:var(--ac)">{{ sp.fl }}</button>
+              <span style="font-size:12.5px; color:var(--mu)">{{ sp.fsub }}</span>
+              <button onClick="{{ sp.seeAll }}" style="margin-left:auto; font-size:12.5px; color:var(--ac); white-space:nowrap">Every branch, with this path lit →</button>
+            </div>
+            <div aria-hidden="true" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px"><sc-for list="{{ sp.strip }}" as="d" hint-placeholder-count="16"><span style="width:{{ d.w }}; height:{{ d.h }}; box-sizing:border-box; border-radius:{{ d.r }}; border:1.3px {{ d.bs }} {{ d.bd }}; background:{{ d.bg }}; transform:{{ d.tf }}; color:{{ d.fc }}; font-size:9px; font-weight:700; line-height:{{ d.lh }}; text-align:center">{{ d.x }}</span></sc-for></div>
+            <div style="font-size:12.5px; line-height:1.5">{{ sp.takes }}</div>
+          </div>
+
+          <sc-if value="{{ sp.partial }}" hint-placeholder-val="{{ false }}">
+            <div role="note" style="display:flex; align-items:flex-start; gap:12px; padding:10px 14px; border:1px solid var(--ln); border-left:3px solid var(--ink); background:var(--pn); font-size:13px; line-height:1.5">
+              <span aria-hidden="true" style="flex:0 0 auto; width:18px; height:12px; margin-top:3px; background:repeating-linear-gradient(135deg, var(--nrh) 0 3px, var(--sf) 3px 6px); border:1px solid var(--mu)"></span>
+              <span><span style="font-weight:600">Its first step is outside what archdoc read.</span> <span style="color:var(--mu)">It is told so the walk makes sense; nothing in the code shows it.</span></span>
+            </div>
+          </sc-if>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:10px 14px; background:var(--sf); border:1px solid var(--ln)">
+            <button onClick="{{ pl.toggle }}" style="display:flex; align-items:center; justify-content:center; gap:8px; min-width:92px; box-sizing:border-box; padding:8px 12px; background:var(--inv); color:var(--invf); font-size:12.5px"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 14 14" fill="currentColor"><path d="{{ pl.ico }}"></path></svg>{{ pl.btn }}</button>
+            <div style="display:flex; border:1px solid var(--ln)"><button onClick="{{ pl.prev }}" aria-label="Previous step" style="width:30px; height:30px; text-align:center; font-size:15px">‹</button><button onClick="{{ pl.next }}" aria-label="Next step" style="width:30px; height:30px; text-align:center; font-size:15px; border-left:1px solid var(--ln)">›</button></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px"><sc-for list="{{ pl.dots }}" as="d" hint-placeholder-count="6"><sc-if value="{{ d.sep }}" hint-placeholder-val="{{ false }}"><span style="width:1px; height:20px; background:var(--ln); margin:0 4px"></span></sc-if><button onClick="{{ d.pick }}" aria-label="{{ d.al }}" style="width:22px; height:22px; border-radius:11px; box-sizing:border-box; border:1.3px {{ d.bds }} {{ d.bd }}; background:{{ d.bg }}; color:{{ d.fg }}; font-size:10.5px; font-weight:700; text-align:center">{{ d.n }}</button></sc-for></div>
+            <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:2px 7px; border:1px {{ pl.phaseBds }} var(--mu); color:var(--mu); white-space:nowrap">{{ pl.phase }}</span>
+            <div style="flex:1 1 100%; min-width:0; font-size:15px; line-height:1.5; text-wrap:pretty"><span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--mu); margin-right:8px">{{ pl.count }}</span>{{ pl.text }}</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:{{ sp.cols }}; gap:22px; align-items:start">
+            <div style="display:grid; gap:8px; min-width:0">
+              <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px"><span style="font-size:14px; font-weight:600">Played on the parts</span><span style="font-size:11.5px; color:var(--mu)">Apps and services · an archdoc view</span></div>
+              <div style="border:1px solid var(--ln2); background:var(--cv); padding:10px">
+                <div role="img" aria-label="{{ sp.map.al }}" style="position:relative; width:100%; aspect-ratio:2/1; container-type:inline-size">
+                  <svg viewBox="0 0 400 200" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%; display:block">
+                    <defs><pattern id="fp-hatch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" style="fill:var(--nrh)"></rect></pattern></defs>
+                    <sc-for list="{{ sp.map.edges }}" as="e" hint-placeholder-count="8"><path d="{{ e.d }}" fill="none" class="{{ e.cls }}" style="stroke:{{ e.c }}; stroke-width:{{ e.w }}; opacity:{{ e.op }}; transition:opacity .3s" stroke-dasharray="{{ e.da }}"></path></sc-for>
+                    <sc-for list="{{ sp.map.nodes }}" as="n" hint-placeholder-count="8"><rect x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="{{ n.r }}" style="fill:{{ n.fill }}; stroke:{{ n.st }}; stroke-width:{{ n.sw }}; opacity:{{ n.op }}; transition:opacity .3s"></rect><rect x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="{{ n.r }}" style="fill:{{ n.hatch }}; opacity:{{ n.op }}"></rect></sc-for>
+                  </svg>
+                  <sc-for list="{{ sp.map.nodes }}" as="n" hint-placeholder-count="8"><span aria-hidden="true" style="position:absolute; left:{{ n.lx }}; top:{{ n.ly }}; transform:translate(-50%,-50%); font-family:{{ n.ff }}; font-size:2.5cqw; font-weight:{{ n.fw }}; color:{{ n.tc }}; opacity:{{ n.op }}; white-space:nowrap; transition:opacity .3s">{{ n.l }}</span></sc-for>
+                </div>
+              </div>
+            </div>
+            <div style="display:grid; gap:8px; min-width:0">
+              <span style="font-size:14px; font-weight:600">As steps</span>
+              <div style="display:grid; border-top:1px solid var(--ln2)">
+                <sc-for list="{{ sp.steps }}" as="x" hint-placeholder-count="5"><button onClick="{{ x.pick }}" style="display:grid; grid-template-columns:22px minmax(0,1fr); gap:9px; padding:8px 6px; border-bottom:1px solid var(--ln2); background:{{ x.bg }}; opacity:{{ x.op }}"><span aria-hidden="true" style="width:20px; height:20px; box-sizing:border-box; border-radius:50%; border:1.3px {{ x.bs }} {{ x.bd }}; background:{{ x.gbg }}; color:{{ x.gfg }}; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center">{{ x.n }}</span><span style="font-size:13px; line-height:1.45">{{ x.t }}</span></button></sc-for>
+                <div style="display:grid; grid-template-columns:22px minmax(0,1fr); gap:9px; padding:9px 6px"><span aria-hidden="true" style="width:18px; height:18px; box-sizing:border-box; border-radius:50%; border:1.5px solid var(--ink); display:flex; align-items:center; justify-content:center"><span style="width:8px; height:8px; border-radius:50%; background:var(--ink)"></span></span><span style="display:grid; gap:2px"><span style="font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ sp.endH }}</span><span style="font-family:'Spectral',serif; font-size:15px; line-height:1.4">{{ sp.ends }}</span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      </div>
+    </div>
+
+    <!-- Phone drawer -->
+    <sc-if value="{{ drawerOn }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; inset:50px 0 0 0; z-index:30; background:rgba(21,32,30,.28)">
+        <div style="position:absolute; left:0; top:0; bottom:0; width:300px; max-width:86%; background:var(--pn); border-right:1px solid var(--ln); display:flex; flex-direction:column; overflow:auto">
+          <div style="display:grid; gap:10px; padding:14px; border-bottom:1px solid var(--ln)">
+            <button onClick="{{ enhTap }}" aria-label="{{ btn.aria }}" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 12px; border:1px solid {{ btn.bd }}; background:{{ btn.bg }}; color:{{ btn.fg }}; font-size:13.5px; font-weight:{{ btn.w }}">
+              <sc-if value="{{ btn.dia }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:6px; height:6px; border:1.3px solid var(--ipl); transform:rotate(45deg)"></span></sc-if>
+              <sc-if value="{{ btn.spk }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M7 1.8c.4 3.3 1.5 4.4 4.8 4.8-3.3.4-4.4 1.5-4.8 4.8-.4-3.3-1.5-4.4-4.8-4.8 3.3-.4 4.4-1.5 4.8-4.8z"></path><path d="M12.8 10.6v3.6M11 12.4h3.6"></path></svg></sc-if>
+              <sc-if value="{{ btn.sq }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:8px; height:8px; border:1.3px solid var(--mu)"></span></sc-if>
+              <span>{{ btn.l }}</span>
+            </button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px"><span style="display:inline-flex; padding:2px 7px; border:1px solid var(--ln); font-family:'JetBrains Mono',monospace; font-size:11.5px">main</span><span style="display:inline-flex; padding:2px 8px; border:1px solid var(--ln); border-radius:11px; font-size:11.5px; color:var(--mu)">From 9c3e7d1 · 24 Nov</span></div>
+          </div>
+          <div style="padding:6px 0">
+            <sc-for list="{{ menu }}" as="it" hint-placeholder-count="12">
+              <sc-if value="{{ it.head }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 18px 4px; font-weight:600; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mu)">{{ it.l }}</div></sc-if>
+              <sc-if value="{{ it.item }}" hint-placeholder-val="{{ true }}"><button onClick="{{ it.pick }}" style="display:flex; align-items:center; gap:11px; width:100%; box-sizing:border-box; height:38px; padding:0 16px; background:{{ it.bg }}; color:{{ it.fg }}; border-left:2px solid {{ it.bar }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:0 0 auto"><path d="{{ it.icon }}"></path></svg><span style="font-size:14px; font-weight:{{ it.w }}">{{ it.l }}</span></button></sc-if>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute; z-index:60; left:50%; bottom:20px; transform:translateX(-50%); max-width:90%; padding:8px 14px; background:var(--inv); color:var(--invf); font-size:12.5px">{{ toast }}</div></sc-if>
+  </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { place: 'local', ai: true, page: 'features', fid: 'upload', show: '', sel: '', sid: 'maya', step: 0, playing: false, theme: 'light', width: 'desktop', drawer: false, toast: '' };
+  componentDidUpdate(pp, ps) {
+    const s = this.state;
+    if (s.toast && s.toast !== this._t0) { clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+    this._t0 = s.toast;
+    clearTimeout(this._pt);
+    if (s.playing && s.page === 'scenario') {
+      const sc = (window.PROC.scenarios.find(x => x.id === s.sid) || { steps: [] }), last = sc.steps.length - 1;
+      this._pt = setTimeout(() => this.setState(s.step < last ? { step: s.step + 1 } : { playing: false }), 2600);
+    }
+    if (ps && (ps.page !== s.page || ps.fid !== s.fid || ps.sid !== s.sid)) { const el = document.getElementById('fp-page'); if (el) el.scrollTop = 0; }
+  }
+  componentWillUnmount() { clearTimeout(this._tt); clearTimeout(this._pt); }
+  renderVals() {
+    const s = this.state, set = o => this.setState(o), P = window.PROC || { features: [], supporting: [], rails: {}, scenarios: [], sets: {} };
+    const dark = s.theme === 'dark', phone = s.width === 'phone', plat = s.place === 'platform', ai = s.ai;
+    const T = dark
+      ? { sf: '#15201E', pn: '#1E2927', st: '#26312F', ln: '#3A4643', ln2: '#2A3533', ink: '#E3E6E5', mu: '#98A2A0', fa: '#7D8A87', ac: '#C4739B', ip: '#9FBAD3', ipl: '#7FA6C9', inv: '#E3E6E5', invf: '#15201E', sel: 'rgba(196,115,155,.12)', cv: '#111A18', ok: '#93B585', och: '#D9A441', hat: '#29261A', nrh: '#34403D', dot: '#26312F' }
+      : { sf: '#FBFCFC', pn: '#F5F7F6', st: '#ECEFEE', ln: '#C8CFCD', ln2: '#E3E6E5', ink: '#15201E', mu: '#46514F', fa: '#7E8886', ac: '#A31F62', ip: '#2C4658', ipl: '#3F5B72', inv: '#15201E', invf: '#FBFCFC', sel: 'rgba(163,31,98,.07)', cv: '#FFFFFF', ok: '#4A6B3F', och: '#8A6512', hat: '#FBF4E2', nrh: '#DDE2E0', dot: '#E3E6E5' };
+    const MONO = "'JetBrains Mono',monospace", SANS = "'Public Sans',sans-serif", SERIF = "'Spectral',serif";
+    const feat = id => P.features.find(f => f.id === id) || P.features[0];
+    const scen = id => P.scenarios.find(x => x.id === id) || P.scenarios[0];
+    const toast = t => set({ toast: t });
+    const top = () => setTimeout(() => { const e = document.getElementById('fp-page'); if (e) e.scrollTop = 0; }, 0);
+    const openF = (id, extra) => () => { const f = feat(id); if (!f.drawn) return toast('Drawn for three features: uploading, albums and importing from a folder.'); set({ page: 'feature', fid: id, show: '', sel: '', drawer: false, ...(extra || {}) }); top(); };
+    const openS = (id, extra) => () => { const x = scen(id); if (!x.drawn) return toast('Not drawn in this round: Nav F has the sign-in and the deletion.'); set({ page: 'scenario', sid: id, step: 0, playing: !!ai, drawer: false, ...(extra || {}) }); top(); };
+    const pathOf = id => new Set(scen(id).path);
+
+    // ---- the review bar ----
+    const ch = (on, label, pick) => ({ on, label, pick, bd: on ? '#15201E' : '#C8CFCD', bg: on ? '#15201E' : '#FBFCFC', fg: on ? '#FBFCFC' : '#15201E' });
+    const drawnF = P.features.filter(f => f.drawn), drawnS = P.scenarios.filter(x => x.drawn);
+    const rv = [
+      { l: 'Place', c: [ch(!plat, 'This machine', () => set({ place: 'local' })), ch(plat, 'The platform', () => set({ place: 'platform' }))] },
+      { l: 'AI', c: [ch(ai, '◇ Enhanced', () => set({ ai: true })), ch(!ai, 'Not enhanced', () => set({ ai: false, show: '', playing: false, ...(s.page === 'scenario' ? { page: 'scenarios' } : {}) }))] },
+      { l: 'Page', c: [ch(s.page === 'features', 'Features', () => { set({ page: 'features' }); top(); }), ch(s.page === 'feature', 'A feature', () => { set({ page: 'feature', show: '' }); top(); }), ch(s.page === 'scenarios', 'Scenarios', () => { set({ page: 'scenarios' }); top(); }), ai ? ch(s.page === 'scenario', 'A scenario', () => { set({ page: 'scenario', step: 0, playing: true }); top(); }) : null].filter(Boolean) },
+      s.page === 'feature' ? { l: 'Feature', c: drawnF.map(f => ch(s.fid === f.id, f.id === 'upload' ? 'Uploading' : f.id === 'albums' ? 'Albums' : 'From a folder · partial', () => set({ fid: f.id, show: '', sel: '' }))) } : null,
+      s.page === 'feature' && ai ? { l: 'Show', c: [ch(!s.show, 'Every branch', () => set({ show: '' }))].concat(drawnS.filter(x => x.f === s.fid).map(x => ch(s.show === x.id, x.id === 'maya' ? 'Maya’s photo' : x.id === 'tom' ? 'Tom’s duplicate' : x.id === 'share' ? 'Ana shares' : 'The NAS', () => set({ show: x.id })))) } : null,
+      s.page === 'scenario' ? { l: 'Scenario', c: drawnS.map(x => ch(s.sid === x.id, x.id === 'maya' ? 'Maya’s photo' : x.id === 'tom' ? 'Tom’s duplicate' : x.id === 'share' ? 'Ana shares' : 'The NAS · partial', () => set({ sid: x.id, step: 0, playing: true }))) } : null,
+      { l: 'Theme', c: [ch(!dark, 'Light', () => set({ theme: 'light' })), ch(dark, 'Dark', () => set({ theme: 'dark' }))] },
+      { l: 'Width', c: [ch(!phone, 'Desktop', () => set({ width: 'desktop', drawer: false })), ch(phone, 'Phone', () => set({ width: 'phone', drawer: false }))] }
+    ].filter(Boolean);
+
+    // ---- the shell ----
+    const IC = { home: 'M2.5 7.5L8 2.5l5.5 5v6H10v-4H6v4H2.5z', architecture: 'M1.5 2.5h5v4h-5zM9.5 9.5h5v4h-5zM4 6.5v5h5.5', data: 'M3 4.2c0-1 2.2-1.7 5-1.7s5 .7 5 1.7v7.6c0 1-2.2 1.7-5 1.7s-5-.7-5-1.7zM3 4.2c0 1 2.2 1.7 5 1.7s5-.7 5-1.7M3 8c0 1 2.2 1.7 5 1.7s5-.7 5-1.7', features: 'M2.5 2.5H7V7H2.5zM9 2.5h4.5V7H9zM2.5 9H7v4.5H2.5zM9 9h4.5v4.5H9z', scenarios: 'M4 2.5l8.5 5.5L4 13.5z', usage: 'M2 3h12v8H2zM6 13.5h4M8 11v2.5', changes: 'M8 2v4M8 10v4M5 8a3 3 0 106 0 3 3 0 00-6 0', plan: 'M2.5 8.5l3.5 3.5 7.5-8', reference: 'M3.5 1.5h7l2 2v11h-9zM5.5 6h5M5.5 8.5h5M5.5 11h3' };
+    const M = [['home', 'Home'], ['h', 'How it’s built'], ['architecture', 'Architecture'], ['data', 'Data'], ['h', 'What it does'], ['features', 'Features'], ['scenarios', 'Scenarios'], ['usage', 'Usage'], ['h', 'Keeping up'], ['changes', 'Changes'], ['plan', 'Plan'], ['h', 'In detail'], ['reference', 'Reference']];
+    const cur = s.page === 'feature' ? 'features' : s.page === 'scenario' ? 'scenarios' : s.page;
+    const menu = M.map(m => m[0] === 'h' ? { item: false, head: true, l: m[1] } : (() => { const on = cur === m[0]; return { item: true, head: false, l: m[1], icon: IC[m[0]], bg: on ? 'var(--sf)' : 'transparent', fg: on ? 'var(--ink)' : 'var(--mu)', bar: on ? 'var(--ac)' : 'transparent', w: on ? 600 : 400, pick: () => (m[0] === 'features' || m[0] === 'scenarios') ? (set({ page: m[0], drawer: false }), top()) : toast('Not redrawn in this round: Nav F has ' + m[1] + '.') }; })());
+    const quiet = { bd: 'var(--ln)', bg: 'transparent', fg: 'var(--ink)', w: 400 };
+    const btn = ai ? { ...quiet, l: 'Enhanced · Haiku', aria: 'Enhanced with AI by Haiku. Details', dia: true, spk: false, sq: false }
+      : plat ? { ...quiet, l: 'Not enhanced', aria: 'This version is not enhanced with AI. Why', dia: false, spk: false, sq: true }
+      : { l: 'Enhance with AI', bd: 'var(--inv)', bg: 'var(--inv)', fg: 'var(--invf)', w: 600, aria: 'Enhance with AI', dia: false, spk: true, sq: false };
+    const by = plat ? 'Haiku, on the platform' : 'Haiku, online';
+    const vn = { on: !ai, t: plat ? 'This version isn’t enhanced yet.' : 'This version isn’t enhanced.', s: plat ? 'The processes are here, proven from the code as it links them. Their names, their steps told and their examples come when it is.' : 'The processes are here, proven from the code as it links them. Enhance with AI, ' + (phone ? 'in the menu,' : 'at the top,') + ' names them, tells their steps and picks examples.' };
+
+    // ---- icons for what starts a process ----
+    const SI = {
+      person: { d1: 'M7 1.8a2.6 2.6 0 110 5.2 2.6 2.6 0 010-5.2z', da: 'none', d2: 'M2 13c0-3 2.2-4.6 5-4.6s5 1.6 5 4.6' },
+      schedule: { d1: 'M7 1.5a5.5 5.5 0 110 11 5.5 5.5 0 010-11z', da: 'none', d2: 'M7 4v3.2l2.2 1.4' },
+      outside: { d1: 'M1.5 1.5h11v11h-11z', da: '2 1.6', d2: 'M4 7h6M8 5l2 2-2 2' },
+      after: { d1: 'M2.5 2v5.5H11', da: 'none', d2: 'M9 5.5l2 2-2 2' },
+      call: { d1: 'M1.5 7h8', da: 'none', d2: 'M7 4.5L9.5 7 7 9.5M12 2.5v9' }
+    };
+    const si = (ic, t) => ({ ...SI[ic], t });
+
+    // ---- the Features list ----
+    const exOf = id => P.scenarios.filter(x => x.f === id);
+    const fl = {
+      head: ai ? 'Fourteen processes. A photo arrives and is understood, then shared, found and remembered; around them, the people, the settings and the backups that keep immich running.' : 'Twenty processes, as the code links them: what each entry point calls, writes and queues, followed to its end.',
+      mark: ai ? '14 processes, named and told by AI · ' + by + ' · what each one does is proven' : 'Found by following calls, tables and queues · proven · not yet named, and which are no process not yet said',
+      endsH: ai ? 'What it ends in' : 'Its last step', endsP: ai ? 'Ends in' : 'Last step:',
+      cols: phone ? 'minmax(0,1fr)' : 'minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 140px',
+      supLine: 'They keep immich running or help build it: no person sets them off to get something done. Every other entry point — 300 routes, 64 jobs, 55 pages, 18 commands — is in one of the 14.',
+      rows: P.features.map(f => { const ex = exOf(f.id).length; return {
+        l: ai ? f.l : f.raw, lf: ai ? SANS : MONO, s: f.s, hasS: ai, open: openF(f.id),
+        starts: ai ? f.starts.map(([ic, t]) => si(ic, t)) : f.starts.map(([ic]) => ic).filter((v, i, a) => a.indexOf(v) === i).map(ic => si(ic, ({ person: 'A person', schedule: 'A schedule', outside: 'Outside what archdoc read', after: 'Another process' })[ic])),
+        stepsW: f.n === 1 ? 'step' : 'steps', partial: f.partial, endsT: phone && ai ? f.ends.charAt(0).toLowerCase() + f.ends.slice(1) : ai ? f.ends : f.rawEnd, ef: ai ? SANS : MONO, ec: ai ? 'var(--ink)' : 'var(--mu)',
+        n: f.n, hasBg: f.bg > 0, bg: f.bg, hasEx: ai && ex > 0, ex: ex === 1 ? '1 example' : ex + ' examples' }; }).concat(ai ? [] : P.supporting.map(([e]) => ({ l: e + ', on its own', lf: MONO, s: '', hasS: false, open: () => toast('One entry point that reaches nothing else: proven, with no steps to draw.'), starts: [si('call', /^(GET|POST|:)/.test(e) ? 'A request' : 'A command')], partial: false, endsT: 'answers, and calls nothing', ef: MONO, ec: 'var(--mu)', n: 1, stepsW: 'step', hasBg: false, bg: 0, hasEx: false, ex: '' })))
+    };
+    const sup = P.supporting.map(([e, l, x]) => ({ e, l, s: x }));
+
+    // ---- the small map: Apps and services, the same boxes in the same places ----
+    const MN = [['owner', 'Person', 4, 82, 58, 34], ['web', 'immich-web', 84, 14, 94, 32], ['mobile', 'immich-mobile', 84, 84, 94, 32], ['cli', 'immich-cli', 84, 154, 94, 32], ['server', 'immich-server', 200, 72, 96, 56], ['db', 'database', 316, 14, 80, 32], ['redis', 'redis', 316, 84, 80, 32], ['ml', 'machine-learning', 298, 154, 100, 32], ['out', 'not read', 4, 154, 58, 32]];
+    const ME = [['owner', 'web'], ['owner', 'mobile'], ['owner', 'cli'], ['web', 'server'], ['mobile', 'server'], ['cli', 'server'], ['server', 'db'], ['server', 'redis'], ['server', 'ml'], ['out', 'server']];
+    const box = id => { const n = MN.find(m => m[0] === id); return { x: n[2], y: n[3], w: n[4], h: n[5] }; };
+    const map = (all, lit, hot, opt = {}) => {
+      // all: the parts the feature uses; lit: what is lit now; hot: lit in accent (the step playing)
+      const withOut = all.has('out');
+      const nodes = MN.filter(m => m[0] !== 'out' || withOut).map(([id, l, x, y, w, h]) => {
+        const on = lit.has(id), person = id === 'owner', out = id === 'out', hotN = hot && hot.has(id);
+        return { x, y, w, h, l, r: person ? 9 : out ? 0 : 3, tx: x + w / 2, ty: y + h / 2 + 4, ff: person || out ? SANS : MONO, fw: person ? 600 : 500,
+          fill: person ? 'var(--inv)' : 'var(--sf)', st: hotN ? 'var(--ac)' : out ? 'var(--mu)' : 'var(--ink)', sw: hotN ? 2.2 : 1.2, tc: person ? 'var(--invf)' : out ? 'var(--mu)' : 'var(--ink)',
+          hatch: out ? 'url(#' + (opt.pat || 'fp-hatch') + ')' : 'transparent', op: on ? 1 : .18, lx: (x + w / 2) / 4 + '%', ly: (y + h / 2) / 2 + '%' };
+      });
+      const edges = ME.filter(([a, b]) => (a !== 'out' || withOut)).map(([a, b]) => {
+        const A = box(a), B = box(b), on = lit.has(a) && lit.has(b), hotE = hot && hot.has(a) && hot.has(b);
+        const x1 = A.x + A.w, y1 = A.y + A.h / 2, x2 = B.x, y2 = B.y + B.h / 2;
+        return { d: a === 'out' ? 'M62 172C120 198 232 198 248 128' : 'M' + x1 + ' ' + y1 + 'C' + (x1 + 14) + ' ' + y1 + ' ' + (x2 - 14) + ' ' + y2 + ' ' + x2 + ' ' + y2, c: hotE ? 'var(--ac)' : 'var(--ink)', w: hotE ? 2 : 1.1, op: on ? 1 : .15, da: a === 'out' ? '3 3' : 'none', cls: hotE && opt.run ? 'fp-run' : '' };
+      });
+      return { nodes, edges };
+    };
+
+    // ---- one feature: its process, standing still ----
+    const f = feat(s.fid), rail = P.rails[f.id] || [], showing = ai && s.show ? scen(s.show) : null, path = showing ? pathOf(showing.id) : null;
+    const VERB = { w: 'writes', r: 'reads', f: 'stores', q: 'queues', m: 'sends' };
+    const dataLine = d => (d || []).length ? ['w', 'r', 'f', 'q', 'm'].map(k => { const v = d.filter(x => x[0] === k).map(x => x[1]); return v.length ? VERB[k] + ' ' + v.join(', ') : ''; }).filter(Boolean).join(' · ') : '';
+    const partsOfItem = it => it.parts || [];
+    const allParts = new Set();
+    rail.forEach(it => { partsOfItem(it).forEach(p => allParts.add(p)); (it.starts || []).forEach(x => x.parts.forEach(p => allParts.add(p))); (it.exits || []).forEach(x => (x.parts || []).forEach(p => allParts.add(p))); (it.lanes || []).forEach(l => l.items.forEach(x => x.parts.forEach(p => allParts.add(p)))); });
+    let num = 0, after = false, selParts = null;
+    const onP = id => !path || path.has(id);
+    const pick = (id, parts) => () => set({ sel: s.sel === id ? '' : id });
+    const glyph = (id, later) => { const on = !!path && path.has(id), dim = !!path && !path.has(id); return { gs: later ? 'dashed' : 'solid', gbd: on ? 'var(--ac)' : 'var(--ink)', gbg: on ? 'var(--ac)' : 'var(--sf)', gfg: on ? '#fff' : 'var(--ink)' }; };
+    const rows = rail.map((it, i) => {
+      const first = i === 0, last = i === rail.length - 1;
+      if (it.k === 'div') after = true;
+      const later = after && it.k !== 'div';
+      const lineOn = path && path.has(it.id) && (i + 1 < rail.length && path.has(rail[i + 1].id));
+      const base = { anchor: 'fp-' + it.id, isStart: false, isStep: false, isFork: false, isDiv: false, isPar: false, isNote: false, isEnd: false, gStep: false, gFork: false, gStart: false, gEnd: false, gNote: false,
+        lt: first ? '18px' : '0', lb: last ? 'calc(100% - 18px)' : '0', ls: (after || it.k === 'div') ? 'dashed' : 'solid', lc: lineOn ? 'var(--ac)' : 'var(--ln)', op: onP(it.id) ? 1 : .32, pad: '6px 0 14px', bg: 'transparent', open: false, tf: SANS, ...glyph(it.id, later) };
+      if (s.sel === it.id) selParts = partsOfItem(it);
+      if (it.k === 'start') {
+        const starts = it.starts.map(x => { const open = s.sel === x.id; if (open) selParts = x.parts; return { ...si(x.ic, x.t), part: x.part, cite: x.cite || 'not read: outside this repository', open, pick: pick(x.id), bs: x.out ? 'dashed' : 'solid', bd: path && path.has(x.id) ? 'var(--ac)' : x.out ? 'var(--mu)' : 'var(--ln)', bg: x.out ? 'repeating-linear-gradient(135deg, var(--nrh) 0 3px, var(--sf) 3px 9px)' : open ? 'var(--pn)' : 'var(--sf)', op: !path || path.has(x.id) ? 1 : .32 }; });
+        const anyOn = !path || it.starts.some(x => path.has(x.id));
+        return { ...base, isStart: true, gStart: true, op: anyOn ? 1 : .32, gbd: path && anyOn ? 'var(--ac)' : 'var(--ink)', gbg: path && anyOn ? 'var(--ac)' : 'var(--sf)', lc: path && anyOn ? 'var(--ac)' : 'var(--ln)', starts, nStarts: it.starts.length === 1 ? 'one place' : ['', '', 'two', 'three', 'four'][it.starts.length] + ' places', startCols: phone ? 'minmax(0,1fr)' : 'repeat(' + it.starts.length + ', minmax(0,1fr))', pad: '4px 0 16px' };
+      }
+      if (it.k === 'step') {
+        num++; const open = s.sel === it.id;
+        return { ...base, isStep: true, gStep: true, num, open, pick: pick(it.id), bg: open ? 'var(--pn)' : 'transparent', t: ai ? it.t : it.raw, tf: ai ? SANS : MONO, tfs: ai ? '14px' : '12px', part: (it.parts || ['server']).map(p => MN.find(m => m[0] === p)[1]).filter(x => x.startsWith('immich') || x === 'machine-learning')[0] || 'immich-server', data: dataLine(it.data), raw: it.raw, cite: it.cite, hasCond: !!it.cond, cond: it.cond || '', hasLink: !!it.link, linkL: 'The rest of it, in ' + (it.link ? feat(it.link).l : '') + ' →', linkGo: it.link ? openF(it.link) : null, pad: '4px 0 12px' };
+      }
+      if (it.k === 'fork') {
+        const open = s.sel === it.id;
+        const exits = it.exits.map(x => { const xo = s.sel === x.id; if (xo) selParts = x.parts; const numbered = x.k === 'side' || x.k === 'link'; if (numbered) num++; const on = path && path.has(x.id); return {
+          l: x.l, lc: on ? 'var(--ac)' : 'var(--mu)', t: ai ? x.t : x.raw, tf: ai ? SANS : MONO, tfs: ai ? '13px' : '11.5px', fail: x.k === 'fail' || x.k === 'stop', num: numbered, n: numbered ? num : '', ...glyph(x.id, false),
+          data: dataLine(x.data), hasData: !!(x.data || []).length, hasNext: x.k === 'side' || x.k === 'link' || x.k === 'stop', next: x.k === 'side' ? 'Then on down the line.' : x.k === 'link' ? 'Then on down the line; the link is a process of its own.' : 'The rest go on.',
+          hasLink: x.k === 'link', linkL: 'Opening a shared link →', linkGo: openF('links'), raw: x.raw, cite: x.cite, open: xo, pick: pick(x.id),
+          bs: x.k === 'fail' ? 'solid' : 'solid', bd: on ? 'var(--ac)' : x.k === 'fail' ? 'var(--ln)' : 'var(--ln)', bg: xo ? 'var(--pn)' : x.k === 'fail' ? 'var(--pn)' : 'var(--sf)', op: !path || on ? 1 : .32 }; });
+        return { ...base, isFork: true, gFork: true, q: ai ? it.q : it.raw, tf: ai ? SANS : MONO, how: it.how, raw: it.raw, cite: it.cite, open, pick: pick(it.id), bg: open ? 'var(--pn)' : 'transparent', exits, exCols: phone ? '64px minmax(0,1fr)' : '92px minmax(0,1fr)', go: it.go, pad: '4px 0 12px' };
+      }
+      if (it.k === 'div') return { ...base, isDiv: true, t: ai ? it.t : 'Queued jobs, run later by immich-server’s workers.', lt: '0', pad: '4px 0 10px', op: !path || path.has('div') ? 1 : .32 };
+      if (it.k === 'par') {
+        const lanes = it.lanes.map(l => ({ l: l.l, hasCond: !!l.cond, cond: l.cond || '', op: !path || l.items.some(x => path.has(x.id)) ? 1 : .32, items: l.items.map(x => { num++; const xo = s.sel === x.id; if (xo) selParts = x.parts; return { n: num, t: ai ? x.t : x.raw, tf: ai ? SANS : MONO, tfs: ai ? '12.5px' : '11px', data: dataLine(x.data), cite: x.cite, open: xo, pick: pick(x.id), bg: xo ? 'var(--pn)' : 'transparent', op: 1, ...glyph(x.id, true) }; }) }));
+        return { ...base, isPar: true, gFork: false, t: ai ? it.t : 'Then, side by side', lanes, laneCols: phone ? 'minmax(0,1fr)' : 'repeat(' + it.lanes.length + ', minmax(0,1fr))', pad: '6px 0 14px' };
+      }
+      if (it.k === 'note') { const open = s.sel === it.id; return { ...base, isNote: true, gNote: true, t: ai ? it.t : it.raw, tf: ai ? SANS : MONO, cite: it.cite, open, pick: pick(it.id), bg: open ? 'var(--pn)' : 'transparent', pad: '6px 0 12px' }; }
+      if (it.k === 'end') return { ...base, isEnd: true, gEnd: true, gbd: path && path.has('end') ? 'var(--ac)' : 'var(--ink)', t: ai ? it.t : 'Last step: ' + f.rawEnd, ef: ai ? SERIF : MONO, efs: ai ? '17px' : '12px', pad: '6px 0 4px' };
+      return base;
+    });
+
+    const fails = [];
+    rail.forEach(it => { (it.exits || []).forEach(x => { if (x.k === 'fail') fails.push({ l: ai ? x.sh : x.raw, id: x.id }); }); if (it.k === 'note') fails.push({ l: ai ? it.sh : it.raw, id: it.id }); });
+    const agg = k => { const v = []; rail.forEach(it => { const all = [].concat(it.data || [], ...(it.exits || []).map(x => x.data || []), ...(it.lanes || []).map(l => [].concat(...l.items.map(x => x.data || [])))); all.forEach(d => { if (d[0] === k && !v.includes(d[1])) v.push(d[1]); }); }); return v; };
+    const dataRows = [['Writes', agg('w')], ['Reads', agg('r')], ['Files', agg('f')], ['Sends', agg('m')]].filter(r => r[1].length).map(([k, v]) => ({ k, v: v.join(' · ') }));
+    const exs = exOf(f.id).filter(x => x.drawn);
+    const allSteps = f.n;
+    const takes = x => { const p = pathOf(x.id); let n = 0; const ids = []; rail.forEach(it => { if (it.k === 'step') ids.push(it.id); (it.exits || []).forEach(e => { if (e.k === 'side' || e.k === 'link') ids.push(e.id); }); (it.lanes || []).forEach(l => l.items.forEach(y => ids.push(y.id))); }); ids.forEach(id => { if (p.has(id)) n++; }); return n; };
+    const startOf = x => { const st = (rail[0].starts || []).find(y => pathOf(x.id).has(y.id)); return st ? st.sh : ''; };
+    const takesLine = x => { const n = takes(x); return x.endsEarly ? 'Starts from ' + startOf(x) + ', takes ' + n + ' of the ' + allSteps + ' steps, and ends early at ' + (x.id === 'tom' ? 'the duplicate' : 'a failure') + '.' : 'Starts from ' + startOf(x) + ' and takes ' + n + ' of the ' + allSteps + ' steps' + (x.skips ? '; skips ' + x.skips : '') + '.'; };
+    const litParts = selParts ? new Set(selParts) : path ? (() => { const p = new Set(); rail.forEach(it => { if (path.has(it.id)) (it.parts || []).forEach(x => p.add(x)); (it.starts || []).forEach(y => { if (path.has(y.id)) y.parts.forEach(x => p.add(x)); }); (it.exits || []).forEach(y => { if (path.has(y.id)) (y.parts || []).forEach(x => p.add(x)); }); (it.lanes || []).forEach(l => l.items.forEach(y => { if (path.has(y.id)) y.parts.forEach(x => p.add(x)); })); }); return p; })() : allParts;
+    const nUsed = [...allParts].filter(p => p !== 'owner' && p !== 'out').length;
+    const fp = {
+      crumb: ai ? f.l : f.raw, kind: ai ? 'Feature · a process, end to end' : 'Feature · a process, as the code links it',
+      title: ai ? f.l : f.raw, tf: ai ? SERIF : MONO, ts: ai ? (phone ? '22px' : '26px') : (phone ? '15px' : '18px'),
+      line: ai ? f.s : 'Found by following what its entry points call, write and queue, to the last step. Enhance with AI names it and tells its steps.',
+      mark: ai ? 'Named and told by AI · ' + by + ', 24 Nov · every step cites its code' : 'Proven from the code · every step cites it',
+      partial: f.partial,
+      starts: (rail[0].starts || []).map(x => si(x.ic, ai ? x.t : (x.cite ? x.cite.split('/').pop() : 'Outside what archdoc read'))),
+      endsH: ai ? 'What it ends in' : 'Its last step', ends: ai ? (rail[rail.length - 1].t) : f.rawEnd, ef: ai ? SANS : MONO,
+      fails: fails.map(x => ({ l: x.l, go: () => { set({ sel: x.id, show: '' }); setTimeout(() => { const el = document.getElementById('fp-' + (rail.find(it => it.id === x.id || (it.exits || []).some(e => e.id === x.id)) || {}).id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); } })),
+      n: allSteps, nWait: allSteps - f.bg, nBg: f.bg,
+      factCols: phone ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr)', cellBd: '1px solid var(--ln2)', cellBd2: phone ? '0' : '1px solid var(--ln2)', cellBb: phone ? '1px solid var(--ln2)' : '0',
+      cols: phone ? 'minmax(0,1fr)' : 'minmax(0,1fr) 340px', pin: phone ? 'static' : 'sticky',
+      hasShow: ai && exs.length > 0, showMl: phone ? '0' : 'auto',
+      show: [{ id: '', l: 'Every branch' }].concat(exs.map(x => ({ id: x.id, l: x.l }))).map(x => { const on = (s.show || '') === x.id; return { l: x.id ? (x.id === 'nas' ? 'The NAS’s path' : x.l.split(' ')[0] + '’s path') : x.l, on, pick: () => set({ show: x.id, sel: '' }), bd: on ? 'var(--ink)' : 'var(--ln)', bg: on ? 'var(--inv)' : 'transparent', fg: on ? 'var(--invf)' : 'var(--ink)' }; }),
+      ov: showing ? { on: true, l: showing.l.split(' ')[0] === 'Last' ? 'last night’s photos' : showing.l.split(' ')[0] + '’s walk', s: takesLine(showing), play: openS(showing.id), off: () => set({ show: '' }) } : { on: false, l: '', s: '', play: null, off: null },
+      rows,
+      map: { ...map(allParts, litParts, null), al: 'The parts it uses, on Apps and services', cap: '' },
+      mapS: selParts ? 'this step' : path ? 'this path' : 'uses ' + nUsed + ' of the 7',
+      data: dataRows,
+      sets: (P.sets[f.id] || []).map(([j, x]) => ({ j, s: x })),
+      ex: (ai ? exs : []).map(x => { const on = s.show === x.id; return { l: x.l, takes: takesLine(x), on, bd: on ? 'var(--ac)' : 'var(--ln)', bg: on ? 'var(--sel)' : 'var(--cv)', showL: on ? 'Every branch' : 'Show its path', show: () => set({ show: on ? '' : x.id, sel: '' }), play: openS(x.id) }; }),
+      exS: ai ? (exs.length === 1 ? 'one path, played' : exs.length + ' paths, played') : '', noEx: !ai || !exs.length, noExT: ai ? 'No example chosen for this one.' : 'Examples come with Enhance with AI: each is one path through this process, played.',
+      away: [{ l: 'The C4 dynamic diagram', s: 'In Architecture: the parts it crosses, numbered', go: () => toast('Opens Architecture › Dynamic, in Nav F') }, { l: 'What it stores', s: 'In Data: the tables it writes, as concepts', go: () => toast('Opens Data, in Nav F') }, { l: 'Its entry points', s: 'In Reference: the routes, pages and jobs in it', go: () => toast('Opens Reference, filtered to this feature') }]
+    };
+    fp.map.cap = selParts ? 'Lit: the parts this step uses.' : path ? 'Lit: the parts this path crosses.' : f.partial ? 'Lit: the parts it uses. Hatched: where it starts, which archdoc didn’t read.' : 'Lit: the parts it uses; the others are dimmed.';
+
+    // ---- the Scenarios list ----
+    const strip = (fid, pth, cur, big) => {
+      const r = P.rails[fid] || [], out = [], p = pth;
+      const dot = (id, kind, n, curOn) => {
+        const on = p.has(id), c = cur && cur.has(id);
+        if (kind === 'fork') return { w: big ? '9px' : '7px', h: big ? '9px' : '7px', r: '0', tf: 'rotate(45deg)', bs: 'solid', bd: on ? 'var(--ink)' : 'var(--ln)', bg: c ? 'var(--ac)' : on ? 'var(--ink)' : 'transparent', x: '', fc: 'transparent', lh: '0' };
+        if (kind === 'fail') return { w: big ? '15px' : '11px', h: big ? '15px' : '11px', r: '50%', tf: 'none', bs: 'solid', bd: c ? 'var(--ac)' : 'var(--mu)', bg: 'transparent', x: '✕', fc: c ? 'var(--ac)' : 'var(--mu)', lh: big ? '13px' : '9px' };
+        if (kind === 'end') return { w: big ? '15px' : '11px', h: big ? '15px' : '11px', r: '50%', tf: 'none', bs: 'solid', bd: on ? 'var(--ink)' : 'var(--ln)', bg: c ? 'var(--ac)' : on ? 'var(--ink)' : 'transparent', x: '', fc: 'transparent', lh: '0' };
+        return { w: big ? '16px' : '9px', h: big ? '16px' : '9px', r: '50%', tf: 'none', bs: kind === 'later' ? 'dashed' : 'solid', bd: c ? 'var(--ac)' : on ? 'var(--ink)' : 'var(--ln)', bg: c ? 'var(--ac)' : on ? 'var(--ink)' : 'transparent', x: big ? String(n) : '', fc: (c || on) ? 'var(--invf)' : 'var(--fa)', lh: big ? '14px' : '0' };
+      };
+      let n = 0, aft = false;
+      r.forEach(it => {
+        if (it.k === 'div') { aft = true; out.push({ w: '1px', h: big ? '16px' : '11px', r: '0', tf: 'none', bs: 'solid', bd: 'var(--ln)', bg: 'var(--ln)', x: '', fc: 'transparent', lh: '0' }); return; }
+        if (it.k === 'start') { const st = it.starts.find(x => p.has(x.id)); out.push({ w: big ? '12px' : '8px', h: big ? '12px' : '8px', r: '0', tf: 'none', bs: st && st.out ? 'dashed' : 'solid', bd: 'var(--ink)', bg: cur && st && cur.has(st.id) ? 'var(--ac)' : 'var(--ink)', x: '', fc: 'transparent', lh: '0' }); return; }
+        if (it.k === 'step') { n++; out.push(dot(it.id, aft ? 'later' : 'step', n)); return; }
+        if (it.k === 'fork') { out.push(dot(it.id, 'fork')); it.exits.forEach(x => { if (x.k === 'side' || x.k === 'link') { n++; out.push(dot(x.id, 'step', n)); } else if (p.has(x.id)) out.push(dot(x.id, 'fail')); }); return; }
+        if (it.k === 'par') { it.lanes.forEach(l => l.items.forEach(x => { n++; out.push(dot(x.id, 'later', n)); })); return; }
+        if (it.k === 'end') out.push(dot('end', 'end'));
+      });
+      return out;
+    };
+    const groups = [];
+    P.scenarios.forEach(x => { let g = groups.find(y => y.id === x.f); if (!g) { const ff = feat(x.f); groups.push(g = { id: x.f, l: ff.l, s: 'Starts: ' + ff.starts.map(y => y[1].charAt(0).toLowerCase() + y[1].slice(1)).join('; ') + '. Ends in: ' + ff.ends.charAt(0).toLowerCase() + ff.ends.slice(1) + '.', open: openF(x.f), items: [] }); } g.items.push({ l: x.l, moment: x.moment, hasStrip: x.drawn, strip: x.drawn ? strip(x.f, pathOf(x.id), null, false) : [], takes: x.drawn ? (() => { const rr = P.rails[x.f], p = pathOf(x.id); let n = 0, all = 0; rr.forEach(it => { if (it.k === 'step') { all++; if (p.has(it.id)) n++; } (it.exits || []).forEach(e => { if (e.k === 'side' || e.k === 'link') { all++; if (p.has(e.id)) n++; } }); (it.lanes || []).forEach(l => l.items.forEach(y => { all++; if (p.has(y.id)) n++; })); }); return n + ' of its ' + all + ' steps' + (x.endsEarly ? ', then ends early' : ''); })() : '', play: openS(x.id), hasPath: x.drawn, path: openF(x.f, { show: x.id }) }); });
+    const sl = {
+      head: 'Examples of the features: a few walks through them, each with a person and a moment. Not every path — a feature’s page shows them all.',
+      mark: '6 examples, chosen and told by AI · ' + by + ' · each step cites its code',
+      cols: phone ? 'minmax(0,1fr)' : '230px minmax(0,1fr)', cardCols: phone ? 'minmax(0,1fr)' : 'repeat(auto-fill, minmax(280px, 1fr))',
+      groups, foot: 'Ten of the 14 features have no example. Each one’s page shows its whole process, every branch.'
+    };
+
+    // ---- one scenario: one path, played ----
+    const sc = scen(s.sid), sf = feat(sc.f), st = sc.steps.length ? sc.steps : [{ t: '', ids: [], parts: [], later: false }];
+    const at = Math.max(0, Math.min(s.step, st.length - 1)), now = st[at];
+    const curIds = new Set(now.ids), soFar = new Set(); st.slice(0, at + 1).forEach(x => x.parts.forEach(p => soFar.add(p)));
+    const scAll = new Set(); sc.steps.forEach(x => x.parts.forEach(p => scAll.add(p)));
+    const later = st.filter(x => x.later).length;
+    const go = i => () => set({ step: Math.max(0, Math.min(i, st.length - 1)), playing: false });
+    const pl = {
+      toggle: () => set(s.playing ? { playing: false } : { playing: true, step: at >= st.length - 1 ? 0 : at }), btn: s.playing ? 'Pause' : 'Play', ico: s.playing ? 'M3 2h3v10H3zM8 2h3v10H8z' : 'M3 1.5l9.5 5.5L3 12.5z',
+      prev: go(at - 1), next: go(at + 1), count: (at + 1) + ' of ' + st.length, text: now.t, phase: now.later ? 'in the background' : 'while you wait', phaseBds: now.later ? 'dashed' : 'solid',
+      dots: st.map((x, i) => ({ n: i + 1, sep: i > 0 && x.later && !st[i - 1].later, pick: go(i), al: 'Step ' + (i + 1), bds: x.later ? 'dashed' : 'solid', bd: i === at ? 'var(--ac)' : 'var(--ink)', bg: i === at ? 'var(--ac)' : i < at ? 'var(--ink)' : 'transparent', fg: i <= at ? 'var(--invf)' : 'var(--ink)' }))
+    };
+    const nTake = (() => { const p = pathOf(sc.id); let n = 0, all = 0; (P.rails[sc.f] || []).forEach(it => { if (it.k === 'step') { all++; if (p.has(it.id)) n++; } (it.exits || []).forEach(e => { if (e.k === 'side' || e.k === 'link') { all++; if (p.has(e.id)) n++; } }); (it.lanes || []).forEach(l => l.items.forEach(y => { all++; if (p.has(y.id)) n++; })); }); return [n, all]; })();
+    const sp = {
+      l: sc.l, moment: sc.moment, ts: phone ? '22px' : '26px', mark: 'Chosen and told by AI · ' + by + ', 24 Nov · each step cites the code it stands for',
+      fl: sf.l, fsub: '· its ' + sf.starts.length + (sf.starts.length === 1 ? ' start' : ' starts') + ', ' + nTake[1] + ' steps and every branch are on the feature’s page',
+      openF: openF(sc.f), seeAll: openF(sc.f, { show: sc.id }),
+      strip: strip(sc.f, pathOf(sc.id), curIds, true),
+      takes: sc.drawn ? (sc.endsEarly ? 'This walk takes ' + nTake[0] + ' of the ' + nTake[1] + ' steps, then ends early: ' + feat(sc.f).l.toLowerCase() + ' can stop at a duplicate, and this is that path.' : 'This walk takes ' + nTake[0] + ' of the ' + nTake[1] + ' steps' + (sc.skips ? '. It skips ' + sc.skips + '.' : '.') + ' Filled: the steps it takes, numbered as on the feature’s page; hollow: the ones it doesn’t; lit: where the playhead is.') : '',
+      partial: !!sc.partial,
+      map: { ...map(new Set([...scAll, ...(sc.partial ? ['out'] : [])]), new Set([...soFar]), new Set(now.parts), { run: s.playing, pat: 'fp-hatch2' }), al: 'The parts this step uses, lit' },
+      cols: phone ? 'minmax(0,1fr)' : 'minmax(0,1.25fr) minmax(0,1fr)',
+      steps: st.map((x, i) => ({ n: i + 1, t: x.t, pick: go(i), bg: i === at ? 'var(--sel)' : 'transparent', op: i <= at ? 1 : .55, bs: x.later ? 'dashed' : 'solid', bd: i === at ? 'var(--ac)' : 'var(--ink)', gbg: i === at ? 'var(--ac)' : i < at ? 'var(--ink)' : 'transparent', gfg: i <= at ? 'var(--invf)' : 'var(--ink)' })),
+      endH: sc.endsEarly ? 'Where this walk ends' : 'It ends', ends: sc.ends
+    };
+
+    return {
+      T, rv, wide: !phone, phone, plat, ai, noAi: !ai, repo: plat ? 'immich-app/immich' : 'immich',
+      stage: phone ? { al: 'flex-start', pad: '18px 16px 40px', w: '390px', h: '800px', bd: '1px solid #C8CFCD', sh: '0 30px 60px -30px rgba(21,32,30,.45)' } : { al: 'stretch', pad: '0', w: '100%', h: '100%', bd: '0', sh: 'none' },
+      btn, enhTap: () => toast(ai ? 'Opens what Enhance with AI wrote: see Enhance with AI.' : 'Opens Enhance with AI: see its own page.'), copyLink: () => toast('Link copied: this view, with what is selected'),
+      vn, menu, toggleDrawer: () => set({ drawer: !s.drawer }), drawer: s.drawer, drawerOn: phone && s.drawer,
+      isFL: s.page === 'features', isF: s.page === 'feature', isSL: s.page === 'scenarios', isS: s.page === 'scenario' && ai,
+      pagePad: phone ? '20px 16px 50px' : '30px 36px 70px', headSize: phone ? '18px' : '22px',
+      fl, sup, supCols: phone ? 'minmax(0,1fr)' : '200px 170px minmax(0,1fr)', toRef: () => toast('Opens Reference › Entry points, with the supporting ones marked'),
+      goFL: () => { set({ page: 'features' }); top(); }, goSL: () => { set({ page: 'scenarios', playing: false }); top(); },
+      fp, sl, sp, pl, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

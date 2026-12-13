@@ -1,0 +1,120 @@
+{
+ "stage": 2,
+ "subject": "small-script",
+ "run": "A",
+ "mode": "facts",
+ "model": "claude-sonnet-5-5",
+ "served_by": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 1330,
+  "output_tokens": 554,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.0082,
+ "input_chars": 1879,
+ "code": [],
+ "code_rule": null,
+ "answer": {
+  "thesis": {
+   "text": "small-script is a single Python application run from the command line as `python report.py`. It has one entry point and one outbound dependency, the api.exchangerate.host service, so its shape is a thin script that fetches data and produces a report. The facts show no tables, jobs or other internal structure.",
+   "cites": [
+    "app:small-script",
+    "command:small-script python report.py",
+    "app:small-script>ext:api.exchangerate.host"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "User runs the report",
+    "flow": "command:small-script python report.py",
+    "steps": [
+     {
+      "text": "The user runs report.py from the command line.",
+      "from": 1
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "The only external dependency is api.exchangerate.host. If it is down, slow or changes its API, the report is affected. The facts do not show any retry, caching or fallback.",
+    "kind": "observation",
+    "cites": [
+     "app:small-script>ext:api.exchangerate.host",
+     "ext:api.exchangerate.host"
+    ]
+   },
+   {
+    "text": "No flow reaches tables or jobs, so the script appears to hold no persistent state. It is unclear where the report output goes (stdout, a file or elsewhere).",
+    "kind": "question",
+    "cites": [
+     "command:small-script python report.py"
+    ]
+   },
+   {
+    "text": "There is a single entry point and no other documented structure. The facts give no flow steps to follow, so how the report is built and what it contains cannot be confirmed.",
+    "kind": "observation",
+    "cites": [
+     "command:small-script python report.py",
+     "app:small-script"
+    ]
+   },
+   {
+    "text": "Whether the external call needs an API key or configuration is not visible. Newer versions of exchangerate.host have required access keys, so this is worth checking.",
+    "kind": "question",
+    "cites": [
+     "ext:api.exchangerate.host"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "thesis": {
+   "text": "small-script is a single Python application run from the command line as `python report.py`. It has one entry point and one outbound dependency, the api.exchangerate.host service, so its shape is a thin script that fetches data and produces a report. The facts show no tables, jobs or other internal structure.",
+   "cites": [
+    "app:small-script",
+    "command:small-script python report.py",
+    "app:small-script>ext:api.exchangerate.host"
+   ]
+  },
+  "scenarios": [],
+  "review": [
+   {
+    "text": "The only external dependency is api.exchangerate.host. If it is down, slow or changes its API, the report is affected. The facts do not show any retry, caching or fallback.",
+    "kind": "observation",
+    "cites": [
+     "app:small-script>ext:api.exchangerate.host",
+     "ext:api.exchangerate.host"
+    ]
+   },
+   {
+    "text": "No flow reaches tables or jobs, so the script appears to hold no persistent state. It is unclear where the report output goes (stdout, a file or elsewhere).",
+    "kind": "question",
+    "cites": [
+     "command:small-script python report.py"
+    ]
+   },
+   {
+    "text": "There is a single entry point and no other documented structure. The facts give no flow steps to follow, so how the report is built and what it contains cannot be confirmed.",
+    "kind": "observation",
+    "cites": [
+     "command:small-script python report.py",
+     "app:small-script"
+    ]
+   },
+   {
+    "text": "Whether the external call needs an API key or configuration is not visible. Newer versions of exchangerate.host have required access keys, so this is worth checking.",
+    "kind": "question",
+    "cites": [
+     "ext:api.exchangerate.host"
+    ]
+   }
+  ]
+ },
+ "fixes": {
+  "scenarios: dropped, its flow was not given": 1
+ },
+ "usable": true
+}

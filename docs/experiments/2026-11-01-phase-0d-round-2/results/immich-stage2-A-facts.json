@@ -1,0 +1,327 @@
+{
+ "stage": 2,
+ "subject": "immich",
+ "run": "A",
+ "mode": "facts",
+ "model": "claude-sonnet-5-5",
+ "served_by": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 13177,
+  "output_tokens": 1752,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.04387,
+ "input_chars": 30630,
+ "code": [],
+ "code_rule": null,
+ "answer": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server that fronts web, mobile and CLI clients, with a separate Python machine-learning service. The server handles HTTP requests and a large set of background jobs on Redis queues, and keeps all state in PostgreSQL. Most feature areas depend on a shared framework/utilities core, and uploads fan out into chains of queued jobs that do the heavy processing.",
+   "cites": [
+    "svc:immich-server",
+    "svc:immich-machine-learning",
+    "svc:database",
+    "svc:redis",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading an asset",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload controller hands the file to AssetMediaService, which checks access and the user's storage quota.",
+      "from": 1
+     },
+     {
+      "text": "It writes the asset row plus its metadata, file, EXIF, audio, video and keyframe records.",
+      "from": 4
+     },
+     {
+      "text": "It queues an AssetExtractMetadata job so heavy processing happens in the background.",
+      "from": 16
+     },
+     {
+      "text": "If the upload targets a shared link or album, it adds the asset there and triggers an album-update notification, which sends a websocket message and queues an email job.",
+      "from": 22
+     },
+     {
+      "text": "It updates the user's usage and runs any workflow triggers for new assets.",
+      "from": 35
+     }
+    ]
+   },
+   {
+    "title": "Signing in through OAuth",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The OAuth controller passes the callback to AuthService, which reads config and the state and code-verifier cookies.",
+      "from": 1
+     },
+     {
+      "text": "It asks the OAuth repository for the profile from the identity provider.",
+      "from": 6
+     },
+     {
+      "text": "It looks the user up by OAuth id, then by email, and updates the match.",
+      "from": 9
+     },
+     {
+      "text": "If there is no user, it creates one: hashes a password, writes a cluster group and the user, and reports telemetry.",
+      "from": 16
+     },
+     {
+      "text": "It syncs the profile picture, fetching it remotely and queueing a FileDelete job for the old one.",
+      "from": 26
+     },
+     {
+      "text": "It finally creates a session with a random token stored as a hash and returns the login response.",
+      "from": 34
+     }
+    ]
+   },
+   {
+    "title": "Running a job manually from the admin API",
+    "flow": "route:immich-server PUT /api/jobs/:name",
+    "steps": [
+     {
+      "text": "The job controller passes the command to QueueService, which checks whether the queue is already active.",
+      "from": 1
+     },
+     {
+      "text": "It starts the work by queueing a matching 'queue all' job, such as video encoding, thumbnails, face detection, smart search, OCR, library scan or database backup.",
+      "from": 6
+     },
+     {
+      "text": "Other commands pause, resume, empty or clear a queue.",
+      "from": 21
+     },
+     {
+      "text": "It returns the queue's job counts and paused state.",
+      "from": 26
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "Nearly every area imports the 'Framework wiring and shared utilities' area, and it imports back from administration, assets and access control. That is a hub with cycles, so the layering is loose and changes there spread widely.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base"
+    ]
+   },
+   {
+    "text": "Upload is a long synchronous path touching many tables, album, shared-link, notification, usage and workflow logic in one request. This is a coupling point and a latency risk. The facts do not show whether it runs in a transaction.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/assets"
+    ]
+   },
+   {
+    "text": "Background processing is built as chains of 'QueueAll' jobs that fan out into per-item jobs, covering faces, thumbnails, library scans and integrity checks. It scales well but makes the flow hard to trace and depends on Redis queue behaviour.",
+    "kind": "observation",
+    "cites": [
+     "svc:redis",
+     "job:immich-server AssetDetectFacesQueueAll",
+     "job:immich-server LibraryScanQueueAll"
+    ]
+   },
+   {
+    "text": "OAuth callback creates a user, a cluster group and a session in one handler, and fetches a profile picture from a runtime-computed address. That outbound fetch is worth checking for server-side request forgery and failure handling.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/oauth/callback"
+    ]
+   },
+   {
+    "text": "The cluster-group feature appears in sign-in, albums and face recognition flows, so it crosses concept boundaries. User creation writes a cluster_group row, which hints at a hidden coupling between accounts and people.",
+    "kind": "observation",
+    "cites": [
+     "table:cluster_group",
+     "table:cluster_group_request"
+    ]
+   },
+   {
+    "text": "The server is configured to reach several immich.cloud endpoints for tiles and version checks. This is outbound traffic in a self-hosted product, so it is worth knowing whether it can be turned off.",
+    "kind": "question",
+    "cites": [
+     "ext:tiles.immich.cloud",
+     "ext:version.immich.cloud",
+     "ext:version.dev.immich.cloud"
+    ]
+   },
+   {
+    "text": "The ML service is a separate Python process that downloads models from Hugging Face and is called by the server for faces, search and OCR. It isolates the heavy dependencies but adds a network dependency on the main processing path.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-machine-learning",
+     "ext:hugging-face-hub"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server that fronts web, mobile and CLI clients, with a separate Python machine-learning service. The server handles HTTP requests and a large set of background jobs on Redis queues, and keeps all state in PostgreSQL. Most feature areas depend on a shared framework/utilities core, and uploads fan out into chains of queued jobs that do the heavy processing.",
+   "cites": [
+    "svc:immich-server",
+    "svc:immich-machine-learning",
+    "svc:database",
+    "svc:redis",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading an asset",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload controller hands the file to AssetMediaService, which checks access and the user's storage quota.",
+      "from": 1
+     },
+     {
+      "text": "It writes the asset row plus its metadata, file, EXIF, audio, video and keyframe records.",
+      "from": 4
+     },
+     {
+      "text": "It queues an AssetExtractMetadata job so heavy processing happens in the background.",
+      "from": 16
+     },
+     {
+      "text": "If the upload targets a shared link or album, it adds the asset there and triggers an album-update notification, which sends a websocket message and queues an email job.",
+      "from": 22
+     },
+     {
+      "text": "It updates the user's usage and runs any workflow triggers for new assets.",
+      "from": 35
+     }
+    ]
+   },
+   {
+    "title": "Signing in through OAuth",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The OAuth controller passes the callback to AuthService, which reads config and the state and code-verifier cookies.",
+      "from": 1
+     },
+     {
+      "text": "It asks the OAuth repository for the profile from the identity provider.",
+      "from": 6
+     },
+     {
+      "text": "It looks the user up by OAuth id, then by email, and updates the match.",
+      "from": 9
+     },
+     {
+      "text": "If there is no user, it creates one: hashes a password, writes a cluster group and the user, and reports telemetry.",
+      "from": 16
+     },
+     {
+      "text": "It syncs the profile picture, fetching it remotely and queueing a FileDelete job for the old one.",
+      "from": 26
+     },
+     {
+      "text": "It finally creates a session with a random token stored as a hash and returns the login response.",
+      "from": 34
+     }
+    ]
+   },
+   {
+    "title": "Running a job manually from the admin API",
+    "flow": "route:immich-server PUT /api/jobs/:name",
+    "steps": [
+     {
+      "text": "The job controller passes the command to QueueService, which checks whether the queue is already active.",
+      "from": 1
+     },
+     {
+      "text": "It starts the work by queueing a matching 'queue all' job, such as video encoding, thumbnails, face detection, smart search, OCR, library scan or database backup.",
+      "from": 6
+     },
+     {
+      "text": "Other commands pause, resume, empty or clear a queue.",
+      "from": 21
+     },
+     {
+      "text": "It returns the queue's job counts and paused state.",
+      "from": 26
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "Nearly every area imports the 'Framework wiring and shared utilities' area, and it imports back from administration, assets and access control. That is a hub with cycles, so the layering is loose and changes there spread widely.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base"
+    ]
+   },
+   {
+    "text": "Upload is a long synchronous path touching many tables, album, shared-link, notification, usage and workflow logic in one request. This is a coupling point and a latency risk. The facts do not show whether it runs in a transaction.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/assets"
+    ]
+   },
+   {
+    "text": "Background processing is built as chains of 'QueueAll' jobs that fan out into per-item jobs, covering faces, thumbnails, library scans and integrity checks. It scales well but makes the flow hard to trace and depends on Redis queue behaviour.",
+    "kind": "observation",
+    "cites": [
+     "svc:redis",
+     "job:immich-server AssetDetectFacesQueueAll",
+     "job:immich-server LibraryScanQueueAll"
+    ]
+   },
+   {
+    "text": "OAuth callback creates a user, a cluster group and a session in one handler, and fetches a profile picture from a runtime-computed address. That outbound fetch is worth checking for server-side request forgery and failure handling.",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/oauth/callback"
+    ]
+   },
+   {
+    "text": "The cluster-group feature appears in sign-in, albums and face recognition flows, so it crosses concept boundaries. User creation writes a cluster_group row, which hints at a hidden coupling between accounts and people.",
+    "kind": "observation",
+    "cites": [
+     "table:cluster_group",
+     "table:cluster_group_request"
+    ]
+   },
+   {
+    "text": "The server is configured to reach several immich.cloud endpoints for tiles and version checks. This is outbound traffic in a self-hosted product, so it is worth knowing whether it can be turned off.",
+    "kind": "question",
+    "cites": [
+     "ext:tiles.immich.cloud",
+     "ext:version.immich.cloud",
+     "ext:version.dev.immich.cloud"
+    ]
+   },
+   {
+    "text": "The ML service is a separate Python process that downloads models from Hugging Face and is called by the server for faces, search and OCR. It isolates the heavy dependencies but adds a network dependency on the main processing path.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-machine-learning",
+     "ext:hugging-face-hub"
+    ]
+   }
+  ]
+ },
+ "fixes": {},
+ "usable": true
+}

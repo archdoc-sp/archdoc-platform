@@ -1,0 +1,775 @@
+<title>archdoc View Decisions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Spectral:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; each decision is a band with its question, what it is, the options side by side, and the suggestion. archdoc's own tokens. */
+:root {
+  --bg: #f5f7f6;
+  --surface: #ffffff;
+  --ink: #15201e;
+  --muted: #46514f;
+  --faint: #98a2a0;
+  --rule: #c8cfcd;
+  --hair: #e3e6e5;
+  --accent: #a31f62;
+  --accent-soft: #f9e9f1;
+  --interp: #3f5b72;
+  --interp-fill: #edf2f6;
+  --unres: #8a6512;
+  --unres-fill: #fbf4e2;
+  --ok: #4a6b3f;
+  --ok-fill: #f1f4ee;
+  --teal: #1e6b66;
+  --teal-fill: #d7ece8;
+  /* diagrams sit on a white canvas in both themes, as in the app */
+  --canvas: #ffffff;
+  --canvas-ink: #15201e;
+  --canvas-muted: #46514f;
+  --font-display: 'Spectral', Georgia, serif;
+  --font-body: 'Public Sans', Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1e2927; --surface: #15201e; --ink: #e3e6e5; --muted: #98a2a0; --faint: #6d7a77;
+    --rule: #3a4643; --hair: #2a3533; --accent: #c4739b; --accent-soft: #3a2230;
+    --interp: #7fa6c9; --interp-fill: #1f2c37; --unres: #d9b45a; --unres-fill: #2b2a1c;
+    --ok: #8fa96f; --ok-fill: #222c1e; --teal: #6fb3ab; --teal-fill: #17302d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1e2927; --surface: #15201e; --ink: #e3e6e5; --muted: #98a2a0; --faint: #6d7a77;
+  --rule: #3a4643; --hair: #2a3533; --accent: #c4739b; --accent-soft: #3a2230;
+  --interp: #7fa6c9; --interp-fill: #1f2c37; --unres: #d9b45a; --unres-fill: #2b2a1c;
+  --ok: #8fa96f; --ok-fill: #222c1e; --teal: #6fb3ab; --teal-fill: #17302d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.005em; }
+h1 { font-size: 2.1rem; line-height: 1.15; }
+h2 { font-size: 1.45rem; line-height: 1.25; }
+h3 { font-size: 0.95rem; margin: 0; font-weight: 600; }
+p { margin: 0; }
+.prose { max-width: 68ch; display: grid; gap: 10px; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+a { color: var(--accent); }
+a:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header { display: grid; gap: 14px; }
+
+/* summary */
+.summary { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.n { font-variant-numeric: tabular-nums; color: var(--muted); width: 2.2em; }
+
+/* a decision */
+section.d { display: grid; gap: 18px; padding-top: 28px; border-top: 1px solid var(--rule); }
+.dhead { display: grid; gap: 6px; }
+.dnum { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.opt { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.opt.lean { border-color: var(--ink); }
+.opt h3 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.letter { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+.tag { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--ink); color: var(--ink); }
+.pc { display: grid; gap: 4px; font-size: 0.87rem; }
+.pc p { padding-left: 14px; text-indent: -14px; }
+.pc .g::before { content: "+ "; color: var(--ok); font-weight: 700; }
+.pc .c::before { content: "− "; color: var(--unres); font-weight: 700; }
+.suggest { display: grid; gap: 6px; padding: 12px 14px; background: var(--surface); border: 1px dashed var(--ink); border-radius: 6px; max-width: 80ch; }
+.suggest .eyebrow { color: var(--ink); }
+.pick { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 0.9rem; }
+.pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; padding: 3px 2px; border-radius: 4px; }
+.pick input[type=text] { flex: 1 1 220px; min-width: 0; font: inherit; font-size: 0.88rem; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--ink); }
+
+/* small mock pieces */
+.mock { background: var(--bg); border: 1px solid var(--hair); border-radius: 4px; padding: 10px; font-size: 0.84rem; display: grid; gap: 6px; min-width: 0; }
+.mock .crumb { font-size: 0.75rem; color: var(--muted); }
+.mock .row { display: flex; justify-content: space-between; gap: 10px; }
+.mock .row span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mock .h { font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 3px; white-space: nowrap; }
+.m-proven { background: var(--ok-fill); color: var(--ok); }
+.m-ai { background: var(--interp-fill); color: var(--interp); }
+.m-unres { background: var(--unres-fill); color: var(--unres); border: 1px solid var(--unres); }
+.m-notread { color: var(--muted); border: 1px solid var(--rule); background: repeating-linear-gradient(135deg, var(--hair) 0 3px, transparent 3px 6px); }
+.m-worked { color: var(--teal); background: var(--teal-fill); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.menu { font-size: 0.84rem; display: grid; gap: 2px; }
+.menu .i { padding: 2px 6px; border-radius: 3px; }
+.menu .i.sub { padding-left: 20px; color: var(--muted); }
+.menu .i.new { background: var(--accent-soft); }
+.menu .sep { height: 1px; background: var(--rule); margin: 4px 0; }
+.areas { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.box { border: 1.5px solid var(--interp); background: var(--surface); padding: 5px 8px; border-radius: 3px; font-size: 0.8rem; font-weight: 600; }
+.arrow { display: grid; justify-items: center; font-size: 0.72rem; color: var(--muted); gap: 2px; }
+.arrow .line { width: 64px; height: 1.5px; background: var(--muted); position: relative; }
+.arrow .line::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 7px solid var(--muted); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 0.84rem; }
+.steps li span { color: var(--muted); font-size: 0.75rem; }
+.sample { display: grid; gap: 6px; font-size: 0.86rem; }
+.sample p { padding: 8px 10px; border-radius: 4px; background: var(--bg); border: 1px solid var(--hair); }
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+figcaption { font-size: 0.84rem; color: var(--muted); max-width: 70ch; }
+.canvas { background: var(--canvas); border: 1px solid var(--rule); border-radius: 4px; overflow-x: auto; }
+.canvas svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.faces td:first-child { font-weight: 600; white-space: nowrap; }
+
+/* answers */
+.answers { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }
+.answers pre { margin: 0; white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.82rem; background: var(--bg); border: 1px solid var(--hair); border-radius: 4px; padding: 10px; min-height: 4em; }
+.answers .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+button { font: inherit; font-weight: 600; font-size: 0.88rem; padding: 7px 14px; border-radius: 4px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface); cursor: pointer; }
+#copied { font-size: 0.85rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">archdoc · the views that explain · 2 Nov 2026</p>
+  <h1>Eight decisions before the design round</h1>
+  <div class="prose">
+    <p>Each decision below says what it is about, shows the options with real content from the prototype and phase 0d, and ends with a suggestion. Examples are Immich unless named. The written version is <code>docs/views-design.md</code> §6 in the platform repository.</p>
+    <p><strong>Decided 2 Nov:</strong> all eight as suggested. Decision 6 adds a <strong>Classic C4</strong> switch: archdoc's style by default, C4's usual blue and grey when needed, with the marks kept in both looks.</p>
+    <p class="muted">Pick an option under each one, add a note if you like, and copy your answers at the end. Your picks stay in this browser only.</p>
+  </div>
+</header>
+
+<div class="summary">
+<table>
+  <thead><tr><th>#</th><th>Decision</th><th>Options</th><th>Decided</th></tr></thead>
+  <tbody>
+    <tr><td class="n">1</td><td><a href="#d1">The word for the purpose slices</a></td><td>Features · Capabilities · Subsystems</td><td>Features</td></tr>
+    <tr><td class="n">2</td><td><a href="#d2">The mark on a worked-out claim</a></td><td>Weakest of its sources · a fifth mark</td><td>Weakest of its sources</td></tr>
+    <tr><td class="n">3</td><td><a href="#d3">The word for the chosen stories</a></td><td>Key flows · Scenarios</td><td>Scenarios <span class="muted">(changed from the draft)</span></td></tr>
+    <tr><td class="n">4</td><td><a href="#d4">Where the Review lives</a></td><td>From the Overview · its own menu entry</td><td>From the Overview, and in place</td></tr>
+    <tr><td class="n">5</td><td><a href="#d5">The menu</a></td><td>Six entries, filled · a seventh, How it works</td><td>Six entries, filled</td></tr>
+    <tr><td class="n">6</td><td><a href="#d6">How C4 diagrams look</a></td><td>archdoc's style · Structurizr's style</td><td>archdoc's style, with exports, and a Classic C4 switch</td></tr>
+    <tr><td class="n">7</td><td><a href="#d7">What "How it's used" covers</a></td><td>Every kind of user · screens only</td><td>Every kind of user</td></tr>
+    <tr><td class="n">8</td><td><a href="#d8">Who writes the text around a diagram</a></td><td>Template and AI · always AI · always template</td><td>Template and AI</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- 1 -->
+<section class="d" id="d1">
+  <div class="dhead">
+    <span class="dnum">Decision 1</span>
+    <h2>What do we call the program's parts by purpose?</h2>
+  </div>
+  <div class="prose">
+    <p>Phase 0d split Immich into 17 slices by purpose: <em>Photo library, Sharing with people, Accounts and sign-in, Face and people recognition, Search and map, Memories, Tags and stacks, Administration console, External libraries, Background processing, Notifications, Backups and integrity, Video playback, Automation, Server administration commands, App setup, Uploads and sync.</em> Each one is the pages, routes, jobs and tables that serve that purpose. You said of them: "something I didn't know how to articulate".</p>
+    <p>We have called them <strong>systems</strong>, but that word already means two other things: C4's software system (Immich as a whole) and archdoc's group of several repositories (the System map). The word chosen here appears on almost every screen, so it matters most.</p>
+  </div>
+  <div class="summary">
+  <table>
+    <thead><tr><th>Where it appears</th><th>Features</th><th>Capabilities</th><th>Subsystems</th></tr></thead>
+    <tbody>
+      <tr><td>What it does</td><td>17 features</td><td>17 capabilities</td><td>17 subsystems</td></tr>
+      <tr><td>One page</td><td>The <em>Face and people recognition</em> feature</td><td>The <em>Face and people recognition</em> capability</td><td>The <em>Face and people recognition</em> subsystem</td></tr>
+      <tr><td>What changed</td><td>This push changed 2 features: Sharing with people, Search and map</td><td>This push changed 2 capabilities: …</td><td>This push changed 2 subsystems: …</td></tr>
+      <tr><td>Coverage</td><td>42 admin routes are not in a feature</td><td>42 admin routes are not in a capability</td><td>42 admin routes are not in a subsystem</td></tr>
+      <tr><td>Did it build what I asked?</td><td>"Comments on albums" looks built, in the Sharing with people feature</td><td>… in the Sharing with people capability</td><td>… in the Sharing with people subsystem</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="cols">
+    <div class="opt lean">
+      <h3><span class="letter">A</span> Features <span class="tag">Suggested</span></h3>
+      <div class="pc">
+        <p class="g">The word someone who builds with AI already uses: "I asked Claude for the face recognition feature".</p>
+        <p class="g">The app already says it. What it does lists features today, made from routes. With the AI step they become these slices, so nothing is renamed.</p>
+        <p class="g">It matches how a plan is written, so Did it build what I asked? reads naturally.</p>
+        <p class="c">"Feature" can sound small. <em>Background processing</em> or <em>App setup</em> read oddly as features. The AI step would be told to name every slice as something a user would call a feature.</p>
+      </div>
+    </div>
+    <div class="opt">
+      <h3><span class="letter">B</span> Capabilities</h3>
+      <div class="pc">
+        <p class="g">The professional term: enterprise architects draw "capability maps".</p>
+        <p class="g">Covers upkeep and background work without sounding odd.</p>
+        <p class="c">Abstract and a little corporate for the reader we have in mind.</p>
+        <p class="c">The app's What it does already says "features", so either the menu changes or the app uses two words for one thing.</p>
+      </div>
+    </div>
+    <div class="opt">
+      <h3><span class="letter">C</span> Subsystems</h3>
+      <div class="pc">
+        <p class="g">Familiar to engineers.</p>
+        <p class="c">It suggests a separate block of code. These slices cut across the code and share parts, so it would mislead.</p>
+        <p class="c">It keeps the word "system", which is the clash we are trying to remove.</p>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="max-width:70ch;font-size:0.88rem">Ruled out: <em>Domains</em> (it implies each slice owns its data, but these borrow tables, and "domain model" is already the data view) and <em>Modules</em> (a code word).</p>
+  <div class="suggest">
+    <span class="eyebrow">Suggested</span>
+    <p><strong>Features.</strong> It is the plainest word for this reader, and the app already uses it in the same place. The cost is a naming rule for the AI step: name each feature the way a user would.</p>
+  </div>
+  <div class="pick" data-d="1">
+    <label><input type="radio" name="d1" value="A · Features"> A</label>
+    <label><input type="radio" name="d1" value="B · Capabilities"> B</label>
+    <label><input type="radio" name="d1" value="C · Subsystems"> C</label>
+    <input type="text" id="n1" placeholder="Another word, or a note" aria-label="Note for decision 1">
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="d" id="d2">
+  <div class="dhead">
+    <span class="dnum">Decision 2</span>
+    <h2>Which mark does a claim get when archdoc works it out by a rule?</h2>
+  </div>
+  <div class="prose">
+    <p>Every claim in the app carries one of four marks, and the legend lists them:</p>
+    <div class="legend"><span class="chip m-proven">Proven</span><span class="chip m-ai">Written by AI</span><span class="chip m-unres">Couldn't be resolved</span><span class="chip m-notread">Not read</span></div>
+    <p>The AI step adds claims of a third kind: neither read from one line of code nor written by the model, but <strong>worked out by a rule</strong> from other claims. The arrow below is one of them. Phase 0d's review found it: <em>Photo library</em> imports the shared platform 262 times. The two boxes are areas the AI named; the 262 is counted from proven imports.</p>
+  </div>
+  <div class="mock" style="max-width:520px">
+    <div class="areas">
+      <span class="box">Photo library</span>
+      <span class="arrow"><span>262 imports</span><span class="line"></span></span>
+      <span class="box">Shared platform</span>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="opt lean">
+      <h3><span class="letter">A</span> The weakest mark of what it rests on <span class="tag">Suggested</span></h3>
+      <div class="mock">
+        <div class="areas"><span class="box">Photo library</span><span class="arrow"><span>262 imports</span><span class="line"></span></span><span class="box">Shared platform</span></div>
+        <div><span class="chip m-ai">Written by AI</span> <span class="muted">· opens onto the 262 imports</span></div>
+        <div class="legend"><span class="chip m-proven">Proven</span><span class="chip m-ai">Written by AI</span><span class="chip m-unres">Couldn't be resolved</span><span class="chip m-notread">Not read</span></div>
+      </div>
+      <div class="pc">
+        <p class="g">Still four marks. Nobody learns a new one.</p>
+        <p class="g">It never claims more certainty than it has: the boxes are the AI's, so the arrow is marked as the AI's.</p>
+        <p class="g">A count over proven facts alone, such as "the server has 304 routes", stays Proven.</p>
+        <p class="c">It can understate: the 262 itself is exact. The citation, one click away, shows that.</p>
+      </div>
+    </div>
+    <div class="opt">
+      <h3><span class="letter">B</span> A fifth mark, <em>Worked out</em></h3>
+      <div class="mock">
+        <div class="areas"><span class="box">Photo library</span><span class="arrow"><span>262 imports</span><span class="line"></span></span><span class="box">Shared platform</span></div>
+        <div><span class="chip m-worked">Worked out</span> <span class="muted">· from 262 proven imports, between two areas the AI named</span></div>
+        <div class="legend"><span class="chip m-proven">Proven</span><span class="chip m-worked">Worked out</span><span class="chip m-ai">Written by AI</span><span class="chip m-unres">Couldn't be resolved</span><span class="chip m-notread">Not read</span></div>
+      </div>
+      <div class="pc">
+        <p class="g">The most precise: it says exactly how the claim was made.</p>
+        <p class="c">Five marks on every screen. The design has to keep five styles apart, in both themes.</p>
+        <p class="c">The difference matters to us more than to the reader, whose question is "can I trust this?".</p>
+      </div>
+    </div>
+  </div>
+  <div class="suggest">
+    <span class="eyebrow">Suggested</span>
+    <p><strong>A.</strong> The marks answer one question: how far can I trust this? "As far as its weakest part" is the honest answer, and it keeps the legend you already approved.</p>
+  </div>
+  <div class="pick" data-d="2">
+    <label><input type="radio" name="d2" value="A · weakest of its sources"> A</label>
+    <label><input type="radio" name="d2" value="B · a fifth mark, Worked out"> B</label>
+    <input type="text" id="n2" placeholder="A note" aria-label="Note for decision 2">
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="d" id="d3">
+  <div class="dhead">
+    <span class="dnum">Decision 3</span>
+    <h2>What do we call the few stories that explain how it works?</h2>
+  </div>
+  <div class="prose">
+    <p>The app already shows a <strong>flow</strong> for every entry point: the exact steps one route, page, command or job takes, read from the code. Immich has 301; the upload's alone is about 40 steps, and its background jobs have flows of their own.</p>
+    <p>The AI step picks the few that matter and tells each as one story of 6–12 steps, from the request into the background jobs. This is round 4's, measured from facts alone:</p>
+  </div>
+  <div class="mock" style="max-width:720px">
+    <span class="h">Uploading a photo</span>
+    <ol class="steps">
+      <li>The upload controller passes the file to AssetMediaService, which writes the asset, its metadata, file records and EXIF data. <span>Steps 1–13 of the route's flow</span></li>
+      <li>It queues metadata extraction, and adds the asset to a shared link or album if the upload targets one. <span>14–28</span></li>
+      <li>It updates the user's storage usage and starts any workflows set to run on new photos. <span>29–40</span></li>
+      <li>In the background, metadata extraction leads to the storage-template move, then thumbnails. <span>3 job flows</span></li>
+      <li>Thumbnails fan out into face detection, then recognition, plus video encoding, OCR and smart search, which queues duplicate detection. <span>7 job flows</span></li>
+      <li>The album notification queues an email to the people involved. <span>1 job flow</span></li>
+    </ol>
+  </div>
+  <div class="cols">
+    <div class="opt">
+      <h3><span class="letter">A</span> Key flows</h3>
+      <div class="mock">
+        <div class="crumb">What it does › Key flows › Uploading a photo</div>
+        <div class="menu"><div class="i">Key flows <span class="muted">3</span></div><div class="i">Every flow <span class="muted">301</span></div></div>
+      </div>
+      <div class="pc">
+        <p class="g">One word family: a key flow is a flow someone chose.</p>
+        <p class="c">It is not one flow. The story above joins the upload's flow with 11 job flows, so "the upload flow" and "the upload key flow" would mean different things.</p>
+      </div>
+    </div>
+    <div class="opt lean">
+      <h3><span class="letter">B</span> Scenarios <span class="tag">Suggested</span></h3>
+      <div class="mock">
+        <div class="crumb">What it does › Scenarios › Uploading a photo</div>
+        <div class="menu"><div class="i">Scenarios <span class="muted">3</span></div><div class="i">Every flow <span class="muted">301</span></div></div>
+      </div>
+      <div class="pc">
+        <p class="g">The standard word. arc42's runtime view (§6) is written as scenarios, and archdoc writes arc42. The 4+1 architecture model calls its fifth view "scenarios".</p>
+        <p class="g">A different word for a different thing: a scenario spans many flows, and each step opens onto the flows it stands for.</p>
+        <p class="c">One more word for the reader to learn. Each scenario's title is a plain question, which softens that.</p>
+      </div>
+    </div>
+  </div>
+  <div class="suggest">
+    <span class="eyebrow">Suggested, changed from the draft</span>
+    <p><strong>Scenarios.</strong> The draft leaned Key flows. Looking at the real output changed that: the upload story is twelve flows joined, not one flow chosen. The app's rule is one word per idea, and these are two ideas. Scenarios is also the professional term.</p>
+  </div>
+  <div class="pick" data-d="3">
+    <label><input type="radio" name="d3" value="A · Key flows"> A</label>
+    <label><input type="radio" name="d3" value="B · Scenarios"> B</label>
+    <input type="text" id="n3" placeholder="A note" aria-label="Note for decision 3">
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="d" id="d4">
+  <div class="dhead">
+    <span class="dnum">Decision 4</span>
+    <h2>Where does the Review live?</h2>
+  </div>
+  <div class="prose">
+    <p>The Review is what an architect would point out about the whole: risks, tangles, assumptions. Phase 0d wrote eight points for Immich. Three of them:</p>
+  </div>
+  <div class="sample" style="max-width:760px">
+    <p>The processing pipeline is a deep chain of queued jobs, up to about eight levels from library sync to person thumbnails. It is flexible, but the end-to-end behaviour, retries and failure handling are hard to follow from any one place.</p>
+    <p>Upload is a wide synchronous flow. One request writes many tables, handles shared links and albums, sends notifications, updates usage and triggers workflows. Failures partway through could leave partial state, and the facts do not show how this is handled.</p>
+    <p>Thumbnail generation is queued after the storage-template move, which itself follows metadata extraction. That ties thumbnails, and everything after them, to the storage-template step.</p>
+  </div>
+  <p class="muted" style="max-width:70ch;font-size:0.88rem">It is a different thing from <strong>Surprises</strong>, which belong to one change in What changed ("this push added a public route without a guard"). The two keep two names either way.</p>
+  <div class="cols">
+    <div class="opt lean">
+      <h3><span class="letter">A</span> On the Overview, and where each point applies <span class="tag">Suggested</span></h3>
+      <div class="mock">
+        <div class="crumb">Overview</div>
+        <span class="h">What would an architect point out?</span>
+        <div class="muted">The first 3 of 8 points · <span style="color:var(--accent)">See the whole review</span></div>
+        <div class="crumb" style="margin-top:6px">Map › Containers › immich-server, in the side panel</div>
+        <div class="muted">2 review points about this container</div>
+      </div>
+      <div class="pc">
+        <p class="g">The first page a reader opens shows the most useful judgement.</p>
+        <p class="g">Each point also appears where it applies: on a feature's page, and beside a box on the Map. It is met in context, not only in a list.</p>
+        <p class="g">No menu change. The whole review is one page under the Overview.</p>
+        <p class="c">The Overview gets fuller. Its density budget allows three points, not eight.</p>
+      </div>
+    </div>
+    <div class="opt">
+      <h3><span class="letter">B</span> Its own menu entry</h3>
+      <div class="mock">
+        <div class="menu">
+          <div class="i">Overview</div><div class="i">What changed</div><div class="i">Did it build what I asked?</div><div class="i new">Review</div>
+          <div class="sep"></div><div class="i">Map</div><div class="i">What it does</div><div class="i">Reference</div>
+        </div>
+      </div>
+      <div class="pc">
+        <p class="g">Always one click away, beside the other "check the work" entries.</p>
+        <p class="c">A menu entry for 5–8 short points is thin.</p>
+        <p class="c">Seven entries instead of six, and the menu was settled in the redesign.</p>
+      </div>
+    </div>
+  </div>
+  <div class="suggest">
+    <span class="eyebrow">Suggested</span>
+    <p><strong>A.</strong> The review is short, and it is most useful next to what it is about. If it grows, for instance once Surprises and the review are read together, B stays open.</p>
+  </div>
+  <div class="pick" data-d="4">
+    <label><input type="radio" name="d4" value="A · on the Overview, and in place"> A</label>
+    <label><input type="radio" name="d4" value="B · its own menu entry"> B</label>
+    <input type="text" id="n4" placeholder="A note" aria-label="Note for decision 4">
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="d" id="d5">
+  <div class="dhead">
+    <span class="dnum">Decision 5</span>
+    <h2>Do the new views fit the menu we have?</h2>
+  </div>
+  <div class="prose">
+    <p>The menu today has six entries, each a plain question: Overview (What is this?), What changed, Did it build what I asked?, Map (How is it put together?), What it does (What can it do, and how does each thing work?), Reference. The new views are C4, Features, Scenarios, How it's used, What it holds, Lifecycles and How data moves.</p>
+  </div>
+  <div class="cols">
+    <div class="opt lean">
+      <h3><span class="letter">A</span> Six entries, filled <span class="tag">Suggested</span></h3>
+      <div class="mock">
+        <div class="menu">
+          <div class="i">Overview</div>
+          <div class="i sub">the summary, the containers, features, the review's first points</div>
+          <div class="i">What changed</div>
+          <div class="i">Did it build what I asked?</div>
+          <div class="sep"></div>
+          <div class="i">Map</div>
+          <div class="i sub">Context · Containers · Components · Deployment</div>
+          <div class="i sub new">What it holds · its lifecycles · how data moves</div>
+          <div class="i">What it does</div>
+          <div class="i sub new">Features · Scenarios · How it's used</div>
+          <div class="i sub">Every flow</div>
+          <div class="i">Reference</div>
+        </div>
+      </div>
+      <div class="pc">
+        <p class="g">The questions stay the same; the answers get better. Nothing designed in the redesign moves.</p>
+        <p class="g">Map holds all of C4, plus the data, because data is part of how it's put together. What it does holds what it does, by purpose and by story.</p>
+        <p class="c">Map and What it does each gain a second row of choices, which the design must keep light.</p>
+      </div>
+    </div>
+    <div class="opt">
+      <h3><span class="letter">B</span> A seventh entry, How it works</h3>
+      <div class="mock">
+        <div class="menu">
+          <div class="i">Overview</div><div class="i">What changed</div><div class="i">Did it build what I asked?</div>
+          <div class="sep"></div>
+          <div class="i">Map</div><div class="i sub">C4</div>
+          <div class="i">What it does</div><div class="i sub">Features · How it's used</div>
+          <div class="i new">How it works</div><div class="i sub new">Scenarios · What it holds · Lifecycles · How data moves</div>
+          <div class="i">Reference</div>
+        </div>
+      </div>
+      <div class="pc">
+        <p class="g">A clean split: outside (what it does, who uses it) and inside (how it works).</p>
+        <p class="c">Two entries that sound alike. Every feature already opens onto how it works, so the same content is reached two ways.</p>
+        <p class="c">Seven entries.</p>
+      </div>
+    </div>
+  </div>
+  <div class="suggest">
+    <span class="eyebrow">Suggested</span>
+    <p><strong>A.</strong> One change from the draft: <em>What it holds</em> moves from What it does into the Map. To connect C4 to the deeper views, selecting a box on the Map shows, in the side panel, the features that use it and the scenarios that pass through it.</p>
+  </div>
+  <div class="pick" data-d="5">
+    <label><input type="radio" name="d5" value="A · six entries, filled"> A</label>
+    <label><input type="radio" name="d5" value="B · a seventh, How it works"> B</label>
+    <input type="text" id="n5" placeholder="A note" aria-label="Note for decision 5">
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="d" id="d6">
+  <div class="dhead">
+    <span class="dnum">Decision 6</span>
+    <h2>What should a C4 diagram look like?</h2>
+  </div>
+  <div class="prose">
+    <p>C4 sets rules, not a look. Every diagram needs a title with its type and scope, and a key. Every box needs its type, its technology and a line on what it does. Every arrow needs a label saying what it does, never just "Uses". Colours and shapes are free, as long as the key explains them. Both options below follow the rules; only the look differs. Same diagram, twice:</p>
+  </div>
+  <figure>
+    <div class="canvas"><svg id="c4a" viewBox="0 0 660 450" role="img" aria-label="Container diagram for Immich in archdoc's style: a person, three containers and a data store inside the Immich boundary, one external system, every arrow labelled, with a key."></svg></div>
+    <figcaption><strong>A · archdoc's style.</strong> The app's palette: Immich's own parts in slate, data stores in teal, outside systems in grey. A box the AI described carries its mark.</figcaption>
+  </figure>
+  <figure>
+    <div class="canvas"><svg id="c4b" viewBox="0 0 660 450" role="img" aria-label="The same container diagram in Structurizr's familiar blue and grey style, with a key."></svg></div>
+    <figcaption><strong>B · Structurizr's style.</strong> C4's familiar blues: darker for higher levels, grey for outside. What c4model.com and most C4 tools show.</figcaption>
+  </figure>
+  <div class="cols">
+    <div class="opt lean">
+      <h3><span class="letter">A</span> archdoc's style, with exports <span class="tag">Suggested</span></h3>
+      <div class="pc">
+        <p class="g">The marks (Written by AI, Couldn't be resolved) look the same on a diagram as everywhere else in the app.</p>
+        <p class="g">It keeps C4's cues that people recognise: a person shape, a cylinder for data, a dashed boundary, outside systems in grey, own parts in a blue-grey.</p>
+        <p class="g">Teams that keep diagrams in Structurizr or PlantUML export them, and those tools draw them in their own style.</p>
+        <p class="c">Not identical to the pictures on c4model.com.</p>
+      </div>
+    </div>
+    <div class="opt">
+      <h3><span class="letter">B</span> Structurizr's style</h3>
+      <div class="pc">
+        <p class="g">Recognised as C4 at a glance. The prototype used blue and grey and read well.</p>
+        <p class="c">Strong blue fills fight the marks: the ochre of Couldn't be resolved and the AI mark are hard to see on dark blue.</p>
+        <p class="c">The diagrams look like a different product from the rest of the app.</p>
+      </div>
+    </div>
+  </div>
+  <div class="suggest">
+    <span class="eyebrow">Suggested</span>
+    <p><strong>A</strong>, with the C4 checklist as an automatic test: a diagram without its title, its key, a type and technology on every box, or a label on every arrow fails CI. "Industry standard" then becomes something archdoc proves, whichever look is chosen.</p>
+  </div>
+  <div class="pick" data-d="6">
+    <label><input type="radio" name="d6" value="A · archdoc's style, with exports"> A</label>
+    <label><input type="radio" name="d6" value="B · Structurizr's style"> B</label>
+    <input type="text" id="n6" placeholder="A note" aria-label="Note for decision 6">
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="d" id="d7">
+  <div class="dhead">
+    <span class="dnum">Decision 7</span>
+    <h2>What does "How it's used" cover?</h2>
+  </div>
+  <div class="prose">
+    <p>You asked for a view of "what the user is seeing", and that it work for a backend or a script too. The proposal: <strong>how the thing is used, as whoever uses it sees it</strong>. The facts decide which faces appear. The prototype drew these:</p>
+  </div>
+  <div class="summary faces">
+  <table>
+    <thead><tr><th>Face</th><th>Shown when the code has</th><th>What it says</th><th>Immich</th><th>Petclinic</th><th>Small script</th></tr></thead>
+    <tbody>
+      <tr><td>Screens</td><td>Pages</td><td>What each screen is for, what you can do there, where it leads</td><td>Web and mobile apps</td><td>The clinic staff's web app</td><td>—</td></tr>
+      <tr><td>API</td><td>Routes, an OpenAPI file</td><td>What a client can do, what it sends and gets back, the usual order of calls</td><td>The public REST API</td><td>The gateway's API</td><td>—</td></tr>
+      <tr><td>Command line</td><td>Commands</td><td>What each command does, its inputs, what it prints or changes</td><td>Server admin commands, and the upload CLI</td><td>The operators' consoles</td><td>—</td></tr>
+      <tr><td>Running it</td><td>A script's entry point</td><td>What you give it (arguments, settings, files), what you get back, what it touches</td><td>—</td><td>—</td><td>The whole view</td></tr>
+      <tr><td>Library</td><td>An exported API</td><td>The few calls that matter, and how they combine</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>Background</td><td>Scheduled or queued jobs</td><td>What starts it, what it does, what it produces</td><td>Nightly jobs</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="cols">
+    <div class="opt lean">
+      <h3><span class="letter">A</span> Every kind of user <span class="tag">Suggested</span></h3>
+      <div class="pc">
+        <p class="g">Works for any project: a script gets "Running it", a backend its API, an app its screens.</p>
+        <p class="g">Immich shows four faces at once, which is the truth about it.</p>
+        <p class="c">Six faces to design. They can share one layout: a list of what you can do, each opening to what it touches.</p>
+      </div>
+    </div>
+    <div class="opt">
+      <h3><span class="letter">B</span> Screens only</h3>
+      <div class="pc">
+        <p class="g">Closest to the words you first used.</p>
+        <p class="c">A backend, a CLI or a script would show nothing.</p>
+      </div>
+    </div>
+  </div>
+  <div class="suggest">
+    <span class="eyebrow">Suggested</span>
+    <p><strong>A</strong>, built in order of what the facts already support. Screens use the page-to-route links added on 1 Nov; API uses routes and OpenAPI; Command line uses the commands now followed; Running it reads the script's entry point. Library and Background come later. What a screen <em>shows</em> needs the page's markup read, which is new fact work. Until then, the screen's description is written by the AI from its name and its calls, and marked.</p>
+  </div>
+  <div class="pick" data-d="7">
+    <label><input type="radio" name="d7" value="A · every kind of user"> A</label>
+    <label><input type="radio" name="d7" value="B · screens only"> B</label>
+    <input type="text" id="n7" placeholder="A note" aria-label="Note for decision 7">
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="d" id="d8">
+  <div class="dhead">
+    <span class="dnum">Decision 8</span>
+    <h2>Who writes the text around each diagram?</h2>
+  </div>
+  <div class="prose">
+    <p>You asked for more description: no diagram should stand alone. Each one gets a short walkthrough: what to look at first, what it means, what to notice. It can be written two ways. Here is the containers diagram's, both ways:</p>
+  </div>
+  <div class="sample" style="max-width:760px">
+    <p><span class="chip m-proven">Proven</span> <strong>By template.</strong> Immich runs as four containers: immich-server, immich-machine-learning, PostgreSQL and Redis. The web app, the mobile app and the command-line client call immich-server over HTTPS. immich-server reads and writes PostgreSQL, queues work on Redis, and calls immich-machine-learning.</p>
+    <p><span class="chip m-ai">Written by AI</span> <strong>By the model.</strong> Start at the server: every client goes through it. Requests do the quick work and hand the rest to chains of background jobs, such as metadata, thumbnails, faces, OCR and smart search. Notice that nothing waits on machine learning: an upload succeeds even when it is down, and faces and search catch up later.</p>
+  </div>
+  <div class="cols">
+    <div class="opt lean">
+      <h3><span class="letter">A</span> Both: the template says what, the model says why <span class="tag">Suggested</span></h3>
+      <div class="pc">
+        <p class="g">There is always a walkthrough, even with AI off or when a paid call fails.</p>
+        <p class="g">What can be stated from the facts is free, exact and the same every time.</p>
+        <p class="g">The model adds what only judgement gives, such as "notice that nothing waits on machine learning", and is marked as such.</p>
+        <p class="c">Two voices in one walkthrough. The design shows them as two short parts, not one blended paragraph.</p>
+      </div>
+    </div>
+    <div class="opt">
+      <h3><span class="letter">B</span> Always the model</h3>
+      <div class="pc">
+        <p class="g">One voice, the best prose.</p>
+        <p class="c">No walkthrough without AI, and it costs on every read.</p>
+        <p class="c">Even plain facts get the AI's mark.</p>
+      </div>
+    </div>
+    <div class="opt">
+      <h3><span class="letter">C</span> Always the template</h3>
+      <div class="pc">
+        <p class="g">Free and never wrong.</p>
+        <p class="c">It can say what is there, never what matters. That is the gap you asked archdoc to close.</p>
+      </div>
+    </div>
+  </div>
+  <div class="suggest">
+    <span class="eyebrow">Suggested</span>
+    <p><strong>A.</strong> The template sentences cost nothing and never drift. The model's part is the reason to have the AI step at all. Keeping them apart keeps the marks honest.</p>
+  </div>
+  <div class="pick" data-d="8">
+    <label><input type="radio" name="d8" value="A · both, template and AI"> A</label>
+    <label><input type="radio" name="d8" value="B · always the model"> B</label>
+    <label><input type="radio" name="d8" value="C · always the template"> C</label>
+    <input type="text" id="n8" placeholder="A note" aria-label="Note for decision 8">
+  </div>
+</section>
+
+<section class="answers" aria-labelledby="ans-h">
+  <h2 id="ans-h">Your answers</h2>
+  <p class="muted">Copy this and paste it into the chat.</p>
+  <pre id="out">Nothing picked yet.</pre>
+  <div class="bar"><button type="button" id="copy">Copy answers</button><span id="copied" role="status"></span></div>
+</section>
+
+</div>
+
+<script>
+(function () {
+  // The same container diagram, drawn in two styles from one description.
+  var nodes = [
+    { id: 'owner', kind: 'person', x: 255, y: 44, w: 170, h: 66, name: 'Photo owner', type: '[Person]', desc: 'Backs up and browses photos' },
+    { id: 'web', kind: 'container', x: 46, y: 160, w: 170, h: 76, name: 'Web app', type: '[Container: SvelteKit]', desc: 'The browser front end' },
+    { id: 'server', kind: 'container', x: 300, y: 160, w: 200, h: 76, name: 'immich-server', type: '[Container: NestJS]', desc: 'The API, and every job' },
+    { id: 'db', kind: 'store', x: 46, y: 296, w: 170, h: 76, name: 'Database', type: '[Container: PostgreSQL]', desc: 'Assets, people, albums' },
+    { id: 'ml', kind: 'container', x: 300, y: 296, w: 200, h: 76, name: 'Machine learning', type: '[Container: Python]', desc: 'Finds faces, embeds images', ai: true },
+    { id: 'idp', kind: 'external', x: 532, y: 296, w: 112, h: 76, name: 'Identity provider', type: '[Software System]', desc: 'OpenID sign-in' }
+  ];
+  var edges = [
+    { from: [300, 110], to: [160, 160], label: 'Browses and uploads', tech: '[HTTPS]', at: [186, 120] },
+    { from: [216, 214], to: [300, 214], label: 'Calls the API', tech: '[JSON/HTTPS]', at: [258, 192] },
+    { from: [330, 236], to: [180, 296], label: 'Reads from and writes to', tech: '[SQL]', at: [196, 258] },
+    { from: [400, 236], to: [400, 296], label: 'Asks it to find faces', tech: '[HTTP]', at: [404, 268], anchor: 'start' },
+    { from: [490, 236], to: [570, 296], label: 'Hands sign-in to', tech: '[OpenID Connect]', at: [556, 256], anchor: 'start' }
+  ];
+  var styles = {
+    a: {
+      font: "'Public Sans', Helvetica, Arial, sans-serif",
+      ink: '#15201e', muted: '#46514f', edge: '#46514f', boundary: '#98a2a0', boundaryFill: '#f5f7f6',
+      person: { fill: '#edf2f6', stroke: '#3f5b72', text: '#2c4658' },
+      container: { fill: '#edf2f6', stroke: '#3f5b72', text: '#2c4658' },
+      store: { fill: '#d7ece8', stroke: '#1e6b66', text: '#0e4643' },
+      external: { fill: '#f5f7f6', stroke: '#6d7a77', text: '#46514f' },
+      aiMark: true,
+      title: 'Container diagram for Immich'
+    },
+    b: {
+      font: "Arial, Helvetica, sans-serif",
+      ink: '#222222', muted: '#555555', edge: '#707070', boundary: '#444444', boundaryFill: 'none',
+      person: { fill: '#08427b', stroke: '#073b6f', text: '#ffffff' },
+      container: { fill: '#438dd5', stroke: '#3c7fc0', text: '#ffffff' },
+      store: { fill: '#438dd5', stroke: '#3c7fc0', text: '#ffffff' },
+      external: { fill: '#999999', stroke: '#8a8a8a', text: '#ffffff' },
+      aiMark: false,
+      title: 'Container diagram for Immich'
+    }
+  };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function text(x, y, s, size, fill, weight, anchor, font) {
+    return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + fill + '"' + (weight ? ' font-weight="' + weight + '"' : '') + ' text-anchor="' + (anchor || 'middle') + '" font-family="' + font + '">' + esc(s) + '</text>';
+  }
+  function draw(id, st) {
+    var o = [];
+    o.push('<defs><marker id="ar-' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + st.edge + '"/></marker></defs>');
+    o.push('<rect x="0" y="0" width="660" height="450" fill="#ffffff"/>');
+    o.push(text(20, 26, st.title, 14, st.ink, 700, 'start', st.font));
+    // boundary
+    o.push('<rect x="30" y="148" width="486" height="240" rx="4" fill="' + st.boundaryFill + '" stroke="' + st.boundary + '" stroke-dasharray="6 4" stroke-width="1.2"/>');
+    o.push(text(40, 382, 'Immich [Software System]', 11, st.muted, 600, 'start', st.font));
+    nodes.forEach(function (n) {
+      var c = st[n.kind], cx = n.x + n.w / 2;
+      if (n.kind === 'store') {
+        var ry = 8;
+        o.push('<path d="M' + n.x + ',' + (n.y + ry) + ' a' + n.w / 2 + ',' + ry + ' 0 0,0 ' + n.w + ',0 v' + (n.h - 2 * ry) + ' a' + n.w / 2 + ',' + ry + ' 0 0,1 -' + n.w + ',0 z" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="1.4"/>');
+        o.push('<ellipse cx="' + cx + '" cy="' + (n.y + ry) + '" rx="' + n.w / 2 + '" ry="' + ry + '" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="1.4"/>');
+      } else if (n.kind === 'person') {
+        o.push('<circle cx="' + cx + '" cy="' + (n.y - 12) + '" r="13" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="1.4"/>');
+        o.push('<rect x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + n.h + '" rx="16" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="1.4"/>');
+      } else {
+        o.push('<rect x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + n.h + '" rx="4" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="1.4"/>');
+      }
+      var top = n.y + (n.kind === 'store' ? 30 : 22);
+      o.push(text(cx, top, n.name, 12.5, c.text, 700, 'middle', st.font));
+      o.push(text(cx, top + 15, n.type, 10, c.text, 400, 'middle', st.font));
+      var d = n.desc;
+      o.push(text(cx, top + 31, d, 10.5, c.text, 400, 'middle', st.font));
+      if (n.ai && st.aiMark) {
+        o.push('<rect x="' + (n.x + n.w - 34) + '" y="' + (n.y - 8) + '" width="28" height="15" rx="2" fill="#edf2f6" stroke="#3f5b72" stroke-width="1"/>');
+        o.push(text(n.x + n.w - 20, n.y + 3, 'AI', 9.5, '#2c4658', 700, 'middle', st.font));
+      }
+    });
+    edges.forEach(function (e) {
+      o.push('<line x1="' + e.from[0] + '" y1="' + e.from[1] + '" x2="' + e.to[0] + '" y2="' + e.to[1] + '" stroke="' + st.edge + '" stroke-width="1.3" marker-end="url(#ar-' + id + ')"/>');
+      var a = e.anchor || 'middle';
+      o.push('<text x="' + e.at[0] + '" y="' + e.at[1] + '" font-size="10" fill="' + st.ink + '" text-anchor="' + a + '" font-family="' + st.font + '" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"><tspan x="' + e.at[0] + '">' + esc(e.label) + '</tspan><tspan x="' + e.at[0] + '" dy="12" fill="' + st.muted + '">' + esc(e.tech) + '</tspan></text>');
+    });
+    // key
+    var ky = 408, kx = 20, items = [['person', 'Person'], ['container', 'Container'], ['store', 'Data store'], ['external', 'Outside system']];
+    o.push(text(kx, ky + 4, 'Key', 10.5, st.ink, 700, 'start', st.font));
+    kx += 32;
+    items.forEach(function (it) {
+      var c = st[it[0]];
+      o.push('<rect x="' + kx + '" y="' + (ky - 7) + '" width="14" height="12" rx="' + (it[0] === 'person' ? 5 : 2) + '" fill="' + c.fill + '" stroke="' + c.stroke + '"/>');
+      o.push(text(kx + 19, ky + 3, it[1], 10, st.muted, 400, 'start', st.font));
+      kx += 19 + it[1].length * 5.6 + 16;
+    });
+    ky += 22; kx = 52;
+    o.push('<line x1="' + kx + '" y1="' + (ky - 1) + '" x2="' + (kx + 26) + '" y2="' + (ky - 1) + '" stroke="' + st.edge + '" stroke-width="1.3" marker-end="url(#ar-' + id + ')"/>');
+    o.push(text(kx + 32, ky + 3, 'what it does [technology]', 10, st.muted, 400, 'start', st.font));
+    kx += 32 + 24 * 5.6 + 20;
+    if (st.aiMark) {
+      o.push('<rect x="' + kx + '" y="' + (ky - 8) + '" width="22" height="14" rx="2" fill="#edf2f6" stroke="#3f5b72"/>');
+      o.push(text(kx + 11, ky + 2, 'AI', 9, '#2c4658', 700, 'middle', st.font));
+      o.push(text(kx + 27, ky + 3, 'described by AI', 10, st.muted, 400, 'start', st.font));
+    }
+    document.getElementById(id).innerHTML = o.join('');
+  }
+  draw('c4a', styles.a);
+  draw('c4b', styles.b);
+
+  // Picks: kept in this browser only, gathered into text to copy.
+  var KEY = 'archdoc-view-decisions';
+  var titles = {
+    1: 'The word for the purpose slices', 2: 'The mark on a worked-out claim', 3: 'The word for the chosen stories',
+    4: 'Where the Review lives', 5: 'The menu', 6: 'How C4 diagrams look', 7: 'What "How it\'s used" covers',
+    8: 'Who writes the text around a diagram'
+  };
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  var state = load();
+  function render() {
+    var lines = [];
+    for (var i = 1; i <= 8; i++) {
+      var s = state[i] || {};
+      if (!s.pick && !s.note) continue;
+      lines.push(i + '. ' + titles[i] + ': ' + (s.pick || 'no pick') + (s.note ? ' — ' + s.note : ''));
+    }
+    document.getElementById('out').textContent = lines.length ? lines.join('\n') : 'Nothing picked yet.';
+  }
+  for (var i = 1; i <= 8; i++) {
+    (function (i) {
+      var s = state[i] || {};
+      document.querySelectorAll('input[name="d' + i + '"]').forEach(function (r) {
+        if (s.pick === r.value) r.checked = true;
+        r.addEventListener('change', function () { state[i] = state[i] || {}; state[i].pick = r.value; save(state); render(); });
+      });
+      var n = document.getElementById('n' + i);
+      if (s.note) n.value = s.note;
+      n.addEventListener('input', function () { state[i] = state[i] || {}; state[i].note = n.value.trim(); save(state); render(); });
+    })(i);
+  }
+  render();
+  document.getElementById('copy').addEventListener('click', function () {
+    var t = document.getElementById('out').textContent, msg = document.getElementById('copied');
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById('out'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      msg.textContent = 'Selected. Copy with your keyboard.';
+    }
+    try {
+      navigator.clipboard.writeText(t).then(function () { msg.textContent = 'Copied.'; }, fallback);
+    } catch (e) { fallback(); }
+  });
+})();
+</script>

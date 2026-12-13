@@ -1,0 +1,210 @@
+{
+ "stage": 1,
+ "subject": "spring-petclinic-microservices",
+ "run": "B",
+ "model": "claude-haiku-5-5",
+ "served_by": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 1855,
+  "output_tokens": 2356,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.00136,
+ "input_chars": 3225,
+ "answer": {
+  "concepts": [
+   {
+    "name": "Owner and pet",
+    "meaning": "The people who own pets and the animals they bring to the clinic, along with the pet types.",
+    "seeds": [
+     "owners",
+     "pets",
+     "types"
+    ]
+   },
+   {
+    "name": "Vet",
+    "meaning": "The veterinarians who treat pets and their specialties.",
+    "seeds": [
+     "vets",
+     "specialties"
+    ]
+   },
+   {
+    "name": "Visit",
+    "meaning": "A record of a pet's visit to a vet, including the date and description.",
+    "seeds": [
+     "visits"
+    ]
+   }
+  ],
+  "areas": [
+   {
+    "name": "API gateway application",
+    "responsibility": "Hosts the gateway application that receives external requests.",
+    "seeds": [
+     "api-gateway/application"
+    ]
+   },
+   {
+    "name": "API gateway boundary",
+    "responsibility": "Defines the gateway's outward-facing boundary for routing requests to services.",
+    "seeds": [
+     "api-gateway/boundary"
+    ]
+   },
+   {
+    "name": "Customers web",
+    "responsibility": "Exposes the HTTP endpoints for owners, pets and pet types.",
+    "seeds": [
+     "customers-service/web"
+    ]
+   },
+   {
+    "name": "Customers model",
+    "responsibility": "Holds the owner, pet and pet type data model and its persistence.",
+    "seeds": [
+     "customers-service/model"
+    ]
+   },
+   {
+    "name": "Vets web",
+    "responsibility": "Exposes the HTTP endpoint that lists veterinarians.",
+    "seeds": [
+     "vets-service/web"
+    ]
+   },
+   {
+    "name": "Visits web",
+    "responsibility": "Exposes the HTTP endpoints for recording and listing pet visits.",
+    "seeds": [
+     "visits-service/web"
+    ]
+   },
+   {
+    "name": "Visits model",
+    "responsibility": "Holds the visit data model and its persistence.",
+    "seeds": [
+     "visits-service/model"
+    ]
+   }
+  ],
+  "systems": [
+   {
+    "name": "Owner and pet records",
+    "purpose": "Lets staff register owners and their pets and look up pet types.",
+    "seeds": [
+     "e2",
+     "e3",
+     "e4"
+    ]
+   },
+   {
+    "name": "Vet directory",
+    "purpose": "Lets users see the list of veterinarians at the clinic.",
+    "seeds": [
+     "e6"
+    ]
+   },
+   {
+    "name": "Visit records",
+    "purpose": "Lets staff record and review visits for each pet.",
+    "seeds": [
+     "e7",
+     "e8"
+    ]
+   },
+   {
+    "name": "API gateway",
+    "purpose": "Provides a single entry point that routes external requests to the services and handles fallbacks.",
+    "seeds": [
+     "e1",
+     "e2"
+    ]
+   },
+   {
+    "name": "AI chat assistant",
+    "purpose": "Lets users chat with a generative AI assistant about the clinic.",
+    "seeds": [
+     "e5"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "concepts": [
+   {
+    "name": "Owner and pet",
+    "meaning": "The people who own pets and the animals they bring to the clinic, along with the pet types.",
+    "seeds": [
+     "owners",
+     "pets",
+     "types"
+    ]
+   },
+   {
+    "name": "Vet",
+    "meaning": "The veterinarians who treat pets and their specialties.",
+    "seeds": [
+     "vets",
+     "specialties"
+    ]
+   },
+   {
+    "name": "Visit",
+    "meaning": "A record of a pet's visit to a vet, including the date and description.",
+    "seeds": [
+     "visits"
+    ]
+   }
+  ],
+  "areas": [],
+  "systems": [
+   {
+    "name": "Owner and pet records",
+    "purpose": "Lets staff register owners and their pets and look up pet types.",
+    "seeds": [
+     "e2",
+     "e3",
+     "e4"
+    ]
+   },
+   {
+    "name": "Vet directory",
+    "purpose": "Lets users see the list of veterinarians at the clinic.",
+    "seeds": [
+     "e6"
+    ]
+   },
+   {
+    "name": "Visit records",
+    "purpose": "Lets staff record and review visits for each pet.",
+    "seeds": [
+     "e7",
+     "e8"
+    ]
+   },
+   {
+    "name": "API gateway",
+    "purpose": "Provides a single entry point that routes external requests to the services and handles fallbacks.",
+    "seeds": [
+     "e1",
+     "e2"
+    ]
+   },
+   {
+    "name": "AI chat assistant",
+    "purpose": "Lets users chat with a generative AI assistant about the clinic.",
+    "seeds": [
+     "e5"
+    ]
+   }
+  ]
+ },
+ "fixes": {
+  "areas: unknown id dropped": 7
+ },
+ "entry_seed_coverage": "8/8"
+}

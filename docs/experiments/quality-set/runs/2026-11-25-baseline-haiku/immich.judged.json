@@ -1,0 +1,264 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.7,
+    "features_layout": 0.2631578947368421,
+    "stories_found": 0.2,
+    "scenarios_concrete": 3.6666666666666665,
+    "scenarios_accurate": 4,
+    "specificity_thesis": 3,
+    "specificity_features": 3,
+    "specificity_parts": 4,
+    "wrong_claims": 2,
+    "output_features": 19,
+    "output_scenarios": 3
+  },
+  "usage": {
+    "input": 11550,
+    "output": 2062
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Backing up and uploading photos and videos",
+        "found": "yes",
+        "matched": [
+          "Photo and video library",
+          "Media processing",
+          "Upload command-line client"
+        ],
+        "why": "No dedicated upload feature; upload only appears in the scenario and in media processing and the CLI client. Counted partly through those."
+      },
+      {
+        "key": "Keeping the phone in step",
+        "found": "yes",
+        "matched": [
+          "Mobile app sync"
+        ],
+        "why": "Same process: sync stream and ack for the mobile app."
+      },
+      {
+        "key": "Finding photos — the timeline, search, the map",
+        "found": "partly",
+        "matched": [
+          "Search and map"
+        ],
+        "why": "Search and map covered; timeline and download not clearly."
+      },
+      {
+        "key": "Recognising people",
+        "found": "yes",
+        "matched": [
+          "People and face recognition"
+        ],
+        "why": "Covers faces, naming, and cluster groups."
+      },
+      {
+        "key": "Albums — create, share with people, like and comment",
+        "found": "partly",
+        "matched": [
+          "Albums and sharing",
+          "Notifications"
+        ],
+        "why": "Albums, activities and invite emails are present but spread out."
+      },
+      {
+        "key": "Shared links",
+        "found": "partly",
+        "matched": [
+          "Albums and sharing"
+        ],
+        "why": "Shared links are folded into Albums and sharing in a single phrase."
+      },
+      {
+        "key": "Partner sharing",
+        "found": "no",
+        "matched": [],
+        "why": "Only mentioned in a concept, not a feature."
+      },
+      {
+        "key": "Organising photos — favourites, archive, tags, stacks, edits, duplicates, the locked folder",
+        "found": "partly",
+        "matched": [
+          "Photo and video library",
+          "immich-server http duplicates + immich-server job DuplicateService",
+          "web page utilities"
+        ],
+        "why": "Tagging and duplicates present, spread over several features."
+      },
+      {
+        "key": "Deleting, and the trash",
+        "found": "partly",
+        "matched": [
+          "Photo and video library"
+        ],
+        "why": "Asset delete jobs only appear in entry points, with 'clean up' in its description."
+      },
+      {
+        "key": "Importing from a folder (external libraries)",
+        "found": "yes",
+        "matched": [
+          "Libraries and imports"
+        ],
+        "why": "Same process: external folders scanned and imported."
+      },
+      {
+        "key": "Memories",
+        "found": "yes",
+        "matched": [
+          "Memories"
+        ],
+        "why": "Same."
+      },
+      {
+        "key": "Workflows",
+        "found": "yes",
+        "matched": [
+          "Workflows and plugins"
+        ],
+        "why": "Same."
+      },
+      {
+        "key": "Signing in",
+        "found": "partly",
+        "matched": [
+          "Accounts and sign-in"
+        ],
+        "why": "Sign-in, sessions and API keys are covered; no description of the first-admin setup, PIN or failures."
+      },
+      {
+        "key": "Managing users",
+        "found": "partly",
+        "matched": [
+          "Accounts and sign-in"
+        ],
+        "why": "Admin user management is folded into Accounts and sign-in."
+      },
+      {
+        "key": "Running the server — settings, job queues, maintenance",
+        "found": "yes",
+        "matched": [
+          "Server settings and status",
+          "Background job control",
+          "Backups and integrity checks"
+        ],
+        "why": "Covered across three features."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Photo and video library",
+        "kind": "layout",
+        "why": "Broad grab-bag shaped by the asset/route area; folds organising, deleting, downloading; matched partly to key features, not a single process."
+      },
+      {
+        "output": "Operator command line",
+        "kind": "plumbing",
+        "why": "The key lists server-shell recovery commands as not a feature."
+      },
+      {
+        "output": "Upload command-line client",
+        "kind": "plumbing",
+        "why": "Key says login/logout/server-info are setup for `immich upload`; it is a client for upload, not a separate feature."
+      },
+      {
+        "output": "Media processing",
+        "kind": "layout",
+        "why": "A background job stage inside uploading, not a separate thing a person does."
+      },
+      {
+        "output": "Background job control",
+        "kind": "layout",
+        "why": "Overlaps with the key's Running the server feature; named after the job system."
+      },
+      {
+        "output": "Notifications",
+        "kind": "layout",
+        "why": "Email/notification is a step inside albums and user creation in the key, not its own feature."
+      },
+      {
+        "output": "Video streaming",
+        "kind": "layout",
+        "why": "Only an HLS session cleanup job listed; not in the key."
+      },
+      {
+        "output": "web page utilities",
+        "kind": "duplicate",
+        "why": "Utilities pages for duplicates, geolocation and large files; belongs to Organising photos."
+      },
+      {
+        "output": "immich-server http duplicates + immich-server job DuplicateService",
+        "kind": "duplicate",
+        "why": "Duplicates is part of the key's Organising feature, and of the upload chain."
+      },
+      {
+        "output": "Backups and integrity checks",
+        "kind": "duplicate",
+        "why": "Part of the key's Running the server feature, split from Server settings and status."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Maya backs up a photo from her phone",
+        "found": "partly",
+        "matched": "Uploading a photo walks the upload and background chain, but not the phone and the search for 'beach'."
+      },
+      {
+        "key": "Tom uploads a photo that is already there",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Ana shares an album with Tom",
+        "found": "partly",
+        "matched": "Creating an album and inviting people covers the invite email but not the comment or the five-minute batch email."
+      },
+      {
+        "key": "Photos arrive overnight on a NAS",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Wedding guests get a link",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Uploading a photo",
+        "feature": "Backing up and uploading photos and videos",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Signing in with OAuth",
+        "feature": "Signing in",
+        "concrete": 4,
+        "accurate": 4
+      },
+      {
+        "output": "Creating an album and inviting people",
+        "feature": "Albums — create, share with people, like and comment",
+        "concrete": 3,
+        "accurate": 4
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 3,
+      "parts": 4
+    },
+    "wrong": [
+      {
+        "claim": "Operator command line — Lets an administrator manage the server from the command line",
+        "why": "The key says the recovery commands are not a feature."
+      },
+      {
+        "claim": "Upload command-line client — Lets a user log in and upload files",
+        "why": "The key says login, logout and server-info are only setup for `immich upload`, which is part of Backing up and uploading."
+      }
+    ],
+    "summary": "The output covers many of the key's features, such as library import, memories, workflows, people, mobile sync and server running, and its upload scenario follows the background chain. It lacks partner sharing and shared links as their own features, and deleting/trash. It also lists the CLI and operator commands as features, and describes in feature text only entry points rather than what happens."
+  }
+}

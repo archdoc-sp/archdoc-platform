@@ -1,0 +1,454 @@
+{
+ "stage": 2,
+ "subject": "immich",
+ "run": "A",
+ "mode": "facts",
+ "model": "claude-sonnet-5-5",
+ "served_by": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 13674,
+  "output_tokens": 1816,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.04551,
+ "input_chars": 31790,
+ "code": [],
+ "code_rule": null,
+ "answer": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server that web, mobile and CLI clients all call over an API. The server holds all business logic and owns PostgreSQL and Redis. It hands recognition and search embeddings to a separate Python machine-learning service. Most heavy work runs as chained background jobs, and nearly every feature area leans on one large shared platform component.",
+   "cites": [
+    "svc:immich-server",
+    "app:web>svc:immich-server",
+    "app:mobile>svc:immich-server",
+    "app:packages/cli>svc:immich-server",
+    "svc:immich-server>svc:database",
+    "svc:immich-server>svc:redis",
+    "svc:immich-server>svc:immich-machine-learning"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Signing in through OpenID Connect",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The OAuth controller passes the callback to the auth service, which asks the identity provider's profile and session id through the OAuth repository.",
+      "from": 1
+     },
+     {
+      "text": "It looks the user up by OAuth id, then by email, and updates the record if found.",
+      "from": 3
+     },
+     {
+      "text": "If no user exists, it creates one: it checks for an admin, hashes a password, creates a cluster group, writes the user and reports to telemetry.",
+      "from": 8
+     },
+     {
+      "text": "It fetches the profile picture from a remote address and queues a file delete for the old one.",
+      "from": 18
+     },
+     {
+      "text": "Finally it generates a random token, stores its SHA-256 hash in a new session row and returns the login response.",
+      "from": 25
+     }
+    ]
+   },
+   {
+    "title": "Uploading an asset",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The media controller hands the upload to the media service, which writes the asset row, its metadata and file records.",
+      "from": 1
+     },
+     {
+      "text": "It writes the extracted exif, audio, video and keyframe data and queues AssetExtractMetadata.",
+      "from": 9
+     },
+     {
+      "text": "If the upload targets a shared link or album, it adds the asset there and triggers an album-update notification (websocket plus a queued NotifyAlbumUpdate job).",
+      "from": 16
+     },
+     {
+      "text": "It updates the user's storage usage and fires workflow triggers, queuing WorkflowAssetTrigger for matching workflows.",
+      "from": 29
+     },
+     {
+      "text": "It queues file deletes and checks for an existing upload by checksum, removing the asset if it is a duplicate.",
+      "from": 37
+     }
+    ]
+   },
+   {
+    "title": "Deleting a user as admin",
+    "flow": "route:immich-server DELETE /api/admin/users/:id",
+    "steps": [
+     {
+      "text": "The admin controller calls the service, which loads the user or fails.",
+      "from": 1
+     },
+     {
+      "text": "It soft-deletes the user's albums and updates the user record.",
+      "from": 5
+     },
+     {
+      "text": "It reports to telemetry and queues a UserDelete job, which does the actual removal later.",
+      "from": 11
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "The shared platform area is the hub: every feature area imports it heavily (262 imports from Photo library alone), and it also imports back from Photo library, Settings and Accounts. It contains controllers, services and repositories, so it is less a platform than a catch-all, and layering is blurry.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/."
+    ]
+   },
+   {
+    "text": "Background work is a web of chained queues (e.g. thumbnails queue face detection, video encoding, OCR and smart search, and metadata extraction leads back to thumbnails). Failure handling, ordering and retry across these chains are not visible in the facts, and the chain is hard to reason about.",
+    "kind": "question",
+    "cites": [
+     "AssetGenerateThumbnails",
+     "StorageTemplateMigrationSingle",
+     "AssetExtractMetadata"
+    ]
+   },
+   {
+    "text": "Upload does a lot inside one request path: row writes, shared-link and album membership, notifications, usage accounting and workflow triggering. The same flow also removes the asset on duplicate checksum after writes, so cleanup relies on compensating actions rather than a transaction.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets"
+    ]
+   },
+   {
+    "text": "Deleting a user is a soft delete plus a queued job, so deletion is asynchronous. Admin user routes also appear in both the Administration console and Server administration commands groupings, showing overlapping entry-point grouping.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server DELETE /api/admin/users/:id",
+     "job:immich-server UserDelete"
+    ]
+   },
+   {
+    "text": "The server is configured to reach several immich.cloud hosts (tiles, version checks). Whether these can be disabled for strictly self-hosted setups is not shown.",
+    "kind": "question",
+    "cites": [
+     "svc:immich-server>ext:tiles.immich.cloud",
+     "svc:immich-server>ext:version.immich.cloud",
+     "svc:immich-server>ext:version.dev.immich.cloud"
+    ]
+   },
+   {
+    "text": "The machine-learning service is a separate Python process that downloads models from Hugging Face. Face detection, OCR and smart search all depend on it, so its availability affects those job chains.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-machine-learning>ext:hugging-face-hub",
+     "svc:immich-server>svc:immich-machine-learning"
+    ]
+   },
+   {
+    "text": "In the OAuth callback a new user creation also writes a cluster_group, and the Accounts concept references Faces and people. Account creation is therefore coupled to the face-recognition data model.",
+    "kind": "observation",
+    "cites": [
+     "table:cluster_group",
+     "route:immich-server POST /api/oauth/callback"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video platform built around one NestJS server that web, mobile and CLI clients all call over an API. The server holds all business logic and owns PostgreSQL and Redis. It hands recognition and search embeddings to a separate Python machine-learning service. Most heavy work runs as chained background jobs, and nearly every feature area leans on one large shared platform component.",
+   "cites": [
+    "svc:immich-server",
+    "app:web>svc:immich-server",
+    "app:mobile>svc:immich-server",
+    "app:packages/cli>svc:immich-server",
+    "svc:immich-server>svc:database",
+    "svc:immich-server>svc:redis",
+    "svc:immich-server>svc:immich-machine-learning"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Signing in through OpenID Connect",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The OAuth controller passes the callback to the auth service, which asks the identity provider's profile and session id through the OAuth repository.",
+      "from": 1
+     },
+     {
+      "text": "It looks the user up by OAuth id, then by email, and updates the record if found.",
+      "from": 3
+     },
+     {
+      "text": "If no user exists, it creates one: it checks for an admin, hashes a password, creates a cluster group, writes the user and reports to telemetry.",
+      "from": 8
+     },
+     {
+      "text": "It fetches the profile picture from a remote address and queues a file delete for the old one.",
+      "from": 18
+     },
+     {
+      "text": "Finally it generates a random token, stores its SHA-256 hash in a new session row and returns the login response.",
+      "from": 25
+     }
+    ]
+   },
+   {
+    "title": "Uploading an asset",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The media controller hands the upload to the media service, which writes the asset row, its metadata and file records.",
+      "from": 1
+     },
+     {
+      "text": "It writes the extracted exif, audio, video and keyframe data and queues AssetExtractMetadata.",
+      "from": 9
+     },
+     {
+      "text": "If the upload targets a shared link or album, it adds the asset there and triggers an album-update notification (websocket plus a queued NotifyAlbumUpdate job).",
+      "from": 16
+     },
+     {
+      "text": "It updates the user's storage usage and fires workflow triggers, queuing WorkflowAssetTrigger for matching workflows.",
+      "from": 29
+     },
+     {
+      "text": "It queues file deletes and checks for an existing upload by checksum, removing the asset if it is a duplicate.",
+      "from": 37
+     }
+    ]
+   },
+   {
+    "title": "Deleting a user as admin",
+    "flow": "route:immich-server DELETE /api/admin/users/:id",
+    "steps": [
+     {
+      "text": "The admin controller calls the service, which loads the user or fails.",
+      "from": 1
+     },
+     {
+      "text": "It soft-deletes the user's albums and updates the user record.",
+      "from": 5
+     },
+     {
+      "text": "It reports to telemetry and queues a UserDelete job, which does the actual removal later.",
+      "from": 11
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "The shared platform area is the hub: every feature area imports it heavily (262 imports from Photo library alone), and it also imports back from Photo library, Settings and Accounts. It contains controllers, services and repositories, so it is less a platform than a catch-all, and layering is blurry.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/."
+    ]
+   },
+   {
+    "text": "Upload does a lot inside one request path: row writes, shared-link and album membership, notifications, usage accounting and workflow triggering. The same flow also removes the asset on duplicate checksum after writes, so cleanup relies on compensating actions rather than a transaction.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets"
+    ]
+   },
+   {
+    "text": "Deleting a user is a soft delete plus a queued job, so deletion is asynchronous. Admin user routes also appear in both the Administration console and Server administration commands groupings, showing overlapping entry-point grouping.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server DELETE /api/admin/users/:id",
+     "job:immich-server UserDelete"
+    ]
+   },
+   {
+    "text": "The server is configured to reach several immich.cloud hosts (tiles, version checks). Whether these can be disabled for strictly self-hosted setups is not shown.",
+    "kind": "question",
+    "cites": [
+     "svc:immich-server>ext:tiles.immich.cloud",
+     "svc:immich-server>ext:version.immich.cloud",
+     "svc:immich-server>ext:version.dev.immich.cloud"
+    ]
+   },
+   {
+    "text": "The machine-learning service is a separate Python process that downloads models from Hugging Face. Face detection, OCR and smart search all depend on it, so its availability affects those job chains.",
+    "kind": "observation",
+    "cites": [
+     "svc:immich-machine-learning>ext:hugging-face-hub",
+     "svc:immich-server>svc:immich-machine-learning"
+    ]
+   },
+   {
+    "text": "In the OAuth callback a new user creation also writes a cluster_group, and the Accounts concept references Faces and people. Account creation is therefore coupled to the face-recognition data model.",
+    "kind": "observation",
+    "cites": [
+     "table:cluster_group",
+     "route:immich-server POST /api/oauth/callback"
+    ]
+   }
+  ]
+ },
+ "fixes": {
+  "review: unresolved citation dropped": 3,
+  "review: point dropped, nothing it cites resolves": 1
+ },
+ "usable": true,
+ "refixed": {
+  "fixed": {
+   "thesis": {
+    "text": "Immich is a self-hosted photo and video platform built around one NestJS server that web, mobile and CLI clients all call over an API. The server holds all business logic and owns PostgreSQL and Redis. It hands recognition and search embeddings to a separate Python machine-learning service. Most heavy work runs as chained background jobs, and nearly every feature area leans on one large shared platform component.",
+    "cites": [
+     "svc:immich-server",
+     "app:web>svc:immich-server",
+     "app:mobile>svc:immich-server",
+     "app:packages/cli>svc:immich-server",
+     "svc:immich-server>svc:database",
+     "svc:immich-server>svc:redis",
+     "svc:immich-server>svc:immich-machine-learning"
+    ]
+   },
+   "scenarios": [
+    {
+     "title": "Signing in through OpenID Connect",
+     "flow": "route:immich-server POST /api/oauth/callback",
+     "steps": [
+      {
+       "text": "The OAuth controller passes the callback to the auth service, which asks the identity provider's profile and session id through the OAuth repository.",
+       "from": 1
+      },
+      {
+       "text": "It looks the user up by OAuth id, then by email, and updates the record if found.",
+       "from": 3
+      },
+      {
+       "text": "If no user exists, it creates one: it checks for an admin, hashes a password, creates a cluster group, writes the user and reports to telemetry.",
+       "from": 8
+      },
+      {
+       "text": "It fetches the profile picture from a remote address and queues a file delete for the old one.",
+       "from": 18
+      },
+      {
+       "text": "Finally it generates a random token, stores its SHA-256 hash in a new session row and returns the login response.",
+       "from": 25
+      }
+     ]
+    },
+    {
+     "title": "Uploading an asset",
+     "flow": "route:immich-server POST /api/assets",
+     "steps": [
+      {
+       "text": "The media controller hands the upload to the media service, which writes the asset row, its metadata and file records.",
+       "from": 1
+      },
+      {
+       "text": "It writes the extracted exif, audio, video and keyframe data and queues AssetExtractMetadata.",
+       "from": 9
+      },
+      {
+       "text": "If the upload targets a shared link or album, it adds the asset there and triggers an album-update notification (websocket plus a queued NotifyAlbumUpdate job).",
+       "from": 16
+      },
+      {
+       "text": "It updates the user's storage usage and fires workflow triggers, queuing WorkflowAssetTrigger for matching workflows.",
+       "from": 29
+      },
+      {
+       "text": "It queues file deletes and checks for an existing upload by checksum, removing the asset if it is a duplicate.",
+       "from": 37
+      }
+     ]
+    },
+    {
+     "title": "Deleting a user as admin",
+     "flow": "route:immich-server DELETE /api/admin/users/:id",
+     "steps": [
+      {
+       "text": "The admin controller calls the service, which loads the user or fails.",
+       "from": 1
+      },
+      {
+       "text": "It soft-deletes the user's albums and updates the user record.",
+       "from": 5
+      },
+      {
+       "text": "It reports to telemetry and queues a UserDelete job, which does the actual removal later.",
+       "from": 11
+      }
+     ]
+    }
+   ],
+   "review": [
+    {
+     "text": "The shared platform area is the hub: every feature area imports it heavily (262 imports from Photo library alone), and it also imports back from Photo library, Settings and Accounts. It contains controllers, services and repositories, so it is less a platform than a catch-all, and layering is blurry.",
+     "kind": "observation",
+     "cites": [
+      "cmp:immich-server/."
+     ]
+    },
+    {
+     "text": "Background work is a web of chained queues (e.g. thumbnails queue face detection, video encoding, OCR and smart search, and metadata extraction leads back to thumbnails). Failure handling, ordering and retry across these chains are not visible in the facts, and the chain is hard to reason about.",
+     "kind": "question",
+     "cites": [
+      "job:immich-server AssetGenerateThumbnails",
+      "job:immich-server StorageTemplateMigrationSingle",
+      "job:immich-server AssetExtractMetadata"
+     ]
+    },
+    {
+     "text": "Upload does a lot inside one request path: row writes, shared-link and album membership, notifications, usage accounting and workflow triggering. The same flow also removes the asset on duplicate checksum after writes, so cleanup relies on compensating actions rather than a transaction.",
+     "kind": "observation",
+     "cites": [
+      "route:immich-server POST /api/assets"
+     ]
+    },
+    {
+     "text": "Deleting a user is a soft delete plus a queued job, so deletion is asynchronous. Admin user routes also appear in both the Administration console and Server administration commands groupings, showing overlapping entry-point grouping.",
+     "kind": "observation",
+     "cites": [
+      "route:immich-server DELETE /api/admin/users/:id",
+      "job:immich-server UserDelete"
+     ]
+    },
+    {
+     "text": "The server is configured to reach several immich.cloud hosts (tiles, version checks). Whether these can be disabled for strictly self-hosted setups is not shown.",
+     "kind": "question",
+     "cites": [
+      "svc:immich-server>ext:tiles.immich.cloud",
+      "svc:immich-server>ext:version.immich.cloud",
+      "svc:immich-server>ext:version.dev.immich.cloud"
+     ]
+    },
+    {
+     "text": "The machine-learning service is a separate Python process that downloads models from Hugging Face. Face detection, OCR and smart search all depend on it, so its availability affects those job chains.",
+     "kind": "observation",
+     "cites": [
+      "svc:immich-machine-learning>ext:hugging-face-hub",
+      "svc:immich-server>svc:immich-machine-learning"
+     ]
+    },
+    {
+     "text": "In the OAuth callback a new user creation also writes a cluster_group, and the Accounts concept references Faces and people. Account creation is therefore coupled to the face-recognition data model.",
+     "kind": "observation",
+     "cites": [
+      "table:cluster_group",
+      "route:immich-server POST /api/oauth/callback"
+     ]
+    }
+   ]
+  },
+  "fixes": {
+   "review: a job's bare name made its id": 3
+  },
+  "usable": true,
+  "why": "fix2 run again, free, with a job's bare name made its id"
+ }
+}

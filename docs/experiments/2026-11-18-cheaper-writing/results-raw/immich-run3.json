@@ -1,0 +1,2143 @@
+{
+ "error": "\u003cnil\u003e",
+ "raw_group": {
+  "concepts": [
+   {
+    "name": "Accounts",
+    "meaning": "People who sign in, with their settings, API keys and sessions.",
+    "seeds": [
+     "user",
+     "user_metadata",
+     "api_key",
+     "session",
+     "session_sync_checkpoint"
+    ]
+   },
+   {
+    "name": "Photos and videos",
+    "meaning": "The photo and video files people upload, with their metadata, edits and stacks.",
+    "seeds": [
+     "asset",
+     "asset_audio",
+     "asset_edit",
+     "asset_exif",
+     "asset_file",
+     "asset_job_status",
+     "asset_keyframe",
+     "asset_metadata",
+     "asset_video",
+     "stack"
+    ]
+   },
+   {
+    "name": "Albums",
+    "meaning": "Collections of photos that people share and comment on.",
+    "seeds": [
+     "album",
+     "album_asset",
+     "album_user",
+     "activity"
+    ]
+   },
+   {
+    "name": "Sharing",
+    "meaning": "Shared links and partner access that let others see photos.",
+    "seeds": [
+     "shared_link",
+     "shared_link_asset",
+     "partner"
+    ]
+   },
+   {
+    "name": "People",
+    "meaning": "Recognised faces, the people they belong to, and groups of people.",
+    "seeds": [
+     "person",
+     "person_group",
+     "asset_face",
+     "face_search",
+     "cluster_group",
+     "cluster_group_request"
+    ]
+   },
+   {
+    "name": "Search and places",
+    "meaning": "Text found in photos, smart search data and location names.",
+    "seeds": [
+     "asset_ocr",
+     "ocr_search",
+     "smart_search",
+     "geodata_places",
+     "naturalearth_countries"
+    ]
+   },
+   {
+    "name": "Memories",
+    "meaning": "Generated collections of photos from past dates.",
+    "seeds": [
+     "memory",
+     "memory_asset"
+    ]
+   },
+   {
+    "name": "Tags",
+    "meaning": "Labels people attach to photos, including nested tags.",
+    "seeds": [
+     "tag",
+     "tag_asset",
+     "tag_closure"
+    ]
+   },
+   {
+    "name": "Libraries",
+    "meaning": "External folders imported into Immich, with integrity reports and moved-file history.",
+    "seeds": [
+     "library",
+     "integrity_report",
+     "move_history"
+    ]
+   },
+   {
+    "name": "Notifications",
+    "meaning": "Messages sent to users about albums, sign-ups and jobs.",
+    "seeds": [
+     "notification"
+    ]
+   },
+   {
+    "name": "Plugins and workflows",
+    "meaning": "Installed plugins and the automated workflows that use them, with their logs.",
+    "seeds": [
+     "plugin",
+     "plugin_method",
+     "workflow",
+     "workflow_step",
+     "workflow_log"
+    ]
+   },
+   {
+    "name": "Video streams",
+    "meaning": "Live streaming sessions, variants and segments for playing videos.",
+    "seeds": [
+     "video_stream_session",
+     "video_stream_variant",
+     "video_stream_segment"
+    ]
+   },
+   {
+    "name": "Server settings",
+    "meaning": "Instance-wide settings and the record of installed versions.",
+    "seeds": [
+     "system_metadata",
+     "version_history"
+    ]
+   }
+  ],
+  "areas": [
+   {
+    "name": "Shared platform",
+    "responsibility": "Shared plumbing, storage and crypto helpers, and wiring used by every feature; the plumbing seed holds these by rule because it is used everywhere and starts processes.",
+    "seeds": [
+     "plumbing",
+     "cores",
+     "crypto",
+     "cron",
+     "process",
+     "dtos",
+     "services",
+     "api"
+    ]
+   },
+   {
+    "name": "Accounts and access",
+    "responsibility": "Signing in, OAuth, API keys, sessions and user profiles.",
+    "seeds": [
+     "auth",
+     "api-key",
+     "oauth",
+     "session",
+     "user"
+    ]
+   },
+   {
+    "name": "Photo and video library",
+    "responsibility": "Serving, organising and changing photos and videos, including timelines, tags, stacks and trash.",
+    "seeds": [
+     "asset",
+     "media",
+     "metadata",
+     "download",
+     "timeline",
+     "view",
+     "stack",
+     "trash",
+     "move",
+     "tag",
+     "sync"
+    ]
+   },
+   {
+    "name": "Albums and sharing",
+    "responsibility": "Albums, activity, shared links, partners and memories.",
+    "seeds": [
+     "album",
+     "activity",
+     "shared-link",
+     "partner",
+     "memory"
+    ]
+   },
+   {
+    "name": "People and recognition",
+    "responsibility": "Face and person handling, duplicate detection, and recognition by machine learning, OCR and smart search.",
+    "seeds": [
+     "person",
+     "face",
+     "cluster-group",
+     "duplicate",
+     "machine-learning",
+     "ocr",
+     "smart-info"
+    ]
+   },
+   {
+    "name": "Search and map",
+    "responsibility": "Finding photos by text, place and metadata, and drawing them on a map.",
+    "seeds": [
+     "search",
+     "map"
+    ]
+   },
+   {
+    "name": "Storage and libraries",
+    "responsibility": "Storing files on disk, external libraries, video transcoding and file integrity.",
+    "seeds": [
+     "library",
+     "storage",
+     "integrity",
+     "transcoding"
+    ]
+   },
+   {
+    "name": "Jobs and plugins",
+    "responsibility": "Background job queues, job execution, plugins and workflows.",
+    "seeds": [
+     "job",
+     "queue",
+     "workflow",
+     "plugin"
+    ]
+   },
+   {
+    "name": "Notifications and email",
+    "responsibility": "Creating notifications and sending email with templates.",
+    "seeds": [
+     "notification",
+     "email",
+     "emails",
+     "license"
+    ]
+   },
+   {
+    "name": "Administration and settings",
+    "responsibility": "Server configuration, system metadata, server information, maintenance mode and database backups.",
+    "seeds": [
+     "config",
+     "system-config",
+     "system-metadata",
+     "server",
+     "version",
+     "app",
+     "maintenance",
+     "database"
+    ]
+   },
+   {
+    "name": "Command line tools",
+    "responsibility": "Administrator commands run from the server and the command-line client.",
+    "seeds": [
+     "cli",
+     "commands"
+    ]
+   }
+  ],
+  "systems": [
+   {
+    "name": "Photo and video library",
+    "purpose": "Browsing, uploading, organising and downloading photos and videos.",
+    "seeds": [
+     "e20",
+     "e24",
+     "e41",
+     "e45",
+     "e46",
+     "e47",
+     "e49",
+     "e58",
+     "e62",
+     "e65",
+     "e66",
+     "e68",
+     "e70",
+     "e75"
+    ]
+   },
+   {
+    "name": "Albums and sharing",
+    "purpose": "Creating albums and sharing photos with other people by link or partnership.",
+    "seeds": [
+     "e11",
+     "e18",
+     "e33",
+     "e40",
+     "e71",
+     "e72",
+     "e73"
+    ]
+   },
+   {
+    "name": "Memories",
+    "purpose": "Showing photos and videos from past dates as memories.",
+    "seeds": [
+     "e30"
+    ]
+   },
+   {
+    "name": "People and recognition",
+    "purpose": "Recognising faces and assigning them to people and family groups.",
+    "seeds": [
+     "e22",
+     "e26",
+     "e34"
+    ]
+   },
+   {
+    "name": "Search and map",
+    "purpose": "Finding photos by text, place, city and metadata, and viewing them on a map.",
+    "seeds": [
+     "e29",
+     "e37",
+     "e64",
+     "e69"
+    ]
+   },
+   {
+    "name": "Duplicate cleanup",
+    "purpose": "Finding and resolving duplicate photos and large files.",
+    "seeds": [
+     "e25",
+     "e75"
+    ]
+   },
+   {
+    "name": "Accounts and sign-in",
+    "purpose": "Signing in, linking OAuth accounts, managing sessions, API keys and profile settings.",
+    "seeds": [
+     "e12",
+     "e19",
+     "e21",
+     "e32",
+     "e39",
+     "e48",
+     "e67",
+     "e74"
+    ]
+   },
+   {
+    "name": "User administration",
+    "purpose": "Administrators listing, finding and changing user accounts.",
+    "seeds": [
+     "e2"
+    ]
+   },
+   {
+    "name": "Server settings",
+    "purpose": "Changing instance-wide configuration as an administrator.",
+    "seeds": [
+     "e13",
+     "e23",
+     "e43",
+     "e63"
+    ]
+   },
+   {
+    "name": "Server information",
+    "purpose": "Reporting server version, features and whether a new version is available.",
+    "seeds": [
+     "e9",
+     "e10",
+     "e38",
+     "e44"
+    ]
+   },
+   {
+    "name": "Server administration",
+    "purpose": "Administrator dashboard for checking server status and running admin tasks.",
+    "seeds": [
+     "e59",
+     "e61"
+    ]
+   },
+   {
+    "name": "Maintenance mode",
+    "purpose": "Taking the server offline for maintenance and bringing it back.",
+    "seeds": [
+     "e3",
+     "e16"
+    ]
+   },
+   {
+    "name": "Database backup and restore",
+    "purpose": "Creating, downloading and restoring database backups.",
+    "seeds": [
+     "e14"
+    ]
+   },
+   {
+    "name": "Storage integrity checks",
+    "purpose": "Finding missing or untracked files and checksum problems in storage.",
+    "seeds": [
+     "e15"
+    ]
+   },
+   {
+    "name": "Background job monitoring",
+    "purpose": "Watching and controlling background job queues.",
+    "seeds": [
+     "e27",
+     "e36"
+    ]
+   },
+   {
+    "name": "Notifications and email",
+    "purpose": "Delivering notifications and email to users and administrators.",
+    "seeds": [
+     "e17",
+     "e31"
+    ]
+   },
+   {
+    "name": "External library imports",
+    "purpose": "Adding and scanning folders outside Immich as photo libraries.",
+    "seeds": [
+     "e28",
+     "e60"
+    ]
+   },
+   {
+    "name": "Plugins and workflows",
+    "purpose": "Installing plugins and automating photo handling with workflows.",
+    "seeds": [
+     "e35",
+     "e50"
+    ]
+   },
+   {
+    "name": "Administrator commands",
+    "purpose": "Running administrative tasks from the command line, such as granting admin rights and toggling login methods.",
+    "seeds": [
+     "e3",
+     "e4",
+     "e5",
+     "e6",
+     "e7",
+     "e8",
+     "e9",
+     "e57"
+    ]
+   },
+   {
+    "name": "Device sync",
+    "purpose": "Keeping phones and other devices in step with the server's photos and albums.",
+    "seeds": [
+     "e42"
+    ]
+   },
+   {
+    "name": "Media processing",
+    "purpose": "Generating thumbnails, extracting metadata, transcoding video, recognising faces and text, and running smart search on uploaded media.",
+    "seeds": [
+     "e1",
+     "e51",
+     "e52",
+     "e53",
+     "e54",
+     "e55",
+     "e56"
+    ]
+   }
+  ]
+ },
+ "raw_write": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video service built as a set of containers: a NestJS API (immich-server) that owns PostgreSQL and Redis, a Python machine-learning service it calls for recognition, and three clients (web, Flutter mobile, CLI) that all talk to the same HTTP API. Inside immich-server, most work is split into feature areas on top of a large shared platform layer, and almost every upload fans out into background jobs that run long after the HTTP request returns. The main path is therefore upload, then queued jobs for metadata, thumbnails, faces and search.",
+   "cites": [
+    "svc:immich-server",
+    "svc:database",
+    "svc:redis",
+    "svc:immich-machine-learning",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli",
+    "route:immich-server POST /api/assets",
+    "Shared platform",
+    "Photo and video library"
+   ]
+  },
+  "scenarios": [
+   {
+    "title": "Uploading a photo",
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "text": "The upload controller hands the file to the media service, which creates the asset row and its metadata and file records in the database.",
+      "from": 1
+     },
+     {
+      "text": "EXIF, audio, video and keyframe details are written alongside, and the file timestamps are updated on disk.",
+      "from": 9
+     },
+     {
+      "text": "The upload is added to any shared link and album it targets, and connected clients are told the album changed.",
+      "from": 16
+     },
+     {
+      "text": "The owner's usage is updated and workflows are checked for a match on the new asset.",
+      "from": 32
+     },
+     {
+      "text": "The request returns while metadata extraction is queued in the background.",
+      "from": 15
+     },
+     {
+      "text": "In the background, metadata extraction leads to thumbnail generation, which fans out to face detection, video encoding, OCR and smart search.",
+      "from": 41
+     },
+     {
+      "text": "Face detection then runs facial recognition and person thumbnails, and smart search triggers duplicate detection.",
+      "from": 44
+     },
+     {
+      "text": "Album update notifications are queued and sent as email through the mail job.",
+      "from": 50
+     },
+     {
+      "text": "Finally the temporary upload is cleaned up by the file delete job.",
+      "from": 37
+     }
+    ]
+   },
+   {
+    "title": "Signing in with OAuth",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The OAuth controller passes the callback to the auth service, which fetches the profile from the identity provider.",
+      "from": 1
+     },
+     {
+      "text": "It looks the user up by OAuth id, then by email, and updates the existing record if found.",
+      "from": 2
+     },
+     {
+      "text": "If the user is new, the service hashes credentials, creates a cluster group and the user row, and records a create-user telemetry event.",
+      "from": 8
+     },
+     {
+      "text": "The profile picture is fetched from the provider and stored, and a profile-image job is queued.",
+      "from": 18
+     },
+     {
+      "text": "A random session token is generated, hashed, and stored as a session row, which is what the client then uses.",
+      "from": 25
+     }
+    ]
+   },
+   {
+    "title": "Creating an album",
+    "flow": "route:immich-server POST /api/albums",
+    "steps": [
+     {
+      "text": "The album controller calls the album service, which checks the user and their metadata.",
+      "from": 1
+     },
+     {
+      "text": "The album, its owner membership and initial assets are written in one repository call.",
+      "from": 6
+     },
+     {
+      "text": "The notification service queues an invite notification for the album.",
+      "from": 12
+     },
+     {
+      "text": "In the background the invite job queues an email send.",
+      "from": 16
+     }
+    ]
+   }
+  ],
+  "review": [
+   {
+    "text": "Upload is a long synchronous write path that touches many tables and then queues a deep chain of jobs; a failure partway through leaves a partly built asset, and the chain of thumbnail, face, video and search jobs is hard to reason about end to end.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "job:immich-server AssetGenerateThumbnails",
+     "job:immich-server AssetDetectFaces"
+    ]
+   },
+   {
+    "text": "The OAuth callback fetches a remote profile picture and writes files and rows inside the login request. Should a slow or hostile remote host be tolerated in the login path, or moved to a job?",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/oauth/callback"
+    ]
+   },
+   {
+    "text": "The Photo and video library and Shared platform areas are tightly coupled: the library area imports the shared platform about 270 times, and the platform imports back into the library about 58 times, so changes to shared helpers ripple widely.",
+    "kind": "observation",
+    "cites": [
+     "Photo and video library",
+     "Shared platform",
+     "immich-server/utils",
+     "immich-server/base"
+    ]
+   },
+   {
+    "text": "Many feature areas depend on the same few components such as utils, base, middleware and auth, which makes those components high-impact places to change.",
+    "kind": "observation",
+    "cites": [
+     "immich-server/utils",
+     "immich-server/base",
+     "immich-server/middleware",
+     "immich-server/auth"
+    ]
+   },
+   {
+    "text": "Several routes queue the same jobs (for example SidecarWrite, FileDelete and AssetDelete are reached from many entry points), so a job's behaviour depends on which path triggered it.",
+    "kind": "observation",
+    "cites": [
+     "job:immich-server SidecarWrite",
+     "job:immich-server FileDelete",
+     "job:immich-server AssetDelete"
+    ]
+   },
+   {
+    "text": "Many routes and jobs write to the same asset, album and user tables from different feature areas, so ownership of those tables is spread out.",
+    "kind": "observation",
+    "cites": [
+     "Photos and videos",
+     "Albums",
+     "Accounts"
+    ]
+   },
+   {
+    "text": "The mobile client has a very large component graph (over 600 arrows), while the server, web and CLI graphs are smaller, so the mobile client is the hardest to follow.",
+    "kind": "observation",
+    "cites": [
+     "component:app:mobile",
+     "component:svc:immich-server"
+    ]
+   },
+   {
+    "text": "Maintenance mode and database backup/restore are exposed both over HTTP and as command-line commands; should a restore be allowed while the server is running?",
+    "kind": "question",
+    "cites": [
+     "Maintenance mode",
+     "Database backup and restore"
+    ]
+   }
+  ],
+  "notes": [
+   {
+    "diagram": "container",
+    "text": "Look first at the arrows from immich-server to the database, Redis and immich-machine-learning: every feature depends on these three, and the machine-learning service is reached only from the server. The clients all go through immich-server, not directly to any datastore.",
+    "cites": [
+     "svc:immich-server\u003esvc:database",
+     "svc:immich-server\u003esvc:redis",
+     "svc:immich-server\u003esvc:immich-machine-learning",
+     "app:web\u003esvc:immich-server"
+    ]
+   },
+   {
+    "diagram": "dataflow",
+    "text": "Worth a look to see how the upload path reaches background jobs and the file system, since most of the real work happens after the request returns.",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "job:immich-server AssetExtractMetadata"
+    ]
+   },
+   {
+    "diagram": "main:svc:immich-server",
+    "text": "Start here for the server's main components; it is a compact view of the same areas that the full component diagram expands into hundreds of arrows.",
+    "cites": [
+     "Shared platform",
+     "Photo and video library"
+    ]
+   },
+   {
+    "diagram": "component:svc:immich-server",
+    "text": "Dense, with 625 arrows; look at the most-connected shared components such as utils, base and middleware rather than tracing individual feature arrows.",
+    "cites": [
+     "immich-server/utils",
+     "immich-server/base",
+     "immich-server/middleware"
+    ]
+   },
+   {
+    "diagram": "component:app:mobile",
+    "text": "Very dense at 630 arrows across 54 boxes; it is best read by area rather than edge by edge.",
+    "cites": [
+     "component:app:mobile"
+    ]
+   }
+  ]
+ },
+ "result": {
+  "thesis": {
+   "text": "Immich is a self-hosted photo and video service built as a set of containers: a NestJS API (immich-server) that owns PostgreSQL and Redis, a Python machine-learning service it calls for recognition, and three clients (web, Flutter mobile, CLI) that all talk to the same HTTP API. Inside immich-server, most work is split into feature areas on top of a large shared platform layer, and almost every upload fans out into background jobs that run long after the HTTP request returns. The main path is therefore upload, then queued jobs for metadata, thumbnails, faces and search.",
+   "cites": [
+    "svc:immich-server",
+    "svc:database",
+    "svc:redis",
+    "svc:immich-machine-learning",
+    "app:web",
+    "app:mobile",
+    "app:packages/cli",
+    "route:immich-server POST /api/assets"
+   ],
+   "mark": "written-by-ai"
+  },
+  "features": [
+   {
+    "name": "Photo and video library",
+    "says": "Browsing, uploading, organising and downloading photos and videos.",
+    "members": [
+     "job:immich-server AssetDelete",
+     "job:immich-server AssetDeleteCheck",
+     "route:immich-server DELETE /api/asset-files/:id",
+     "route:immich-server DELETE /api/assets",
+     "route:immich-server DELETE /api/assets/:id/edits",
+     "route:immich-server DELETE /api/assets/:id/metadata/:key",
+     "route:immich-server DELETE /api/assets/:id/video/stream/:sessionId",
+     "route:immich-server DELETE /api/assets/metadata",
+     "route:immich-server GET /api/asset-files",
+     "route:immich-server GET /api/asset-files/:id",
+     "route:immich-server GET /api/asset-files/:id/download",
+     "route:immich-server GET /api/assets/:id",
+     "route:immich-server GET /api/assets/:id/edits",
+     "route:immich-server GET /api/assets/:id/metadata",
+     "route:immich-server GET /api/assets/:id/metadata/:key",
+     "route:immich-server GET /api/assets/:id/ocr",
+     "route:immich-server GET /api/assets/:id/original",
+     "route:immich-server GET /api/assets/:id/thumbnail",
+     "route:immich-server GET /api/assets/:id/video/playback",
+     "route:immich-server GET /api/assets/:id/video/stream/:sessionId/:variantIndex/:filename",
+     "route:immich-server GET /api/assets/:id/video/stream/:sessionId/:variantIndex/playlist.m3u8",
+     "route:immich-server GET /api/assets/:id/video/stream/main.m3u8",
+     "route:immich-server GET /api/assets/statistics",
+     "route:immich-server PATCH /api/assets",
+     "route:immich-server PATCH /api/assets/:id",
+     "route:immich-server POST /api/assets",
+     "route:immich-server POST /api/assets/bulk-upload-check",
+     "route:immich-server POST /api/assets/jobs",
+     "route:immich-server PUT /api/assets",
+     "route:immich-server PUT /api/assets/:id",
+     "route:immich-server PUT /api/assets/:id/edits",
+     "route:immich-server PUT /api/assets/:id/metadata",
+     "route:immich-server PUT /api/assets/copy",
+     "route:immich-server PUT /api/assets/metadata",
+     "route:immich-server POST /api/download/archive",
+     "route:immich-server POST /api/download/info",
+     "route:immich-server DELETE /api/stacks",
+     "route:immich-server DELETE /api/stacks/:id",
+     "route:immich-server DELETE /api/stacks/:id/assets/:assetId",
+     "route:immich-server GET /api/stacks",
+     "route:immich-server GET /api/stacks/:id",
+     "route:immich-server PATCH /api/stacks/:id",
+     "route:immich-server POST /api/stacks",
+     "route:immich-server PUT /api/stacks/:id",
+     "job:immich-server TagCleanup",
+     "page:web /tags/[[photos=photos]]/[[assetId=id]]",
+     "route:immich-server DELETE /api/tags/:id",
+     "route:immich-server DELETE /api/tags/:id/assets",
+     "route:immich-server GET /api/tags",
+     "route:immich-server GET /api/tags/:id",
+     "route:immich-server PATCH /api/tags/:id",
+     "route:immich-server POST /api/tags",
+     "route:immich-server PUT /api/tags",
+     "route:immich-server PUT /api/tags/:id",
+     "route:immich-server PUT /api/tags/:id/assets",
+     "route:immich-server PUT /api/tags/assets",
+     "route:immich-server GET /api/timeline/bucket",
+     "route:immich-server GET /api/timeline/buckets",
+     "job:immich-server AssetEmptyTrash",
+     "page:web /trash/[[photos=photos]]/[[assetId=id]]",
+     "route:immich-server POST /api/trash/empty",
+     "route:immich-server POST /api/trash/restore",
+     "route:immich-server POST /api/trash/restore/assets",
+     "route:immich-server GET /api/view/folder",
+     "route:immich-server GET /api/view/folder/unique-paths",
+     "page:web /",
+     "page:web /archive/[[photos=photos]]/[[assetId=id]]",
+     "page:web /favorites/[[photos=photos]]/[[assetId=id]]",
+     "page:web /folders/[[photos=photos]]/[[assetId=id]]",
+     "page:web /photos/[[assetId=id]]",
+     "page:web /recently-added/[[photos=photos]]/[[assetId=id]]",
+     "page:web /utilities",
+     "page:web /utilities/duplicates/[[photos=photos]]/[[assetId=id]]",
+     "page:web /utilities/geolocation",
+     "page:web /utilities/large-files/[[photos=photos]]/[[assetId=id]]"
+    ],
+    "parts": [
+     "cmp:immich-server/album",
+     "cmp:immich-server/asset",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/download",
+     "cmp:immich-server/hls",
+     "cmp:immich-server/job",
+     "cmp:immich-server/logging",
+     "cmp:immich-server/metadata",
+     "cmp:immich-server/move",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/ocr",
+     "cmp:immich-server/repositories",
+     "cmp:immich-server/shared-link",
+     "cmp:immich-server/stack",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/tag",
+     "cmp:immich-server/timeline",
+     "cmp:immich-server/trash",
+     "cmp:immich-server/user",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/video-stream",
+     "cmp:immich-server/view",
+     "cmp:immich-server/websocket",
+     "cmp:immich-server/workflow",
+     "cmp:web/folder",
+     "cmp:web/photo",
+     "cmp:web/routes",
+     "cmp:web/tag",
+     "cmp:web/trash"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Albums and sharing",
+    "says": "Creating albums and sharing photos with other people by link or partnership.",
+    "members": [
+     "route:immich-server DELETE /api/activities/:id",
+     "route:immich-server GET /api/activities",
+     "route:immich-server GET /api/activities/statistics",
+     "route:immich-server POST /api/activities",
+     "page:web /albums",
+     "page:web /albums/[albumId=id]/[[photos=photos]]/[[assetId=id]]",
+     "route:immich-server DELETE /api/albums/:id",
+     "route:immich-server DELETE /api/albums/:id/assets",
+     "route:immich-server DELETE /api/albums/:id/user/:userId",
+     "route:immich-server GET /api/albums",
+     "route:immich-server GET /api/albums/:id",
+     "route:immich-server GET /api/albums/:id/map-markers",
+     "route:immich-server GET /api/albums/statistics",
+     "route:immich-server PATCH /api/albums/:id",
+     "route:immich-server POST /api/albums",
+     "route:immich-server PUT /api/albums/:id/assets",
+     "route:immich-server PUT /api/albums/:id/user/:userId",
+     "route:immich-server PUT /api/albums/:id/users",
+     "route:immich-server PUT /api/albums/assets",
+     "page:web /partners/[userId]/[[photos=photos]]/[[assetId=id]]",
+     "route:immich-server DELETE /api/partners/:id",
+     "route:immich-server GET /api/partners",
+     "route:immich-server POST /api/partners",
+     "route:immich-server POST /api/partners/:id",
+     "route:immich-server PUT /api/partners/:id",
+     "page:web /shared-links",
+     "page:web /shared-links/[id]/edit",
+     "route:immich-server DELETE /api/shared-links/:id",
+     "route:immich-server DELETE /api/shared-links/:id/assets",
+     "route:immich-server GET /api/shared-links",
+     "route:immich-server GET /api/shared-links/:id",
+     "route:immich-server GET /api/shared-links/me",
+     "route:immich-server PATCH /api/shared-links/:id",
+     "route:immich-server POST /api/shared-links",
+     "route:immich-server POST /api/shared-links/login",
+     "route:immich-server PUT /api/shared-links/:id/assets",
+     "page:web /s/[slug]/[[photos=photos]]/[[assetId=id]]",
+     "page:web /share/[key]/[[photos=photos]]/[[assetId=id]]",
+     "page:web /sharing"
+    ],
+    "parts": [
+     "cmp:immich-server/activity",
+     "cmp:immich-server/album",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/job",
+     "cmp:immich-server/map",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/partner",
+     "cmp:immich-server/shared-link",
+     "cmp:immich-server/user",
+     "cmp:immich-server/websocket",
+     "cmp:web/album",
+     "cmp:web/partner",
+     "cmp:web/routes",
+     "cmp:web/share",
+     "cmp:web/shared-link"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Memories",
+    "says": "Showing photos and videos from past dates as memories.",
+    "members": [
+     "job:immich-server MemoryCleanup",
+     "job:immich-server MemoryGenerate",
+     "page:web /memory/[[photos=photos]]/[[assetId=id]]",
+     "route:immich-server DELETE /api/memories/:id",
+     "route:immich-server DELETE /api/memories/:id/assets",
+     "route:immich-server GET /api/memories",
+     "route:immich-server GET /api/memories/:id",
+     "route:immich-server GET /api/memories/statistics",
+     "route:immich-server PATCH /api/memories/:id",
+     "route:immich-server POST /api/memories",
+     "route:immich-server PUT /api/memories/:id",
+     "route:immich-server PUT /api/memories/:id/assets"
+    ],
+    "parts": [
+     "cmp:immich-server/asset",
+     "cmp:immich-server/database",
+     "cmp:immich-server/memory",
+     "cmp:immich-server/system-metadata",
+     "cmp:immich-server/user",
+     "cmp:web/memory"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "People and recognition",
+    "says": "Recognising faces and assigning them to people and family groups.",
+    "members": [
+     "route:immich-server DELETE /api/cluster-groups/requests/:id",
+     "route:immich-server GET /api/cluster-groups/:id/requests",
+     "route:immich-server GET /api/cluster-groups/:id/users",
+     "route:immich-server GET /api/cluster-groups/requests",
+     "route:immich-server POST /api/cluster-groups/:id/leave",
+     "route:immich-server POST /api/cluster-groups/requests/:id/accept",
+     "route:immich-server PUT /api/cluster-groups/:id/requests",
+     "route:immich-server DELETE /api/faces/:id",
+     "route:immich-server GET /api/faces",
+     "route:immich-server POST /api/faces",
+     "route:immich-server PUT /api/faces/:id",
+     "job:immich-server AssetDetectFaces",
+     "job:immich-server AssetDetectFacesQueueAll",
+     "job:immich-server FacialRecognition",
+     "job:immich-server FacialRecognitionQueueAll",
+     "job:immich-server PersonCleanup",
+     "job:immich-server PersonFileMigration",
+     "page:web /people",
+     "page:web /people/[personId]/[[photos=photos]]/[[assetId=id]]",
+     "page:web /people/manage",
+     "route:immich-server DELETE /api/people",
+     "route:immich-server DELETE /api/people/:id",
+     "route:immich-server GET /api/people",
+     "route:immich-server GET /api/people/:id",
+     "route:immich-server GET /api/people/:id/statistics",
+     "route:immich-server GET /api/people/:id/thumbnail",
+     "route:immich-server PATCH /api/people/:id",
+     "route:immich-server POST /api/people",
+     "route:immich-server POST /api/people/:id/merge",
+     "route:immich-server PUT /api/people",
+     "route:immich-server PUT /api/people/:id",
+     "route:immich-server PUT /api/people/:id/reassign"
+    ],
+    "parts": [
+     "cmp:immich-server/asset",
+     "cmp:immich-server/cluster-group",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/database",
+     "cmp:immich-server/face",
+     "cmp:immich-server/job",
+     "cmp:immich-server/machine-learning",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/person",
+     "cmp:immich-server/search",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/system-metadata",
+     "cmp:immich-server/user",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/websocket",
+     "cmp:web/people"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Search and map",
+    "says": "Finding photos by text, place, city and metadata, and viewing them on a map.",
+    "members": [
+     "page:web /map/[[photos=photos]]/[[assetId=id]]",
+     "route:immich-server GET /api/map/markers",
+     "route:immich-server GET /api/map/reverse-geocode",
+     "page:web /search/[[photos=photos]]/[[assetId=id]]",
+     "route:immich-server GET /api/search/cities",
+     "route:immich-server GET /api/search/explore",
+     "route:immich-server GET /api/search/person",
+     "route:immich-server GET /api/search/places",
+     "route:immich-server GET /api/search/suggestions",
+     "route:immich-server POST /api/search/large-assets",
+     "route:immich-server POST /api/search/metadata",
+     "route:immich-server POST /api/search/random",
+     "route:immich-server POST /api/search/smart",
+     "route:immich-server POST /api/search/statistics",
+     "page:web /explore",
+     "page:web /places"
+    ],
+    "parts": [
+     "cmp:immich-server/album",
+     "cmp:immich-server/asset",
+     "cmp:immich-server/logging",
+     "cmp:immich-server/machine-learning",
+     "cmp:immich-server/map",
+     "cmp:immich-server/person",
+     "cmp:immich-server/search",
+     "cmp:immich-server/utils",
+     "cmp:web/map",
+     "cmp:web/place",
+     "cmp:web/routes",
+     "cmp:web/search"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Duplicate cleanup",
+    "says": "Finding and resolving duplicate photos and large files.",
+    "members": [
+     "job:immich-server AssetDetectDuplicates",
+     "job:immich-server AssetDetectDuplicatesQueueAll",
+     "route:immich-server DELETE /api/duplicates",
+     "route:immich-server DELETE /api/duplicates/:id",
+     "route:immich-server GET /api/duplicates",
+     "route:immich-server POST /api/duplicates/resolve",
+     "page:web /utilities",
+     "page:web /utilities/duplicates/[[photos=photos]]/[[assetId=id]]",
+     "page:web /utilities/geolocation",
+     "page:web /utilities/large-files/[[photos=photos]]/[[assetId=id]]"
+    ],
+    "parts": [
+     "cmp:immich-server/album",
+     "cmp:immich-server/asset",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/duplicate",
+     "cmp:immich-server/job",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/tag",
+     "cmp:immich-server/trash",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/websocket",
+     "cmp:web/routes"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Accounts and sign-in",
+    "says": "Signing in, linking OAuth accounts, managing sessions, API keys and profile settings.",
+    "members": [
+     "route:immich-server POST /api/admin/auth/unlink-all",
+     "route:immich-server DELETE /api/api-keys/:id",
+     "route:immich-server GET /api/api-keys",
+     "route:immich-server GET /api/api-keys/:id",
+     "route:immich-server GET /api/api-keys/me",
+     "route:immich-server PATCH /api/api-keys/:id",
+     "route:immich-server POST /api/api-keys",
+     "route:immich-server POST /api/api-keys/:id/rotate",
+     "route:immich-server PUT /api/api-keys/:id",
+     "page:web /auth/change-password",
+     "page:web /auth/login",
+     "page:web /auth/logout",
+     "page:web /auth/onboarding",
+     "page:web /auth/pin-prompt",
+     "page:web /auth/register",
+     "route:immich-server DELETE /api/auth/pin-code",
+     "route:immich-server GET /api/auth/status",
+     "route:immich-server POST /api/auth/admin-sign-up",
+     "route:immich-server POST /api/auth/change-password",
+     "route:immich-server POST /api/auth/login",
+     "route:immich-server POST /api/auth/logout",
+     "route:immich-server POST /api/auth/pin-code",
+     "route:immich-server POST /api/auth/session/lock",
+     "route:immich-server POST /api/auth/session/unlock",
+     "route:immich-server POST /api/auth/validateToken",
+     "route:immich-server PUT /api/auth/pin-code",
+     "route:immich-server GET /api/oauth/mobile-redirect",
+     "route:immich-server POST /api/oauth/authorize",
+     "route:immich-server POST /api/oauth/backchannel-logout",
+     "route:immich-server POST /api/oauth/callback",
+     "route:immich-server POST /api/oauth/link",
+     "route:immich-server POST /api/oauth/unlink",
+     "job:immich-server SessionCleanup",
+     "route:immich-server DELETE /api/sessions",
+     "route:immich-server DELETE /api/sessions/:id",
+     "route:immich-server GET /api/sessions",
+     "route:immich-server PATCH /api/sessions/:id",
+     "route:immich-server POST /api/sessions",
+     "route:immich-server POST /api/sessions/:id/lock",
+     "route:immich-server PUT /api/sessions/:id",
+     "job:immich-server UserDelete",
+     "job:immich-server UserDeleteCheck",
+     "job:immich-server UserSyncUsage",
+     "route:immich-server DELETE /api/users/me/license",
+     "route:immich-server DELETE /api/users/me/onboarding",
+     "route:immich-server DELETE /api/users/profile-image",
+     "route:immich-server GET /api/users",
+     "route:immich-server GET /api/users/:id",
+     "route:immich-server GET /api/users/:id/profile-image",
+     "route:immich-server GET /api/users/me",
+     "route:immich-server GET /api/users/me/calendar-heatmap",
+     "route:immich-server GET /api/users/me/license",
+     "route:immich-server GET /api/users/me/onboarding",
+     "route:immich-server GET /api/users/me/preferences",
+     "route:immich-server PATCH /api/users/me",
+     "route:immich-server PATCH /api/users/me/preferences",
+     "route:immich-server POST /api/users/profile-image",
+     "route:immich-server PUT /api/users/me",
+     "route:immich-server PUT /api/users/me/license",
+     "route:immich-server PUT /api/users/me/onboarding",
+     "route:immich-server PUT /api/users/me/preferences",
+     "page:web /locked/[[photos=photos]]/[[assetId=id]]",
+     "page:web /user-settings"
+    ],
+    "parts": [
+     "cmp:immich-server/album",
+     "cmp:immich-server/api-key",
+     "cmp:immich-server/auth",
+     "cmp:immich-server/cluster-group",
+     "cmp:immich-server/config",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/job",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/oauth",
+     "cmp:immich-server/session",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/telemetry",
+     "cmp:immich-server/user",
+     "cmp:immich-server/websocket",
+     "cmp:web/auth",
+     "cmp:web/routes",
+     "cmp:web/user"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "User administration",
+    "says": "Administrators listing, finding and changing user accounts.",
+    "members": [
+     "command:immich-server grant-admin",
+     "command:immich-server list-users",
+     "command:immich-server revoke-admin",
+     "page:web /admin/users",
+     "page:web /admin/users/[id]",
+     "page:web /admin/users/[id]/edit",
+     "page:web /admin/users/new",
+     "route:immich-server DELETE /api/admin/users/:id",
+     "route:immich-server GET /api/admin/users",
+     "route:immich-server GET /api/admin/users/:id",
+     "route:immich-server GET /api/admin/users/:id/calendar-heatmap",
+     "route:immich-server GET /api/admin/users/:id/preferences",
+     "route:immich-server GET /api/admin/users/:id/sessions",
+     "route:immich-server GET /api/admin/users/:id/statistics",
+     "route:immich-server PATCH /api/admin/users/:id",
+     "route:immich-server PATCH /api/admin/users/:id/preferences",
+     "route:immich-server POST /api/admin/users",
+     "route:immich-server POST /api/admin/users/:id/restore",
+     "route:immich-server PUT /api/admin/users/:id",
+     "route:immich-server PUT /api/admin/users/:id/preferences"
+    ],
+    "parts": [
+     "cmp:immich-server/album",
+     "cmp:immich-server/asset",
+     "cmp:immich-server/cli",
+     "cmp:immich-server/cluster-group",
+     "cmp:immich-server/commands",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/job",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/session",
+     "cmp:immich-server/telemetry",
+     "cmp:immich-server/user",
+     "cmp:web/admin"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Server settings",
+    "says": "Changing instance-wide configuration as an administrator.",
+    "members": [
+     "route:immich-server GET /api/admin/config",
+     "route:immich-server GET /api/admin/config/defaults",
+     "route:immich-server PUT /api/admin/config",
+     "route:immich-server GET /api/config",
+     "route:immich-server GET /api/config/defaults",
+     "route:immich-server GET /api/public/config",
+     "route:immich-server GET /api/public/config/defaults",
+     "page:web /admin/system-settings",
+     "route:immich-server GET /api/system-config",
+     "route:immich-server GET /api/system-config/defaults",
+     "route:immich-server GET /api/system-config/storage-template-options",
+     "route:immich-server PUT /api/system-config",
+     "page:web /buy"
+    ],
+    "parts": [
+     "cmp:immich-server/config",
+     "cmp:immich-server/cron",
+     "cmp:immich-server/database",
+     "cmp:immich-server/email",
+     "cmp:immich-server/integrity",
+     "cmp:immich-server/job",
+     "cmp:immich-server/library",
+     "cmp:immich-server/logging",
+     "cmp:immich-server/machine-learning",
+     "cmp:immich-server/metadata",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/queue",
+     "cmp:immich-server/smart-info",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/system-config",
+     "cmp:immich-server/version",
+     "cmp:immich-server/websocket",
+     "cmp:web/admin",
+     "cmp:web/routes"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Server information",
+    "says": "Reporting server version, features and whether a new version is available.",
+    "members": [
+     "command:immich-server version",
+     "job:immich-server VersionCheck",
+     "route:immich-server GET /api/.well-known/immich",
+     "route:immich-server GET /api/custom.css",
+     "route:immich-server DELETE /api/server/license",
+     "route:immich-server GET /api/server/about",
+     "route:immich-server GET /api/server/apk-links",
+     "route:immich-server GET /api/server/config",
+     "route:immich-server GET /api/server/config MaintenanceWorkerController.getServerConfig",
+     "route:immich-server GET /api/server/features",
+     "route:immich-server GET /api/server/license",
+     "route:immich-server GET /api/server/media-types",
+     "route:immich-server GET /api/server/ping",
+     "route:immich-server GET /api/server/ping MaintenanceWorkerController.pingServer",
+     "route:immich-server GET /api/server/statistics",
+     "route:immich-server GET /api/server/storage",
+     "route:immich-server GET /api/server/version",
+     "route:immich-server GET /api/server/version MaintenanceWorkerController.getServerVersion",
+     "route:immich-server GET /api/server/version-check",
+     "route:immich-server GET /api/server/version-history",
+     "route:immich-server PUT /api/server/license",
+     "route:immich-server GET /api/system-metadata/admin-onboarding",
+     "route:immich-server GET /api/system-metadata/reverse-geocoding-state",
+     "route:immich-server GET /api/system-metadata/version-check-state",
+     "route:immich-server POST /api/system-metadata/admin-onboarding"
+    ],
+    "parts": [
+     "cmp:immich-server/app",
+     "cmp:immich-server/config",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/maintenance",
+     "cmp:immich-server/server",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/system-config",
+     "cmp:immich-server/system-metadata",
+     "cmp:immich-server/user",
+     "cmp:immich-server/version",
+     "cmp:immich-server/websocket"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Server administration",
+    "says": "Administrator dashboard for checking server status and running admin tasks.",
+    "members": [
+     "page:web /admin",
+     "page:web /admin/server-status"
+    ],
+    "parts": [
+     "cmp:web/admin"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Maintenance mode",
+    "says": "Taking the server offline for maintenance and bringing it back.",
+    "members": [
+     "command:immich-server disable-maintenance-mode",
+     "command:immich-server enable-maintenance-mode",
+     "page:web /admin/maintenance",
+     "page:web /admin/maintenance/integrity-report/[type]",
+     "page:web /maintenance",
+     "route:immich-server GET /api/admin/maintenance/detect-install",
+     "route:immich-server GET /api/admin/maintenance/detect-install MaintenanceWorkerController.detectPriorInstall",
+     "route:immich-server GET /api/admin/maintenance/status",
+     "route:immich-server GET /api/admin/maintenance/status MaintenanceWorkerController.maintenanceStatus",
+     "route:immich-server POST /api/admin/maintenance",
+     "route:immich-server POST /api/admin/maintenance MaintenanceWorkerController.setMaintenanceMode",
+     "route:immich-server POST /api/admin/maintenance/login",
+     "route:immich-server POST /api/admin/maintenance/login MaintenanceWorkerController.maintenanceLogin"
+    ],
+    "parts": [
+     "cmp:immich-server/app",
+     "cmp:immich-server/cli",
+     "cmp:immich-server/commands",
+     "cmp:immich-server/database",
+     "cmp:immich-server/maintenance",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/system-metadata",
+     "cmp:immich-server/websocket",
+     "cmp:web/admin",
+     "cmp:web/maintenance"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Database backup and restore",
+    "says": "Creating, downloading and restoring database backups.",
+    "members": [
+     "job:immich-server DatabaseBackup",
+     "route:immich-server DELETE /api/admin/database-backups",
+     "route:immich-server DELETE /api/admin/database-backups MaintenanceWorkerController.deleteDatabaseBackup",
+     "route:immich-server GET /api/admin/database-backups",
+     "route:immich-server GET /api/admin/database-backups MaintenanceWorkerController.listDatabaseBackups",
+     "route:immich-server GET /api/admin/database-backups/:filename",
+     "route:immich-server GET /api/admin/database-backups/:filename MaintenanceWorkerController.downloadDatabaseBackup",
+     "route:immich-server POST /api/admin/database-backups/start-restore",
+     "route:immich-server POST /api/admin/database-backups/upload",
+     "route:immich-server POST /api/admin/database-backups/upload MaintenanceWorkerController.uploadDatabaseBackup"
+    ],
+    "parts": [
+     "cmp:immich-server/app",
+     "cmp:immich-server/config",
+     "cmp:immich-server/database",
+     "cmp:immich-server/maintenance",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/process",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/system-metadata",
+     "cmp:immich-server/websocket"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Storage integrity checks",
+    "says": "Finding missing or untracked files and checksum problems in storage.",
+    "members": [
+     "job:immich-server IntegrityChecksumFiles",
+     "job:immich-server IntegrityChecksumFilesRefresh",
+     "job:immich-server IntegrityDeleteReportType",
+     "job:immich-server IntegrityDeleteReports",
+     "job:immich-server IntegrityMissingFiles",
+     "job:immich-server IntegrityMissingFilesQueueAll",
+     "job:immich-server IntegrityMissingFilesRefresh",
+     "job:immich-server IntegrityUntrackedFiles",
+     "job:immich-server IntegrityUntrackedFilesQueueAll",
+     "job:immich-server IntegrityUntrackedRefresh",
+     "route:immich-server DELETE /api/admin/integrity/report/:id",
+     "route:immich-server GET /api/admin/integrity/report",
+     "route:immich-server GET /api/admin/integrity/report/:id/file",
+     "route:immich-server GET /api/admin/integrity/report/:type/csv",
+     "route:immich-server GET /api/admin/integrity/summary"
+    ],
+    "parts": [
+     "cmp:immich-server/asset",
+     "cmp:immich-server/integrity",
+     "cmp:immich-server/job",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/system-metadata",
+     "cmp:immich-server/websocket"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Background job monitoring",
+    "says": "Watching and controlling background job queues.",
+    "members": [
+     "route:immich-server GET /api/jobs",
+     "route:immich-server POST /api/jobs",
+     "route:immich-server PUT /api/jobs/:name",
+     "page:web /admin/queues",
+     "page:web /admin/queues/[name]",
+     "route:immich-server DELETE /api/queues/:name/jobs",
+     "route:immich-server GET /api/queues",
+     "route:immich-server GET /api/queues/:name",
+     "route:immich-server GET /api/queues/:name/jobs",
+     "route:immich-server PUT /api/queues/:name"
+    ],
+    "parts": [
+     "cmp:immich-server/job",
+     "cmp:immich-server/queue",
+     "cmp:immich-server/telemetry",
+     "cmp:web/admin"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Notifications and email",
+    "says": "Delivering notifications and email to users and administrators.",
+    "members": [
+     "route:immich-server POST /api/admin/notifications",
+     "route:immich-server POST /api/admin/notifications/templates/:name",
+     "route:immich-server POST /api/admin/notifications/test-email",
+     "job:immich-server NotificationsCleanup",
+     "job:immich-server NotifyAlbumInvite",
+     "job:immich-server NotifyAlbumUpdate",
+     "job:immich-server NotifyUserSignup",
+     "job:immich-server SendMail",
+     "route:immich-server DELETE /api/notifications",
+     "route:immich-server DELETE /api/notifications/:id",
+     "route:immich-server GET /api/notifications",
+     "route:immich-server GET /api/notifications/:id",
+     "route:immich-server PUT /api/notifications",
+     "route:immich-server PUT /api/notifications/:id"
+    ],
+    "parts": [
+     "cmp:immich-server/album",
+     "cmp:immich-server/asset",
+     "cmp:immich-server/email",
+     "cmp:immich-server/job",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/user",
+     "cmp:immich-server/websocket"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "External library imports",
+    "says": "Adding and scanning folders outside Immich as photo libraries.",
+    "members": [
+     "job:immich-server LibraryDelete",
+     "job:immich-server LibraryDeleteCheck",
+     "job:immich-server LibraryRemoveAsset",
+     "job:immich-server LibraryScanAssetsQueueAll",
+     "job:immich-server LibraryScanQueueAll",
+     "job:immich-server LibrarySyncAssets",
+     "job:immich-server LibrarySyncFiles",
+     "job:immich-server LibrarySyncFilesQueueAll",
+     "route:immich-server DELETE /api/libraries/:id",
+     "route:immich-server GET /api/libraries",
+     "route:immich-server GET /api/libraries/:id",
+     "route:immich-server GET /api/libraries/:id/statistics",
+     "route:immich-server PATCH /api/libraries/:id",
+     "route:immich-server POST /api/libraries",
+     "route:immich-server POST /api/libraries/:id/scan",
+     "route:immich-server POST /api/libraries/:id/validate",
+     "route:immich-server PUT /api/libraries/:id",
+     "page:web /admin/library-management",
+     "page:web /admin/library-management/[id]",
+     "page:web /admin/library-management/[id]/edit",
+     "page:web /admin/library-management/new"
+    ],
+    "parts": [
+     "cmp:immich-server/asset",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/job",
+     "cmp:immich-server/library",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/user",
+     "cmp:immich-server/workflow",
+     "cmp:web/admin"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Plugins and workflows",
+    "says": "Installing plugins and automating photo handling with workflows.",
+    "members": [
+     "route:immich-server GET /api/plugins",
+     "route:immich-server GET /api/plugins/:id",
+     "route:immich-server GET /api/plugins/methods",
+     "route:immich-server GET /api/plugins/templates",
+     "job:immich-server WorkflowAssetTrigger",
+     "page:web /workflows",
+     "page:web /workflows/[workflowId]",
+     "route:immich-server DELETE /api/workflows/:id",
+     "route:immich-server GET /api/workflows",
+     "route:immich-server GET /api/workflows/:id",
+     "route:immich-server GET /api/workflows/:id/logs",
+     "route:immich-server GET /api/workflows/:id/share",
+     "route:immich-server GET /api/workflows/triggers",
+     "route:immich-server PATCH /api/workflows/:id",
+     "route:immich-server POST /api/workflows",
+     "route:immich-server PUT /api/workflows/:id"
+    ],
+    "parts": [
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/plugin",
+     "cmp:immich-server/workflow",
+     "cmp:web/workflow"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Administrator commands",
+    "says": "Running administrative tasks from the command line, such as granting admin rights and toggling login methods.",
+    "members": [
+     "command:immich-server disable-maintenance-mode",
+     "command:immich-server enable-maintenance-mode",
+     "command:immich-server change-media-location",
+     "command:immich-server disable-oauth-login",
+     "command:immich-server enable-oauth-login",
+     "command:immich-server disable-password-login",
+     "command:immich-server enable-password-login",
+     "command:immich-server reset-admin-password",
+     "command:immich-server schema-check",
+     "command:immich-server version",
+     "job:immich-server VersionCheck",
+     "command:packages/cli login",
+     "command:packages/cli logout",
+     "command:packages/cli server-info",
+     "command:packages/cli upload"
+    ],
+    "parts": [
+     "cmp:immich-server/app",
+     "cmp:immich-server/asset",
+     "cmp:immich-server/cli",
+     "cmp:immich-server/commands",
+     "cmp:immich-server/config",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/database",
+     "cmp:immich-server/media",
+     "cmp:immich-server/person",
+     "cmp:immich-server/server",
+     "cmp:immich-server/session",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/system-metadata",
+     "cmp:immich-server/user",
+     "cmp:immich-server/version",
+     "cmp:immich-server/websocket",
+     "cmp:packages/cli/."
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Device sync",
+    "says": "Keeping phones and other devices in step with the server's photos and albums.",
+    "members": [
+     "job:immich-server AuditTableCleanup",
+     "route:immich-server DELETE /api/sync/ack",
+     "route:immich-server GET /api/sync/ack",
+     "route:immich-server POST /api/sync/ack",
+     "route:immich-server POST /api/sync/stream"
+    ],
+    "parts": [
+     "cmp:immich-server/middleware",
+     "cmp:immich-server/session",
+     "cmp:immich-server/sync"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Media processing",
+    "says": "Generating thumbnails, extracting metadata, transcoding video, recognising faces and text, and running smart search on uploaded media.",
+    "members": [
+     "route:immich-machine-learning GET /",
+     "route:immich-machine-learning GET /ping",
+     "route:immich-machine-learning POST /predict",
+     "job:immich-server AssetEditThumbnailGeneration",
+     "job:immich-server AssetEncodeVideo",
+     "job:immich-server AssetEncodeVideoQueueAll",
+     "job:immich-server AssetFileMigration",
+     "job:immich-server AssetGenerateThumbnails",
+     "job:immich-server AssetGenerateThumbnailsQueueAll",
+     "job:immich-server FileMigrationQueueAll",
+     "job:immich-server PersonGenerateThumbnail",
+     "job:immich-server AssetExtractMetadata",
+     "job:immich-server AssetExtractMetadataQueueAll",
+     "job:immich-server SidecarCheck",
+     "job:immich-server SidecarQueueAll",
+     "job:immich-server SidecarWrite",
+     "job:immich-server Ocr",
+     "job:immich-server OcrQueueAll",
+     "job:immich-server SmartSearch",
+     "job:immich-server SmartSearchQueueAll",
+     "job:immich-server FileDelete",
+     "job:immich-server StorageTemplateMigration",
+     "job:immich-server StorageTemplateMigrationSingle",
+     "job:immich-server HlsSessionCleanup"
+    ],
+    "parts": [
+     "cmp:immich-machine-learning/main",
+     "cmp:immich-machine-learning/models",
+     "cmp:immich-server/album",
+     "cmp:immich-server/asset",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/database",
+     "cmp:immich-server/job",
+     "cmp:immich-server/logging",
+     "cmp:immich-server/machine-learning",
+     "cmp:immich-server/map",
+     "cmp:immich-server/media",
+     "cmp:immich-server/metadata",
+     "cmp:immich-server/move",
+     "cmp:immich-server/notification",
+     "cmp:immich-server/ocr",
+     "cmp:immich-server/person",
+     "cmp:immich-server/search",
+     "cmp:immich-server/smart-info",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/tag",
+     "cmp:immich-server/transcoding",
+     "cmp:immich-server/user",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/video-stream",
+     "cmp:immich-server/workflow"
+    ],
+    "mark": "written-by-ai"
+   }
+  ],
+  "concepts": [
+   {
+    "name": "Accounts",
+    "says": "People who sign in, with their settings, API keys and sessions.",
+    "members": [
+     "tbl:immich-server/user",
+     "tbl:immich-server/user_audit",
+     "tbl:immich-server/user_metadata",
+     "tbl:immich-server/user_metadata_audit",
+     "tbl:immich-server/api_key",
+     "tbl:immich-server/session",
+     "tbl:immich-server/session_sync_checkpoint"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Photos and videos",
+    "says": "The photo and video files people upload, with their metadata, edits and stacks.",
+    "members": [
+     "tbl:immich-server/asset",
+     "tbl:immich-server/asset_audit",
+     "tbl:immich-server/asset_audio",
+     "tbl:immich-server/asset_edit",
+     "tbl:immich-server/asset_edit_audit",
+     "tbl:immich-server/asset_exif",
+     "tbl:immich-server/asset_file",
+     "tbl:immich-server/asset_job_status",
+     "tbl:immich-server/asset_keyframe",
+     "tbl:immich-server/asset_metadata",
+     "tbl:immich-server/asset_metadata_audit",
+     "tbl:immich-server/asset_video",
+     "tbl:immich-server/stack",
+     "tbl:immich-server/stack_audit"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Albums",
+    "says": "Collections of photos that people share and comment on.",
+    "members": [
+     "tbl:immich-server/album",
+     "tbl:immich-server/album_audit",
+     "tbl:immich-server/album_asset",
+     "tbl:immich-server/album_asset_audit",
+     "tbl:immich-server/album_user",
+     "tbl:immich-server/album_user_audit",
+     "tbl:immich-server/activity"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Sharing",
+    "says": "Shared links and partner access that let others see photos.",
+    "members": [
+     "tbl:immich-server/shared_link",
+     "tbl:immich-server/shared_link_asset",
+     "tbl:immich-server/partner",
+     "tbl:immich-server/partner_audit"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "People",
+    "says": "Recognised faces, the people they belong to, and groups of people.",
+    "members": [
+     "tbl:immich-server/person",
+     "tbl:immich-server/person_audit",
+     "tbl:immich-server/person_group",
+     "tbl:immich-server/person_group_audit",
+     "tbl:immich-server/asset_face",
+     "tbl:immich-server/asset_face_audit",
+     "tbl:immich-server/face_search",
+     "tbl:immich-server/cluster_group",
+     "tbl:immich-server/cluster_group_request"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Search and places",
+    "says": "Text found in photos, smart search data and location names.",
+    "members": [
+     "tbl:immich-server/asset_ocr",
+     "tbl:immich-server/asset_ocr_audit",
+     "tbl:immich-server/ocr_search",
+     "tbl:immich-server/smart_search",
+     "tbl:immich-server/geodata_places",
+     "tbl:immich-server/naturalearth_countries"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Memories",
+    "says": "Generated collections of photos from past dates.",
+    "members": [
+     "tbl:immich-server/memory",
+     "tbl:immich-server/memory_audit",
+     "tbl:immich-server/memory_asset",
+     "tbl:immich-server/memory_asset_audit"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Tags",
+    "says": "Labels people attach to photos, including nested tags.",
+    "members": [
+     "tbl:immich-server/tag",
+     "tbl:immich-server/tag_asset",
+     "tbl:immich-server/tag_closure"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Libraries",
+    "says": "External folders imported into Immich, with integrity reports and moved-file history.",
+    "members": [
+     "tbl:immich-server/library",
+     "tbl:immich-server/integrity_report",
+     "tbl:immich-server/move_history"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Notifications",
+    "says": "Messages sent to users about albums, sign-ups and jobs.",
+    "members": [
+     "tbl:immich-server/notification"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Plugins and workflows",
+    "says": "Installed plugins and the automated workflows that use them, with their logs.",
+    "members": [
+     "tbl:immich-server/plugin",
+     "tbl:immich-server/plugin_method",
+     "tbl:immich-server/workflow",
+     "tbl:immich-server/workflow_step",
+     "tbl:immich-server/workflow_log"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Video streams",
+    "says": "Live streaming sessions, variants and segments for playing videos.",
+    "members": [
+     "tbl:immich-server/video_stream_session",
+     "tbl:immich-server/video_stream_variant",
+     "tbl:immich-server/video_stream_segment"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Server settings",
+    "says": "Instance-wide settings and the record of installed versions.",
+    "members": [
+     "tbl:immich-server/system_metadata",
+     "tbl:immich-server/version_history"
+    ],
+    "mark": "written-by-ai"
+   }
+  ],
+  "areas": [
+   {
+    "name": "Shared platform",
+    "says": "Shared plumbing, storage and crypto helpers, and wiring used by every feature; the plumbing seed holds these by rule because it is used everywhere and starts processes.",
+    "members": [
+     "cmp:immich-server/.",
+     "cmp:immich-server/access",
+     "cmp:immich-server/base",
+     "cmp:immich-server/bin",
+     "cmp:immich-server/controllers",
+     "cmp:immich-server/event",
+     "cmp:immich-server/logging",
+     "cmp:immich-server/middleware",
+     "cmp:immich-server/repositories",
+     "cmp:immich-server/schema",
+     "cmp:immich-server/telemetry",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/websocket",
+     "cmp:immich-server/workers",
+     "cmp:immich-server/cores",
+     "cmp:immich-server/crypto",
+     "cmp:immich-server/cron",
+     "cmp:immich-server/process",
+     "cmp:immich-server/dtos",
+     "cmp:immich-server/services",
+     "cmp:immich-server/api"
+    ],
+    "everywhere": true,
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Accounts and access",
+    "says": "Signing in, OAuth, API keys, sessions and user profiles.",
+    "members": [
+     "cmp:immich-server/auth",
+     "cmp:immich-server/api-key",
+     "cmp:immich-server/oauth",
+     "cmp:immich-server/session",
+     "cmp:immich-server/user"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Photo and video library",
+    "says": "Serving, organising and changing photos and videos, including timelines, tags, stacks and trash.",
+    "members": [
+     "cmp:immich-server/asset",
+     "cmp:immich-server/hls",
+     "cmp:immich-server/video-stream",
+     "cmp:immich-server/media",
+     "cmp:immich-server/metadata",
+     "cmp:immich-server/download",
+     "cmp:immich-server/timeline",
+     "cmp:immich-server/view",
+     "cmp:immich-server/stack",
+     "cmp:immich-server/trash",
+     "cmp:immich-server/move",
+     "cmp:immich-server/tag",
+     "cmp:immich-server/sync"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Albums and sharing",
+    "says": "Albums, activity, shared links, partners and memories.",
+    "members": [
+     "cmp:immich-server/album",
+     "cmp:immich-server/activity",
+     "cmp:immich-server/shared-link",
+     "cmp:immich-server/partner",
+     "cmp:immich-server/memory"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "People and recognition",
+    "says": "Face and person handling, duplicate detection, and recognition by machine learning, OCR and smart search.",
+    "members": [
+     "cmp:immich-server/person",
+     "cmp:immich-server/face",
+     "cmp:immich-server/cluster-group",
+     "cmp:immich-server/duplicate",
+     "cmp:immich-server/machine-learning",
+     "cmp:immich-server/ocr",
+     "cmp:immich-server/smart-info"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Search and map",
+    "says": "Finding photos by text, place and metadata, and drawing them on a map.",
+    "members": [
+     "cmp:immich-server/search",
+     "cmp:immich-server/map"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Storage and libraries",
+    "says": "Storing files on disk, external libraries, video transcoding and file integrity.",
+    "members": [
+     "cmp:immich-server/library",
+     "cmp:immich-server/storage",
+     "cmp:immich-server/integrity",
+     "cmp:immich-server/transcoding"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Jobs and plugins",
+    "says": "Background job queues, job execution, plugins and workflows.",
+    "members": [
+     "cmp:immich-server/job",
+     "cmp:immich-server/queue",
+     "cmp:immich-server/workflow",
+     "cmp:immich-server/plugin"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Notifications and email",
+    "says": "Creating notifications and sending email with templates.",
+    "members": [
+     "cmp:immich-server/notification",
+     "cmp:immich-server/email",
+     "cmp:immich-server/emails",
+     "cmp:immich-server/license"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Administration and settings",
+    "says": "Server configuration, system metadata, server information, maintenance mode and database backups.",
+    "members": [
+     "cmp:immich-server/config",
+     "cmp:immich-server/system-config",
+     "cmp:immich-server/system-metadata",
+     "cmp:immich-server/server",
+     "cmp:immich-server/version",
+     "cmp:immich-server/app",
+     "cmp:immich-server/maintenance",
+     "cmp:immich-server/database"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "name": "Command line tools",
+    "says": "Administrator commands run from the server and the command-line client.",
+    "members": [
+     "cmp:immich-server/cli",
+     "cmp:immich-server/commands"
+    ],
+    "mark": "written-by-ai"
+   }
+  ],
+  "areas_of": "svc:immich-server",
+  "scenarios": [
+   {
+    "title": "Signing in with OAuth",
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "text": "The OAuth controller passes the callback to the auth service, which fetches the profile from the identity provider.",
+      "from": 1,
+      "to": 1,
+      "crosses": [
+       "cmp:immich-server/oauth",
+       "cmp:immich-server/auth"
+      ]
+     },
+     {
+      "text": "It looks the user up by OAuth id, then by email, and updates the existing record if found.",
+      "from": 2,
+      "to": 7,
+      "crosses": [
+       "cmp:immich-server/auth",
+       "cmp:immich-server/oauth",
+       "cmp:immich-server/user",
+       "tbl:immich-server/user"
+      ]
+     },
+     {
+      "text": "If the user is new, the service hashes credentials, creates a cluster group and the user row, and records a create-user telemetry event.",
+      "from": 8,
+      "to": 17,
+      "crosses": [
+       "cmp:immich-server/auth",
+       "cmp:immich-server/user",
+       "tbl:immich-server/user",
+       "cmp:immich-server/crypto",
+       "cmp:immich-server/cluster-group",
+       "tbl:immich-server/cluster_group",
+       "cmp:immich-server/telemetry"
+      ]
+     },
+     {
+      "text": "The profile picture is fetched from the provider and stored, and a profile-image job is queued.",
+      "from": 18,
+      "to": 24,
+      "crosses": [
+       "cmp:immich-server/auth",
+       "cmp:immich-server/oauth",
+       "cmp:immich-server/user",
+       "cmp:immich-server/job",
+       "job:immich-server FileDelete"
+      ]
+     },
+     {
+      "text": "A random session token is generated, hashed, and stored as a session row, which is what the client then uses.",
+      "from": 25,
+      "to": 29,
+      "crosses": [
+       "cmp:immich-server/auth",
+       "cmp:immich-server/crypto",
+       "cmp:immich-server/session",
+       "tbl:immich-server/session"
+      ]
+     }
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "title": "Creating an album",
+    "flow": "route:immich-server POST /api/albums",
+    "steps": [
+     {
+      "text": "The album controller calls the album service, which checks the user and their metadata.",
+      "from": 1,
+      "to": 5,
+      "crosses": [
+       "cmp:immich-server/album",
+       "cmp:immich-server/user",
+       "tbl:immich-server/user",
+       "tbl:immich-server/user_metadata"
+      ]
+     },
+     {
+      "text": "The album, its owner membership and initial assets are written in one repository call.",
+      "from": 6,
+      "to": 11,
+      "crosses": [
+       "cmp:immich-server/album",
+       "tbl:immich-server/album",
+       "tbl:immich-server/album_user",
+       "tbl:immich-server/album_asset"
+      ]
+     },
+     {
+      "text": "The notification service queues an invite notification for the album.",
+      "from": 12,
+      "to": 15,
+      "crosses": [
+       "cmp:immich-server/album",
+       "cmp:immich-server/notification",
+       "cmp:immich-server/job",
+       "job:immich-server NotifyAlbumInvite"
+      ]
+     },
+     {
+      "text": "In the background the invite job queues an email send.",
+      "from": 16,
+      "to": 16,
+      "background": true,
+      "crosses": [
+       "job:immich-server NotifyAlbumInvite",
+       "job:immich-server SendMail"
+      ]
+     }
+    ],
+    "mark": "written-by-ai"
+   }
+  ],
+  "review": [
+   {
+    "text": "Upload is a long synchronous write path that touches many tables and then queues a deep chain of jobs; a failure partway through leaves a partly built asset, and the chain of thumbnail, face, video and search jobs is hard to reason about end to end.",
+    "kind": "observation",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "job:immich-server AssetGenerateThumbnails",
+     "job:immich-server AssetDetectFaces"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "text": "The OAuth callback fetches a remote profile picture and writes files and rows inside the login request. Should a slow or hostile remote host be tolerated in the login path, or moved to a job?",
+    "kind": "question",
+    "cites": [
+     "route:immich-server POST /api/oauth/callback"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "text": "The Photo and video library and Shared platform areas are tightly coupled: the library area imports the shared platform about 270 times, and the platform imports back into the library about 58 times, so changes to shared helpers ripple widely.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "text": "Many feature areas depend on the same few components such as utils, base, middleware and auth, which makes those components high-impact places to change.",
+    "kind": "observation",
+    "cites": [
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base",
+     "cmp:immich-server/middleware",
+     "cmp:immich-server/auth"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "text": "Several routes queue the same jobs (for example SidecarWrite, FileDelete and AssetDelete are reached from many entry points), so a job's behaviour depends on which path triggered it.",
+    "kind": "observation",
+    "cites": [
+     "job:immich-server SidecarWrite",
+     "job:immich-server FileDelete",
+     "job:immich-server AssetDelete"
+    ],
+    "mark": "written-by-ai"
+   }
+  ],
+  "notes": [
+   {
+    "diagram": "container",
+    "text": "Look first at the arrows from immich-server to the database, Redis and immich-machine-learning: every feature depends on these three, and the machine-learning service is reached only from the server. The clients all go through immich-server, not directly to any datastore.",
+    "cites": [
+     "svc:immich-server\u003esvc:database",
+     "svc:immich-server\u003esvc:redis",
+     "svc:immich-server\u003esvc:immich-machine-learning",
+     "app:web\u003esvc:immich-server"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "diagram": "dataflow",
+    "text": "Worth a look to see how the upload path reaches background jobs and the file system, since most of the real work happens after the request returns.",
+    "cites": [
+     "route:immich-server POST /api/assets",
+     "job:immich-server AssetExtractMetadata"
+    ],
+    "mark": "written-by-ai"
+   },
+   {
+    "diagram": "component:svc:immich-server",
+    "text": "Dense, with 625 arrows; look at the most-connected shared components such as utils, base and middleware rather than tracing individual feature arrows.",
+    "cites": [
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base",
+     "cmp:immich-server/middleware"
+    ],
+    "mark": "written-by-ai"
+   }
+  ],
+  "fixes": {
+   "notes: a shortened ID made whole": 3,
+   "notes: dropped, nothing it cites resolves": 2,
+   "notes: unresolved citation dropped": 3,
+   "review: a shortened ID made whole": 6,
+   "review: point dropped, nothing it cites resolves": 3,
+   "review: unresolved citation dropped": 9,
+   "scenarios: dropped, its step numbers do not rise from 1 within the flow": 1,
+   "thesis: unresolved citation dropped": 2
+  },
+  "calls": [
+   {
+    "stage": "group",
+    "model": "claude-haiku-5-5",
+    "stop": "end_turn",
+    "input_tokens": 20062,
+    "output_tokens": 13016,
+    "cost": 0.008514200000000001,
+    "cost_known": true
+   },
+   {
+    "stage": "write",
+    "model": "claude-haiku-5-5",
+    "stop": "end_turn",
+    "input_tokens": 16739,
+    "output_tokens": 2383,
+    "cost": 0.0028654,
+    "cost_known": true
+   }
+  ],
+  "cost": 0.011379600000000002,
+  "cost_known": true
+ }
+}

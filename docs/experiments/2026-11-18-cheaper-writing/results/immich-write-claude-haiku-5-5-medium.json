@@ -1,0 +1,579 @@
+{
+ "answer": {
+  "review": [
+   {
+    "cites": [
+     "svc:immich-server",
+     "svc:database",
+     "svc:redis",
+     "svc:immich-machine-learning"
+    ],
+    "kind": "observation",
+    "text": "Every feature hangs off one NestJS process (immich-server) that talks to PostgreSQL, Valkey/Redis and the machine learning service, so the server is the single chokepoint for scaling, failure and deployment."
+   },
+   {
+    "cites": [
+     "area:shared-platform",
+     "cmp:immich-server/utils",
+     "cmp:immich-server/base",
+     "cmp:immich-server/middleware"
+    ],
+    "kind": "observation",
+    "text": "The Shared platform area is the most depended-on part: Photo library alone imports it 262 times, and utils, base and middleware are the most used components, so changes there ripple across most features."
+   },
+   {
+    "cites": [
+     "area:photo-library",
+     "area:accounts-and-access"
+    ],
+    "kind": "observation",
+    "text": "Photo library imports Accounts and access 21 times, and Albums and sharing imports it 23 times, so asset and album code depends on the auth layer directly rather than through a narrow interface."
+   },
+   {
+    "cites": [
+     "area:shared-platform",
+     "area:photo-library"
+    ],
+    "kind": "observation",
+    "text": "Shared platform also imports Photo library 53 times in the other direction, so the grouping is not a clean layering; the boundary between plumbing and feature code is blurred."
+   },
+   {
+    "cites": [
+     "job:AssetExtractMetadata",
+     "job:StorageTemplateMigrationSingle",
+     "job:AssetGenerateThumbnails",
+     "job:AssetDetectFaces",
+     "job:FacialRecognition"
+    ],
+    "kind": "observation",
+    "text": "Uploading one asset sets off a long chain of background jobs: metadata extraction, storage template migration, thumbnails, face detection and recognition, then video, OCR, smart search and duplicate detection. Failures or slowdowns in the middle of this chain are hard to see from the upload request."
+   },
+   {
+    "cites": [
+     "route:POST /api/assets",
+     "job:SidecarWrite",
+     "job:SidecarCheck",
+     "job:LibrarySyncFiles"
+    ],
+    "kind": "question",
+    "text": "Several jobs both queue AssetExtractMetadata and are reached from upload, sidecar writes and library sync. Is it intended that the same metadata extraction runs from more than one trigger, and is it idempotent if they overlap?"
+   },
+   {
+    "cites": [
+     "route:POST /api/assets",
+     "job:WorkflowAssetTrigger",
+     "job:LibrarySyncFiles"
+    ],
+    "kind": "question",
+    "text": "Workflow triggers run inside the upload request and also from library sync jobs. The facts do not show whether a workflow can fire twice for the same asset or how it behaves if a plugin call is slow."
+   },
+   {
+    "cites": [
+     "area:accounts-and-access",
+     "route:POST /api/oauth/callback",
+     "table:user",
+     "table:session"
+    ],
+    "kind": "observation",
+    "text": "The OAuth callback creates users, syncs profile pictures over the network, queues a deletion and writes sessions in one flow. Its failure modes (for example an unreachable identity provider while a profile picture is fetched) are not separated from sign-in itself."
+   },
+   {
+    "cites": [
+     "route:DELETE /api/admin/users/:id",
+     "job:UserDelete",
+     "table:album",
+     "table:user"
+    ],
+    "kind": "observation",
+    "text": "Deleting a user soft-deletes albums and marks the user, then queues UserDelete for the rest. The deletion is split across a request and a later job, so a half-finished delete is a state the system must tolerate."
+   },
+   {
+    "cites": [
+     "table:asset",
+     "table:asset_file",
+     "table:asset_job_status",
+     "job:FileDelete"
+    ],
+    "kind": "question",
+    "text": "Asset files and job status live in separate tables and deletion is handled by queued FileDelete and AssetDelete jobs. The facts do not show whether the database and the files on disk can drift apart if a job fails, which is what the Backups and integrity area appears to exist to repair."
+   },
+   {
+    "cites": [
+     "area:background-jobs",
+     "table:asset_job_status"
+    ],
+    "kind": "observation",
+    "text": "Job status is tracked per asset in asset_job_status, and many areas write it (Photo library, Search and recognition, Background processing). Shared write access to one status table is a coupling point worth knowing about when changing job rules."
+   },
+   {
+    "cites": [
+     "svc:immich-server\u003eext:tiles.immich.cloud",
+     "svc:immich-server\u003eext:version.immich.cloud",
+     "svc:immich-server\u003eext:version.dev.immich.cloud",
+     "svc:immich-server\u003eext:telemetry-collector-opentelemetry"
+    ],
+    "kind": "question",
+    "text": "The server is configured to reach external version, tile and telemetry hosts. The facts do not show whether these calls can be disabled for air-gapped or privacy-sensitive installs."
+   },
+   {
+    "cites": [
+     "svc:immich-machine-learning\u003eext:hugging-face-hub",
+     "svc:immich-machine-learning"
+    ],
+    "kind": "question",
+    "text": "The machine learning service downloads models from Hugging Face at run time. The facts do not show whether models are cached or verified, or how the service behaves when the hub is unreachable."
+   },
+   {
+    "cites": [
+     "area:automation",
+     "table:workflow",
+     "table:plugin",
+     "web/workflow"
+    ],
+    "kind": "observation",
+    "text": "Workflows and plugins are a newer, more open extension point: user-defined plugin methods run when assets change, and the web app has its own workflow code. Plugin execution runs inside server jobs, so a misbehaving plugin can affect the job queues."
+   }
+  ],
+  "scenarios": [
+   {
+    "flow": "route:immich-server POST /api/assets",
+    "steps": [
+     {
+      "from": 1,
+      "text": "The mobile app or web client posts a new photo; AssetMediaController hands it to AssetMediaService."
+     },
+     {
+      "from": 2,
+      "text": "The service writes the asset, its metadata, file record and EXIF, audio, video and keyframe rows to PostgreSQL."
+     },
+     {
+      "from": 14,
+      "text": "It queues the metadata extraction job and adds the asset to any shared link and album it belongs to, notifying connected clients over websocket."
+     },
+     {
+      "from": 29,
+      "text": "It updates the user's storage usage and runs workflow triggers for the new asset, which may queue further work."
+     },
+     {
+      "from": 40,
+      "text": "It checks for a duplicate by checksum and removes the temporary upload record, then returns to the client."
+     },
+     {
+      "from": 41,
+      "text": "In the background, metadata extraction queues storage template migration, which queues thumbnail generation."
+     },
+     {
+      "from": 43,
+      "text": "Thumbnail generation queues face detection, and face detection queues facial recognition and then person thumbnails."
+     },
+     {
+      "from": 46,
+      "text": "Thumbnail generation also queues video encoding, OCR and smart search; smart search queues duplicate detection."
+     }
+    ],
+    "title": "Uploading a photo"
+   },
+   {
+    "flow": "route:immich-server POST /api/oauth/callback",
+    "steps": [
+     {
+      "from": 1,
+      "text": "The OAuth controller receives the identity provider callback and passes it to AuthService."
+     },
+     {
+      "from": 2,
+      "text": "AuthService fetches the profile and looks the user up by OAuth id, then by email."
+     },
+     {
+      "from": 8,
+      "text": "If the user is new, it creates the user with a hashed password placeholder, a cluster group and telemetry, then for an existing user updates their record."
+     },
+     {
+      "from": 18,
+      "text": "It fetches the profile picture from the identity provider and stores it, queuing a file deletion for the old one."
+     },
+     {
+      "from": 25,
+      "text": "It builds the login response: a random session token, a SHA-256 hash of it, and a new session row in the database."
+     }
+    ],
+    "title": "Signing in with OpenID Connect"
+   },
+   {
+    "flow": "route:immich-server POST /api/albums",
+    "steps": [
+     {
+      "from": 1,
+      "text": "AlbumController passes the request to AlbumService, which checks the user and their metadata."
+     },
+     {
+      "from": 6,
+      "text": "It writes the album, its owner membership and any initial assets to the database, then loads the album with its users."
+     },
+     {
+      "from": 12,
+      "text": "It notifies invitees through NotificationService, which queues an invite notification job."
+     },
+     {
+      "from": 16,
+      "text": "In the background, the invite job queues an email send through the SendMail queue."
+     }
+    ],
+    "title": "Creating an album and inviting people"
+   }
+  ],
+  "thesis": {
+   "cites": [
+    "svc:immich-server",
+    "app:mobile",
+    "app:web",
+    "app:packages/cli",
+    "svc:database",
+    "svc:redis",
+    "svc:immich-machine-learning",
+    "area:shared-platform",
+    "area:photo-library",
+    "job:AssetExtractMetadata"
+   ],
+   "text": "Immich is a self-hosted photo and video service built around one NestJS server (immich-server) that serves the mobile app, the SvelteKit web app and the command-line client over one HTTP API. The server stores data in PostgreSQL, uses Valkey/Redis for queues, and calls a separate Python machine learning service for faces, search and OCR. Most of its behaviour is organised as chains of background jobs that start from uploads, sign-ins and library syncs, with a large shared platform layer underneath the feature areas."
+  }
+ },
+ "cost": 0.0029391000000000005,
+ "effort": "medium",
+ "fixes": {
+  "review: point dropped, nothing it cites resolves": 5,
+  "review: unresolved citation dropped": 25,
+  "thesis: unresolved citation dropped": 3
+ },
+ "input_tokens": 15001,
+ "model": "claude-haiku-5-5",
+ "output_tokens": 2878,
+ "review": [
+  {
+   "text": "Every feature hangs off one NestJS process (immich-server) that talks to PostgreSQL, Valkey/Redis and the machine learning service, so the server is the single chokepoint for scaling, failure and deployment.",
+   "kind": "observation",
+   "cites": [
+    "svc:immich-server",
+    "svc:database",
+    "svc:redis",
+    "svc:immich-machine-learning"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The Shared platform area is the most depended-on part: Photo library alone imports it 262 times, and utils, base and middleware are the most used components, so changes there ripple across most features.",
+   "kind": "observation",
+   "cites": [
+    "cmp:immich-server/utils",
+    "cmp:immich-server/base",
+    "cmp:immich-server/middleware"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The OAuth callback creates users, syncs profile pictures over the network, queues a deletion and writes sessions in one flow. Its failure modes (for example an unreachable identity provider while a profile picture is fetched) are not separated from sign-in itself.",
+   "kind": "observation",
+   "cites": [
+    "table:user",
+    "table:session"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Deleting a user soft-deletes albums and marks the user, then queues UserDelete for the rest. The deletion is split across a request and a later job, so a half-finished delete is a state the system must tolerate.",
+   "kind": "observation",
+   "cites": [
+    "table:album",
+    "table:user"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Asset files and job status live in separate tables and deletion is handled by queued FileDelete and AssetDelete jobs. The facts do not show whether the database and the files on disk can drift apart if a job fails, which is what the Backups and integrity area appears to exist to repair.",
+   "kind": "question",
+   "cites": [
+    "table:asset",
+    "table:asset_file",
+    "table:asset_job_status"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Job status is tracked per asset in asset_job_status, and many areas write it (Photo library, Search and recognition, Background processing). Shared write access to one status table is a coupling point worth knowing about when changing job rules.",
+   "kind": "observation",
+   "cites": [
+    "table:asset_job_status"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The server is configured to reach external version, tile and telemetry hosts. The facts do not show whether these calls can be disabled for air-gapped or privacy-sensitive installs.",
+   "kind": "question",
+   "cites": [
+    "svc:immich-server\u003eext:tiles.immich.cloud",
+    "svc:immich-server\u003eext:version.immich.cloud",
+    "svc:immich-server\u003eext:version.dev.immich.cloud",
+    "svc:immich-server\u003eext:telemetry-collector-opentelemetry"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "The machine learning service downloads models from Hugging Face at run time. The facts do not show whether models are cached or verified, or how the service behaves when the hub is unreachable.",
+   "kind": "question",
+   "cites": [
+    "svc:immich-machine-learning\u003eext:hugging-face-hub",
+    "svc:immich-machine-learning"
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "text": "Workflows and plugins are a newer, more open extension point: user-defined plugin methods run when assets change, and the web app has its own workflow code. Plugin execution runs inside server jobs, so a misbehaving plugin can affect the job queues.",
+   "kind": "observation",
+   "cites": [
+    "table:workflow",
+    "table:plugin"
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "scenarios": [
+  {
+   "title": "Uploading a photo",
+   "flow": "route:immich-server POST /api/assets",
+   "steps": [
+    {
+     "text": "The mobile app or web client posts a new photo; AssetMediaController hands it to AssetMediaService.",
+     "from": 1,
+     "to": 1,
+     "crosses": [
+      "cmp:immich-server/asset"
+     ]
+    },
+    {
+     "text": "The service writes the asset, its metadata, file record and EXIF, audio, video and keyframe rows to PostgreSQL.",
+     "from": 2,
+     "to": 13,
+     "crosses": [
+      "cmp:immich-server/asset",
+      "tbl:immich-server/asset",
+      "tbl:immich-server/asset_metadata",
+      "tbl:immich-server/asset_file",
+      "cmp:immich-server/storage",
+      "tbl:immich-server/asset_audio",
+      "tbl:immich-server/asset_video",
+      "tbl:immich-server/asset_keyframe",
+      "tbl:immich-server/asset_exif"
+     ]
+    },
+    {
+     "text": "It queues the metadata extraction job and adds the asset to any shared link and album it belongs to, notifying connected clients over websocket.",
+     "from": 14,
+     "to": 28,
+     "crosses": [
+      "cmp:immich-server/asset",
+      "cmp:immich-server/job",
+      "job:immich-server AssetExtractMetadata",
+      "cmp:immich-server/shared-link",
+      "tbl:immich-server/shared_link_asset",
+      "cmp:immich-server/album",
+      "tbl:immich-server/album",
+      "tbl:immich-server/album_user",
+      "tbl:immich-server/album_asset",
+      "cmp:immich-server/notification",
+      "cmp:immich-server/websocket",
+      "job:immich-server NotifyAlbumUpdate"
+     ]
+    },
+    {
+     "text": "It updates the user's storage usage and runs workflow triggers for the new asset, which may queue further work.",
+     "from": 29,
+     "to": 39,
+     "crosses": [
+      "cmp:immich-server/asset",
+      "cmp:immich-server/user",
+      "tbl:immich-server/user",
+      "cmp:immich-server/workflow",
+      "cmp:immich-server/job",
+      "job:immich-server WorkflowAssetTrigger",
+      "job:immich-server FileDelete",
+      "tbl:immich-server/asset"
+     ]
+    },
+    {
+     "text": "It checks for a duplicate by checksum and removes the temporary upload record, then returns to the client.",
+     "from": 40,
+     "to": 40,
+     "crosses": [
+      "cmp:immich-server/asset"
+     ]
+    },
+    {
+     "text": "In the background, metadata extraction queues storage template migration, which queues thumbnail generation.",
+     "from": 41,
+     "to": 42,
+     "background": true,
+     "crosses": [
+      "job:immich-server AssetExtractMetadata",
+      "job:immich-server StorageTemplateMigrationSingle",
+      "job:immich-server AssetGenerateThumbnails"
+     ]
+    },
+    {
+     "text": "Thumbnail generation queues face detection, and face detection queues facial recognition and then person thumbnails.",
+     "from": 43,
+     "to": 45,
+     "background": true,
+     "crosses": [
+      "job:immich-server AssetGenerateThumbnails",
+      "job:immich-server AssetDetectFaces",
+      "job:immich-server FacialRecognition",
+      "job:immich-server PersonGenerateThumbnail"
+     ]
+    },
+    {
+     "text": "Thumbnail generation also queues video encoding, OCR and smart search; smart search queues duplicate detection.",
+     "from": 46,
+     "to": 50,
+     "background": true,
+     "crosses": [
+      "job:immich-server AssetGenerateThumbnails",
+      "job:immich-server AssetEncodeVideo",
+      "job:immich-server Ocr",
+      "job:immich-server SmartSearch",
+      "job:immich-server AssetDetectDuplicates",
+      "job:immich-server NotifyAlbumUpdate",
+      "job:immich-server SendMail"
+     ]
+    }
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "title": "Signing in with OpenID Connect",
+   "flow": "route:immich-server POST /api/oauth/callback",
+   "steps": [
+    {
+     "text": "The OAuth controller receives the identity provider callback and passes it to AuthService.",
+     "from": 1,
+     "to": 1,
+     "crosses": [
+      "cmp:immich-server/oauth",
+      "cmp:immich-server/auth"
+     ]
+    },
+    {
+     "text": "AuthService fetches the profile and looks the user up by OAuth id, then by email.",
+     "from": 2,
+     "to": 7,
+     "crosses": [
+      "cmp:immich-server/auth",
+      "cmp:immich-server/oauth",
+      "cmp:immich-server/user",
+      "tbl:immich-server/user"
+     ]
+    },
+    {
+     "text": "If the user is new, it creates the user with a hashed password placeholder, a cluster group and telemetry, then for an existing user updates their record.",
+     "from": 8,
+     "to": 17,
+     "crosses": [
+      "cmp:immich-server/auth",
+      "cmp:immich-server/user",
+      "tbl:immich-server/user",
+      "cmp:immich-server/crypto",
+      "cmp:immich-server/cluster-group",
+      "tbl:immich-server/cluster_group",
+      "cmp:immich-server/telemetry"
+     ]
+    },
+    {
+     "text": "It fetches the profile picture from the identity provider and stores it, queuing a file deletion for the old one.",
+     "from": 18,
+     "to": 24,
+     "crosses": [
+      "cmp:immich-server/auth",
+      "cmp:immich-server/oauth",
+      "cmp:immich-server/user",
+      "cmp:immich-server/job",
+      "job:immich-server FileDelete"
+     ]
+    },
+    {
+     "text": "It builds the login response: a random session token, a SHA-256 hash of it, and a new session row in the database.",
+     "from": 25,
+     "to": 29,
+     "crosses": [
+      "cmp:immich-server/auth",
+      "cmp:immich-server/crypto",
+      "cmp:immich-server/session",
+      "tbl:immich-server/session"
+     ]
+    }
+   ],
+   "mark": "written-by-ai"
+  },
+  {
+   "title": "Creating an album and inviting people",
+   "flow": "route:immich-server POST /api/albums",
+   "steps": [
+    {
+     "text": "AlbumController passes the request to AlbumService, which checks the user and their metadata.",
+     "from": 1,
+     "to": 5,
+     "crosses": [
+      "cmp:immich-server/album",
+      "cmp:immich-server/user",
+      "tbl:immich-server/user",
+      "tbl:immich-server/user_metadata"
+     ]
+    },
+    {
+     "text": "It writes the album, its owner membership and any initial assets to the database, then loads the album with its users.",
+     "from": 6,
+     "to": 11,
+     "crosses": [
+      "cmp:immich-server/album",
+      "tbl:immich-server/album",
+      "tbl:immich-server/album_user",
+      "tbl:immich-server/album_asset"
+     ]
+    },
+    {
+     "text": "It notifies invitees through NotificationService, which queues an invite notification job.",
+     "from": 12,
+     "to": 15,
+     "crosses": [
+      "cmp:immich-server/album",
+      "cmp:immich-server/notification",
+      "cmp:immich-server/job",
+      "job:immich-server NotifyAlbumInvite"
+     ]
+    },
+    {
+     "text": "In the background, the invite job queues an email send through the SendMail queue.",
+     "from": 16,
+     "to": 16,
+     "background": true,
+     "crosses": [
+      "job:immich-server NotifyAlbumInvite",
+      "job:immich-server SendMail"
+     ]
+    }
+   ],
+   "mark": "written-by-ai"
+  }
+ ],
+ "thesis": {
+  "text": "Immich is a self-hosted photo and video service built around one NestJS server (immich-server) that serves the mobile app, the SvelteKit web app and the command-line client over one HTTP API. The server stores data in PostgreSQL, uses Valkey/Redis for queues, and calls a separate Python machine learning service for faces, search and OCR. Most of its behaviour is organised as chains of background jobs that start from uploads, sign-ins and library syncs, with a large shared platform layer underneath the feature areas.",
+  "cites": [
+   "svc:immich-server",
+   "app:mobile",
+   "app:web",
+   "app:packages/cli",
+   "svc:database",
+   "svc:redis",
+   "svc:immich-machine-learning"
+  ],
+  "mark": "written-by-ai"
+ }
+}

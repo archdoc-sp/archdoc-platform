@@ -1,0 +1,15 @@
+# The secret scan (platform-plan §8.8 #14): gitleaks' own rules, in CI and by hand —
+#   docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact
+# Allowed, and only these: the development master key, which seals development data and nothing else
+# (compose.yaml says so), and .env.example, which names every variable empty. And one false alarm: the
+# quality set's saved AI answers describe this code in prose — "internal/vault for secrets, internal/jobs
+# for background work" — which the generic API-key rule reads as a key and its value.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "development-only values"
+paths = ['''(^|/)\.env\.example$''']
+regexTarget = "line"
+regexes = ['''MASTER_KEY: eDkFya96LXtQqIFGsaamQ1BFSDlXIbD2PijeoNtNSnI=''', '''MASTER_KEY:-eDkFya96LXtQqIFGsaamQ1BFSDlXIbD2PijeoNtNSnI=''',
+  '''internal/vault for secrets, internal/jobs for background work''']

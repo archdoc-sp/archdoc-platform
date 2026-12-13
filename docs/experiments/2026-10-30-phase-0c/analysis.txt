@@ -1,0 +1,20 @@
+immich    claude-haiku-5-5   run 1  $0.034  in 212577 out  23227  first try fail, after repair pass  systems 12 (71/442 entry points)  concepts 13  areas 11 in svc:immich-server
+immich    claude-haiku-5-5   run 2  $0.008  in  97871 out  14182  first try pass, after repair pass  systems 12 (74/442 entry points)  concepts 9  areas 12 in svc:immich-server
+immich    claude-sonnet-5-5  run 1  $0.575  in 204808 out  14626  first try fail, after repair pass  systems 9 (94/442 entry points)  concepts 10  areas 8 in svc:immich-server
+immich    claude-sonnet-5-5  run 2  $0.199  in 203968 out  14281  first try fail, after repair FAIL  systems 11 (109/442 entry points)  concepts 7  areas 10 in immich-server
+spring-pe claude-haiku-5-5   run 1  $0.006  in  18788 out   8372  first try fail, after repair pass  systems 5 (16/16 entry points)  concepts 3  areas 4 in svc:customers-service
+spring-pe claude-haiku-5-5   run 2  $0.006  in  20232 out  10180  first try fail, after repair pass  systems 5 (16/16 entry points)  concepts 3  areas 4 in svc:customers-service
+spring-pe claude-sonnet-5-5  run 1  $0.045  in   6450 out   1880  first try pass, after repair pass  systems 5 (16/16 entry points)  concepts 3  areas 4 in svc:customers-service
+spring-pe claude-sonnet-5-5  run 2  $0.022  in   6450 out   2052  first try pass, after repair pass  systems 5 (16/16 entry points)  concepts 3  areas 4 in svc:customers-service
+
+Stability: the same model, run twice
+immich    claude-haiku-5-5   systems 0.41  concepts 0.27 over 68 tables  areas 0.26 over 75 components
+immich    claude-sonnet-5-5  systems 0.46  concepts 0.65 over 68 tables  areas: different containers (svc:immich-server, immich-server)
+spring-pe claude-haiku-5-5   systems 1.0  concepts 1.0 over 6 tables  areas 1.0 over 4 components
+spring-pe claude-sonnet-5-5  systems 1.0  concepts 1.0 over 6 tables  areas 1.0 over 4 components
+
+Agreement with the hand-made answers (phase 0b, Immich)
+claude-haiku-5-5   run 1: systems 0.19  concepts 0.66 over 52 tables  areas 0.29 over 74 components
+claude-haiku-5-5   run 2: systems 0.15  concepts 0.41 over 52 tables  areas 0.26 over 74 components
+claude-sonnet-5-5  run 1: systems 0.18  concepts 0.79 over 52 tables  areas 0.23 over 74 components
+claude-sonnet-5-5  run 2: systems 0.18  concepts 0.62 over 52 tables

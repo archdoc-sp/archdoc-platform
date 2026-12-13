@@ -1,0 +1,44 @@
+{
+ "stage": 1,
+ "subject": "small-script",
+ "run": "A",
+ "model": "claude-haiku-5-5",
+ "served_by": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 1128,
+  "output_tokens": 279,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0
+ },
+ "cost": 0.00025,
+ "input_chars": 1487,
+ "answer": {
+  "concepts": [],
+  "areas": [],
+  "systems": [
+   {
+    "name": "Report command",
+    "purpose": "Lets a user run report.py from the command line to produce the report.",
+    "seeds": [
+     "e1"
+    ]
+   }
+  ]
+ },
+ "fixed": {
+  "concepts": [],
+  "areas": [],
+  "systems": [
+   {
+    "name": "Report command",
+    "purpose": "Lets a user run report.py from the command line to produce the report.",
+    "seeds": [
+     "e1"
+    ]
+   }
+  ]
+ },
+ "fixes": {},
+ "entry_seed_coverage": "1/1"
+}

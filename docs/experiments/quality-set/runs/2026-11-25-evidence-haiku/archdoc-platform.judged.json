@@ -1,0 +1,179 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "scores": {
+    "features_found": 0.625,
+    "features_layout": 0,
+    "stories_found": 0.1,
+    "scenarios_concrete": 4,
+    "scenarios_accurate": 5,
+    "specificity_thesis": 3,
+    "specificity_features": 3,
+    "specificity_parts": 4,
+    "wrong_claims": 0,
+    "output_features": 6,
+    "output_scenarios": 3
+  },
+  "usage": {
+    "input": 8698,
+    "output": 1352
+  },
+  "verdict": {
+    "features": [
+      {
+        "key": "Signing in",
+        "found": "yes",
+        "matched": [
+          "Signing in and managing your ways in"
+        ],
+        "why": "Covers GitHub, GitLab, Bitbucket and email link sign-in."
+      },
+      {
+        "key": "Your account — ways in, signing out everywhere, deleting it",
+        "found": "partly",
+        "matched": [
+          "Signing in and managing your ways in"
+        ],
+        "why": "Ways in and sign-out-everywhere routes are there, but deleting the account and the emailed changes are not described."
+      },
+      {
+        "key": "Organisations and people",
+        "found": "yes",
+        "matched": [
+          "Running and sharing an organisation"
+        ],
+        "why": "Invites, roles, projects and the audit log are covered."
+      },
+      {
+        "key": "Projects — create from a repository, choose branches, rename, delete, export",
+        "found": "partly",
+        "matched": [
+          "Running and sharing an organisation"
+        ],
+        "why": "Project management and export are folded into the organisation feature, with no setup page or 30-day read-only deletion."
+      },
+      {
+        "key": "Publishing a private project's docs from CI",
+        "found": "yes",
+        "matched": [
+          "Publishing private projects from CI"
+        ],
+        "why": "POST /publish with the build, explain and catch_up jobs; the description is thin."
+      },
+      {
+        "key": "Documenting a public repository",
+        "found": "yes",
+        "matched": [
+          "Documenting public repositories"
+        ],
+        "why": "Same process: paste a link, read the docs, kept current."
+      },
+      {
+        "key": "Reading the docs",
+        "found": "partly",
+        "matched": [
+          "Documenting public repositories",
+          "Running and sharing an organisation"
+        ],
+        "why": "Public reading is covered. Private reading with the key is only in the parts list."
+      },
+      {
+        "key": "Enhance with AI, within the allowance",
+        "found": "partly",
+        "matched": [
+          "Publishing private projects from CI",
+          "Running and sharing an organisation"
+        ],
+        "why": "The AI spend view and the explain job appear, but the allowance behaviour is not a feature."
+      },
+      {
+        "key": "Catching up when the AI is back",
+        "found": "partly",
+        "matched": [
+          "Publishing private projects from CI"
+        ],
+        "why": "The catch_up job is listed as an entry point, with no description of the hourly catch-up."
+      },
+      {
+        "key": "Emails — sign-in links, invites, refused publishes, projects gone quiet, account changes",
+        "found": "no",
+        "matched": [],
+        "why": "No feature covers email notifications and their settings; only mentioned in passing."
+      },
+      {
+        "key": "Retention",
+        "found": "yes",
+        "matched": [
+          "Removing data past its retention"
+        ],
+        "why": "The daily deletion of expired data and deleted projects is covered."
+      },
+      {
+        "key": "Rechecking public repositories",
+        "found": "no",
+        "matched": [],
+        "why": "The recheck job appears only in the parts list, not as a feature."
+      }
+    ],
+    "extra": [
+      {
+        "output": "Testing publishes without a real CI",
+        "kind": "plumbing",
+        "why": "Covers the health check and fakeci, which the key lists as not features."
+      }
+    ],
+    "stories": [
+      {
+        "key": "Lucía's team publishes for the first time",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "Marco invites a contractor as a Guest",
+        "found": "partly",
+        "matched": "Accepting an invite"
+      },
+      {
+        "key": "A fork's CI tries to publish",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "The allowance runs out mid-month",
+        "found": "no",
+        "matched": ""
+      },
+      {
+        "key": "A public repository goes private",
+        "found": "no",
+        "matched": ""
+      }
+    ],
+    "scenarios": [
+      {
+        "output": "Accepting an invite",
+        "feature": "Organisations and people",
+        "concrete": 4,
+        "accurate": 5
+      },
+      {
+        "output": "Signing in from an email link",
+        "feature": "Signing in",
+        "concrete": 4,
+        "accurate": 5
+      },
+      {
+        "output": "Pasting a public repository",
+        "feature": "Documenting a public repository",
+        "concrete": 4,
+        "accurate": 5
+      }
+    ],
+    "specificity": {
+      "thesis": 3,
+      "features": 3,
+      "parts": 4
+    },
+    "wrong": [],
+    "summary": "The output covers sign-in, organisations, public repositories, CI publishing and retention, and its three scenarios are concrete and accurate. It misses emails, rechecking public repositories and the catch-up as features, and it folds projects, reading and the AI allowance into broader ones. It has no scenario for CI publishing, a refused publish, the allowance running out or a repository going private, and it counts fakeci and the health check as a feature."
+  }
+}

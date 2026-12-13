@@ -1,0 +1,32 @@
+Each call
+  immich-stage1-A                                      $0.0090  in  21166 out  13678  fixes none
+  immich-stage1-B                                      $0.0064  in  21160 out   8591  fixes none
+  immich-stage2-A-code                                 $0.0787  in  29295 out   2012  fixes none
+  immich-stage2-A-facts                                $0.0441  in  13338 out   1738  fixes none
+  immich-stage2-B-code                                 $0.0733  in  27431 out   1843  fixes none
+  immich-stage2-B-facts                                $0.0400  in  11473 out   1706  fixes {'review: unresolved citation dropped': 3, 'review: point dropped, nothing it cites resolves': 1}
+  small-script-stage1-A                                $0.0003  in   1128 out    279  fixes none
+  small-script-stage2-A-code                           $0.0104  in   1637 out    718  fixes {'scenarios: dropped, its flow was not given': 1}
+  small-script-stage2-A-facts                          $0.0082  in   1330 out    554  fixes {'scenarios: dropped, its flow was not given': 1}
+  spring-petclinic-microservices-stage1-A              $0.0007  in   1855 out   1112  fixes none
+  spring-petclinic-microservices-stage1-B              $0.0014  in   1855 out   2356  fixes {'areas: unknown id dropped': 7}
+  spring-petclinic-microservices-stage2-A-code         $0.0247  in   5592 out   1348  fixes none
+  spring-petclinic-microservices-stage2-A-facts        $0.0192  in   3408 out   1241  fixes none
+
+A first read: stage 1 plus stage 2, against §9's target (phase 0c, one call doing both, beside it)
+  immich                           facts $0.046–$0.053    target under $0.15: met   0c: Haiku $0.008–$0.034, Sonnet $0.20–$0.58
+  immich                           code  $0.080–$0.088    target under $0.15: met
+  spring-petclinic-microservices   facts $0.020           target under $0.02: met   0c: Haiku $0.006, Sonnet $0.02–$0.05
+  spring-petclinic-microservices   code  $0.025           target under $0.02: MISSED
+  small-script                     facts $0.008           target under $0.01: met
+  small-script                     code  $0.011           target under $0.01: MISSED
+
+Stage 1, the same model run twice (0c on Immich, systems / concepts / areas: Haiku 0.41 / 0.27 / 0.26, Sonnet 0.46 / 0.65 / n.a.)
+  immich                           systems 0.43  concepts 0.63 over 68 tables  areas 0.45 over 75 components  (15 and 7 systems)
+  spring-petclinic-microservices   systems 0.98  concepts 0.5 over 6 tables  (5 and 5 systems)
+
+Stage 1 against the hand-made answers, Immich (0c: systems 0.15–0.19; concepts Haiku 0.66 and 0.41, Sonnet 0.79 and 0.62; areas 0.23–0.29)
+  run A: systems 0.48  concepts 0.71 over 52 tables  areas 0.31 over 74 components
+  run B: systems 0.22  concepts 0.57 over 52 tables  areas 0.41 over 74 components
+
+Spent in phase 0d: $0.316
