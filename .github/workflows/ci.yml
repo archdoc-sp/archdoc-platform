@@ -60,7 +60,7 @@ jobs:
         run: |
           version=$(awk '$1 == "github.com/cruzambrociogl/archdoc" { print $2 }' go.mod)
           test -n "$version"
-          git clone --quiet https://github.com/cruzambrociogl/archdoc _engine
+          git clone --quiet https://github.com/archdoc-sp/archdoc _engine
           git -C _engine checkout --quiet "${version##*-}"
           echo "go.mod pins the engine at $version"
 
@@ -108,7 +108,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          repository: cruzambrociogl/archdoc
+          repository: archdoc-sp/archdoc
           path: archdoc
           fetch-depth: 0
 

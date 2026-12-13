@@ -30,7 +30,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
 COPY go.mod /go.mod
 RUN version=$(awk '$1 == "github.com/cruzambrociogl/archdoc" { print $2 }' /go.mod) \
  && test -n "$version" \
- && git clone --quiet https://github.com/cruzambrociogl/archdoc /engine \
+ && git clone --quiet https://github.com/archdoc-sp/archdoc /engine \
  && git -C /engine checkout --quiet "${version##*-}" \
  && echo "$version" > /engine/.version \
  && cd /engine/web && npm ci --no-audit --no-fund && npm run build \
