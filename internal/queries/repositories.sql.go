@@ -27,7 +27,7 @@ func (q *Queries) DeleteHiddenRepository(ctx context.Context, id int64) (int64, 
 }
 
 const dueForCheck = `-- name: DueForCheck :many
-SELECT repo.id, repo.owner, repo.name FROM repositories repo
+SELECT repo.id, repo.host, repo.owner, repo.name FROM repositories repo
 WHERE repo.visibility = 'public' AND (repo.checked_at IS NULL OR repo.checked_at < $1::timestamptz)
   AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.repository_id = repo.id AND r.status IN ('queued', 'running'))
 ORDER BY repo.checked_at NULLS FIRST, repo.id
@@ -41,6 +41,7 @@ type DueForCheckParams struct {
 
 type DueForCheckRow struct {
 	ID    int64
+	Host  string
 	Owner string
 	Name  string
 }
@@ -56,7 +57,12 @@ func (q *Queries) DueForCheck(ctx context.Context, arg DueForCheckParams) ([]Due
 	var items []DueForCheckRow
 	for rows.Next() {
 		var i DueForCheckRow
-		if err := rows.Scan(&i.ID, &i.Owner, &i.Name); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Host,
+			&i.Owner,
+			&i.Name,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -81,8 +87,8 @@ type EnsurePublicRepositoryParams struct {
 	Name  string
 }
 
-// The row for a public repository, created on its first request. A request comes after GitHub has
-// shown the repository, so one hidden as gone is shown again; the update also makes RETURNING
+// The row for a public repository, created on its first request. A request comes after its host
+// has shown the repository, so one hidden as gone is shown again; the update also makes RETURNING
 // answer for a row that already existed.
 func (q *Queries) EnsurePublicRepository(ctx context.Context, arg EnsurePublicRepositoryParams) (Repository, error) {
 	row := q.db.QueryRow(ctx, ensurePublicRepository, arg.Host, arg.Owner, arg.Name)
@@ -122,7 +128,7 @@ type MarkSeenParams struct {
 	ID int64
 }
 
-// GitHub shows the repository: checked now, and shown if it was hidden.
+// Its host shows the repository: checked now, and shown if it was hidden.
 func (q *Queries) MarkSeen(ctx context.Context, arg MarkSeenParams) error {
 	_, err := q.db.Exec(ctx, markSeen, arg.At, arg.ID)
 	return err
@@ -139,7 +145,7 @@ type MarkUnseenParams struct {
 	ID int64
 }
 
-// GitHub does not show the repository: hidden, since the first check that found it gone.
+// Its host does not show the repository: hidden, since the first check that found it gone.
 func (q *Queries) MarkUnseen(ctx context.Context, arg MarkUnseenParams) (time.Time, error) {
 	row := q.db.QueryRow(ctx, markUnseen, arg.At, arg.ID)
 	var unseen_since time.Time

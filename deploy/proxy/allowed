@@ -1,4 +1,7 @@
 ^github\.com$
 \.github\.com$
 \.githubusercontent\.com$
+^gitlab\.com$
+^bitbucket\.org$
+^api\.bitbucket\.org$
 ^api\.anthropic\.com$

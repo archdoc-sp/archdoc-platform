@@ -61,7 +61,7 @@ ORDER BY finished_at DESC, id DESC;
 
 -- name: RunForJob :one
 -- What the worker needs to start a run: its repository and line, and whether it is still queued.
-SELECT r.id, r.status, r.repository_id, r.ref, r.commit_sha, repo.owner, repo.name
+SELECT r.id, r.status, r.repository_id, r.ref, r.commit_sha, repo.host, repo.owner, repo.name
 FROM runs r JOIN repositories repo ON repo.id = r.repository_id
 WHERE r.id = @id;
 
@@ -77,10 +77,10 @@ LIMIT 1;
 
 -- name: ViewRun :one
 -- A run as the API shows it, with the site of the version it is, once it is one. A run of a
--- repository hidden as gone from GitHub is not found, nor one of a private project's: those are read
+-- repository hidden as gone from its host is not found, nor one of a private project's: those are read
 -- only through its project, after authorize (platform-plan §8.4).
 SELECT r.id, r.status, r.ref, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
-    r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
+    r.finished_at, repo.host, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
     v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
@@ -91,15 +91,15 @@ WHERE r.id = @id AND repo.unseen_since IS NULL AND repo.visibility = 'public';
 -- Whether a public repository has a result, or a run on the way to one. Failed runs do not count.
 SELECT EXISTS (
     SELECT 1 FROM runs r JOIN repositories repo ON repo.id = r.repository_id
-    WHERE repo.host = 'github.com' AND lower(repo.owner) = lower(@owner) AND lower(repo.name) = lower(@name)
+    WHERE repo.host = @host AND lower(repo.owner) = lower(@owner) AND lower(repo.name) = lower(@name)
       AND r.status <> 'failed'
 );
 
 -- name: PublicRepository :one
--- A public GitHub repository by its owner and name, whatever their case: GitHub's names ignore it.
--- One hidden as gone from GitHub is not found.
-SELECT id, owner, name, url, default_branch FROM repositories
-WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower(@owner) AND lower(name) = lower(@name)
+-- A public repository by its host, owner and name, whatever their case: the hosts' names ignore it.
+-- One hidden as gone from its host is not found.
+SELECT id, host, owner, name, url, default_branch FROM repositories
+WHERE host = @host AND visibility = 'public' AND lower(owner) = lower(@owner) AND lower(name) = lower(@name)
   AND unseen_since IS NULL;
 
 -- name: RepositoryVersions :many

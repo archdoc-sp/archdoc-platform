@@ -209,7 +209,7 @@ hold, the worker does not start — and then one line per run and per phase.
 | postgres | Postgres 18 | services only |
 | seaweedfs | S3-compatible storage for generated sites | services only |
 | mailpit | Catches every email the platform sends; read them on :8025 | services only |
-| proxy | The worker's only way out: GitHub, nothing else | services + internet |
+| proxy | The worker's only way out: GitHub, GitLab, Bitbucket and Anthropic's API, nothing else | services + internet |
 | worker | Runs — locked down: non-root, read-only, CPU and memory limits, the engine as a child it can kill | services only |
 
 `services` is an internal network: nothing on it reaches the internet. The plan behind all of this is

@@ -188,7 +188,8 @@ branches in one history would compare unrelated code. A name is matched against 
 longest first, since a branch name may hold slashes — through git's protocol v2 `ls-refs`, which the
 server filters, so it is quick on any repository and spends no API rate limit. The default branch by
 name is the default line; its name is kept, learned when the default line is read. Other hosts —
-GitLab, Bitbucket — were weighed and left for later: the user's call, GitHub only for now. Start
+GitLab, Bitbucket — were weighed and left for later: the user's call, GitHub only for now (added
+13 Dec, below). Start
 offers a pasted repository's branches, the default chosen, so one click still reads the default
 (`GET /branches`, limited per address); a read that finds nothing archdoc reads is a failure of its
 own, `nothing`, whose screen offers the other branches — the engine's own `main` holds only a README.
@@ -1115,3 +1116,16 @@ break "it can send nothing anywhere"), a ping from the publish job (too late to 
 (access archdoc doesn't have). Bitbucket runs no step after a failed one, and a cancelled run says nothing:
 after 30 minutes the page says nothing arrived. → `internal/publish/publish.go` (`notice`),
 `db/migrations/00016_ci_runs.sql`, the engine's `ci/publish.sh` and `action.yml` (`mode: started`)
+
+**2026-12-13 — The website reads public repositories on GitLab and Bitbucket too**
+The user: the website takes public repositories from GitHub, GitLab and Bitbucket — their own sites,
+not self-managed ones. `internal/github` became `internal/forge`: git's smart HTTP (ref advertisement,
+ls-refs, the shallow clone) is the same on all three; each host's links, API and size differ. A
+repository's website address is its host's link without the scheme — GitHub's also without its host,
+so every old address stands: `/gitlab.com/group/sub/name/-/tree/x`, `/bitbucket.org/ws/name/src/x`.
+GitLab's "-" ends a project's path, its groups nesting any depth. Public, on GitLab and Bitbucket, is
+whether anyone can fetch the code (the ref advertisement's 401 or 404), which their APIs may not say
+— so a project renamed there is found gone, where GitHub's API follows the rename. GitLab tells no
+stranger a size: the clone's limit alone holds. A host's rate limit stops only its own daily checks.
+The proxy allows gitlab.com, bitbucket.org and api.bitbucket.org. → `internal/forge`, the engine's
+`web/app/src/shell/line.ts`; the refusal `not_github` is now `unsupported`

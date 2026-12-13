@@ -15,7 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
-	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/forge"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
 )
 
@@ -47,23 +47,23 @@ func run(ctx context.Context) error {
 		return err
 	}
 	for _, link := range gallery {
-		repo, err := github.Parse(link)
+		repo, err := forge.Parse(link)
 		if err != nil {
 			return err
 		}
-		covered, err := st.Covered(ctx, repo.Owner, repo.Name)
+		covered, err := st.Covered(ctx, repo.Host, repo.Owner, repo.Name)
 		if err != nil {
 			return err
 		}
 		if covered {
-			fmt.Printf("%s/%s: documented, or on the way\n", repo.Owner, repo.Name)
+			fmt.Printf("%s: documented, or on the way\n", repo)
 			continue
 		}
-		id, err := st.Request(ctx, repo.Owner, repo.Name)
+		id, err := st.Request(ctx, repo.Host, repo.Owner, repo.Name)
 		if err != nil {
 			return err
 		}
-		fmt.Printf("%s/%s: run %d queued\n", repo.Owner, repo.Name, id)
+		fmt.Printf("%s: run %d queued\n", repo, id)
 	}
 	return nil
 }

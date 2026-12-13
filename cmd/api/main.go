@@ -1,5 +1,5 @@
 // Command api is the platform's HTTP API (platform-plan steps 4 and 6, §8): whether it is up; the
-// runs — ask for a public GitHub repository to be documented, then follow the run to its site; and
+// runs — ask for a public repository on GitHub, GitLab or Bitbucket to be documented, then follow the run to its site; and
 // accounts — signing in, organisations, people, roles, invites, projects (internal/accounts).
 //
 // The API never serves a site as a page. The shared app renders a run's documentation itself,
@@ -34,7 +34,7 @@ import (
 	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/explained"
-	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/forge"
 	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
 	"github.com/cruzambrociogl/archdoc-platform/internal/limit"
 	"github.com/cruzambrociogl/archdoc-platform/internal/mail"
@@ -148,7 +148,7 @@ func run(log *slog.Logger) error {
 	}
 	perAddress := &limit.PerAddress{N: perMinute, Window: time.Minute}
 
-	// POST /runs {"url": "https://github.com/owner/name"} → 202 {"id": …}
+	// POST /runs {"url": "<a link to a public repository on GitHub, GitLab or Bitbucket>"} → 202 {"id": …}
 	mux.HandleFunc("POST /runs", func(w http.ResponseWriter, r *http.Request) {
 		if !perAddress.Allow(r) {
 			w.Header().Set("Retry-After", "60")
@@ -167,38 +167,39 @@ func run(log *slog.Logger) error {
 			reply(w, http.StatusBadRequest, map[string]string{"error": `send {"url": "https://github.com/owner/name"}`})
 			return
 		}
-		repo, target, err := github.ParseTarget(body.URL)
+		repo, target, err := forge.ParseTarget(body.URL)
 		if err != nil {
-			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error(), "failure": "not_github"})
+			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error(), "failure": "unsupported"})
 			return
 		}
 		// Asked before anything is recorded: Start answers "not found, or private" at once, and a
-		// mistyped link leaves no repository behind. GitHub's API first, which answers in a moment;
-		// when it will not say — a rate limit — the git ref advertisement, which every repository
-		// answers, but a large one slowly: linux's can take half a minute.
-		_, known, err := github.Size(r.Context(), repo)
+		// mistyped link leaves no repository behind. The host's API first, which answers in a moment;
+		// when it will not say — a rate limit, or GitLab, which tells no stranger a size — the git ref
+		// advertisement, which every repository answers, but a large one slowly: linux's can take
+		// half a minute.
+		_, known, err := forge.Size(r.Context(), repo)
 		if !known && err == nil {
-			_, _, err = github.Head(r.Context(), repo)
+			_, _, err = forge.Head(r.Context(), repo)
 		}
-		// A link into a branch or a tag names one of the repository's refs, matched against GitHub's
-		// (decisions, 23 Oct); a commit's link names its line outright.
+		// A link into a branch or a tag names one of the repository's refs, matched against the
+		// host's (decisions, 23 Oct); a commit's link names its line outright.
 		var line string
 		if err == nil {
-			line, err = github.Line(r.Context(), repo, target)
+			line, err = forge.Line(r.Context(), repo, target)
 		}
-		var noRef github.ErrNoRef
+		var noRef forge.ErrNoRef
 		if errors.As(err, &noRef) {
 			reply(w, http.StatusNotFound, map[string]string{"error": err.Error(), "failure": "no_ref"})
 			return
-		} else if errors.Is(err, github.ErrNotFound) {
+		} else if errors.Is(err, forge.ErrNotFound) {
 			reply(w, http.StatusNotFound, map[string]string{"error": err.Error(), "failure": "not_found"})
 			return
 		} else if err != nil {
-			log.Error("asking GitHub", "repository", repo.Owner+"/"+repo.Name, "error", err.Error())
-			reply(w, http.StatusBadGateway, map[string]string{"error": "GitHub did not answer; try again in a moment"})
+			log.Error("asking the host", "repository", repo.String(), "error", err.Error())
+			reply(w, http.StatusBadGateway, map[string]string{"error": repo.HostName() + " did not answer; try again in a moment"})
 			return
 		}
-		id, err := st.RequestLine(r.Context(), repo.Owner, repo.Name, line)
+		id, err := st.RequestLine(r.Context(), repo.Host, repo.Owner, repo.Name, line)
 		if err != nil {
 			log.Error("request", "error", err.Error())
 			reply(w, http.StatusInternalServerError, map[string]string{"error": "the run could not be recorded"})
@@ -209,7 +210,7 @@ func run(log *slog.Logger) error {
 	})
 
 	// GET /branches?url=<link> → the repository's branches, its default first, for Start's choice of
-	// which to read (decisions, 23 Oct). Asked of GitHub each time — branches come and go — so it has
+	// which to read (decisions, 23 Oct). Asked of the host each time — branches come and go — so it has
 	// a limit of its own per address.
 	perAddressBranches := &limit.PerAddress{N: 30, Window: time.Minute}
 	mux.HandleFunc("GET /branches", func(w http.ResponseWriter, r *http.Request) {
@@ -218,18 +219,18 @@ func run(log *slog.Logger) error {
 			reply(w, http.StatusTooManyRequests, map[string]string{"error": "too many lookups from here in the last minute"})
 			return
 		}
-		repo, err := github.Parse(r.URL.Query().Get("url"))
+		repo, err := forge.Parse(r.URL.Query().Get("url"))
 		if err != nil {
-			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error(), "failure": "not_github"})
+			reply(w, http.StatusBadRequest, map[string]string{"error": err.Error(), "failure": "unsupported"})
 			return
 		}
-		def, branches, err := github.Branches(r.Context(), repo)
-		if errors.Is(err, github.ErrNotFound) {
+		def, branches, err := forge.Branches(r.Context(), repo)
+		if errors.Is(err, forge.ErrNotFound) {
 			reply(w, http.StatusNotFound, map[string]string{"error": err.Error(), "failure": "not_found"})
 			return
 		} else if err != nil {
-			log.Error("branches", "repository", repo.Owner+"/"+repo.Name, "error", err.Error())
-			reply(w, http.StatusBadGateway, map[string]string{"error": "GitHub did not answer; try again in a moment"})
+			log.Error("branches", "repository", repo.String(), "error", err.Error())
+			reply(w, http.StatusBadGateway, map[string]string{"error": repo.HostName() + " did not answer; try again in a moment"})
 			return
 		}
 		// Enough to choose from; a repository with more is read by pasting the branch's own link.
@@ -238,7 +239,7 @@ func run(log *slog.Logger) error {
 		if more {
 			branches = branches[:most]
 		}
-		reply(w, http.StatusOK, map[string]any{"owner": repo.Owner, "name": repo.Name, "default": def, "branches": branches, "more": more})
+		reply(w, http.StatusOK, map[string]any{"owner": repo.Site(), "name": repo.Name, "host": repo.Host, "default": def, "branches": branches, "more": more})
 	})
 
 	// GET /runs/{id} → the run; "site" once it is a version.
@@ -262,7 +263,8 @@ func run(log *slog.Logger) error {
 	})
 
 	// GET /repos/{owner}/{name}[?at=<branch or tag>|?commit=<hash>] → a public repository as the
-	// website addresses it, at one of its lines — the default branch unless one is named: its
+	// website addresses it — {owner} as forge.Repo.Site writes it, so GitLab's and Bitbucket's carry
+	// their host and, escaped, its slashes: /repos/gitlab.com%2Fgroup%2Fsub/name —, at one of its lines — the default branch unless one is named: its
 	// versions, newest first — the runs that recorded one — its latest run, whatever became of it, and
 	// every line it has a version of.
 	mux.HandleFunc("GET /repos/{owner}/{name}", func(w http.ResponseWriter, r *http.Request) {
@@ -278,9 +280,9 @@ func run(log *slog.Logger) error {
 		}
 		line, ok := lineOf(r, repo, lines)
 		// The default branch named before archdoc knew its name — reads before 23 Oct did not keep
-		// it: GitHub is asked once, and the answer kept.
+		// it: its host is asked once, and the answer kept.
 		if !ok && repo.DefaultBranch == "" && r.URL.Query().Get("at") != "" {
-			if _, branch, err := github.At(r.Context(), github.Repo{Owner: repo.Owner, Name: repo.Name}, ""); err == nil && branch != "" {
+			if _, branch, err := forge.At(r.Context(), hosted(repo), ""); err == nil && branch != "" {
 				repo.DefaultBranch = branch
 				if err := st.SetDefaultBranch(r.Context(), repo.ID, branch); err != nil {
 					log.Error("default branch", "repository", repo.ID, "error", err.Error())
@@ -306,7 +308,7 @@ func run(log *slog.Logger) error {
 		for _, l := range lines {
 			read = append(read, map[string]any{"ref": l.Ref, "versions": l.Versions, "latest": l.Latest})
 		}
-		out := map[string]any{"owner": repo.Owner, "name": repo.Name, "url": repo.URL, "versions": versions,
+		out := map[string]any{"owner": hosted(repo).Site(), "name": repo.Name, "host": repo.Host, "url": repo.URL, "versions": versions,
 			"ref": line, "default_branch": repo.DefaultBranch, "lines": read}
 		if id, ok, err := st.LatestRun(r.Context(), repo.ID, line); err == nil && ok {
 			if v, err := st.View(r.Context(), id); err == nil {
@@ -317,8 +319,8 @@ func run(log *slog.Logger) error {
 	})
 
 	// GET /repos/{owner}/{name}/head?at=… → the commit a line of a public repository is at now, asked of
-	// GitHub — for the strip that says the branch moved on since the version shown (local-version
-	// §15.8). Kept ten minutes, so a page opened often asks GitHub rarely.
+	// its host — for the strip that says the branch moved on since the version shown (local-version
+	// §15.8). Kept ten minutes, so a page opened often asks the host rarely.
 	heads := &headCache{at: map[string]headSeen{}}
 	mux.HandleFunc("GET /repos/{owner}/{name}/head", func(w http.ResponseWriter, r *http.Request) {
 		repo, ok := repository(w, r, st, log)
@@ -333,14 +335,14 @@ func run(log *slog.Logger) error {
 		if line != "" {
 			line = "heads/" + line
 		}
-		key := repo.Owner + "/" + repo.Name + "@" + line
+		key := hosted(repo).String() + "@" + line
 		if commit, ok := heads.get(key); ok {
 			reply(w, http.StatusOK, map[string]any{"commit": commit})
 			return
 		}
-		commit, _, err := github.At(r.Context(), github.Repo{Owner: repo.Owner, Name: repo.Name}, line)
+		commit, _, err := forge.At(r.Context(), hosted(repo), line)
 		if err != nil {
-			reply(w, http.StatusNotFound, map[string]string{"error": "GitHub didn’t say where it is now"})
+			reply(w, http.StatusNotFound, map[string]string{"error": hosted(repo).HostName() + " didn’t say where it is now"})
 			return
 		}
 		heads.put(key, commit)
@@ -573,7 +575,7 @@ func reply(w http.ResponseWriter, code int, body any) {
 // runJSON is a run as the API shows it; "site" once it is a version.
 func runJSON(v queries.ViewRunRow, sitesURL string) map[string]any {
 	out := map[string]any{
-		"id": v.ID, "owner": v.Owner, "name": v.Name, "repository": v.Repository, "ref": v.Ref,
+		"id": v.ID, "owner": forge.Repo{Host: v.Host, Owner: v.Owner, Name: v.Name}.Site(), "name": v.Name, "host": v.Host, "repository": v.Repository, "ref": v.Ref,
 		"status": v.Status, "phase": v.Phase, "failure": v.Failure, "error": v.Error, "commit": v.CommitSha,
 		"queued_at": v.QueuedAt, "started_at": v.StartedAt, "finished_at": v.FinishedAt, "version": v.Version,
 		"version_commit": v.VersionCommit, "version_finished_at": v.VersionFinishedAt,
@@ -588,7 +590,7 @@ func runJSON(v queries.ViewRunRow, sitesURL string) map[string]any {
 }
 
 // lineOf is the line a repository's address names: a commit, by its whole hash; a branch or tag
-// by name — perhaps followed by a path into it, as a GitHub link has — matched against the lines
+// by name — perhaps followed by a path into it, as the hosts' links have — matched against the lines
 // read, the longest first; the default branch, by name or by naming nothing. ok is false for a
 // line never read.
 func lineOf(r *http.Request, repo store.Repository, lines []queries.RepositoryLinesRow) (string, bool) {
@@ -625,17 +627,22 @@ func lineOf(r *http.Request, repo store.Repository, lines []queries.RepositoryLi
 	return best, found
 }
 
+// hosted is a stored repository as its host knows it.
+func hosted(repo store.Repository) forge.Repo {
+	return forge.Repo{Host: repo.Host, Owner: repo.Owner, Name: repo.Name}
+}
+
 // repository is the public repository a request's path names, or the answer already sent: not a
-// GitHub name, or one never asked for.
+// repository's address, or one never asked for.
 func repository(w http.ResponseWriter, r *http.Request, st *store.Store, log *slog.Logger) (store.Repository, bool) {
-	gh, err := github.Parse("https://github.com/" + r.PathValue("owner") + "/" + r.PathValue("name"))
+	at, err := forge.FromSite(r.PathValue("owner"), r.PathValue("name"))
 	if err != nil {
 		reply(w, http.StatusNotFound, map[string]string{"error": err.Error()})
 		return store.Repository{}, false
 	}
-	repo, err := st.PublicRepository(r.Context(), gh.Owner, gh.Name)
+	repo, err := st.PublicRepository(r.Context(), at.Host, at.Owner, at.Name)
 	if errors.Is(err, store.ErrNoRepository) {
-		reply(w, http.StatusNotFound, map[string]string{"error": "archdoc has not read " + gh.Owner + "/" + gh.Name + " yet"})
+		reply(w, http.StatusNotFound, map[string]string{"error": "archdoc has not read " + at.Path() + " on " + at.HostName() + " yet"})
 		return store.Repository{}, false
 	}
 	if err != nil {

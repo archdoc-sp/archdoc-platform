@@ -1,7 +1,8 @@
 // Command worker runs the platform's jobs: clone a repository, document it with the engine, store
 // the result (platform-plan step 6). It runs locked down — an unprivileged user, a read-only
-// filesystem, limits on CPU and memory, and no network but GitHub through the egress proxy — and
-// checks that lockdown before anything else: if any check fails, it does not start.
+// filesystem, limits on CPU and memory, and no network but the code hosts (GitHub, GitLab,
+// Bitbucket) and Anthropic's API through the egress proxy — and checks that lockdown before
+// anything else: if any check fails, it does not start.
 //
 // "worker generate <dir>" is the engine's side of a run, which the worker starts as a child so it
 // can kill it at the time limit.
@@ -26,8 +27,8 @@ import (
 	"github.com/cruzambrociogl/archdoc-platform/internal/build"
 	"github.com/cruzambrociogl/archdoc-platform/internal/config"
 	"github.com/cruzambrociogl/archdoc-platform/internal/egress"
+	"github.com/cruzambrociogl/archdoc-platform/internal/forge"
 	"github.com/cruzambrociogl/archdoc-platform/internal/generate"
-	"github.com/cruzambrociogl/archdoc-platform/internal/github"
 	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 	"github.com/cruzambrociogl/archdoc-platform/internal/recheck"
@@ -153,7 +154,7 @@ func run(ctx context.Context, log *slog.Logger) error {
 	river.AddWorker(workers, &build.Worker{Builder: builder})
 	river.AddWorker(workers, &build.CatchUpWorker{Builder: builder})
 	river.AddWorker(workers, &build.ExplainWorker{Builder: builder})
-	river.AddWorker(workers, &recheck.Worker{Store: st, Files: bucket, Public: github.Public, Batch: batch, Log: log.With("from", "recheck")})
+	river.AddWorker(workers, &recheck.Worker{Store: st, Files: bucket, Public: forge.Public, Batch: batch, Log: log.With("from", "recheck")})
 	client, err := river.NewClient(riverpgxv5.New(db), &river.Config{
 		Queues: map[string]river.QueueConfig{
 			river.QueueDefault: {MaxWorkers: concurrency},

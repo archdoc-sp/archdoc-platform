@@ -46,7 +46,7 @@ func encoded(t *testing.T, m archdoc.Model) []byte {
 func requested(t *testing.T, s *store.Store) int64 {
 	t.Helper()
 	ctx := context.Background()
-	id, err := s.Request(ctx, "acme", "shop")
+	id, err := s.Request(ctx, "github.com", "acme", "shop")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestARunAndItsJobAreOneTransaction(t *testing.T) {
 	ctx := context.Background()
 	s, db := newStore(t)
 
-	id, err := s.Request(ctx, "acme", "shop")
+	id, err := s.Request(ctx, "github.com", "acme", "shop")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestARunAndItsJobAreOneTransaction(t *testing.T) {
 	if _, err := db.Exec(ctx, `DROP TABLE river_job CASCADE`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Request(ctx, "acme", "other"); err == nil {
+	if _, err := s.Request(ctx, "github.com", "acme", "other"); err == nil {
 		t.Fatal("the request succeeded with no job table")
 	}
 	var runs int
@@ -123,11 +123,11 @@ func TestAPublicRepositoryIsOneRowWhateverItsCase(t *testing.T) {
 	ctx := context.Background()
 	s, _ := newStore(t)
 
-	a, err := s.Request(ctx, "Immich-App", "Immich")
+	a, err := s.Request(ctx, "github.com", "Immich-App", "Immich")
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := s.Request(ctx, "immich-app", "immich")
+	b, err := s.Request(ctx, "github.com", "immich-app", "immich")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -293,19 +293,66 @@ func TestAStoredResultIsReusedAtItsCommitByItsEngine(t *testing.T) {
 }
 
 // The seed asks again for a repository whose runs all failed, and for no other.
+// The same owner and name on two hosts are two repositories, each found only on its own host; a
+// GitLab project's owner is its whole namespace, and its address the host's own.
+func TestARepositoryIsFoundOnItsOwnHost(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newStore(t)
+
+	hub, err := s.Request(ctx, "github.com", "acme", "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lab, err := s.Request(ctx, "gitlab.com", "acme/tools", "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bucket, err := s.Request(ctx, "bitbucket.org", "acme", "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids := map[int64]bool{}
+	for _, id := range []int64{hub, lab, bucket} {
+		r, _ := s.Run(ctx, id)
+		ids[r.RepositoryID] = true
+	}
+	if len(ids) != 3 {
+		t.Errorf("three hosts' repositories are %d rows", len(ids))
+	}
+	repo, err := s.PublicRepository(ctx, "gitlab.com", "ACME/Tools", "Shop")
+	if err != nil || repo.Host != "gitlab.com" || repo.Owner != "acme/tools" || repo.URL != "https://gitlab.com/acme/tools/shop" {
+		t.Errorf("on GitLab: %+v %v", repo, err)
+	}
+	if _, err := s.PublicRepository(ctx, "gitlab.com", "acme", "shop"); !errors.Is(err, store.ErrNoRepository) {
+		t.Errorf("GitHub's acme/shop found on GitLab: %v", err)
+	}
+	if covered, _ := s.Covered(ctx, "bitbucket.org", "acme", "shop"); !covered {
+		t.Error("Bitbucket's run did not cover its repository")
+	}
+	if covered, _ := s.Covered(ctx, "bitbucket.org", "acme", "other"); covered {
+		t.Error("a repository never asked for is covered")
+	}
+	if j, err := s.ForJob(ctx, lab); err != nil || j.Host != "gitlab.com" || j.Owner != "acme/tools" || j.Name != "shop" {
+		t.Errorf("the job: %+v %v", j, err)
+	}
+	if v, err := s.View(ctx, bucket); err != nil || v.Host != "bitbucket.org" || v.Repository == nil || *v.Repository != "https://bitbucket.org/acme/shop" {
+		t.Errorf("the run's view: %+v %v", v, err)
+	}
+}
+
 func TestCoveredIgnoresFailedRuns(t *testing.T) {
 	ctx := context.Background()
 	s, _ := newStore(t)
 
-	id, err := s.Request(ctx, "acme", "shop")
+	id, err := s.Request(ctx, "github.com", "acme", "shop")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if covered, _ := s.Covered(ctx, "ACME", "Shop"); !covered {
+	if covered, _ := s.Covered(ctx, "github.com", "ACME", "Shop"); !covered {
 		t.Error("a queued run did not cover its repository")
 	}
 	s.Fail(ctx, id, store.Failed, errors.New("broken"))
-	if covered, _ := s.Covered(ctx, "acme", "shop"); covered {
+	if covered, _ := s.Covered(ctx, "github.com", "acme", "shop"); covered {
 		t.Error("a failed run covered its repository")
 	}
 }
@@ -317,7 +364,7 @@ func TestARepositoryHasItsVersions(t *testing.T) {
 	ctx := context.Background()
 	s, _ := newStore(t)
 
-	if _, err := s.PublicRepository(ctx, "acme", "shop"); !errors.Is(err, store.ErrNoRepository) {
+	if _, err := s.PublicRepository(ctx, "github.com", "acme", "shop"); !errors.Is(err, store.ErrNoRepository) {
 		t.Fatalf("a repository never asked for: %v", err)
 	}
 	first := requested(t, s)
@@ -328,7 +375,7 @@ func TestARepositoryHasItsVersions(t *testing.T) {
 	}
 	pending := requested(t, s)
 
-	repo, err := s.PublicRepository(ctx, "ACME", "Shop")
+	repo, err := s.PublicRepository(ctx, "github.com", "ACME", "Shop")
 	if err != nil || repo.Owner != "acme" || repo.URL != "https://github.com/acme/shop" {
 		t.Fatalf("by name: %+v %v", repo, err)
 	}
@@ -410,7 +457,7 @@ func TestLinesAreHistoriesOfTheirOwn(t *testing.T) {
 	model := encoded(t, shop("api", 4))
 	read := func(line, commit string) (int64, store.Outcome) {
 		t.Helper()
-		id, err := s.RequestLine(ctx, "acme", "shop", line)
+		id, err := s.RequestLine(ctx, "github.com", "acme", "shop", line)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -432,7 +479,7 @@ func TestLinesAreHistoriesOfTheirOwn(t *testing.T) {
 		t.Errorf("the branch again, the same architecture: %+v, want unchanged against %d", out, dev)
 	}
 
-	id, err := s.RequestLine(ctx, "acme", "shop", "tags/v1")
+	id, err := s.RequestLine(ctx, "github.com", "acme", "shop", "tags/v1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -442,7 +489,7 @@ func TestLinesAreHistoriesOfTheirOwn(t *testing.T) {
 		t.Error("a tag reused the default branch's version at the same commit")
 	}
 
-	repo, _ := s.PublicRepository(ctx, "acme", "shop")
+	repo, _ := s.PublicRepository(ctx, "github.com", "acme", "shop")
 	for line, want := range map[string]int64{"": main, "heads/dev": dev} {
 		vs, err := s.RepositoryVersions(ctx, repo.ID, line)
 		if err != nil || len(vs) != 1 || vs[0].ID != want {
@@ -455,14 +502,14 @@ func TestLinesAreHistoriesOfTheirOwn(t *testing.T) {
 	}
 
 	sha := "0123456789abcdef0123456789abcdef01234567"
-	id, err = s.RequestLine(ctx, "acme", "shop", "commit/"+sha)
+	id, err = s.RequestLine(ctx, "github.com", "acme", "shop", "commit/"+sha)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if j, _ := s.ForJob(ctx, id); j.Line != "commit/"+sha || j.Commit != sha {
 		t.Errorf("a commit's run: %+v", j)
 	}
-	if _, err := s.RequestLine(ctx, "acme", "shop", "branch-without-a-kind"); err == nil {
+	if _, err := s.RequestLine(ctx, "github.com", "acme", "shop", "branch-without-a-kind"); err == nil {
 		t.Error("a line that is no line was recorded")
 	}
 }
@@ -546,7 +593,7 @@ func TestAPrivateRunIsNotReadByItsID(t *testing.T) {
 	if _, err := s.Interpretation(ctx, id); !errors.Is(err, pgx.ErrNoRows) {
 		t.Errorf("a private run's explanation by its id: %v, want not found", err)
 	}
-	if _, err := s.PublicRepository(ctx, "acme", "shop"); !errors.Is(err, store.ErrNoRepository) {
+	if _, err := s.PublicRepository(ctx, "github.com", "acme", "shop"); !errors.Is(err, store.ErrNoRepository) {
 		t.Errorf("a private repository by its name: %v, want none", err)
 	}
 	// A private repository must belong to a project, and a public one to none.

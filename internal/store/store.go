@@ -46,15 +46,16 @@ func New(db *pgxpool.Pool) (*Store, error) {
 	return &Store{db: db, q: queries.New(db), river: client}, nil
 }
 
-// Request records a run of a public GitHub repository's default branch and enqueues the job that
-// does it, in one transaction. The repository's row is created on its first request.
-func (s *Store) Request(ctx context.Context, owner, name string) (int64, error) {
-	return s.RequestLine(ctx, owner, name, "")
+// Request records a run of a public repository's default branch — on host, github.com, gitlab.com
+// or bitbucket.org — and enqueues the job that does it, in one transaction. The repository's row is
+// created on its first request.
+func (s *Store) Request(ctx context.Context, host, owner, name string) (int64, error) {
+	return s.RequestLine(ctx, host, owner, name, "")
 }
 
 // RequestLine is Request for one line of the repository: "" its default branch, "heads/<branch>",
-// "tags/<tag>" or "commit/<hash>" (github.Line).
-func (s *Store) RequestLine(ctx context.Context, owner, name, line string) (int64, error) {
+// "tags/<tag>" or "commit/<hash>" (forge.Line).
+func (s *Store) RequestLine(ctx context.Context, host, owner, name, line string) (int64, error) {
 	var commit *string
 	if c, ok := strings.CutPrefix(line, "commit/"); ok {
 		commit = &c
@@ -62,7 +63,7 @@ func (s *Store) RequestLine(ctx context.Context, owner, name, line string) (int6
 	var id int64
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
-		repo, err := q.EnsurePublicRepository(ctx, queries.EnsurePublicRepositoryParams{Host: "github.com", Owner: owner, Name: name})
+		repo, err := q.EnsurePublicRepository(ctx, queries.EnsurePublicRepositoryParams{Host: host, Owner: owner, Name: name})
 		if err != nil {
 			return err
 		}
@@ -327,9 +328,9 @@ func (s *Store) Versions(ctx context.Context, repository int64) ([]queries.Versi
 
 // Job is what the worker reads to start a run.
 type Job struct {
-	Run, Repository int64
-	Owner, Name     string
-	// Line is what the run reads (github.Line); Commit is set from the start for a commit's line.
+	Run, Repository   int64
+	Host, Owner, Name string
+	// Line is what the run reads (forge.Line); Commit is set from the start for a commit's line.
 	Line, Commit string
 	Status       queries.RunStatus
 }
@@ -340,7 +341,7 @@ func (s *Store) ForJob(ctx context.Context, id int64) (Job, error) {
 	if err != nil {
 		return Job{}, err
 	}
-	j := Job{Run: r.ID, Repository: r.RepositoryID, Owner: r.Owner, Name: r.Name, Line: r.Ref, Status: r.Status}
+	j := Job{Run: r.ID, Repository: r.RepositoryID, Host: r.Host, Owner: r.Owner, Name: r.Name, Line: r.Ref, Status: r.Status}
 	if r.CommitSha != nil {
 		j.Commit = *r.CommitSha
 	}
@@ -374,16 +375,16 @@ func (s *Store) View(ctx context.Context, id int64) (queries.ViewRunRow, error) 
 	return s.q.ViewRun(ctx, id)
 }
 
-// Covered reports whether a public GitHub repository has a result, or a run on the way to one.
-func (s *Store) Covered(ctx context.Context, owner, name string) (bool, error) {
-	return s.q.RepositoryCovered(ctx, queries.RepositoryCoveredParams{Owner: owner, Name: name})
+// Covered reports whether a public repository has a result, or a run on the way to one.
+func (s *Store) Covered(ctx context.Context, host, owner, name string) (bool, error) {
+	return s.q.RepositoryCovered(ctx, queries.RepositoryCoveredParams{Host: host, Owner: owner, Name: name})
 }
 
-// Repository is a public repository as the website addresses it: /{owner}/{name}.
+// Repository is a public repository, on its host.
 type Repository struct {
-	ID          int64
-	Owner, Name string
-	URL         string
+	ID                int64
+	Host, Owner, Name string
+	URL               string
 	// DefaultBranch is the default branch's name as its last read found it; empty before one.
 	DefaultBranch string
 }
@@ -391,16 +392,16 @@ type Repository struct {
 // ErrNoRepository is a repository the platform has never been asked for.
 var ErrNoRepository = errors.New("no such repository")
 
-// PublicRepository finds a public GitHub repository by its owner and name, in any case.
-func (s *Store) PublicRepository(ctx context.Context, owner, name string) (Repository, error) {
-	r, err := s.q.PublicRepository(ctx, queries.PublicRepositoryParams{Owner: owner, Name: name})
+// PublicRepository finds a public repository by its host, owner and name, in any case.
+func (s *Store) PublicRepository(ctx context.Context, host, owner, name string) (Repository, error) {
+	r, err := s.q.PublicRepository(ctx, queries.PublicRepositoryParams{Host: host, Owner: owner, Name: name})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Repository{}, ErrNoRepository
 	}
 	if err != nil {
 		return Repository{}, err
 	}
-	out := Repository{ID: r.ID, Owner: r.Owner, Name: r.Name}
+	out := Repository{ID: r.ID, Host: r.Host, Owner: r.Owner, Name: r.Name}
 	if r.Url != nil {
 		out.URL = *r.Url
 	}
@@ -416,12 +417,12 @@ func (s *Store) DueForCheck(ctx context.Context, before time.Time, n int) ([]que
 	return s.q.DueForCheck(ctx, queries.DueForCheckParams{Before: before, N: int32(n)})
 }
 
-// Seen records that GitHub shows the repository: checked at at, and shown again if it was hidden.
+// Seen records that its host shows the repository: checked at at, and shown again if it was hidden.
 func (s *Store) Seen(ctx context.Context, id int64, at time.Time) error {
 	return s.q.MarkSeen(ctx, queries.MarkSeenParams{ID: id, At: &at})
 }
 
-// Unseen records that GitHub does not show the repository: it is hidden from now on. since is the
+// Unseen records that its host does not show the repository: it is hidden from now on. since is the
 // first check that found it gone.
 func (s *Store) Unseen(ctx context.Context, id int64, at time.Time) (since time.Time, err error) {
 	return s.q.MarkUnseen(ctx, queries.MarkUnseenParams{ID: id, At: &at})

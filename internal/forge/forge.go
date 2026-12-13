@@ -1,100 +1,33 @@
-// Package github is everything the platform asks of GitHub: what a pasted link names, the commit
-// its default branch is at, how big GitHub says it is, and a clone of exactly that commit.
+// Package forge is everything the platform asks of the hosts public repositories live on — GitHub,
+// GitLab and Bitbucket (hosts.go): what a pasted link names, the commit a line is at, how big the
+// host says it is, whether it shows the repository to anyone, and a clone of exactly one commit.
+//
+// What is asked of git (this file) is the same on every host: each speaks git's smart HTTP, the
+// ref advertisement and protocol version 2's ls-refs among it. What is asked of a host's API —
+// its size, whether it is public — and how its links are written differ by host.
 //
 // The clone is of a stranger's repository, and git itself is an attack surface (platform-plan
 // step 6), so it is fetched shallow, at one commit, with no submodules, no LFS, no hooks, no
 // symlinks and no configuration but ours — and stopped the moment it outgrows its limit.
-package github
+package forge
 
 import (
 	"bufio"
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"net/http"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 )
-
-// Repo is a repository on GitHub.
-type Repo struct {
-	Owner, Name string
-}
-
-// URL is the repository's address, as git clones it.
-func (r Repo) URL() string { return "https://github.com/" + r.Owner + "/" + r.Name }
-
-var (
-	owner = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$`)
-	name  = regexp.MustCompile(`^[A-Za-z0-9._-]{1,100}$`)
-)
-
-// Parse reads a pasted link — https://github.com/owner/name, with or without the scheme, "www.",
-// ".git" or a path into the repository after it.
-func Parse(link string) (Repo, error) {
-	r, _, err := ParseTarget(link)
-	return r, err
-}
-
-// Target is what a link names inside its repository: nothing — the default branch —, a tree — a
-// branch or a tag, perhaps followed by a path into it; which part is the name only GitHub's refs
-// can say, since a branch name may hold slashes — or one commit.
-type Target struct {
-	Tree   string // "feature/login/src/app.ts", from …/tree/… or …/blob/…
-	Commit string // a full commit hash, from …/commit/…
-}
-
-var commitHash = regexp.MustCompile(`^[0-9a-f]{40}$`)
-
-// ParseTarget reads a pasted link, and what it names inside the repository.
-func ParseTarget(link string) (Repo, Target, error) {
-	s := strings.TrimSpace(link)
-	if !strings.Contains(s, "://") {
-		s = "https://" + s
-	}
-	u, err := url.Parse(s)
-	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
-		return Repo{}, Target{}, fmt.Errorf("%q is not a link to a GitHub repository", link)
-	}
-	if host := strings.ToLower(u.Hostname()); host != "github.com" && host != "www.github.com" {
-		return Repo{}, Target{}, fmt.Errorf("%q is not on GitHub — only GitHub repositories, for now", link)
-	}
-	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
-	if len(parts) < 2 {
-		return Repo{}, Target{}, fmt.Errorf("%q names no repository: it should be github.com/owner/name", link)
-	}
-	r := Repo{Owner: parts[0], Name: strings.TrimSuffix(parts[1], ".git")}
-	if !owner.MatchString(r.Owner) || !name.MatchString(r.Name) || r.Name == "." || r.Name == ".." {
-		return Repo{}, Target{}, fmt.Errorf("%q is not a GitHub owner and repository name", r.Owner+"/"+r.Name)
-	}
-	var t Target
-	if len(parts) >= 4 {
-		switch parts[2] {
-		case "tree", "blob":
-			t.Tree = strings.Join(parts[3:], "/")
-		case "commit":
-			t.Commit = strings.ToLower(parts[3])
-			if !commitHash.MatchString(t.Commit) {
-				return Repo{}, Target{}, fmt.Errorf("%q is not a whole commit: a commit link names all 40 characters of it", parts[3])
-			}
-		}
-	}
-	return r, t, nil
-}
-
-// ErrNotFound is a repository GitHub does not show to anonymous visitors: missing, or private.
-var ErrNotFound = errors.New("GitHub has no public repository there — it does not exist, or it is private; private repositories come with accounts")
 
 // ErrTooLarge is a repository over the size limit.
 type ErrTooLarge struct {
@@ -114,20 +47,33 @@ func Megabytes(n int64) string {
 	return fmt.Sprintf("%d MB", n>>20)
 }
 
-// Head is the default branch and the commit it is at. It reads GitHub's ref advertisement over
+// gitBase is where each host speaks git; a test points one at a stand-in.
+var gitBase = map[string]string{GitHub: "https://github.com", GitLab: "https://gitlab.com", Bitbucket: "https://bitbucket.org"}
+
+// gitURL is the repository's git endpoint, as git's smart HTTP is asked of it.
+func gitURL(r Repo) string { return gitBase[r.Host] + "/" + r.Path() + ".git" }
+
+// advertise asks for the ref advertisement — what `git ls-remote` reads first. Every host answers a
+// repository anyone may fetch with 200, and one that is missing or private with 401 or 404, alike.
+// The caller closes the body.
+func advertise(ctx context.Context, r Repo) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, "GET", gitURL(r)+"/info/refs?service=git-upload-pack", nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "git/2 archdoc-platform")
+	return http.DefaultClient.Do(req)
+}
+
+// Head is the default branch and the commit it is at. It reads the host's ref advertisement over
 // HTTP — what `git ls-remote` reads — so it needs no git, and the API, which has none, can ask too.
 // Only the first ref is read: HEAD comes first, and a large repository advertises thousands more.
 func Head(ctx context.Context, r Repo) (branch, commit string, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, "GET", r.URL()+".git/info/refs?service=git-upload-pack", nil)
+	resp, err := advertise(ctx, r)
 	if err != nil {
-		return "", "", err
-	}
-	req.Header.Set("User-Agent", "git/2 archdoc-platform")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return "", "", fmt.Errorf("asking GitHub: %w", err)
+		return "", "", fmt.Errorf("asking %s: %w", r.HostName(), err)
 	}
 	defer resp.Body.Close()
 	switch resp.StatusCode {
@@ -135,7 +81,7 @@ func Head(ctx context.Context, r Repo) (branch, commit string, err error) {
 	case http.StatusNotFound, http.StatusUnauthorized:
 		return "", "", ErrNotFound
 	default:
-		return "", "", fmt.Errorf("asking GitHub: %s", resp.Status)
+		return "", "", fmt.Errorf("asking %s: %s", r.HostName(), resp.Status)
 	}
 	return parseHead(resp.Body)
 }
@@ -148,21 +94,21 @@ func parseHead(body io.Reader) (branch, commit string, err error) {
 	for range 3 { // the service line, a flush, the first ref
 		var size [4]byte
 		if _, err := io.ReadFull(rd, size[:]); err != nil {
-			return "", "", fmt.Errorf("reading GitHub's answer: %w", err)
+			return "", "", fmt.Errorf("reading the host's answer: %w", err)
 		}
 		n, err := strconv.ParseUint(string(size[:]), 16, 16)
 		if err != nil {
-			return "", "", fmt.Errorf("reading GitHub's answer: a line of length %q", size)
+			return "", "", fmt.Errorf("reading the host's answer: a line of length %q", size)
 		}
 		if n == 0 {
 			continue // flush
 		}
 		if n < 4 {
-			return "", "", fmt.Errorf("reading GitHub's answer: a line of length %d", n)
+			return "", "", fmt.Errorf("reading the host's answer: a line of length %d", n)
 		}
 		line := make([]byte, n-4)
 		if _, err := io.ReadFull(rd, line); err != nil {
-			return "", "", fmt.Errorf("reading GitHub's answer: %w", err)
+			return "", "", fmt.Errorf("reading the host's answer: %w", err)
 		}
 		if bytes.HasPrefix(line, []byte("# service=")) {
 			continue
@@ -179,7 +125,7 @@ func parseHead(body io.Reader) (branch, commit string, err error) {
 		}
 		return branch, string(sha), nil
 	}
-	return "", "", errors.New("reading GitHub's answer: no refs")
+	return "", "", errors.New("reading the host's answer: no refs")
 }
 
 // A line is what a run reads, and the versions it adds to — one history per line (decisions,
@@ -187,10 +133,14 @@ func parseHead(body io.Reader) (branch, commit string, err error) {
 // "commit/<hash>", one commit read on its own.
 
 // ErrNoRef is a branch or tag the repository does not have.
-type ErrNoRef struct{ Repo, Name string }
+type ErrNoRef struct{ Repo, Host, Name string }
 
 func (e ErrNoRef) Error() string {
-	return fmt.Sprintf("GitHub's %s has no branch or tag named %q", e.Repo, e.Name)
+	return fmt.Sprintf("%s on %s has no branch or tag named %q", e.Repo, e.Host, e.Name)
+}
+
+func noRef(r Repo, name string) ErrNoRef {
+	return ErrNoRef{Repo: r.Path(), Host: r.HostName(), Name: name}
 }
 
 // Line is the line a link's target belongs to. A tree's name is matched against the repository's
@@ -227,7 +177,7 @@ func Line(ctx context.Context, r Repo, t Target) (string, error) {
 			return "tags/" + n, nil
 		}
 	}
-	return "", ErrNoRef{Repo: r.Owner + "/" + r.Name, Name: t.Tree}
+	return "", noRef(r, t.Tree)
 }
 
 // At is the commit a line is at now, and, for the default line, the default branch's name.
@@ -246,7 +196,7 @@ func At(ctx context.Context, r Repo, line string) (commit, branch string, err er
 	got, ok := refs["refs/"+line]
 	if !ok {
 		_, n, _ := strings.Cut(line, "/")
-		return "", "", ErrNoRef{Repo: r.Owner + "/" + r.Name, Name: n}
+		return "", "", noRef(r, n)
 	}
 	// An annotated tag names a tag object; the commit is what it peels to.
 	if got.peeled != "" {
@@ -256,7 +206,7 @@ func At(ctx context.Context, r Repo, line string) (commit, branch string, err er
 }
 
 // Branches are the repository's branches, its default first and the rest by name, from one ls-refs
-// — quick on any repository, and outside the API's rate limit.
+// — quick on any repository, and outside the hosts' API rate limits.
 func Branches(ctx context.Context, r Repo) (def string, branches []string, err error) {
 	refs, err := lsRefs(ctx, r, []string{"HEAD", "refs/heads/"})
 	if err != nil {
@@ -275,13 +225,13 @@ func Branches(ctx context.Context, r Repo) (def string, branches []string, err e
 	return def, branches, nil
 }
 
-// ref is one ref GitHub advertises: the object it names, what an annotated tag peels to, and what a
+// ref is one ref a host advertises: the object it names, what an annotated tag peels to, and what a
 // symbolic ref — HEAD — points at.
 type ref struct{ oid, peeled, symref string }
 
-// lsRefs asks GitHub for the refs starting with any of prefixes, in git's protocol version 2 — the
+// lsRefs asks the host for the refs starting with any of prefixes, in git's protocol version 2 — the
 // command ls-refs, over HTTP, as `git ls-remote` asks. The server filters them, so asking for one
-// branch of a repository with thousands is quick, and the API's rate limit is not spent.
+// branch of a repository with thousands is quick, and no API rate limit is spent.
 func lsRefs(ctx context.Context, r Repo, prefixes []string) (map[string]ref, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
@@ -295,7 +245,7 @@ func lsRefs(ctx context.Context, r Repo, prefixes []string) (map[string]ref, err
 		pkt("ref-prefix " + p + "\n")
 	}
 	body.WriteString("0000")
-	req, err := http.NewRequestWithContext(ctx, "POST", gitURL+"/"+r.Owner+"/"+r.Name+".git/git-upload-pack", &body)
+	req, err := http.NewRequestWithContext(ctx, "POST", gitURL(r)+"/git-upload-pack", &body)
 	if err != nil {
 		return nil, err
 	}
@@ -305,7 +255,7 @@ func lsRefs(ctx context.Context, r Repo, prefixes []string) (map[string]ref, err
 	req.Header.Set("User-Agent", "git/2 archdoc-platform")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("asking GitHub: %w", err)
+		return nil, fmt.Errorf("asking %s: %w", r.HostName(), err)
 	}
 	defer resp.Body.Close()
 	switch resp.StatusCode {
@@ -313,13 +263,10 @@ func lsRefs(ctx context.Context, r Repo, prefixes []string) (map[string]ref, err
 	case http.StatusNotFound, http.StatusUnauthorized:
 		return nil, ErrNotFound
 	default:
-		return nil, fmt.Errorf("asking GitHub: %s", resp.Status)
+		return nil, fmt.Errorf("asking %s: %s", r.HostName(), resp.Status)
 	}
 	return parseRefs(resp.Body)
 }
-
-// gitURL is where git is spoken; a test points it at a stand-in.
-var gitURL = "https://github.com"
 
 // parseRefs reads ls-refs' answer: a pkt-line per ref — "<oid> <name>", then attributes such as
 // symref-target:<ref> and peeled:<oid> — until a flush.
@@ -329,21 +276,21 @@ func parseRefs(body io.Reader) (map[string]ref, error) {
 	for {
 		var size [4]byte
 		if _, err := io.ReadFull(rd, size[:]); err != nil {
-			return nil, fmt.Errorf("reading GitHub's refs: %w", err)
+			return nil, fmt.Errorf("reading the host's refs: %w", err)
 		}
 		n, err := strconv.ParseUint(string(size[:]), 16, 16)
 		if err != nil {
-			return nil, fmt.Errorf("reading GitHub's refs: a line of length %q", size)
+			return nil, fmt.Errorf("reading the host's refs: a line of length %q", size)
 		}
 		if n == 0 {
 			return refs, nil
 		}
 		if n < 4 {
-			return nil, fmt.Errorf("reading GitHub's refs: a line of length %d", n)
+			return nil, fmt.Errorf("reading the host's refs: a line of length %d", n)
 		}
 		line := make([]byte, n-4)
 		if _, err := io.ReadFull(rd, line); err != nil {
-			return nil, fmt.Errorf("reading GitHub's refs: %w", err)
+			return nil, fmt.Errorf("reading the host's refs: %w", err)
 		}
 		fields := strings.Fields(string(line))
 		if len(fields) < 2 {
@@ -362,75 +309,6 @@ func parseRefs(body io.Reader) (map[string]ref, error) {
 	}
 }
 
-// apiURL is GitHub's REST API; a test points it at a stand-in.
-var apiURL = "https://api.github.com"
-
-// repository asks GitHub's API about a repository, unauthenticated. The caller closes the body.
-func repository(ctx context.Context, r Repo) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, "GET", apiURL+"/repos/"+r.Owner+"/"+r.Name, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "archdoc-platform")
-	return http.DefaultClient.Do(req)
-}
-
-// Size is the repository's size as GitHub reports it, in bytes — of the whole history, so above
-// what a shallow clone fetches. ok is false when GitHub would not say (a rate limit, say): the
-// limit is then enforced during the clone alone.
-func Size(ctx context.Context, r Repo) (size int64, ok bool, err error) {
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
-	resp, err := repository(ctx, r)
-	if err != nil {
-		return 0, false, nil
-	}
-	defer resp.Body.Close()
-	switch {
-	case resp.StatusCode == http.StatusNotFound:
-		return 0, false, ErrNotFound
-	case resp.StatusCode != http.StatusOK:
-		return 0, false, nil
-	}
-	var body struct {
-		Size int64 `json:"size"` // KB
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		return 0, false, nil
-	}
-	return body.Size << 10, true, nil
-}
-
-// ErrRateLimited is GitHub refusing to answer more questions for now: unauthenticated, about sixty
-// an hour from one address.
-var ErrRateLimited = errors.New("GitHub's rate limit is reached; it resets within the hour")
-
-// Public reports whether GitHub shows the repository to anyone. GitHub answers 404 alike for a
-// repository made private and one deleted, and that answer alone makes it false; any other — an
-// outage, a refusal — is an error, from which nothing is concluded. A renamed or transferred
-// repository is followed to where it went, and is public.
-func Public(ctx context.Context, r Repo) (bool, error) {
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
-	resp, err := repository(ctx, r)
-	if err != nil {
-		return false, err
-	}
-	defer resp.Body.Close()
-	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
-	switch {
-	case resp.StatusCode == http.StatusOK:
-		return true, nil
-	case resp.StatusCode == http.StatusNotFound:
-		return false, nil
-	case resp.StatusCode == http.StatusTooManyRequests,
-		resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-RateLimit-Remaining") == "0":
-		return false, ErrRateLimited
-	}
-	return false, fmt.Errorf("GitHub answered %s about %s/%s", resp.Status, r.Owner, r.Name)
-}
-
 // Clone fetches commit into dir, which must not exist, and checks it out. It is stopped, with
 // ErrTooLarge, as soon as dir grows past limit bytes.
 func Clone(ctx context.Context, r Repo, commit, dir string, limit int64) error {
@@ -438,7 +316,7 @@ func Clone(ctx context.Context, r Repo, commit, dir string, limit int64) error {
 	defer cancel(nil)
 	go watch(ctx, cancel, dir, limit)
 
-	// The clone names its origin, so the engine knows where its citations open on GitHub.
+	// The clone names its origin, so the engine knows where its citations open on the host.
 	steps := [][]string{
 		{"init", "--quiet", dir},
 		{"-C", dir, "remote", "add", "origin", r.URL()},

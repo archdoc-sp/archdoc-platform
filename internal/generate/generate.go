@@ -25,7 +25,7 @@ import (
 	"github.com/cruzambrociogl/archdoc"
 
 	"github.com/cruzambrociogl/archdoc-platform/internal/allowance"
-	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/forge"
 	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
 	"github.com/cruzambrociogl/archdoc-platform/internal/queries"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
@@ -40,10 +40,11 @@ const (
 	siteDir      = ".archdoc/site"
 )
 
-// Limits bound a run. GitHub reports the size of the whole history, well above what a shallow
-// clone fetches — Supabase: 2442 MB reported, 1466 MB cloned (21 Oct) — so each is limited apart.
+// Limits bound a run. GitHub and Bitbucket report the size of the whole history, well above what a
+// shallow clone fetches — Supabase: 2442 MB reported, 1466 MB cloned (21 Oct) — so each is limited
+// apart; GitLab reports none to an anonymous visitor, and only the clone's limit holds there.
 type Limits struct {
-	Reported int64         // bytes, as GitHub reports the repository, checked before cloning
+	Reported int64         // bytes, as the host reports the repository, checked before cloning
 	Clone    int64         // bytes on disk, enforced while cloning
 	Time     time.Duration // the whole run, from resolving the commit to storing the result
 }
@@ -92,13 +93,13 @@ func (w *Worker) Work(ctx context.Context, job *river.Job[jobs.Generate]) error 
 	out, err := w.run(limited, j, log)
 	if err != nil {
 		kind := store.Failed
-		var tooBig github.ErrTooLarge
+		var tooBig forge.ErrTooLarge
 		switch {
 		case ctx.Err() != nil:
 			kind, err = store.Stopped, errors.New("the worker was stopped partway through; ask again")
 		case errors.Is(limited.Err(), context.DeadlineExceeded):
 			kind, err = store.TimedOut, fmt.Errorf("the run took longer than its %s limit", w.Limits.Time)
-		case errors.Is(err, github.ErrNotFound):
+		case errors.Is(err, forge.ErrNotFound):
 			kind = store.NotFound
 		case errors.As(err, &tooBig):
 			kind = store.TooBig
@@ -124,12 +125,12 @@ var ErrNothing = errors.New("nothing to document: no Compose file, no applicatio
 func (w *Worker) Timeout(*river.Job[jobs.Generate]) time.Duration { return w.Limits.Time + time.Minute }
 
 func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.Outcome, error) {
-	repo := github.Repo{Owner: j.Owner, Name: j.Name}
+	repo := forge.Repo{Host: j.Host, Owner: j.Owner, Name: j.Name}
 	w.phase(ctx, j.Run, store.Resolving, log)
-	if size, ok, err := github.Size(ctx, repo); err != nil {
+	if size, ok, err := forge.Size(ctx, repo); err != nil {
 		return store.Outcome{}, err
 	} else if ok && size > w.Limits.Reported {
-		return store.Outcome{}, github.ErrTooLarge{Limit: w.Limits.Reported, When: "GitHub reports " + github.Megabytes(size)}
+		return store.Outcome{}, forge.ErrTooLarge{Limit: w.Limits.Reported, When: repo.HostName() + " reports " + forge.Megabytes(size)}
 	}
 	// The line's commit now: the default branch's, a branch's or a tag's — which may have moved since
 	// the request — or the one a commit's line names.
@@ -137,7 +138,7 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 	if commit == "" {
 		var branch string
 		var err error
-		if commit, branch, err = github.At(ctx, repo, j.Line); err != nil {
+		if commit, branch, err = forge.At(ctx, repo, j.Line); err != nil {
 			return store.Outcome{}, err
 		}
 		if branch != "" {
@@ -166,11 +167,12 @@ func (w *Worker) run(ctx context.Context, j store.Job, log *slog.Logger) (store.
 	}
 	defer os.RemoveAll(scratch)
 	// The engine names the system after its directory, so the clone takes the repository's name —
-	// safe as a path: github.Parse admits only letters, digits, '.', '-' and '_', and never "." or "..".
+	// safe as a path: forge.Parse admits in a name only letters, digits, '.', '-' and '_', and never "."
+	// or "..", on every host.
 	dir := filepath.Join(scratch, j.Name)
 	w.phase(ctx, j.Run, store.Cloning, log)
 	phase := time.Now()
-	if err := github.Clone(ctx, repo, commit, dir, w.Limits.Clone); err != nil {
+	if err := forge.Clone(ctx, repo, commit, dir, w.Limits.Clone); err != nil {
 		return store.Outcome{}, err
 	}
 	log.Info("cloned", "commit", commit, "took", since(phase))

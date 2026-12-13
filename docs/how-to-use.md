@@ -297,7 +297,8 @@ one to three minutes. On a private repository, that counts against GitHub's free
 
 ## 4. The website (paste a public link)
 
-Anyone pastes a public GitHub link and gets the documentation: no install, no account. Today it runs
+Anyone pastes a link to a public repository on GitHub, GitLab or Bitbucket and gets the
+documentation: no install, no account. Today it runs
 **only on your machine**, inside the development environment. Nothing is online.
 
 ### Start it (once)
@@ -317,32 +318,41 @@ You need **Docker** and **VS Code** with the Dev Containers extension.
    task web
    ```
 2. Open http://localhost:5173.
-3. Paste a public GitHub link, for example `https://github.com/immich-app/immich`.
+3. Paste a link to a public repository, for example `https://github.com/immich-app/immich`,
+   `https://gitlab.com/gitlab-org/project-templates/express` or
+   `https://bitbucket.org/atlassian/atlassian-event`.
 4. Watch it work: it says what it is doing and what it has found so far.
-5. Read the result. Every repository gets its own address, such as
-   `localhost:5173/immich-app/immich`, with every version that has been read.
+5. Read the result. Every repository gets its own address, with every version that has been read:
+   its host's link without `https://` — and, for GitHub, without `github.com` too:
+   `localhost:5173/immich-app/immich`, `localhost:5173/gitlab.com/gitlab-org/project-templates/express`,
+   `localhost:5173/bitbucket.org/atlassian/atlassian-event`.
 
 ### A branch, a tag or one commit
 
 By default the website reads the repository's default branch. When you paste a repository's link,
 a **Branch** menu appears next to the button, with the default chosen: leave it to read the
-default, or pick another. You can also paste the link GitHub shows for a branch, a tag or a commit:
+default, or pick another. You can also paste the link the host shows for a branch, a tag or a commit:
 
-| To read | Paste |
-|---|---|
-| A branch | `https://github.com/owner/repo/tree/develop` |
-| A tag | `https://github.com/owner/repo/tree/v1.2` |
-| One exact commit | `https://github.com/owner/repo/commit/<the full hash>` |
+| To read | GitHub | GitLab | Bitbucket |
+|---|---|---|---|
+| A branch or a tag | `…/owner/repo/tree/develop` | `…/group/repo/-/tree/develop` | `…/workspace/repo/src/develop` |
+| One exact commit | `…/owner/repo/commit/<hash>` | `…/group/repo/-/commit/<hash>` | `…/workspace/repo/commits/<hash>` |
 
-Each one gets an address made the same way (`localhost:5173/owner/repo/tree/develop`) and keeps its
-own history, so Changes never mixes branches. The top bar shows which one you are reading,
+The commit's hash is the full one, all 40 characters. On GitLab a group may hold subgroups
+(`gitlab.com/group/sub/repo`); on Bitbucket a file's link with `?at=<branch>` reads that branch.
+
+Each one gets an address made the same way (`localhost:5173/owner/repo/tree/develop`,
+`localhost:5173/gitlab.com/group/repo/-/tree/develop`) and keeps its own history, so Changes never mixes branches. The top bar shows which one you are reading,
 such as **⎇ develop**, **tag v1.2** or **commit e4552d3**. Click it to switch to another one that was
 already read.
 
 If a branch has nothing archdoc can read (for example, only a README), the page says so and offers
 the repository's other branches, one click each.
 
-Only GitHub is supported for now. GitLab and Bitbucket are possible later.
+GitHub, GitLab and Bitbucket are supported, on their own sites — github.com, gitlab.com and
+bitbucket.org; a self-managed GitLab or Bitbucket is not. Once a day archdoc asks each host whether
+the repository is still public: on GitLab and Bitbucket, whether anyone can still fetch its code.
+GitLab doesn't tell visitors a repository's size, so there the limit is checked while cloning.
 
 ### What it does by itself
 
@@ -393,5 +403,5 @@ Every publish is a new version, with Changes between them as on your machine. An
 | Publish on GitHub Pages | `site: "true"` in the Action, section 3 |
 | Share a private repository with my team | **Share with your team** on its card, or section 5 |
 | Try the website | the dev container → `task api` + `task web` → http://localhost:5173 |
-| Read a branch, tag or commit on the website | paste its GitHub link: `…/tree/develop`, `…/commit/<hash>` |
+| Read a branch, tag or commit on the website | paste the link its host shows for it: `…/tree/develop`, `…/-/tree/develop`, `…/src/develop` |
 | Every command CI runs | `archdoc help ci` |

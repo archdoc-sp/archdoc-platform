@@ -108,7 +108,7 @@ func TestARunIsExplainedOnce(t *testing.T) {
 	model, _ := os.ReadFile(filepath.Join(dir, modelFile))
 
 	runOnce := func() int64 {
-		id, err := st.Request(ctx, "acme", "shop")
+		id, err := st.Request(ctx, "github.com", "acme", "shop")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -167,7 +167,7 @@ func TestARunIsEnhancedAndRemembered(t *testing.T) {
 
 	run := func() (string, store.Job) {
 		t.Helper()
-		id, err := st.Request(ctx, "acme", "shop")
+		id, err := st.Request(ctx, "github.com", "acme", "shop")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -244,7 +244,7 @@ func TestAReaderAsksForTheAI(t *testing.T) {
 	t.Cleanup(func() { buildSite = was })
 	w := &Worker{Store: st, Clones: t.TempDir(), Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Explain: &Explainer{Cap: 0.05}}
 
-	id, err := st.Request(ctx, "acme", "shop")
+	id, err := st.Request(ctx, "github.com", "acme", "shop")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -283,31 +283,34 @@ func (q *Queries) LatestVersion(ctx context.Context, arg LatestVersionParams) (L
 }
 
 const publicRepository = `-- name: PublicRepository :one
-SELECT id, owner, name, url, default_branch FROM repositories
-WHERE host = 'github.com' AND visibility = 'public' AND lower(owner) = lower($1) AND lower(name) = lower($2)
+SELECT id, host, owner, name, url, default_branch FROM repositories
+WHERE host = $1 AND visibility = 'public' AND lower(owner) = lower($2) AND lower(name) = lower($3)
   AND unseen_since IS NULL
 `
 
 type PublicRepositoryParams struct {
+	Host  string
 	Owner string
 	Name  string
 }
 
 type PublicRepositoryRow struct {
 	ID            int64
+	Host          string
 	Owner         string
 	Name          string
 	Url           *string
 	DefaultBranch *string
 }
 
-// A public GitHub repository by its owner and name, whatever their case: GitHub's names ignore it.
-// One hidden as gone from GitHub is not found.
+// A public repository by its host, owner and name, whatever their case: the hosts' names ignore it.
+// One hidden as gone from its host is not found.
 func (q *Queries) PublicRepository(ctx context.Context, arg PublicRepositoryParams) (PublicRepositoryRow, error) {
-	row := q.db.QueryRow(ctx, publicRepository, arg.Owner, arg.Name)
+	row := q.db.QueryRow(ctx, publicRepository, arg.Host, arg.Owner, arg.Name)
 	var i PublicRepositoryRow
 	err := row.Scan(
 		&i.ID,
+		&i.Host,
 		&i.Owner,
 		&i.Name,
 		&i.Url,
@@ -407,19 +410,20 @@ func (q *Queries) RefreshSite(ctx context.Context, arg RefreshSiteParams) (int64
 const repositoryCovered = `-- name: RepositoryCovered :one
 SELECT EXISTS (
     SELECT 1 FROM runs r JOIN repositories repo ON repo.id = r.repository_id
-    WHERE repo.host = 'github.com' AND lower(repo.owner) = lower($1) AND lower(repo.name) = lower($2)
+    WHERE repo.host = $1 AND lower(repo.owner) = lower($2) AND lower(repo.name) = lower($3)
       AND r.status <> 'failed'
 )
 `
 
 type RepositoryCoveredParams struct {
+	Host  string
 	Owner string
 	Name  string
 }
 
 // Whether a public repository has a result, or a run on the way to one. Failed runs do not count.
 func (q *Queries) RepositoryCovered(ctx context.Context, arg RepositoryCoveredParams) (bool, error) {
-	row := q.db.QueryRow(ctx, repositoryCovered, arg.Owner, arg.Name)
+	row := q.db.QueryRow(ctx, repositoryCovered, arg.Host, arg.Owner, arg.Name)
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
@@ -507,7 +511,7 @@ func (q *Queries) RepositoryVersions(ctx context.Context, arg RepositoryVersions
 }
 
 const runForJob = `-- name: RunForJob :one
-SELECT r.id, r.status, r.repository_id, r.ref, r.commit_sha, repo.owner, repo.name
+SELECT r.id, r.status, r.repository_id, r.ref, r.commit_sha, repo.host, repo.owner, repo.name
 FROM runs r JOIN repositories repo ON repo.id = r.repository_id
 WHERE r.id = $1
 `
@@ -518,6 +522,7 @@ type RunForJobRow struct {
 	RepositoryID int64
 	Ref          string
 	CommitSha    *string
+	Host         string
 	Owner        string
 	Name         string
 }
@@ -532,6 +537,7 @@ func (q *Queries) RunForJob(ctx context.Context, id int64) (RunForJobRow, error)
 		&i.RepositoryID,
 		&i.Ref,
 		&i.CommitSha,
+		&i.Host,
 		&i.Owner,
 		&i.Name,
 	)
@@ -744,7 +750,7 @@ func (q *Queries) Versions(ctx context.Context, repositoryID int64) ([]VersionsR
 
 const viewRun = `-- name: ViewRun :one
 SELECT r.id, r.status, r.ref, r.phase, r.failure, r.commit_sha, r.error, r.queued_at, r.started_at, r.progress,
-    r.finished_at, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
+    r.finished_at, repo.host, repo.owner, repo.name, repo.url AS repository, v.id AS version, v.site_key,
     v.commit_sha AS version_commit, v.finished_at AS version_finished_at
 FROM runs r
 JOIN repositories repo ON repo.id = r.repository_id
@@ -764,6 +770,7 @@ type ViewRunRow struct {
 	StartedAt         *time.Time
 	Progress          []byte
 	FinishedAt        *time.Time
+	Host              string
 	Owner             string
 	Name              string
 	Repository        *string
@@ -774,7 +781,7 @@ type ViewRunRow struct {
 }
 
 // A run as the API shows it, with the site of the version it is, once it is one. A run of a
-// repository hidden as gone from GitHub is not found, nor one of a private project's: those are read
+// repository hidden as gone from its host is not found, nor one of a private project's: those are read
 // only through its project, after authorize (platform-plan §8.4).
 func (q *Queries) ViewRun(ctx context.Context, id int64) (ViewRunRow, error) {
 	row := q.db.QueryRow(ctx, viewRun, id)
@@ -791,6 +798,7 @@ func (q *Queries) ViewRun(ctx context.Context, id int64) (ViewRunRow, error) {
 		&i.StartedAt,
 		&i.Progress,
 		&i.FinishedAt,
+		&i.Host,
 		&i.Owner,
 		&i.Name,
 		&i.Repository,

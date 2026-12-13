@@ -2,8 +2,8 @@
 // root reads repositories on request — the platform's runs — and a repository's documentation is
 // read through the platform's API: each version's exported data, the same a published site reads
 // beside its page, by the same names (staticName); its versions and what changed between them from
-// the platform's history. A visitor's place: nothing to save, citations that open on GitHub at the
-// commit.
+// the platform's history. A visitor's place: nothing to save, citations that open on the
+// repository's host — GitHub, GitLab or Bitbucket — at the commit.
 
 import type { Account, At, Capabilities, HostedRepository, Runs, SignedIn, Source } from '@archdoc/app'
 import { Refusal, staticName } from '@archdoc/app'
@@ -88,6 +88,8 @@ async function json<T>(res: Response): Promise<T> {
   return body as T
 }
 
+// The owner as the website writes it — on GitLab and Bitbucket after its host, "gitlab.com/group/sub" —
+// is one segment of the API's path, its slashes escaped.
 const repoPath = (owner: string, name: string) => `/api/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`
 
 // Which line the platform is asked for: a branch or tag by name, a commit by its hash, the default
@@ -111,7 +113,7 @@ const runs: Runs = {
     })
     const body = await res.json().catch(() => ({}))
     if (!res.ok) {
-      const kind = body.failure === 'not_github' || body.failure === 'not_found' || body.failure === 'no_ref' ? body.failure : 'unavailable'
+      const kind = body.failure === 'unsupported' || body.failure === 'not_found' || body.failure === 'no_ref' ? body.failure : 'unavailable'
       throw new Refusal(body.error ?? `The platform answered ${res.status}.`, kind)
     }
     return body.id
@@ -135,7 +137,7 @@ const runs: Runs = {
     const res = await fetch(`/api/branches?url=${encodeURIComponent(link)}`)
     const body = await res.json().catch(() => ({}))
     if (!res.ok) {
-      const kind = body.failure === 'not_github' || body.failure === 'not_found' ? body.failure : 'unavailable'
+      const kind = body.failure === 'unsupported' || body.failure === 'not_found' ? body.failure : 'unavailable'
       throw new Refusal(body.error ?? `The platform answered ${res.status}.`, kind)
     }
     return body
@@ -177,7 +179,7 @@ function repository(repo: HostedRepository): Source {
         const body = await json<Record<string, unknown>>(await fetch(`/api/runs/${newest}/${staticName(p)}`))
         return answer(
           p === '/api/summary'
-            ? { ...body, latest_version: newest, versions: now.versions.length, root: `github.com/${repo.owner}/${repo.name}` }
+            ? { ...body, latest_version: newest, versions: now.versions.length, root: repo.url.replace(/^https?:\/\//, '') }
             : { ...body, version: newest },
         )
       }

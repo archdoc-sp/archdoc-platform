@@ -1,9 +1,10 @@
-// Package recheck asks GitHub, once a day for each, whether the public repositories archdoc keeps
-// are still public (decisions, 23 Oct). A repository its owner made private, or deleted, should
-// not stay readable here: it is hidden the first time GitHub does not show it, and deleted — its
-// runs, and their files in storage, which are served to anyone with the address — when a check a
-// day later still finds it gone. Only GitHub's 404 counts as gone: a rate limit or an outage
-// concludes nothing, and the repository is asked about again in a later round.
+// Package recheck asks each repository's host — GitHub, GitLab or Bitbucket —, once a day for
+// each, whether the public repositories archdoc keeps are still public (decisions, 23 Oct). A
+// repository its owner made private, or deleted, should not stay readable here: it is hidden the
+// first time its host does not show it, and deleted — its runs, and their files in storage, which
+// are served to anyone with the address — when a check a day later still finds it gone. Only the
+// host's definite answer counts as gone (forge.Public): a rate limit or an outage concludes
+// nothing, and the repository is asked about again in a later round.
 package recheck
 
 import (
@@ -14,7 +15,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/forge"
 	"github.com/cruzambrociogl/archdoc-platform/internal/jobs"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
@@ -34,10 +35,10 @@ type Worker struct {
 	river.WorkerDefaults[jobs.Recheck]
 	Store *store.Store
 	Files Files
-	// Public asks GitHub: github.Public, or a test's stand-in.
-	Public func(ctx context.Context, r github.Repo) (bool, error)
-	// Batch keeps a round under GitHub's unauthenticated limit, about sixty requests an hour from
-	// one address — which pasting links spends too.
+	// Public asks the repository's host: forge.Public, or a test's stand-in.
+	Public func(ctx context.Context, r forge.Repo) (bool, error)
+	// Batch keeps a round under the hosts' unauthenticated limits — GitHub's API, about sixty
+	// requests an hour from one address, which pasting links spends too.
 	Batch int
 	Now   func() time.Time
 	Log   *slog.Logger
@@ -52,16 +53,22 @@ func (w *Worker) Work(ctx context.Context, _ *river.Job[jobs.Recheck]) error {
 	if err != nil {
 		return err
 	}
+	// A host whose rate limit is reached is asked nothing more this round; the others still are.
+	limited := map[string]bool{}
 	for _, r := range due {
-		repo := github.Repo{Owner: r.Owner, Name: r.Name}
-		log := w.Log.With("repository", r.Owner+"/"+r.Name)
+		repo := forge.Repo{Host: r.Host, Owner: r.Owner, Name: r.Name}
+		log := w.Log.With("repository", repo.String())
+		if limited[r.Host] {
+			continue
+		}
 		public, err := w.Public(ctx, repo)
 		switch {
-		case errors.Is(err, github.ErrRateLimited):
-			log.Info("GitHub's rate limit is reached; the rest wait for the next round")
-			return nil
+		case errors.Is(err, forge.ErrRateLimited):
+			log.Info(repo.HostName() + "'s rate limit is reached; its others wait for the next round")
+			limited[r.Host] = true
+			continue
 		case err != nil:
-			log.Warn("GitHub did not say whether it is public; asked again next round", "error", err.Error())
+			log.Warn(repo.HostName()+" did not say whether it is public; asked again next round", "error", err.Error())
 			continue
 		case public:
 			if err := w.Store.Seen(ctx, r.ID, now); err != nil {
@@ -74,13 +81,13 @@ func (w *Worker) Work(ctx context.Context, _ *river.Job[jobs.Recheck]) error {
 			return err
 		}
 		if now.Sub(since) < Every {
-			log.Info("GitHub no longer shows it: hidden, and deleted if a check a day from now agrees")
+			log.Info(repo.HostName() + " no longer shows it: hidden, and deleted if a check a day from now agrees")
 			continue
 		}
 		if err := w.forget(ctx, r.ID); err != nil {
 			return err
 		}
-		log.Info("GitHub has not shown it for a day: deleted, with its runs and their files", "gone_since", since)
+		log.Info(repo.HostName()+" has not shown it for a day: deleted, with its runs and their files", "gone_since", since)
 	}
 	return nil
 }

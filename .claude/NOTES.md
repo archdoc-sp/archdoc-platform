@@ -116,6 +116,8 @@ sit here indefinitely.
 - [ ] Wire Sentry; make the hand-run checks (the worker's limits, the browser walk-through) CI jobs; rulesets on
   `main` — 2026-11-24
 - [ ] After the presentation: the licence, the first tag, `develop` into `main` — 2026-11-24
+- [→ docs/decisions.md] The website reads pasted public repositories from GitHub, GitLab and Bitbucket — built
+  (decisions.md, 13 Dec); the proxy's image and the API wait for a restart to carry it — 2026-12-13
 
 ---
 

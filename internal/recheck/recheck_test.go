@@ -5,12 +5,13 @@ import (
 	"errors"
 	"log/slog"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/cruzambrociogl/archdoc"
 
-	"github.com/cruzambrociogl/archdoc-platform/internal/github"
+	"github.com/cruzambrociogl/archdoc-platform/internal/forge"
 	"github.com/cruzambrociogl/archdoc-platform/internal/recheck"
 	"github.com/cruzambrociogl/archdoc-platform/internal/sites"
 	"github.com/cruzambrociogl/archdoc-platform/internal/store"
@@ -25,20 +26,33 @@ func (f *files) Remove(_ context.Context, prefix string) error {
 	return nil
 }
 
-// gh stands in for GitHub: what it says of each repository by name — public, or an error — and
-// whom it was asked about.
+// gh stands in for the hosts: what each says of a repository by name — public, or an error — and
+// whom it was asked about. A repository on GitHub is named alone, one elsewhere after its host:
+// "gitlab.com/c".
 type gh struct {
 	says  map[string]error // nil: public
 	gone  map[string]bool
 	asked []string
 }
 
-func (g *gh) public(_ context.Context, r github.Repo) (bool, error) {
-	g.asked = append(g.asked, r.Name)
-	if err := g.says[r.Name]; err != nil {
+func (g *gh) public(_ context.Context, r forge.Repo) (bool, error) {
+	n := r.Name
+	if r.Host != forge.GitHub {
+		n = r.Host + "/" + r.Name
+	}
+	g.asked = append(g.asked, n)
+	if err := g.says[n]; err != nil {
 		return false, err
 	}
-	return !g.gone[r.Name], nil
+	return !g.gone[n], nil
+}
+
+// hostOf is a fixture's name as the store keeps it: "gitlab.com/c" is c on GitLab, "c" c on GitHub.
+func hostOf(n string) (host, name string) {
+	if h, rest, ok := strings.Cut(n, "/"); ok {
+		return h, rest
+	}
+	return forge.GitHub, n
 }
 
 var day0 = time.Date(2026, 10, 23, 9, 0, 0, 0, time.UTC)
@@ -58,7 +72,8 @@ func fixture(t *testing.T, names ...string) (*store.Store, map[string]int64, *re
 	}
 	runs := map[string]int64{}
 	for _, n := range names {
-		id, err := s.Request(ctx, "acme", n)
+		host, name := hostOf(n)
+		id, err := s.Request(ctx, host, "acme", name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -86,7 +101,8 @@ func round(t *testing.T, w *recheck.Worker) {
 func shown(t *testing.T, s *store.Store, name string, run int64) bool {
 	t.Helper()
 	ctx := context.Background()
-	_, err := s.PublicRepository(ctx, "acme", name)
+	host, n := hostOf(name)
+	_, err := s.PublicRepository(ctx, host, "acme", n)
 	_, viewErr := s.View(ctx, run)
 	if (err == nil) != (viewErr == nil) {
 		t.Fatalf("%s: its address and its run disagree: %v, %v", name, err, viewErr)
@@ -100,7 +116,7 @@ func shown(t *testing.T, s *store.Store, name string, run int64) bool {
 func TestAGoneRepositoryIsHiddenThenDeleted(t *testing.T) {
 	s, runs, w, f, g, clock := fixture(t, "shop", "open")
 	ctx := context.Background()
-	repo, _ := s.PublicRepository(ctx, "acme", "shop")
+	repo, _ := s.PublicRepository(ctx, "github.com", "acme", "shop")
 	g.gone["shop"] = true
 
 	round(t, w)
@@ -146,7 +162,7 @@ func TestARepositoryShownAgainIsKept(t *testing.T) {
 	*clock = day0.Add(2*recheck.Every + 2*time.Hour)
 	g.gone["shop"] = true
 	round(t, w)
-	if _, err := s.Request(ctx, "acme", "shop"); err != nil {
+	if _, err := s.Request(ctx, "github.com", "acme", "shop"); err != nil {
 		t.Fatal(err)
 	}
 	if !shown(t, s, "shop", runs["shop"]) {
@@ -154,12 +170,12 @@ func TestARepositoryShownAgainIsKept(t *testing.T) {
 	}
 }
 
-// A rate limit ends the round, leaving the rest for the next; an outage concludes nothing; a
+// A rate limit ends the round for its host, leaving the rest for the next; an outage concludes nothing; a
 // repository being read now is not asked about.
 func TestOnlyA404Concludes(t *testing.T) {
 	s, runs, w, f, g, _ := fixture(t, "a", "b", "c")
 	ctx := context.Background()
-	g.says["a"] = github.ErrRateLimited
+	g.says["a"] = forge.ErrRateLimited
 	round(t, w)
 	if !slices.Equal(g.asked, []string{"a"}) {
 		t.Errorf("after a rate limit, asked %v", g.asked)
@@ -176,12 +192,27 @@ func TestOnlyA404Concludes(t *testing.T) {
 	}
 
 	// a was never answered, so it is due again at once; while a run of it is queued, it is not.
-	if _, err := s.Request(ctx, "acme", "a"); err != nil {
+	if _, err := s.Request(ctx, "github.com", "acme", "a"); err != nil {
 		t.Fatal(err)
 	}
 	g.asked = nil
 	round(t, w)
 	if slices.Contains(g.asked, "a") {
 		t.Errorf("asked about a repository being read: %v", g.asked)
+	}
+}
+
+// GitHub's rate limit stops only GitHub's checks: GitLab's and Bitbucket's repositories are still
+// asked about, and one GitLab no longer shows is hidden.
+func TestARateLimitStopsOnlyItsHost(t *testing.T) {
+	s, runs, w, _, g, _ := fixture(t, "a", "gitlab.com/b", "c", "bitbucket.org/d", "gitlab.com/e")
+	g.says["a"] = forge.ErrRateLimited
+	g.gone["gitlab.com/e"] = true
+	round(t, w)
+	if !slices.Equal(g.asked, []string{"a", "gitlab.com/b", "bitbucket.org/d", "gitlab.com/e"}) {
+		t.Errorf("after GitHub's rate limit, asked %v", g.asked)
+	}
+	if !shown(t, s, "gitlab.com/b", runs["gitlab.com/b"]) || shown(t, s, "gitlab.com/e", runs["gitlab.com/e"]) {
+		t.Errorf("gitlab.com/b shown %v, gitlab.com/e shown %v", shown(t, s, "gitlab.com/b", runs["gitlab.com/b"]), shown(t, s, "gitlab.com/e", runs["gitlab.com/e"]))
 	}
 }

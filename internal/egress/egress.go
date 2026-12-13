@@ -1,7 +1,8 @@
-// Package egress checks the worker's lockdown: it reaches GitHub through the egress proxy — and,
-// when runs are explained, Anthropic's API — and nothing else, by any route (platform-plan step 4). The worker runs this before it takes a job and
-// refuses to run if any check fails — a lockdown that is only configured is a lockdown nobody knows
-// holds.
+// Package egress checks the worker's lockdown: it reaches the code hosts through the egress proxy —
+// GitHub, checked here, and GitLab and Bitbucket, allowed beside it — and, when runs are explained,
+// Anthropic's API, and nothing else, by any route (platform-plan step 4). The worker runs this
+// before it takes a job and refuses to run if any check fails — a lockdown that is only configured
+// is a lockdown nobody knows holds.
 package egress
 
 import (

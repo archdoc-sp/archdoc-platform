@@ -3,9 +3,9 @@
 #
 # Two networks, and the lockdown is in how they are drawn: `services` is internal — nothing on it can
 # reach the internet — and only the proxy (and the workspace) is also on `egress`, which can. The
-# worker is on `services` alone, so its only way out is the proxy, which allows GitHub and nothing
-# else. In Docker any container on an ordinary network reaches the internet; that is why no service
-# here is on one except those two.
+# worker is on `services` alone, so its only way out is the proxy, which allows the code hosts —
+# GitHub, GitLab, Bitbucket — and Anthropic's API, and nothing else. In Docker any container on an
+# ordinary network reaches the internet; that is why no service here is on one except those two.
 #
 # Development values only. Nothing here is a secret, and nothing here is used anywhere else.
 
