@@ -12,6 +12,9 @@ type Setup struct {
 	URL       string // where the platform is
 	Audience  string // what the token must be made for
 	ActionRef string // the engine's commit the workflow pins
+	// EngineRepo is where the engine lives on GitHub, as owner/name: the Action a workflow uses, the
+	// GitLab template it includes, the Bitbucket pipe's image. Empty means DefaultEngineRepo.
+	EngineRepo string
 }
 
 // Workflow is one provider's file.
@@ -21,8 +24,21 @@ type Workflow struct {
 	Text     string `json:"text"`
 }
 
-// The engine's repository, which is public: the Action, the GitLab template and the Bitbucket pipe.
-const engineRepo = "cruzambrociogl/archdoc"
+// DefaultEngineRepo is where the engine lives when ENGINE_REPO doesn't say. It moves with the
+// repository — an organization, a release — so it is a setting, not something a workflow assumes.
+const DefaultEngineRepo = "archdoc-sp/archdoc"
+
+// engineModule is the engine's Go module path, as its go.mod declares it. go install needs exactly
+// this, wherever the repository lives, so it changes only if the module is renamed.
+const engineModule = "github.com/cruzambrociogl/archdoc"
+
+// repo is where this setup's engine lives.
+func (s Setup) repo() string {
+	if r := strings.TrimSpace(s.EngineRepo); r != "" {
+		return r
+	}
+	return DefaultEngineRepo
+}
 
 // Workflows are the three files, the same jobs in each (platform-plan §8.6): generate reads the
 // checkout, offline, and keeps the record as an artifact of the run; publish checks out nothing, asks
@@ -85,7 +101,7 @@ jobs:
         with:
           mode: publish
           project: %s%s
-`, s.Branch, engineRepo, s.ActionRef, s.ProjectID, extra, engineRepo, s.ActionRef, engineRepo, s.ActionRef, s.ProjectID, extra)}
+`, s.Branch, s.repo(), s.ActionRef, s.ProjectID, extra, s.repo(), s.ActionRef, s.repo(), s.ActionRef, s.ProjectID, extra)}
 }
 
 func (s Setup) gitlab() Workflow {
@@ -102,7 +118,7 @@ func (s Setup) gitlab() Workflow {
 #   archdoc-started   at once: tells archdoc the pipeline started, so its page shows it; sends no file
 #   archdoc-generate  reads the code, offline, and keeps .archdoc/record.json as an artifact
 #   archdoc-publish   asks GitLab for an id_token made for archdoc, and sends the artifact
-`, engineRepo, s.ActionRef, s.ProjectID, s.Branch, s.URL, s.Audience, s.ActionRef)}
+`, s.repo(), s.ActionRef, s.ProjectID, s.Branch, s.URL, s.Audience, s.ActionRef)}
 }
 
 func (s Setup) bitbucket() Workflow {
@@ -127,7 +143,7 @@ func (s Setup) bitbucket() Workflow {
               name: archdoc generate
               image: golang:1.27
               script:
-                - go install github.com/%s/cmd/archdoc@%s
+                - go install %s/cmd/archdoc@%s
                 - archdoc generate .
                 - archdoc export . --record
               artifacts:
@@ -143,7 +159,7 @@ func (s Setup) bitbucket() Workflow {
               variables:
                 ARCHDOC_PROJECT: %s
                 ARCHDOC_URL: %s
-`, s.Branch, s.Audience, engineRepo, s.ActionRef, s.ProjectID, s.URL, engineRepo, s.ActionRef, s.Audience, engineRepo, s.ActionRef, s.ProjectID, s.URL)}
+`, s.Branch, s.Audience, s.repo(), s.ActionRef, s.ProjectID, s.URL, engineModule, s.ActionRef, s.Audience, s.repo(), s.ActionRef, s.ProjectID, s.URL)}
 }
 
 // pinned is a ref as a workflow pins it: a commit's whole hash where one is known.

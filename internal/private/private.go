@@ -42,11 +42,12 @@ type Reader struct {
 	Bucket    Bucket
 	Allowance *allowance.Allowance
 	// What the setup page writes into a workflow.
-	URL       string
-	Audience  string
-	ActionRef string
-	Log       *slog.Logger
-	Now       func() time.Time
+	URL        string
+	Audience   string
+	ActionRef  string
+	EngineRepo string // owner/name on GitHub; empty means DefaultEngineRepo
+	Log        *slog.Logger
+	Now        func() time.Time
 	// Explain queues Explain now for a version (the worker's build.ExplainWorker); nil where there is no
 	// worker to do it, and then no one is offered it.
 	// Afresh is Enhance again, on a version explained already.
@@ -334,7 +335,7 @@ func (rd *Reader) setup(w http.ResponseWriter, r *http.Request) {
 	if repo != nil && repo.DefaultBranch != nil {
 		branch = *repo.DefaultBranch
 	}
-	s := Setup{ProjectID: pr.PublicID, Branch: branch, URL: rd.URL, Audience: rd.Audience, ActionRef: pinned(rd.ActionRef)}
+	s := Setup{ProjectID: pr.PublicID, Branch: branch, URL: rd.URL, Audience: rd.Audience, ActionRef: pinned(rd.ActionRef), EngineRepo: rd.EngineRepo}
 	reply(w, http.StatusOK, map[string]any{"project": pr.PublicID, "provider": pr.Provider, "branch": branch, "bound": pr.RepoID != nil,
 		"repository_id": pr.RepoID, "bound_at": pr.BoundAt, "repository": pr.RepoOwner + "/" + pr.RepoName,
 		"url": rd.URL, "audience": rd.Audience, "workflows": s.Workflows()})

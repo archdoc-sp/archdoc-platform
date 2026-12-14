@@ -254,7 +254,7 @@ update the docs. It never uses AI and needs no key.
        runs-on: ubuntu-latest
        steps:
          - uses: actions/checkout@v4
-         - uses: cruzambrociogl/archdoc@develop
+         - uses: archdoc-sp/archdoc@develop
            with: { comment: "true", check: "true" }
    ```
 2. If you use `check: "true"`, commit the docs once: run `archdoc generate .` and commit
@@ -281,7 +281,7 @@ Tried for real in a private test repository: `CruzAmbrocio/archdoc-action-test`.
        steps:
          - uses: actions/checkout@v4
          - id: archdoc
-           uses: cruzambrociogl/archdoc@develop
+           uses: archdoc-sp/archdoc@develop
            with: { site: "true" }
          - uses: actions/upload-pages-artifact@v3
            with: { path: "${{ steps.archdoc.outputs.site }}" }

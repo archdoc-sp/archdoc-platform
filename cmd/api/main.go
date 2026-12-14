@@ -727,7 +727,8 @@ func privateFromEnv(db *pgxpool.Pool, acc *accounts.Service, bucket *sites.Store
 		return nil, nil, err
 	}
 	rd := &private.Reader{Accounts: acc, Q: q, Vault: v, Bucket: bucket, Allowance: &allowance.Allowance{Q: q, Limits: limits},
-		URL: url, Audience: audience, ActionRef: config.Get("ACTION_REF", ""), Log: log.With("from", "private"), Explain: pub.Explain}
+		URL: url, Audience: audience, ActionRef: config.Get("ACTION_REF", ""), EngineRepo: config.Get("ENGINE_REPO", private.DefaultEngineRepo),
+		Log: log.With("from", "private"), Explain: pub.Explain}
 	return pub, rd, nil
 }
 

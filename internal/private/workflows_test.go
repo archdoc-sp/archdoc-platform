@@ -18,7 +18,7 @@ func TestTheWorkflowsNameTheProject(t *testing.T) {
 		t.Fatalf("the files: %+v", w)
 	}
 	gh := w[0].Text
-	for _, want := range []string{"branches: [trunk]", "cruzambrociogl/archdoc@" + sha, "mode: generate", "mode: publish", "project: prj_7kq2mx9vb4c",
+	for _, want := range []string{"branches: [trunk]", "archdoc-sp/archdoc@" + sha, "mode: generate", "mode: publish", "project: prj_7kq2mx9vb4c",
 		"id-token: write", "contents: read", "permissions: {}"} {
 		if !strings.Contains(gh, want) {
 			t.Errorf("GitHub's file lacks %q:\n%s", want, gh)
@@ -80,6 +80,35 @@ func TestTheWorkflowsSayARunStarted(t *testing.T) {
 		if !strings.Contains(w[2].Text, want) {
 			t.Errorf("Bitbucket's file lacks %q:\n%s", want, w[2].Text)
 		}
+	}
+}
+
+// Where the engine lives is a setting: every place a workflow fetches the engine from follows it — the
+// Action in each of GitHub's jobs, GitLab's template, Bitbucket's pipe — while go install keeps the
+// module path go.mod declares, which moving the repository doesn't change.
+func TestTheWorkflowsNameWhereTheEngineLives(t *testing.T) {
+	w := Setup{ProjectID: "prj_x", Branch: "main", URL: "https://app.archdoc.dev", Audience: "https://app.archdoc.dev",
+		ActionRef: "develop", EngineRepo: "acme-labs/archdoc"}.Workflows()
+	if n := strings.Count(w[0].Text, "uses: acme-labs/archdoc@develop"); n != 3 {
+		t.Errorf("GitHub's three jobs should use the engine where it lives, %d do:\n%s", n, w[0].Text)
+	}
+	if !strings.Contains(w[1].Text, "raw.githubusercontent.com/acme-labs/archdoc/develop/ci/gitlab/archdoc.yml") {
+		t.Errorf("GitLab's template isn't fetched from where the engine lives:\n%s", w[1].Text)
+	}
+	if n := strings.Count(w[2].Text, "docker://ghcr.io/acme-labs/archdoc-pipe:develop"); n != 2 {
+		t.Errorf("Bitbucket's two pipe steps should name the engine's image where it lives, %d do:\n%s", n, w[2].Text)
+	}
+	if !strings.Contains(w[2].Text, "go install github.com/cruzambrociogl/archdoc/cmd/archdoc@develop") {
+		t.Errorf("go install must name the module path, not the repository's home:\n%s", w[2].Text)
+	}
+	for _, f := range w {
+		if strings.Contains(strings.ReplaceAll(f.Text, engineModule, ""), "cruzambrociogl") {
+			t.Errorf("%s still names the engine's old home:\n%s", f.File, f.Text)
+		}
+	}
+	unset := Setup{ProjectID: "prj_x", Branch: "main", URL: "https://app.archdoc.dev", Audience: "https://app.archdoc.dev", ActionRef: "develop"}.Workflows()[0].Text
+	if strings.Count(unset, "uses: "+DefaultEngineRepo+"@develop") != 3 {
+		t.Errorf("with no setting, the workflow should use %s:\n%s", DefaultEngineRepo, unset)
 	}
 }
 
