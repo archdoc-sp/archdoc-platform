@@ -2,9 +2,9 @@
 // manage them, chosen — two switches, and "Stop for <project>" each.
 
 import { useCallback, useEffect, useState } from 'react'
-import { get, post, providerMono } from './api'
+import { get, post } from './api'
 import type { Provider } from './api'
-import { AppPage, Btn, H, Loading, Notice, P, Q, Row, Rows, Section, useSignedIn } from './ui'
+import { AppPage, Btn, H, Loading, Notice, P, providerMark, Q, Row, Rows, Section, useSignedIn } from './ui'
 
 interface Emails {
   refused: boolean
@@ -67,7 +67,7 @@ export function EmailSettings() {
             {e.projects.map((p) => (
               <Row
                 key={p.id}
-                av={providerMono[p.provider]}
+                av={providerMark(p.provider)}
                 label={p.name}
                 sub={
                   p.muted

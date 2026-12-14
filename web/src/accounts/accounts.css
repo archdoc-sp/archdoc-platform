@@ -147,6 +147,9 @@
 .acc-provider:hover {
   border-color: var(--accent);
 }
+.acc-logo {
+  flex: 0 0 auto;
+}
 .acc-or {
   display: flex;
   align-items: center;

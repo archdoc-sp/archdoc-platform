@@ -6,8 +6,8 @@ import type { FormEvent, ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { App, ParentContext, SourceProvider } from '@archdoc/app'
 import type { CIRun, Month, Publish, Setup as SetupData, Versions as VersionsData } from './api'
-import { ago, clock, day, dollars, get, hostOf, monthOf, possessive, post, providerMono, providerName } from './api'
-import { Actions, AppPage, Btn, Choice, Dialog, Field, H, Loading, NothingHere, Notice, P, Q, Row, Rows, Section, useSignedIn } from './ui'
+import { ago, clock, day, dollars, get, hostOf, monthOf, possessive, post, providerName } from './api'
+import { Actions, AppPage, Btn, Choice, Dialog, Field, H, Loading, NothingHere, Notice, P, providerMark, Q, Row, Rows, Section, useSignedIn } from './ui'
 import { projectSource } from '../hosted'
 import type { ProjectVersion } from '../hosted'
 
@@ -154,7 +154,7 @@ function Manage(props: { v: VersionsData; at: 'versions' | 'setup' | 'settings';
     >
       {deleted && <Notice title={`${v.project.name} was deleted on ${day(deleted)}. It is read-only until ${day(new Date(new Date(deleted).getTime() + 30 * 86400e3).toISOString())}, then gone.`} />}
       <div className="acc-project-head">
-        <span className="acc-av">{providerMono[v.project.provider]}</span>
+        <span className="acc-av">{providerMark(v.project.provider)}</span>
         <h1 className="acc-h">{v.project.name}</h1>
         <span className="acc-tag">Private</span>
         <span className="muted small">
@@ -433,7 +433,7 @@ export function ProjectSetup({ org, project }: { org: string; project: string })
       )}
       {s.bound && (
         <Row
-          av={providerMono[s.provider]}
+          av={providerMark(s.provider)}
           label="Bound to"
           sub={`${hostOf[s.provider]}/${s.repository} · ${kind} ${s.repository_id}`}
           meta={`since ${day(s.bound_at!)}, by its first publish`}
@@ -658,7 +658,7 @@ export function MonthBody({ m, orgName }: { m: Month; orgName: string }) {
           <Section>By project</Section>
           <Rows>
             {m.projects.map((p) => (
-              <Row key={p.name} av={providerMono[p.provider]} label={p.name} meta={`${dollars(p.cost)} this month`} />
+              <Row key={p.name} av={providerMark(p.provider)} label={p.name} meta={`${dollars(p.cost)} this month`} />
             ))}
           </Rows>
         </>

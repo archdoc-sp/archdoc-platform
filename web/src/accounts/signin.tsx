@@ -3,8 +3,8 @@
 
 import type { FormEvent } from 'react'
 import { useEffect, useState } from 'react'
-import { get, post, providerMono, providerName } from './api'
-import { Actions, AppPage, AuthPage, Btn, Dialog, Field, H, Loading, Notice, P, Q, Row, Rows, Section, useSignedIn } from './ui'
+import { get, post, providerName } from './api'
+import { Actions, AppPage, AuthPage, Btn, Dialog, Field, H, Loading, Notice, P, ProviderLogo, providerMark, Q, Row, Rows, Section, useSignedIn } from './ui'
 import { me } from '../hosted'
 
 type Ways = { github: boolean; gitlab: boolean; bitbucket: boolean; email: boolean }
@@ -23,7 +23,7 @@ export function Providers(props: { ways?: Ways; next: string; add?: boolean; onl
     <div className="acc-providers">
       {offered.map((p) => (
         <a key={p} className="acc-provider" href={`/api/auth/${p}/start?next=${encodeURIComponent(props.next)}${props.add ? '&add=1' : ''}`}>
-          <span className="acc-av">{providerMono[p]}</span> Continue with {providerName[p]}
+          <ProviderLogo provider={p} /> Continue with {providerName[p]}
         </a>
       ))}
     </div>
@@ -221,7 +221,7 @@ export function AccountSettings() {
         {mine.map((w) => (
           <Row
             key={w.id}
-            av={providerMono[w.provider]}
+            av={providerMark(w.provider)}
             label={providerName[w.provider]}
             sub={w.provider === 'email' ? w.email : w.login}
             meta={w.provider === 'email' ? 'a link to this address signs you in' : `linked ${new Date(w.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}

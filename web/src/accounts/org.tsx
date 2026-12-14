@@ -4,9 +4,9 @@
 import type { FormEvent } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import type { AuditEntry, Invite, Month, OrgPage, People as PeopleData, Project, Provider, Role } from './api'
-import { ago, count, day, dollars, get, monthOf, possessive, post, providerMono, providerName, roleName, roleSays, when } from './api'
+import { ago, count, day, dollars, get, monthOf, possessive, post, providerName, roleName, roleSays, when } from './api'
 import { AIMonth, MonthBody } from './project'
-import { Actions, AppPage, AuthPage, Btn, Choice, Dialog, Field, H, Loading, NothingHere, Notice, P, Q, Row, Rows, Section, useSignedIn } from './ui'
+import { Actions, AppPage, AuthPage, Btn, Choice, Dialog, Field, H, Loading, NothingHere, Notice, P, providerMark, Q, Row, Rows, Section, useSignedIn } from './ui'
 import { EmailLink, Providers, useWays } from './signin'
 import { me } from '../hosted'
 
@@ -39,7 +39,7 @@ function ProjectCard({ org, p }: { org: OrgPage; p: Project }) {
   return (
     <div className="acc-card">
       <div className="acc-card-head">
-        <span className="acc-av">{providerMono[p.provider]}</span>
+        <span className="acc-av">{providerMark(p.provider, 14)}</span>
         <a className="acc-card-title" href={`/o/${org.slug}/${p.slug}${p.versions > 0 || !manages(org.role) ? '' : '/setup'}`}>
           {p.name}
         </a>
